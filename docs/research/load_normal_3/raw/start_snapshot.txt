@@ -1,0 +1,270 @@
+===== START SNAPSHOT =====
+UTC: 2026-12-18T14:02:14Z
+
+--- memory_pressure -Q ---
+The system has 17179869184 (1048576 pages with a page size of 16384).
+System-wide memory free percentage: 33%
+
+--- footprint --sysFootprint ---
+
+System auxiliary data:
+    boot_carveout:              819 MB
+    sys_wired:                 3219 MB
+    sys_unwired:              19379 MB
+    ---------------------------------------
+    sys_footprint:            23416 MB
+
+
+--- top 6 targets ---
+Processes: 631 total, 4 running, 627 sleeping, 4792 threads 
+2026/12/18 15:02:15
+Load Avg: 3.04, 2.97, 2.43 
+CPU usage: 7.71% user, 17.28% sys, 75.0% idle 
+SharedLibs: 319M resident, 70M data, 67M linkedit.
+MemRegions: 791039 total, 2211M resident, 96M private, 2726M shared.
+PhysMem: 15G used (3226M wired, 7026M compressor), 87M unused.
+VM: 327T vsize, 6144M framework vsize, 14547(0) swapins, 83156(0) swapouts.
+Networks: packets: 2953637/3792M in, 855592/481M out.
+Disks: 1198572/33G read, 943919/32G written.
+
+PID    COMMAND          MEM   %CPU
+77380  OrbStack Helper  1189M 0.0 
+410    WindowServer     706M  0.0 
+83748  Tor Browser GPU  674M  0.0 
+2365   T3 Code (Beta) H 564M  0.0 
+80492  Cursor Helper (R 532M  0.0 
+83747  firefox          430M  0.0 
+
+--- footprint targets (no root) ---
+
+### PID 77380 ###
+======================================================================
+OrbStack Helper [77380]: 64-bit    Footprint: 82 MB (16384 bytes per page)
+======================================================================
+
+  Dirty      Clean  Reclaimable    Regions    Category
+    ---        ---          ---        ---    ---
+  31 MB        0 B          0 B          1    MALLOC_LARGE
+  26 MB        0 B          0 B         17    MALLOC_SMALL
+  12 MB        0 B          0 B        123    untagged (VM_ALLOCATE)
+4951 KB        0 B          0 B          1    page table
+1584 KB        0 B          0 B       2049    app-specific tag 11
+1520 KB        0 B          0 B        128    stack
+1115 KB        0 B          0 B        473    __DATA
+ 872 KB        0 B          0 B        440    __DATA_DIRTY
+ 560 KB        0 B          0 B          9    MALLOC metadata
+ 384 KB        0 B          0 B         24    tag 28
+ 346 KB        0 B          0 B       1385    unused dyld shared cache area
+ 272 KB        0 B          0 B          1    MALLOC_TINY
+ 112 KB    1984 KB          0 B        522    __DATA_CONST
+ 112 KB        0 B          0 B          4    MALLOC_NANO
+  67 KB        0 B          0 B        270    __AUTH
+  64 KB        0 B          0 B          2    __TPRO_CONST
+  32 KB        0 B          0 B          1    Activity Tracing
+  16 KB        0 B          0 B          1    os_alloc_once
+  16 KB        0 B          0 B          1    tag 22
+    0 B     116 MB          0 B         14    mapped file
+    0 B    7488 KB          0 B        537    __TEXT
+    0 B        0 B          0 B          1    __CTF
+    0 B        0 B          0 B        518    __AUTH_CONST
+    0 B        0 B          0 B          1    __FONT_DATA
+    0 B        0 B          0 B          5    __LINKEDIT
+    ---        ---          ---        ---    ---
+  82 MB     125 MB          0 B       6530    TOTAL
+
+Auxiliary data:
+    phys_footprint: 1189 MB
+    phys_footprint_peak: 2731 MB
+
+### PID 410 ###
+процесс завершился или footprint недоступен для PID 410
+footprint: Unable to find pid for process matching '410'
+footprint: Unable to find any processes matching the supplied process names or pids (try as root?)
+
+### PID 83748 ###
+======================================================================
+Tor Browser GPU Helper [83748]: 64-bit    Footprint: 673 MB (16384 bytes per page)
+======================================================================
+
+  Dirty      Clean  Reclaimable    Regions    Category
+    ---        ---          ---        ---    ---
+ 346 MB        0 B          0 B        609    IOSurface
+ 171 MB        0 B          0 B       2987    untagged (VM_ALLOCATE)
+ 104 MB        0 B          0 B        375    IOAccelerator (graphics)
+  31 MB        0 B          0 B         28    Owned physical footprint (unmapped) (graphics)
+6272 KB        0 B      1024 KB         57    Owned physical footprint (unmapped)
+6176 KB        0 B          0 B       1024    __DATA_CONST
+2048 KB        0 B          0 B        969    __DATA
+1107 KB        0 B          0 B        868    __DATA_DIRTY
+1104 KB        0 B          0 B         54    stack
+ 961 KB        0 B          0 B          1    page table
+ 800 KB        0 B          0 B         11    MALLOC metadata
+ 699 KB        0 B          0 B       1011    __AUTH_CONST
+ 688 KB        0 B          0 B         15    IOAccelerator
+ 400 KB        0 B          0 B          5    MALLOC_SMALL
+ 384 KB        0 B          0 B          1    libdispatch
+ 288 KB        0 B          0 B          8    CG image
+ 288 KB        0 B          0 B          4    OpenGL Shading Language
+ 276 KB        0 B          0 B       2493    unused dyld shared cache area
+ 126 KB        0 B          0 B        626    __AUTH
+  80 KB        0 B          0 B          8    IOKit
+  80 KB        0 B          0 B          2    __TPRO_CONST
+  64 KB        0 B          0 B          1    MALLOC_TINY
+  32 KB        0 B          0 B          3    CoreGraphics
+  16 KB        0 B          0 B          1    Activity Tracing
+  16 KB        0 B          0 B          1    tag 22
+  16 KB        0 B          0 B          1    Foundation
+  16 KB        0 B          0 B          1    os_alloc_once
+  16 KB        0 B          0 B          1    ColorSync
+    0 B      18 MB          0 B       1047    __TEXT
+    0 B      11 MB          0 B        153    mapped file
+    0 B     432 KB          0 B         11    __LINKEDIT
+    0 B        0 B          0 B          1    __GLSLBUILTINS
+    0 B        0 B          0 B          1    __FONT_DATA
+    0 B        0 B          0 B          1    __CTF
+    ---        ---          ---        ---    ---
+ 673 MB      29 MB      1024 KB      12381    TOTAL
+
+Auxiliary data:
+    phys_footprint: 673 MB
+    phys_footprint_peak: 805 MB
+
+### PID 2365 ###
+======================================================================
+T3 Code (Beta) Helper [2365]: 64-bit    Footprint: 564 MB (16384 bytes per page)
+======================================================================
+
+  Dirty      Clean  Reclaimable    Regions    Category
+    ---        ---          ---        ---    ---
+ 401 MB        0 B          0 B         67    IOSurface
+  84 MB        0 B          0 B         31    Owned physical footprint (unmapped) (graphics)
+  26 MB        0 B          0 B        208    Owned physical footprint (unmapped)
+  26 MB        0 B       256 KB       1035    app-specific tag 14
+  19 MB        0 B          0 B        845    IOAccelerator (graphics)
+1360 KB        0 B          0 B         44    untagged (VM_ALLOCATE)
+1274 KB        0 B          0 B        972    __DATA
+ 928 KB        0 B          0 B         34    stack
+ 897 KB        0 B          0 B          1    page table
+ 800 KB        0 B          0 B         11    MALLOC metadata
+ 780 KB        0 B          0 B        867    __DATA_DIRTY
+ 736 KB        0 B          0 B          5    MALLOC_SMALL
+ 320 KB        0 B          0 B          1    libdispatch
+ 256 KB        0 B          0 B          6    IOAccelerator
+ 112 KB        0 B          0 B       1016    __AUTH_CONST
+ 106 KB        0 B          0 B       2510    unused dyld shared cache area
+  96 KB        0 B          0 B          1    MALLOC_TINY
+  96 KB        0 B          0 B          4    Mach message
+  96 KB        0 B          0 B          2    __TPRO_CONST
+  80 KB        0 B          0 B          8    IOKit
+  64 KB        0 B          0 B          3    ColorSync
+  32 KB     736 KB          0 B       1029    __DATA_CONST
+  32 KB        0 B          0 B        629    __AUTH
+  32 KB        0 B          0 B          2    CoreGraphics
+  16 KB        0 B          0 B          1    Activity Tracing
+  16 KB        0 B          0 B          1    tag 22
+  16 KB        0 B          0 B          1    os_alloc_once
+    0 B      24 MB          0 B       1051    __TEXT
+    0 B     368 KB          0 B         12    mapped file
+    0 B        0 B          0 B          9    __LINKEDIT
+    0 B        0 B          0 B          1    __FONT_DATA
+    0 B        0 B          0 B          1    PROTECTED_MEMORY
+    0 B        0 B          0 B          1    __CTF
+    ---        ---          ---        ---    ---
+ 564 MB      25 MB       256 KB      10411    TOTAL
+
+Auxiliary data:
+    phys_footprint: 564 MB
+    phys_footprint_peak: 1365 MB
+
+### PID 80492 ###
+======================================================================
+Cursor Helper (Renderer) [80492]: 64-bit    Footprint: 532 MB (16384 bytes per page)
+======================================================================
+
+  Dirty      Clean  Reclaimable    Regions    Category
+    ---        ---          ---        ---    ---
+ 310 MB        0 B        16 KB      17201    app-specific tag 16
+ 183 MB        0 B      1152 KB       8371    app-specific tag 14
+  32 MB        0 B          0 B         54    untagged (VM_ALLOCATE)
+2259 KB        0 B          0 B          1    page table
+1610 KB        0 B          0 B        972    __DATA
+ 880 KB        0 B          0 B         42    stack
+ 712 KB        0 B          0 B        867    __DATA_DIRTY
+ 448 KB        0 B          0 B         14    Mach message
+ 448 KB        0 B          0 B          9    MALLOC metadata
+ 272 KB        0 B          0 B          4    MALLOC_SMALL
+ 192 KB        0 B          0 B          1    libdispatch
+  96 KB        0 B          0 B          1    MALLOC_TINY
+  94 KB        0 B          0 B       2506    unused dyld shared cache area
+  80 KB        0 B          0 B          2    __TPRO_CONST
+  64 KB        0 B          0 B        627    __AUTH
+  16 KB        0 B          0 B          1    PROTECTED_MEMORY
+  16 KB        0 B          0 B          1    ColorSync
+  16 KB        0 B          0 B          1    os_alloc_once
+  16 KB        0 B          0 B          1    Activity Tracing
+  16 KB        0 B          0 B          1    tag 22
+    0 B      45 MB          0 B       1050    __TEXT
+    0 B    2864 KB          0 B         20    mapped file
+    0 B    2672 KB          0 B       1028    __DATA_CONST
+    0 B        0 B          0 B          1    __CTF
+    0 B        0 B          0 B       1015    __AUTH_CONST
+    0 B        0 B          0 B          2    app-specific tag 1
+    0 B        0 B          0 B          1    __FONT_DATA
+    0 B        0 B          0 B          8    __LINKEDIT
+    ---        ---          ---        ---    ---
+ 532 MB      51 MB      1168 KB      33804    TOTAL
+
+Auxiliary data:
+    phys_footprint: 532 MB
+    phys_footprint_peak: 1226 MB
+
+### PID 83747 ###
+======================================================================
+firefox [83747]: 64-bit    Footprint: 433 MB (16384 bytes per page)
+======================================================================
+
+  Dirty      Clean  Reclaimable    Regions    Category
+    ---        ---          ---        ---    ---
+ 409 MB        0 B          0 B       1795    untagged (VM_ALLOCATE)
+6208 KB        0 B          0 B       1045    __DATA_CONST
+3285 KB        0 B          0 B          1    page table
+2527 KB        0 B          0 B        991    __DATA
+1969 KB        0 B          0 B        887    __DATA_DIRTY
+1632 KB        0 B          0 B         39    MALLOC_SMALL
+1568 KB        0 B          0 B        112    stack
+1392 KB        0 B          0 B         85    CoreAnimation
+1348 KB        0 B          0 B       1030    __AUTH_CONST
+1072 KB        0 B          0 B         12    MALLOC metadata
+ 640 KB        0 B          0 B       2551    unused dyld shared cache area
+ 458 KB        0 B          0 B        644    __AUTH
+ 448 KB        0 B          0 B        124    IOSurface
+ 384 KB        0 B        32 KB          1    libdispatch
+ 352 KB        0 B          0 B          3    CoreUI image data
+ 336 KB        0 B          0 B         13    CG image
+ 128 KB        0 B          0 B          1    Accelerate image backing stores
+ 112 KB        0 B          0 B          2    __TPRO_CONST
+  80 KB        0 B          0 B          3    os_alloc_once
+  64 KB        0 B          0 B          2    IOAccelerator
+  48 KB        0 B          0 B          1    MALLOC_TINY
+  48 KB        0 B          0 B          3    CoreGraphics
+  48 KB        0 B          0 B          6    IOKit
+  32 KB        0 B          0 B          1    Activity Tracing
+  16 KB        0 B          0 B          1    IOAccelerator (graphics)
+  16 KB        0 B          0 B          1    tag 22
+  16 KB        0 B          0 B          2    Foundation
+  16 KB        0 B          0 B          1    ColorSync
+    0 B      76 MB          0 B        712    mapped file
+    0 B      67 MB          0 B       1068    __TEXT
+    0 B     528 KB          0 B         13    __LINKEDIT
+    0 B        0 B          0 B          1    __FONT_DATA
+    0 B        0 B          0 B          1    __CTF
+    0 B        0 B          0 B          1    Owned physical footprint (unmapped)
+    ---        ---          ---        ---    ---
+ 433 MB     144 MB        32 KB      11155    TOTAL
+
+Auxiliary data:
+    phys_footprint: 432 MB
+    phys_footprint_peak: 432 MB
+
+--- running application names (names only) ---
+Finder, T3 Code (Beta), OrbStack, Google Chrome, Ollama, Code, Cursor, Activity Monitor, firefox, uTorrent Web

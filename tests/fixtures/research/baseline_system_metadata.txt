@@ -1,0 +1,7 @@
+TS=2026-12-18T12:37:07Z
+ProductVersion:		26.7.3
+BuildVersion:		25G342
+hw.memsize: 17179869184
+hw.memsize_usable: 16321478656
+hw.pagesize: 16384
+kern.boottime: { sec = 1797590667, usec = 133981 } Fri Dec 18 11:44:27 2026

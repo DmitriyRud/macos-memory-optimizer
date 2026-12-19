@@ -1,0 +1,120 @@
+
+===== #00 2026-12-18T20:37:38Z =====
+The system has 17179869184 (1048576 pages with a page size of 16384).
+
+Stats: 
+Pages free: 3977 
+Pages purgeable: 14792 
+Pages purged: 3725375 
+
+Swap I/O:
+Swapins: 167263 
+Swapouts: 338258 
+
+Page Q counts:
+Pages active: 253444 
+Pages inactive: 250941 
+Pages speculative: 1440 
+Pages throttled: 0 
+Pages wired down: 203360 
+
+Compressor Stats:
+Pages used by compressor: 282544 
+Pages decompressed: 15898630 
+Pages compressed: 22419339 
+
+File I/O:
+Pageins: 5647184 
+Pageouts: 245339 
+
+System-wide memory free percentage: 51%
+
+===== #20 2026-12-18T20:41:09Z =====
+The system has 17179869184 (1048576 pages with a page size of 16384).
+
+Stats: 
+Pages free: 8593 
+Pages purgeable: 7623 
+Pages purged: 3738802 
+
+Swap I/O:
+Swapins: 167291 
+Swapouts: 338258 
+
+Page Q counts:
+Pages active: 256570 
+Pages inactive: 251844 
+Pages speculative: 4329 
+Pages throttled: 0 
+Pages wired down: 214101 
+
+Compressor Stats:
+Pages used by compressor: 260425 
+Pages decompressed: 15945585 
+Pages compressed: 22426618 
+
+File I/O:
+Pageins: 5662702 
+Pageouts: 245402 
+
+System-wide memory free percentage: 52%
+
+===== #40 2026-12-18T20:44:41Z =====
+The system has 17179869184 (1048576 pages with a page size of 16384).
+
+Stats: 
+Pages free: 4407 
+Pages purgeable: 5162 
+Pages purged: 3754052 
+
+Swap I/O:
+Swapins: 167295 
+Swapouts: 338258 
+
+Page Q counts:
+Pages active: 264912 
+Pages inactive: 261319 
+Pages speculative: 2273 
+Pages throttled: 0 
+Pages wired down: 203082 
+
+Compressor Stats:
+Pages used by compressor: 259772 
+Pages decompressed: 15956036 
+Pages compressed: 22434838 
+
+File I/O:
+Pageins: 5684791 
+Pageouts: 245516 
+
+System-wide memory free percentage: 53%
+
+===== #60 2026-12-18T20:48:13Z =====
+The system has 17179869184 (1048576 pages with a page size of 16384).
+
+Stats: 
+Pages free: 12299 
+Pages purgeable: 1007 
+Pages purged: 3773199 
+
+Swap I/O:
+Swapins: 167366 
+Swapouts: 338258 
+
+Page Q counts:
+Pages active: 255399 
+Pages inactive: 252904 
+Pages speculative: 966 
+Pages throttled: 0 
+Pages wired down: 213242 
+
+Compressor Stats:
+Pages used by compressor: 261072 
+Pages decompressed: 15971039 
+Pages compressed: 22457620 
+
+File I/O:
+Pageins: 5716534 
+Pageouts: 245844 
+
+System-wide memory free percentage: 52%

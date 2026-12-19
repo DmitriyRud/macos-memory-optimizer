@@ -1,0 +1,4700 @@
+=== AFTER 10-MIN SERIES START UTC: 2026-12-18T15:44:40Z ===
+
+=== SAMPLE 00 UTC: 2026-12-18T15:44:40Z ===
+--- uptime ---
+16:44  up 5 hrs, 1 user, load averages: 0.97 1.33 1.27
+--- sysctl ---
+kern.memorystatus_level: 79
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 2048.00M  used = 475.75M  free = 1572.25M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 0.97 1.33 1.27 }
+--- vm_stat ---
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                    98328.
+Pages active:                                 336626.
+Pages inactive:                               333261.
+Pages speculative:                             22509.
+Pages throttled:                                   0.
+Pages wired down:                             137844.
+Pages purgeable:                               19897.
+"Translation faults":                      112283971.
+Pages copy-on-write:                         6907931.
+Pages zero filled:                          70701107.
+Pages reactivated:                           8612135.
+Pages purged:                                2406833.
+File-backed pages:                            340938.
+Anonymous pages:                              351458.
+Pages stored in compressor:                   176305.
+Pages occupied by compressor:                  67127.
+Decompressions:                              7811826.
+Compressions:                               10777071.
+Pageins:                                     3187449.
+Pageouts:                                     232169.
+Swapins:                                       72166.
+Swapouts:                                     136252.
+--- top_mem_30 ---
+Processes: 545 total, 2 running, 543 sleeping, 2622 threads 
+2026/12/18 16:44:40
+Load Avg: 0.97, 1.33, 1.27 
+CPU usage: 1.75% user, 8.18% sys, 90.5% idle 
+SharedLibs: 653M resident, 156M data, 113M linkedit.
+MemRegions: 137808 total, 3322M resident, 363M private, 1165M shared.
+PhysMem: 13G used (2075M wired, 1049M compressor), 1886M unused.
+VM: 227T vsize, 6144M framework vsize, 72166(0) swapins, 136252(0) swapouts.
+Networks: packets: 8692060/9129M in, 3483764/999M out.
+Disks: 1766616/50G read, 1508427/43G written.
+
+PID    COMMAND          MEM  %CPU
+410    WindowServer     468M 0.0 
+2387   T3 Code (Beta) H 373M 0.0 
+2396   T3 Code (Beta)   305M 0.0 
+2365   T3 Code (Beta) H 256M 0.0 
+80752  node             154M 0.0 
+80754  node             153M 0.0 
+80762  node             152M 0.0 
+80746  node             151M 0.0 
+80758  node             150M 0.0 
+4032   antigravity      150M 0.0 
+80744  node             149M 0.0 
+77801  AltTab           148M 0.0 
+80756  node             148M 0.0 
+80760  node             147M 0.0 
+80750  node             146M 0.0 
+80748  node             145M 0.0 
+4053   node             144M 0.0 
+2363   T3 Code (Beta)   132M 0.0 
+3320   Commander One    118M 0.0 
+5319   DockHelper       98M  0.0 
+778    Spotlight        82M  0.0 
+413    loginwindow      81M  0.0 
+661    Finder           73M  0.0 
+653    Dock             50M  0.0 
+4034   node             43M  0.0 
+654    ControlCenter    41M  0.0 
+494    syspolicyd       39M  0.0 
+78113  com.apple.WebKit 35M  0.0 
+552    com.apple.Driver 31M  0.0 
+740    NotificationCent 28M  0.0 
+
+=== SAMPLE 01 UTC: 2026-12-18T15:44:50Z ===
+--- uptime ---
+16:44  up 5 hrs, 1 user, load averages: 0.89 1.30 1.26
+--- sysctl ---
+kern.memorystatus_level: 79
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 2048.00M  used = 475.75M  free = 1572.25M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 0.89 1.30 1.26 }
+--- vm_stat ---
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                   101847.
+Pages active:                                 339559.
+Pages inactive:                               330653.
+Pages speculative:                             22639.
+Pages throttled:                                   0.
+Pages wired down:                             133962.
+Pages purgeable:                               20788.
+"Translation faults":                      112290041.
+Pages copy-on-write:                         6908583.
+Pages zero filled:                          70702834.
+Pages reactivated:                           8612135.
+Pages purged:                                2406879.
+File-backed pages:                            341069.
+Anonymous pages:                              351782.
+Pages stored in compressor:                   176303.
+Pages occupied by compressor:                  67126.
+Decompressions:                              7811828.
+Compressions:                               10777071.
+Pageins:                                     3187455.
+Pageouts:                                     232169.
+Swapins:                                       72166.
+Swapouts:                                     136252.
+--- top_mem_30 ---
+Processes: 545 total, 2 running, 543 sleeping, 2607 threads 
+2026/12/18 16:44:50
+Load Avg: 0.89, 1.30, 1.26 
+CPU usage: 1.10% user, 7.18% sys, 91.71% idle 
+SharedLibs: 653M resident, 156M data, 113M linkedit.
+MemRegions: 137743 total, 3320M resident, 363M private, 1161M shared.
+PhysMem: 13G used (2073M wired, 1049M compressor), 1942M unused.
+VM: 227T vsize, 6144M framework vsize, 72166(0) swapins, 136252(0) swapouts.
+Networks: packets: 8692244/9129M in, 3483971/999M out.
+Disks: 1766719/50G read, 1508531/43G written.
+
+PID    COMMAND          MEM  %CPU
+410    WindowServer     468M 0.0 
+2387   T3 Code (Beta) H 373M 0.0 
+2396   T3 Code (Beta)   305M 0.0 
+2365   T3 Code (Beta) H 244M 0.0 
+80752  node             154M 0.0 
+80754  node             153M 0.0 
+80762  node             152M 0.0 
+80746  node             151M 0.0 
+80758  node             150M 0.0 
+4032   antigravity      150M 0.0 
+80744  node             150M 0.0 
+77801  AltTab           148M 0.0 
+80756  node             148M 0.0 
+80760  node             147M 0.0 
+80750  node             146M 0.0 
+80748  node             145M 0.0 
+4053   node             144M 0.0 
+2363   T3 Code (Beta)   131M 0.0 
+3320   Commander One    118M 0.0 
+5319   DockHelper       98M  0.0 
+778    Spotlight        82M  0.0 
+413    loginwindow      81M  0.0 
+661    Finder           73M  0.0 
+653    Dock             50M  0.0 
+4034   node             43M  0.0 
+654    ControlCenter    41M  0.0 
+494    syspolicyd       39M  0.0 
+78113  com.apple.WebKit 35M  0.0 
+552    com.apple.Driver 31M  0.0 
+740    NotificationCent 28M  0.0 
+
+=== SAMPLE 02 UTC: 2026-12-18T15:45:00Z ===
+--- uptime ---
+16:45  up  5:01, 1 user, load averages: 0.99 1.31 1.26
+--- sysctl ---
+kern.memorystatus_level: 79
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 2048.00M  used = 475.75M  free = 1572.25M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 0.99 1.31 1.26 }
+--- vm_stat ---
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                   105737.
+Pages active:                                 338580.
+Pages inactive:                               327179.
+Pages speculative:                             22758.
+Pages throttled:                                   0.
+Pages wired down:                             134335.
+Pages purgeable:                               19755.
+"Translation faults":                      112294619.
+Pages copy-on-write:                         6909106.
+Pages zero filled:                          70704506.
+Pages reactivated:                           8612151.
+Pages purged:                                2406881.
+File-backed pages:                            341187.
+Anonymous pages:                              347330.
+Pages stored in compressor:                   176299.
+Pages occupied by compressor:                  67130.
+Decompressions:                              7811832.
+Compressions:                               10777071.
+Pageins:                                     3187459.
+Pageouts:                                     232169.
+Swapins:                                       72170.
+Swapouts:                                     136252.
+--- top_mem_30 ---
+Processes: 545 total, 2 running, 543 sleeping, 2621 threads 
+2026/12/18 16:45:00
+Load Avg: 0.99, 1.31, 1.26 
+CPU usage: 1.4% user, 7.32% sys, 91.62% idle 
+SharedLibs: 653M resident, 156M data, 113M linkedit.
+MemRegions: 137777 total, 3319M resident, 364M private, 1161M shared.
+PhysMem: 13G used (2099M wired, 1049M compressor), 2005M unused.
+VM: 227T vsize, 6144M framework vsize, 72170(0) swapins, 136252(0) swapouts.
+Networks: packets: 8692425/9129M in, 3484168/999M out.
+Disks: 1766877/50G read, 1509131/43G written.
+
+PID    COMMAND          MEM  %CPU
+410    WindowServer     469M 0.0 
+2387   T3 Code (Beta) H 375M 0.0 
+2396   T3 Code (Beta)   306M 0.0 
+2365   T3 Code (Beta) H 259M 0.0 
+80752  node             154M 0.0 
+80754  node             152M 0.0 
+80762  node             152M 0.0 
+80746  node             151M 0.0 
+4032   antigravity      150M 0.0 
+80758  node             150M 0.0 
+80744  node             149M 0.0 
+77801  AltTab           148M 0.0 
+80756  node             148M 0.0 
+80760  node             147M 0.0 
+80750  node             146M 0.0 
+80748  node             145M 0.0 
+4053   node             144M 0.0 
+2363   T3 Code (Beta)   131M 0.0 
+3320   Commander One    118M 0.0 
+5319   DockHelper       98M  0.0 
+778    Spotlight        82M  0.0 
+413    loginwindow      81M  0.0 
+661    Finder           73M  0.0 
+653    Dock             50M  0.0 
+4034   node             43M  0.0 
+654    ControlCenter    41M  0.0 
+494    syspolicyd       39M  0.0 
+78113  com.apple.WebKit 35M  0.0 
+552    com.apple.Driver 31M  0.0 
+740    NotificationCent 28M  0.0 
+
+=== SAMPLE 03 UTC: 2026-12-18T15:45:10Z ===
+--- uptime ---
+16:45  up  5:01, 1 user, load averages: 0.84 1.27 1.24
+--- sysctl ---
+kern.memorystatus_level: 79
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 2048.00M  used = 475.75M  free = 1572.25M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 0.84 1.27 1.24 }
+--- vm_stat ---
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                   105188.
+Pages active:                                 339243.
+Pages inactive:                               327157.
+Pages speculative:                             22819.
+Pages throttled:                                   0.
+Pages wired down:                             134148.
+Pages purgeable:                               19862.
+"Translation faults":                      112300667.
+Pages copy-on-write:                         6909846.
+Pages zero filled:                          70707240.
+Pages reactivated:                           8612153.
+Pages purged:                                2406885.
+File-backed pages:                            341260.
+Anonymous pages:                              347959.
+Pages stored in compressor:                   176278.
+Pages occupied by compressor:                  67145.
+Decompressions:                              7811853.
+Compressions:                               10777071.
+Pageins:                                     3187506.
+Pageouts:                                     232169.
+Swapins:                                       72189.
+Swapouts:                                     136252.
+--- top_mem_30 ---
+Processes: 545 total, 2 running, 543 sleeping, 2601 threads 
+2026/12/18 16:45:10
+Load Avg: 0.84, 1.27, 1.24 
+CPU usage: 1.11% user, 7.82% sys, 91.6% idle 
+SharedLibs: 653M resident, 156M data, 113M linkedit.
+MemRegions: 137730 total, 3314M resident, 364M private, 1161M shared.
+PhysMem: 13G used (2096M wired, 1049M compressor), 1998M unused.
+VM: 227T vsize, 6144M framework vsize, 72189(0) swapins, 136252(0) swapouts.
+Networks: packets: 8692578/9129M in, 3484326/999M out.
+Disks: 1766929/50G read, 1509307/43G written.
+
+PID    COMMAND          MEM  %CPU
+410    WindowServer     467M 0.0 
+2387   T3 Code (Beta) H 370M 0.0 
+2396   T3 Code (Beta)   306M 0.0 
+2365   T3 Code (Beta) H 259M 0.0 
+80752  node             154M 0.0 
+80754  node             152M 0.0 
+80762  node             152M 0.0 
+80746  node             151M 0.0 
+4032   antigravity      150M 0.0 
+80758  node             150M 0.0 
+80744  node             149M 0.0 
+77801  AltTab           148M 0.0 
+80756  node             148M 0.0 
+80760  node             147M 0.0 
+80750  node             146M 0.0 
+80748  node             145M 0.0 
+4053   node             144M 0.0 
+2363   T3 Code (Beta)   131M 0.0 
+3320   Commander One    118M 0.0 
+5319   DockHelper       98M  0.0 
+778    Spotlight        82M  0.0 
+413    loginwindow      81M  0.0 
+661    Finder           73M  0.0 
+653    Dock             50M  0.0 
+4034   node             43M  0.0 
+654    ControlCenter    41M  0.0 
+494    syspolicyd       39M  0.0 
+78113  com.apple.WebKit 35M  0.0 
+552    com.apple.Driver 31M  0.0 
+740    NotificationCent 28M  0.0 
+
+=== SAMPLE 04 UTC: 2026-12-18T15:45:20Z ===
+--- uptime ---
+16:45  up  5:01, 1 user, load averages: 0.86 1.26 1.24
+--- sysctl ---
+kern.memorystatus_level: 79
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 2048.00M  used = 475.75M  free = 1572.25M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 0.86 1.26 1.24 }
+--- vm_stat ---
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                   105334.
+Pages active:                                 339213.
+Pages inactive:                               327126.
+Pages speculative:                             22821.
+Pages throttled:                                   0.
+Pages wired down:                             134104.
+Pages purgeable:                               19862.
+"Translation faults":                      112304072.
+Pages copy-on-write:                         6910362.
+Pages zero filled:                          70708801.
+Pages reactivated:                           8612153.
+Pages purged:                                2406885.
+File-backed pages:                            341262.
+Anonymous pages:                              347898.
+Pages stored in compressor:                   176278.
+Pages occupied by compressor:                  67145.
+Decompressions:                              7811853.
+Compressions:                               10777071.
+Pageins:                                     3187510.
+Pageouts:                                     232169.
+Swapins:                                       72189.
+Swapouts:                                     136252.
+--- top_mem_30 ---
+Processes: 545 total, 2 running, 543 sleeping, 2591 threads 
+2026/12/18 16:45:20
+Load Avg: 0.86, 1.26, 1.24 
+CPU usage: 1.9% user, 7.14% sys, 91.75% idle 
+SharedLibs: 653M resident, 156M data, 113M linkedit.
+MemRegions: 137709 total, 3313M resident, 364M private, 1161M shared.
+PhysMem: 13G used (2095M wired, 1049M compressor), 2000M unused.
+VM: 227T vsize, 6144M framework vsize, 72189(0) swapins, 136252(0) swapouts.
+Networks: packets: 8692706/9129M in, 3484472/999M out.
+Disks: 1766929/50G read, 1509312/43G written.
+
+PID    COMMAND          MEM  %CPU
+410    WindowServer     467M 0.0 
+2387   T3 Code (Beta) H 370M 0.0 
+2396   T3 Code (Beta)   306M 0.0 
+2365   T3 Code (Beta) H 259M 0.0 
+80752  node             155M 0.0 
+80754  node             152M 0.0 
+80762  node             152M 0.0 
+80746  node             151M 0.0 
+4032   antigravity      150M 0.0 
+80758  node             150M 0.0 
+80744  node             149M 0.0 
+77801  AltTab           148M 0.0 
+80756  node             147M 0.0 
+80760  node             147M 0.0 
+80750  node             146M 0.0 
+80748  node             145M 0.0 
+4053   node             144M 0.0 
+2363   T3 Code (Beta)   131M 0.0 
+3320   Commander One    118M 0.0 
+5319   DockHelper       98M  0.0 
+778    Spotlight        82M  0.0 
+413    loginwindow      81M  0.0 
+661    Finder           73M  0.0 
+653    Dock             50M  0.0 
+4034   node             43M  0.0 
+654    ControlCenter    41M  0.0 
+494    syspolicyd       39M  0.0 
+78113  com.apple.WebKit 35M  0.0 
+552    com.apple.Driver 31M  0.0 
+740    NotificationCent 28M  0.0 
+
+=== SAMPLE 05 UTC: 2026-12-18T15:45:30Z ===
+--- uptime ---
+16:45  up  5:01, 1 user, load averages: 0.81 1.23 1.23
+--- sysctl ---
+kern.memorystatus_level: 79
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 2048.00M  used = 475.75M  free = 1572.25M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 0.81 1.23 1.23 }
+--- vm_stat ---
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                   103343.
+Pages active:                                 340699.
+Pages inactive:                               327110.
+Pages speculative:                             23273.
+Pages throttled:                                   0.
+Pages wired down:                             134138.
+Pages purgeable:                               19974.
+"Translation faults":                      112314979.
+Pages copy-on-write:                         6911369.
+Pages zero filled:                          70712424.
+Pages reactivated:                           8612164.
+Pages purged:                                2406885.
+File-backed pages:                            341942.
+Anonymous pages:                              349140.
+Pages stored in compressor:                   176160.
+Pages occupied by compressor:                  67163.
+Decompressions:                              7811971.
+Compressions:                               10777071.
+Pageins:                                     3188135.
+Pageouts:                                     232169.
+Swapins:                                       72241.
+Swapouts:                                     136252.
+--- top_mem_30 ---
+Processes: 546 total, 2 running, 544 sleeping, 2613 threads 
+2026/12/18 16:45:30
+Load Avg: 0.81, 1.23, 1.23 
+CPU usage: 1.12% user, 7.30% sys, 91.57% idle 
+SharedLibs: 658M resident, 156M data, 113M linkedit.
+MemRegions: 137844 total, 3320M resident, 365M private, 1161M shared.
+PhysMem: 13G used (2096M wired, 1049M compressor), 1976M unused.
+VM: 227T vsize, 6144M framework vsize, 72241(0) swapins, 136252(0) swapouts.
+Networks: packets: 8692823/9129M in, 3484612/999M out.
+Disks: 1767497/50G read, 1509565/43G written.
+
+PID    COMMAND          MEM  %CPU
+410    WindowServer     467M 0.0 
+2387   T3 Code (Beta) H 370M 0.0 
+2396   T3 Code (Beta)   305M 0.0 
+2365   T3 Code (Beta) H 259M 0.0 
+80752  node             154M 0.0 
+80754  node             152M 0.0 
+80762  node             152M 0.0 
+80746  node             151M 0.0 
+4032   antigravity      150M 0.0 
+80758  node             150M 0.0 
+80744  node             149M 0.0 
+77801  AltTab           148M 0.0 
+80760  node             147M 0.0 
+80756  node             147M 0.0 
+80750  node             146M 0.0 
+80748  node             145M 0.0 
+4053   node             144M 0.0 
+2363   T3 Code (Beta)   131M 0.0 
+3320   Commander One    118M 0.0 
+5319   DockHelper       98M  0.0 
+778    Spotlight        82M  0.0 
+413    loginwindow      81M  0.0 
+661    Finder           73M  0.0 
+653    Dock             50M  0.0 
+4034   node             43M  0.0 
+654    ControlCenter    41M  0.0 
+494    syspolicyd       39M  0.0 
+78113  com.apple.WebKit 35M  0.0 
+552    com.apple.Driver 31M  0.0 
+740    NotificationCent 28M  0.0 
+
+=== SAMPLE 06 UTC: 2026-12-18T15:45:40Z ===
+--- uptime ---
+16:45  up  5:01, 1 user, load averages: 1.00 1.26 1.24
+--- sysctl ---
+kern.memorystatus_level: 79
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 2048.00M  used = 475.75M  free = 1572.25M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 1.00 1.26 1.24 }
+--- vm_stat ---
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                   102391.
+Pages active:                                 341617.
+Pages inactive:                               327059.
+Pages speculative:                             23293.
+Pages throttled:                                   0.
+Pages wired down:                             134081.
+Pages purgeable:                               19914.
+"Translation faults":                      112321278.
+Pages copy-on-write:                         6912276.
+Pages zero filled:                          70715502.
+Pages reactivated:                           8612164.
+Pages purged:                                2406930.
+File-backed pages:                            341962.
+Anonymous pages:                              350007.
+Pages stored in compressor:                   176159.
+Pages occupied by compressor:                  67167.
+Decompressions:                              7811972.
+Compressions:                               10777071.
+Pageins:                                     3188151.
+Pageouts:                                     232169.
+Swapins:                                       72245.
+Swapouts:                                     136252.
+--- top_mem_30 ---
+Processes: 546 total, 2 running, 544 sleeping, 2618 threads 
+2026/12/18 16:45:40
+Load Avg: 1.00, 1.26, 1.24 
+CPU usage: 0.54% user, 8.24% sys, 91.20% idle 
+SharedLibs: 658M resident, 156M data, 113M linkedit.
+MemRegions: 137831 total, 3320M resident, 365M private, 1164M shared.
+PhysMem: 13G used (2095M wired, 1049M compressor), 1962M unused.
+VM: 227T vsize, 6144M framework vsize, 72245(0) swapins, 136252(0) swapouts.
+Networks: packets: 8692982/9129M in, 3484762/999M out.
+Disks: 1767512/50G read, 1509577/43G written.
+
+PID    COMMAND          MEM  %CPU
+410    WindowServer     467M 0.0 
+2387   T3 Code (Beta) H 370M 0.0 
+2396   T3 Code (Beta)   305M 0.0 
+2365   T3 Code (Beta) H 271M 0.0 
+80752  node             154M 0.0 
+80754  node             152M 0.0 
+80762  node             152M 0.0 
+4032   antigravity      151M 0.0 
+80746  node             151M 0.0 
+80758  node             150M 0.0 
+80744  node             149M 0.0 
+77801  AltTab           148M 0.0 
+80756  node             147M 0.0 
+80760  node             147M 0.0 
+80750  node             146M 0.0 
+80748  node             146M 0.0 
+4053   node             144M 0.0 
+2363   T3 Code (Beta)   131M 0.0 
+3320   Commander One    118M 0.0 
+5319   DockHelper       98M  0.0 
+778    Spotlight        82M  0.0 
+413    loginwindow      81M  0.0 
+661    Finder           73M  0.0 
+653    Dock             50M  0.0 
+4034   node             43M  0.0 
+654    ControlCenter    41M  0.0 
+494    syspolicyd       39M  0.0 
+78113  com.apple.WebKit 35M  0.0 
+552    com.apple.Driver 31M  0.0 
+740    NotificationCent 28M  0.0 
+
+=== SAMPLE 07 UTC: 2026-12-18T15:45:50Z ===
+--- uptime ---
+16:45  up  5:01, 1 user, load averages: 0.92 1.23 1.23
+--- sysctl ---
+kern.memorystatus_level: 79
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 2048.00M  used = 475.75M  free = 1572.25M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 0.92 1.23 1.23 }
+--- vm_stat ---
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                   103469.
+Pages active:                                 340760.
+Pages inactive:                               327052.
+Pages speculative:                             23297.
+Pages throttled:                                   0.
+Pages wired down:                             133986.
+Pages purgeable:                               19982.
+"Translation faults":                      112332714.
+Pages copy-on-write:                         6913450.
+Pages zero filled:                          70718233.
+Pages reactivated:                           8612164.
+Pages purged:                                2406964.
+File-backed pages:                            341969.
+Anonymous pages:                              349140.
+Pages stored in compressor:                   176157.
+Pages occupied by compressor:                  67166.
+Decompressions:                              7811974.
+Compressions:                               10777071.
+Pageins:                                     3188244.
+Pageouts:                                     232169.
+Swapins:                                       72245.
+Swapouts:                                     136252.
+--- top_mem_30 ---
+Processes: 546 total, 2 running, 544 sleeping, 2588 threads 
+2026/12/18 16:45:50
+Load Avg: 0.92, 1.23, 1.23 
+CPU usage: 1.7% user, 8.60% sys, 90.32% idle 
+SharedLibs: 658M resident, 156M data, 113M linkedit.
+MemRegions: 137740 total, 3319M resident, 365M private, 1161M shared.
+PhysMem: 13G used (2094M wired, 1049M compressor), 1978M unused.
+VM: 227T vsize, 6144M framework vsize, 72245(0) swapins, 136252(0) swapouts.
+Networks: packets: 8693105/9129M in, 3484900/999M out.
+Disks: 1767524/50G read, 1509582/43G written.
+
+PID    COMMAND          MEM  %CPU
+410    WindowServer     467M 0.0 
+2387   T3 Code (Beta) H 370M 0.0 
+2396   T3 Code (Beta)   306M 0.0 
+2365   T3 Code (Beta) H 259M 0.0 
+80752  node             154M 0.0 
+80754  node             152M 0.0 
+80762  node             152M 0.0 
+4032   antigravity      151M 0.0 
+80746  node             151M 0.0 
+80758  node             150M 0.0 
+80744  node             149M 0.0 
+77801  AltTab           148M 0.0 
+80760  node             147M 0.0 
+80756  node             147M 0.0 
+80750  node             146M 0.0 
+80748  node             146M 0.0 
+4053   node             144M 0.0 
+2363   T3 Code (Beta)   131M 0.0 
+3320   Commander One    118M 0.0 
+5319   DockHelper       98M  0.0 
+778    Spotlight        82M  0.0 
+413    loginwindow      81M  0.0 
+661    Finder           73M  0.0 
+653    Dock             50M  0.0 
+4034   node             43M  0.0 
+654    ControlCenter    41M  0.0 
+494    syspolicyd       39M  0.0 
+78113  com.apple.WebKit 35M  0.0 
+552    com.apple.Driver 31M  0.0 
+740    NotificationCent 28M  0.0 
+
+=== SAMPLE 08 UTC: 2026-12-18T15:46:00Z ===
+--- uptime ---
+16:46  up  5:02, 1 user, load averages: 0.85 1.21 1.22
+--- sysctl ---
+kern.memorystatus_level: 79
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 2048.00M  used = 475.75M  free = 1572.25M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 0.85 1.21 1.22 }
+--- vm_stat ---
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                   101930.
+Pages active:                                 337926.
+Pages inactive:                               327029.
+Pages speculative:                             23300.
+Pages throttled:                                   0.
+Pages wired down:                             138416.
+Pages purgeable:                               19902.
+"Translation faults":                      112336159.
+Pages copy-on-write:                         6913962.
+Pages zero filled:                          70721364.
+Pages reactivated:                           8612164.
+Pages purged:                                2406979.
+File-backed pages:                            341972.
+Anonymous pages:                              346283.
+Pages stored in compressor:                   176157.
+Pages occupied by compressor:                  67166.
+Decompressions:                              7811974.
+Compressions:                               10777071.
+Pageins:                                     3188248.
+Pageouts:                                     232169.
+Swapins:                                       72245.
+Swapouts:                                     136252.
+--- top_mem_30 ---
+Processes: 546 total, 2 running, 544 sleeping, 2609 threads 
+2026/12/18 16:46:00
+Load Avg: 0.85, 1.21, 1.22 
+CPU usage: 1.10% user, 7.73% sys, 91.16% idle 
+SharedLibs: 658M resident, 156M data, 113M linkedit.
+MemRegions: 137767 total, 3322M resident, 365M private, 1160M shared.
+PhysMem: 13G used (2156M wired, 1049M compressor), 1955M unused.
+VM: 227T vsize, 6144M framework vsize, 72245(0) swapins, 136252(0) swapouts.
+Networks: packets: 8693217/9129M in, 3485035/999M out.
+Disks: 1767529/50G read, 1509812/43G written.
+
+PID    COMMAND          MEM  %CPU
+410    WindowServer     493M 0.0 
+2387   T3 Code (Beta) H 368M 0.0 
+2396   T3 Code (Beta)   306M 0.0 
+2365   T3 Code (Beta) H 259M 0.0 
+80752  node             154M 0.0 
+80754  node             152M 0.0 
+80762  node             152M 0.0 
+4032   antigravity      151M 0.0 
+80746  node             151M 0.0 
+80758  node             150M 0.0 
+80744  node             149M 0.0 
+77801  AltTab           148M 0.0 
+80760  node             147M 0.0 
+80756  node             147M 0.0 
+80750  node             146M 0.0 
+80748  node             146M 0.0 
+4053   node             144M 0.0 
+2363   T3 Code (Beta)   131M 0.0 
+3320   Commander One    118M 0.0 
+5319   DockHelper       98M  0.0 
+778    Spotlight        82M  0.0 
+413    loginwindow      81M  0.0 
+661    Finder           73M  0.0 
+653    Dock             50M  0.0 
+4034   node             43M  0.0 
+654    ControlCenter    41M  0.0 
+494    syspolicyd       39M  0.0 
+78113  com.apple.WebKit 35M  0.0 
+552    com.apple.Driver 31M  0.0 
+740    NotificationCent 28M  0.0 
+
+=== SAMPLE 09 UTC: 2026-12-18T15:46:10Z ===
+--- uptime ---
+16:46  up  5:02, 1 user, load averages: 1.02 1.23 1.23
+--- sysctl ---
+kern.memorystatus_level: 79
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 2048.00M  used = 475.75M  free = 1572.25M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 1.02 1.23 1.23 }
+--- vm_stat ---
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                   101925.
+Pages active:                                 342428.
+Pages inactive:                               327012.
+Pages speculative:                             23316.
+Pages throttled:                                   0.
+Pages wired down:                             133900.
+Pages purgeable:                               21555.
+"Translation faults":                      112341615.
+Pages copy-on-write:                         6914694.
+Pages zero filled:                          70723762.
+Pages reactivated:                           8612164.
+Pages purged:                                2407009.
+File-backed pages:                            341991.
+Anonymous pages:                              350765.
+Pages stored in compressor:                   176156.
+Pages occupied by compressor:                  67165.
+Decompressions:                              7811975.
+Compressions:                               10777071.
+Pageins:                                     3188263.
+Pageouts:                                     232169.
+Swapins:                                       72245.
+Swapouts:                                     136252.
+--- top_mem_30 ---
+Processes: 546 total, 2 running, 544 sleeping, 2592 threads 
+2026/12/18 16:46:10
+Load Avg: 1.02, 1.23, 1.23 
+CPU usage: 0.56% user, 7.38% sys, 92.4% idle 
+SharedLibs: 658M resident, 156M data, 113M linkedit.
+MemRegions: 137704 total, 3319M resident, 365M private, 1160M shared.
+PhysMem: 13G used (2092M wired, 1049M compressor), 1954M unused.
+VM: 227T vsize, 6144M framework vsize, 72245(0) swapins, 136252(0) swapouts.
+Networks: packets: 8693355/9129M in, 3485174/999M out.
+Disks: 1767538/50G read, 1509860/43G written.
+
+PID    COMMAND          MEM  %CPU
+410    WindowServer     467M 0.0 
+2387   T3 Code (Beta) H 365M 0.0 
+2396   T3 Code (Beta)   306M 0.0 
+2365   T3 Code (Beta) H 259M 0.0 
+80752  node             154M 0.0 
+80754  node             152M 0.0 
+80762  node             152M 0.0 
+4032   antigravity      151M 0.0 
+80746  node             151M 0.0 
+80758  node             151M 0.0 
+80744  node             149M 0.0 
+77801  AltTab           148M 0.0 
+80756  node             147M 0.0 
+80760  node             147M 0.0 
+80750  node             146M 0.0 
+80748  node             146M 0.0 
+4053   node             144M 0.0 
+2363   T3 Code (Beta)   131M 0.0 
+3320   Commander One    118M 0.0 
+5319   DockHelper       98M  0.0 
+778    Spotlight        82M  0.0 
+413    loginwindow      81M  0.0 
+661    Finder           73M  0.0 
+653    Dock             50M  0.0 
+4034   node             43M  0.0 
+654    ControlCenter    41M  0.0 
+494    syspolicyd       39M  0.0 
+78113  com.apple.WebKit 35M  0.0 
+552    com.apple.Driver 31M  0.0 
+740    NotificationCent 28M  0.0 
+
+=== SAMPLE 10 UTC: 2026-12-18T15:46:20Z ===
+--- uptime ---
+16:46  up  5:02, 1 user, load averages: 1.03 1.22 1.23
+--- sysctl ---
+kern.memorystatus_level: 79
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 2048.00M  used = 475.75M  free = 1572.25M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 1.03 1.22 1.23 }
+--- vm_stat ---
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                   101928.
+Pages active:                                 342412.
+Pages inactive:                               327004.
+Pages speculative:                             23317.
+Pages throttled:                                   0.
+Pages wired down:                             133886.
+Pages purgeable:                               21552.
+"Translation faults":                      112348295.
+Pages copy-on-write:                         6915210.
+Pages zero filled:                          70725240.
+Pages reactivated:                           8612164.
+Pages purged:                                2407009.
+File-backed pages:                            341991.
+Anonymous pages:                              350742.
+Pages stored in compressor:                   176156.
+Pages occupied by compressor:                  67165.
+Decompressions:                              7811975.
+Compressions:                               10777071.
+Pageins:                                     3188267.
+Pageouts:                                     232169.
+Swapins:                                       72245.
+Swapouts:                                     136252.
+--- top_mem_30 ---
+Processes: 546 total, 2 running, 544 sleeping, 2592 threads 
+2026/12/18 16:46:20
+Load Avg: 1.03, 1.22, 1.23 
+CPU usage: 1.16% user, 7.55% sys, 91.27% idle 
+SharedLibs: 658M resident, 156M data, 113M linkedit.
+MemRegions: 137701 total, 3319M resident, 365M private, 1160M shared.
+PhysMem: 13G used (2092M wired, 1049M compressor), 1954M unused.
+VM: 227T vsize, 6144M framework vsize, 72245(0) swapins, 136252(0) swapouts.
+Networks: packets: 8693469/9129M in, 3485306/999M out.
+Disks: 1767538/50G read, 1509938/43G written.
+
+PID    COMMAND          MEM  %CPU
+410    WindowServer     467M 0.0 
+2387   T3 Code (Beta) H 365M 0.0 
+2396   T3 Code (Beta)   304M 0.0 
+2365   T3 Code (Beta) H 259M 0.0 
+80752  node             154M 0.0 
+80754  node             152M 0.0 
+80762  node             152M 0.0 
+4032   antigravity      151M 0.0 
+80746  node             151M 0.0 
+80758  node             151M 0.0 
+80744  node             149M 0.0 
+77801  AltTab           148M 0.0 
+80756  node             147M 0.0 
+80760  node             147M 0.0 
+80750  node             146M 0.0 
+80748  node             146M 0.0 
+4053   node             144M 0.0 
+2363   T3 Code (Beta)   131M 0.0 
+3320   Commander One    118M 0.0 
+5319   DockHelper       98M  0.0 
+778    Spotlight        82M  0.0 
+413    loginwindow      81M  0.0 
+661    Finder           73M  0.0 
+653    Dock             50M  0.0 
+4034   node             43M  0.0 
+654    ControlCenter    41M  0.0 
+494    syspolicyd       39M  0.0 
+78113  com.apple.WebKit 35M  0.0 
+552    com.apple.Driver 31M  0.0 
+740    NotificationCent 28M  0.0 
+
+=== SAMPLE 11 UTC: 2026-12-18T15:46:30Z ===
+--- uptime ---
+16:46  up  5:02, 1 user, load averages: 1.10 1.23 1.23
+--- sysctl ---
+kern.memorystatus_level: 79
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 2048.00M  used = 475.75M  free = 1572.25M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 1.10 1.23 1.23 }
+--- vm_stat ---
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                   100073.
+Pages active:                                 343427.
+Pages inactive:                               327066.
+Pages speculative:                             23941.
+Pages throttled:                                   0.
+Pages wired down:                             134091.
+Pages purgeable:                               21574.
+"Translation faults":                      112354658.
+Pages copy-on-write:                         6915781.
+Pages zero filled:                          70728095.
+Pages reactivated:                           8612166.
+Pages purged:                                2407011.
+File-backed pages:                            342694.
+Anonymous pages:                              351740.
+Pages stored in compressor:                   175923.
+Pages occupied by compressor:                  67180.
+Decompressions:                              7812208.
+Compressions:                               10777071.
+Pageins:                                     3188616.
+Pageouts:                                     232169.
+Swapins:                                       72305.
+Swapouts:                                     136252.
+--- top_mem_30 ---
+Processes: 546 total, 2 running, 544 sleeping, 2619 threads 
+2026/12/18 16:46:30
+Load Avg: 1.10, 1.23, 1.23 
+CPU usage: 1.6% user, 8.55% sys, 90.37% idle 
+SharedLibs: 658M resident, 156M data, 113M linkedit.
+MemRegions: 137904 total, 3318M resident, 367M private, 1173M shared.
+PhysMem: 13G used (2095M wired, 1050M compressor), 1936M unused.
+VM: 227T vsize, 6144M framework vsize, 72305(0) swapins, 136252(0) swapouts.
+Networks: packets: 8693660/9129M in, 3485511/999M out.
+Disks: 1768490/50G read, 1510059/43G written.
+
+PID    COMMAND          MEM  %CPU
+410    WindowServer     467M 0.0 
+2387   T3 Code (Beta) H 365M 0.0 
+2396   T3 Code (Beta)   305M 0.0 
+2365   T3 Code (Beta) H 259M 0.0 
+80752  node             154M 0.0 
+80754  node             152M 0.0 
+80762  node             152M 0.0 
+4032   antigravity      151M 0.0 
+80746  node             151M 0.0 
+80758  node             151M 0.0 
+80744  node             149M 0.0 
+77801  AltTab           148M 0.0 
+80760  node             147M 0.0 
+80756  node             147M 0.0 
+80750  node             146M 0.0 
+80748  node             146M 0.0 
+4053   node             144M 0.0 
+2363   T3 Code (Beta)   129M 0.0 
+3320   Commander One    118M 0.0 
+5319   DockHelper       98M  0.0 
+778    Spotlight        82M  0.0 
+413    loginwindow      81M  0.0 
+661    Finder           73M  0.0 
+653    Dock             50M  0.0 
+4034   node             43M  0.0 
+654    ControlCenter    41M  0.0 
+494    syspolicyd       39M  0.0 
+78113  com.apple.WebKit 35M  0.0 
+552    com.apple.Driver 31M  0.0 
+740    NotificationCent 28M  0.0 
+
+=== SAMPLE 12 UTC: 2026-12-18T15:46:40Z ===
+--- uptime ---
+16:46  up  5:02, 1 user, load averages: 1.01 1.21 1.22
+--- sysctl ---
+kern.memorystatus_level: 80
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 2048.00M  used = 475.75M  free = 1572.25M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 1.01 1.21 1.22 }
+--- vm_stat ---
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                    94493.
+Pages active:                                 353972.
+Pages inactive:                               325727.
+Pages speculative:                             23986.
+Pages throttled:                                   0.
+Pages wired down:                             130549.
+Pages purgeable:                               22200.
+"Translation faults":                      112376336.
+Pages copy-on-write:                         6917005.
+Pages zero filled:                          70748645.
+Pages reactivated:                           8612166.
+Pages purged:                                2407013.
+File-backed pages:                            342768.
+Anonymous pages:                              360917.
+Pages stored in compressor:                   175783.
+Pages occupied by compressor:                  67140.
+Decompressions:                              7812281.
+Compressions:                               10777071.
+Pageins:                                     3188685.
+Pageouts:                                     232169.
+Swapins:                                       72309.
+Swapouts:                                     136252.
+--- top_mem_30 ---
+Processes: 549 total, 5 running, 1 stuck, 543 sleeping, 2729 threads 
+2026/12/18 16:46:40
+Load Avg: 1.01, 1.21, 1.22 
+CPU usage: 35.37% user, 17.0% sys, 47.61% idle 
+SharedLibs: 658M resident, 156M data, 113M linkedit.
+MemRegions: 138779 total, 3297M resident, 368M private, 1289M shared.
+PhysMem: 14G used (2770M wired, 1049M compressor), 1204M unused.
+VM: 228T vsize, 6144M framework vsize, 72360(0) swapins, 136252(0) swapouts.
+Networks: packets: 8693882/9129M in, 3485692/999M out.
+Disks: 1768569/50G read, 1510481/43G written.
+
+PID    COMMAND          MEM  %CPU
+410    WindowServer     463M 0.0 
+2387   T3 Code (Beta) H 365M 0.0 
+2365   T3 Code (Beta) H 352M 0.0 
+2396   T3 Code (Beta)   305M 0.0 
+3320   Commander One    170M 0.0 
+80752  node             154M 0.0 
+80754  node             152M 0.0 
+80762  node             152M 0.0 
+80746  node             151M 0.0 
+4032   antigravity      151M 0.0 
+80758  node             151M 0.0 
+80744  node             149M 0.0 
+77801  AltTab           148M 0.0 
+80760  node             147M 0.0 
+80756  node             147M 0.0 
+80750  node             146M 0.0 
+80748  node             146M 0.0 
+4053   node             144M 0.0 
+2363   T3 Code (Beta)   124M 0.0 
+5319   DockHelper       98M  0.0 
+778    Spotlight        82M  0.0 
+661    Finder           73M  0.0 
+653    Dock             50M  0.0 
+413    loginwindow      44M  0.0 
+4034   node             43M  0.0 
+654    ControlCenter    41M  0.0 
+494    syspolicyd       39M  0.0 
+78113  com.apple.WebKit 35M  0.0 
+552    com.apple.Driver 31M  0.0 
+740    NotificationCent 28M  0.0 
+
+=== SAMPLE 13 UTC: 2026-12-18T15:46:50Z ===
+--- uptime ---
+16:46  up  5:02, 1 user, load averages: 1.16 1.23 1.23
+--- sysctl ---
+kern.memorystatus_level: 76
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 2048.00M  used = 467.75M  free = 1580.25M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 1.16 1.23 1.23 }
+--- vm_stat ---
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                    46934.
+Pages active:                                 356874.
+Pages inactive:                               330715.
+Pages speculative:                             24194.
+Pages throttled:                                   0.
+Pages wired down:                             169947.
+Pages purgeable:                               24178.
+"Translation faults":                      112521035.
+Pages copy-on-write:                         6939352.
+Pages zero filled:                          70917397.
+Pages reactivated:                           8612168.
+Pages purged:                                2407035.
+File-backed pages:                            343027.
+Anonymous pages:                              368756.
+Pages stored in compressor:                   175338.
+Pages occupied by compressor:                  67100.
+Decompressions:                              7812603.
+Compressions:                               10777071.
+Pageins:                                     3189029.
+Pageouts:                                     232169.
+Swapins:                                       72460.
+Swapouts:                                     136252.
+--- top_mem_30 ---
+Processes: 549 total, 3 running, 546 sleeping, 2717 threads 
+2026/12/18 16:46:50
+Load Avg: 1.16, 1.23, 1.23 
+CPU usage: 4.6% user, 12.18% sys, 83.75% idle 
+SharedLibs: 658M resident, 156M data, 113M linkedit.
+MemRegions: 139294 total, 3409M resident, 368M private, 1869M shared.
+PhysMem: 14G used (2605M wired, 1048M compressor), 1111M unused.
+VM: 228T vsize, 6144M framework vsize, 72460(0) swapins, 136252(0) swapouts.
+Networks: packets: 8694178/9129M in, 3485986/999M out.
+Disks: 1771457/50G read, 1511478/43G written.
+
+PID    COMMAND          MEM  %CPU
+2365   T3 Code (Beta) H 768M 0.0 
+410    WindowServer     629M 0.0 
+2387   T3 Code (Beta) H 357M 0.0 
+2396   T3 Code (Beta)   305M 0.0 
+80752  node             154M 0.0 
+80754  node             152M 0.0 
+80762  node             152M 0.0 
+80746  node             151M 0.0 
+4032   antigravity      151M 0.0 
+77801  AltTab           151M 0.0 
+80758  node             150M 0.0 
+80744  node             149M 0.0 
+80756  node             148M 0.0 
+80760  node             147M 0.0 
+80750  node             146M 0.0 
+80748  node             146M 0.0 
+4053   node             144M 0.0 
+3320   Commander One    132M 0.0 
+2363   T3 Code (Beta)   132M 0.0 
+5319   DockHelper       98M  0.0 
+778    Spotlight        84M  0.0 
+661    Finder           74M  0.0 
+653    Dock             51M  0.0 
+413    loginwindow      45M  0.0 
+4034   node             43M  0.0 
+654    ControlCenter    42M  0.0 
+494    syspolicyd       39M  0.0 
+78113  com.apple.WebKit 35M  0.0 
+552    com.apple.Driver 31M  0.0 
+740    NotificationCent 29M  0.0 
+
+=== SAMPLE 14 UTC: 2026-12-18T15:47:00Z ===
+--- uptime ---
+16:47  up  5:03, 1 user, load averages: 1.29 1.26 1.24
+--- sysctl ---
+kern.memorystatus_level: 77
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 2048.00M  used = 467.75M  free = 1580.25M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 1.29 1.26 1.24 }
+--- vm_stat ---
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                    64000.
+Pages active:                                 350231.
+Pages inactive:                               330243.
+Pages speculative:                             24435.
+Pages throttled:                                   0.
+Pages wired down:                             159780.
+Pages purgeable:                               21379.
+"Translation faults":                      112537533.
+Pages copy-on-write:                         6940364.
+Pages zero filled:                          70927513.
+Pages reactivated:                           8612229.
+Pages purged:                                2408317.
+File-backed pages:                            343286.
+Anonymous pages:                              361623.
+Pages stored in compressor:                   175338.
+Pages occupied by compressor:                  67100.
+Decompressions:                              7812603.
+Compressions:                               10777071.
+Pageins:                                     3189082.
+Pageouts:                                     232169.
+Swapins:                                       72460.
+Swapouts:                                     136252.
+--- top_mem_30 ---
+Processes: 548 total, 2 running, 546 sleeping, 2662 threads 
+2026/12/18 16:47:00
+Load Avg: 1.29, 1.26, 1.24 
+CPU usage: 1.7% user, 8.6% sys, 90.86% idle 
+SharedLibs: 658M resident, 156M data, 113M linkedit.
+MemRegions: 138975 total, 3397M resident, 367M private, 1738M shared.
+PhysMem: 14G used (2497M wired, 1048M compressor), 1379M unused.
+VM: 228T vsize, 6144M framework vsize, 72460(0) swapins, 136252(0) swapouts.
+Networks: packets: 8694331/9129M in, 3486165/999M out.
+Disks: 1771730/50G read, 1512243/43G written.
+
+PID    COMMAND          MEM  %CPU
+410    WindowServer     619M 0.0 
+2365   T3 Code (Beta) H 588M 0.0 
+2387   T3 Code (Beta) H 356M 0.0 
+2396   T3 Code (Beta)   305M 0.0 
+80752  node             154M 0.0 
+80754  node             152M 0.0 
+80762  node             152M 0.0 
+80746  node             151M 0.0 
+4032   antigravity      151M 0.0 
+77801  AltTab           150M 0.0 
+80758  node             150M 0.0 
+80744  node             149M 0.0 
+80756  node             148M 0.0 
+80760  node             147M 0.0 
+80750  node             146M 0.0 
+80748  node             146M 0.0 
+4053   node             144M 0.0 
+3320   Commander One    132M 0.0 
+2363   T3 Code (Beta)   132M 0.0 
+5319   DockHelper       98M  0.0 
+778    Spotlight        84M  0.0 
+661    Finder           74M  0.0 
+653    Dock             51M  0.0 
+413    loginwindow      45M  0.0 
+4034   node             43M  0.0 
+654    ControlCenter    42M  0.0 
+494    syspolicyd       39M  0.0 
+78113  com.apple.WebKit 35M  0.0 
+552    com.apple.Driver 31M  0.0 
+740    NotificationCent 29M  0.0 
+
+=== SAMPLE 15 UTC: 2026-12-18T15:47:10Z ===
+--- uptime ---
+16:47  up  5:03, 1 user, load averages: 1.09 1.22 1.23
+--- sysctl ---
+kern.memorystatus_level: 76
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 2048.00M  used = 467.75M  free = 1580.25M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 1.09 1.22 1.23 }
+--- vm_stat ---
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                    53102.
+Pages active:                                 356016.
+Pages inactive:                               327357.
+Pages speculative:                             24446.
+Pages throttled:                                   0.
+Pages wired down:                             167772.
+Pages purgeable:                               20458.
+"Translation faults":                      112567736.
+Pages copy-on-write:                         6941645.
+Pages zero filled:                          70958567.
+Pages reactivated:                           8612229.
+Pages purged:                                2408319.
+File-backed pages:                            343295.
+Anonymous pages:                              364524.
+Pages stored in compressor:                   175330.
+Pages occupied by compressor:                  67099.
+Decompressions:                              7812611.
+Compressions:                               10777071.
+Pageins:                                     3189099.
+Pageouts:                                     232169.
+Swapins:                                       72460.
+Swapouts:                                     136252.
+--- top_mem_30 ---
+Processes: 548 total, 2 running, 546 sleeping, 2634 threads 
+2026/12/18 16:47:10
+Load Avg: 1.09, 1.22, 1.23 
+CPU usage: 1.56% user, 8.85% sys, 89.58% idle 
+SharedLibs: 658M resident, 156M data, 113M linkedit.
+MemRegions: 138953 total, 3397M resident, 367M private, 1868M shared.
+PhysMem: 14G used (2608M wired, 1048M compressor), 1211M unused.
+VM: 228T vsize, 6144M framework vsize, 72460(0) swapins, 136252(0) swapouts.
+Networks: packets: 8694462/9129M in, 3486298/999M out.
+Disks: 1771731/50G read, 1512252/43G written.
+
+PID    COMMAND          MEM  %CPU
+2365   T3 Code (Beta) H 790M 0.0 
+410    WindowServer     603M 0.0 
+2387   T3 Code (Beta) H 357M 0.0 
+2396   T3 Code (Beta)   305M 0.0 
+80752  node             154M 0.0 
+80754  node             153M 0.0 
+80762  node             152M 0.0 
+80746  node             151M 0.0 
+4032   antigravity      151M 0.0 
+77801  AltTab           150M 0.0 
+80758  node             150M 0.0 
+80744  node             150M 0.0 
+80756  node             148M 0.0 
+80760  node             147M 0.0 
+80750  node             146M 0.0 
+80748  node             146M 0.0 
+4053   node             144M 0.0 
+2363   T3 Code (Beta)   132M 0.0 
+3320   Commander One    132M 0.0 
+5319   DockHelper       98M  0.0 
+778    Spotlight        84M  0.0 
+661    Finder           75M  0.0 
+653    Dock             51M  0.0 
+413    loginwindow      45M  0.0 
+4034   node             43M  0.0 
+654    ControlCenter    42M  0.0 
+494    syspolicyd       39M  0.0 
+78113  com.apple.WebKit 35M  0.0 
+552    com.apple.Driver 31M  0.0 
+740    NotificationCent 29M  0.0 
+
+=== SAMPLE 16 UTC: 2026-12-18T15:47:20Z ===
+--- uptime ---
+16:47  up  5:03, 1 user, load averages: 1.01 1.19 1.22
+--- sysctl ---
+kern.memorystatus_level: 78
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 2048.00M  used = 467.75M  free = 1580.25M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 1.01 1.19 1.22 }
+--- vm_stat ---
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                    68947.
+Pages active:                                 355801.
+Pages inactive:                               330813.
+Pages speculative:                             24449.
+Pages throttled:                                   0.
+Pages wired down:                             148662.
+Pages purgeable:                               21375.
+"Translation faults":                      112582442.
+Pages copy-on-write:                         6942816.
+Pages zero filled:                          70964196.
+Pages reactivated:                           8612231.
+Pages purged:                                2409279.
+File-backed pages:                            343298.
+Anonymous pages:                              367765.
+Pages stored in compressor:                   175330.
+Pages occupied by compressor:                  67099.
+Decompressions:                              7812611.
+Compressions:                               10777071.
+Pageins:                                     3189157.
+Pageouts:                                     232169.
+Swapins:                                       72460.
+Swapouts:                                     136252.
+--- top_mem_30 ---
+Processes: 548 total, 2 running, 546 sleeping, 2621 threads 
+2026/12/18 16:47:20
+Load Avg: 1.01, 1.19, 1.22 
+CPU usage: 1.10% user, 7.73% sys, 91.16% idle 
+SharedLibs: 658M resident, 156M data, 113M linkedit.
+MemRegions: 138859 total, 3394M resident, 367M private, 1675M shared.
+PhysMem: 14G used (2271M wired, 1048M compressor), 1458M unused.
+VM: 228T vsize, 6144M framework vsize, 72460(0) swapins, 136252(0) swapouts.
+Networks: packets: 8694579/9129M in, 3486433/999M out.
+Disks: 1771732/50G read, 1512436/43G written.
+
+PID    COMMAND          MEM  %CPU
+410    WindowServer     603M 0.0 
+2365   T3 Code (Beta) H 530M 0.0 
+2387   T3 Code (Beta) H 356M 0.0 
+2396   T3 Code (Beta)   305M 0.0 
+80752  node             154M 0.0 
+80754  node             153M 0.0 
+80762  node             153M 0.0 
+80746  node             151M 0.0 
+4032   antigravity      151M 0.0 
+77801  AltTab           150M 0.0 
+80758  node             150M 0.0 
+80744  node             150M 0.0 
+80756  node             148M 0.0 
+80760  node             147M 0.0 
+80750  node             146M 0.0 
+80748  node             145M 0.0 
+4053   node             144M 0.0 
+3320   Commander One    132M 0.0 
+2363   T3 Code (Beta)   131M 0.0 
+5319   DockHelper       98M  0.0 
+778    Spotlight        84M  0.0 
+661    Finder           75M  0.0 
+653    Dock             51M  0.0 
+413    loginwindow      45M  0.0 
+4034   node             43M  0.0 
+654    ControlCenter    42M  0.0 
+494    syspolicyd       39M  0.0 
+78113  com.apple.WebKit 35M  0.0 
+552    com.apple.Driver 31M  0.0 
+740    NotificationCent 29M  0.0 
+
+=== SAMPLE 17 UTC: 2026-12-18T15:47:30Z ===
+--- uptime ---
+16:47  up  5:03, 1 user, load averages: 1.00 1.19 1.21
+--- sysctl ---
+kern.memorystatus_level: 78
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 2048.00M  used = 467.75M  free = 1580.25M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 1.00 1.19 1.21 }
+--- vm_stat ---
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                    69982.
+Pages active:                                 355309.
+Pages inactive:                               330299.
+Pages speculative:                             24453.
+Pages throttled:                                   0.
+Pages wired down:                             148639.
+Pages purgeable:                               21375.
+"Translation faults":                      112587440.
+Pages copy-on-write:                         6943551.
+Pages zero filled:                          70966356.
+Pages reactivated:                           8612249.
+Pages purged:                                2409299.
+File-backed pages:                            343299.
+Anonymous pages:                              366762.
+Pages stored in compressor:                   175330.
+Pages occupied by compressor:                  67099.
+Decompressions:                              7812611.
+Compressions:                               10777071.
+Pageins:                                     3189164.
+Pageouts:                                     232169.
+Swapins:                                       72460.
+Swapouts:                                     136252.
+--- top_mem_30 ---
+Processes: 548 total, 2 running, 546 sleeping, 2616 threads 
+2026/12/18 16:47:30
+Load Avg: 1.00, 1.19, 1.21 
+CPU usage: 2.63% user, 7.36% sys, 90.0% idle 
+SharedLibs: 658M resident, 156M data, 113M linkedit.
+MemRegions: 138820 total, 3394M resident, 367M private, 1675M shared.
+PhysMem: 14G used (2323M wired, 1048M compressor), 1473M unused.
+VM: 228T vsize, 6144M framework vsize, 72460(0) swapins, 136252(0) swapouts.
+Networks: packets: 8694738/9129M in, 3486603/999M out.
+Disks: 1771732/50G read, 1512625/43G written.
+
+PID    COMMAND          MEM  %CPU
+410    WindowServer     603M 0.0 
+2365   T3 Code (Beta) H 515M 0.0 
+2387   T3 Code (Beta) H 356M 0.0 
+2396   T3 Code (Beta)   305M 0.0 
+80752  node             154M 0.0 
+80754  node             153M 0.0 
+80762  node             152M 0.0 
+80746  node             151M 0.0 
+4032   antigravity      151M 0.0 
+77801  AltTab           150M 0.0 
+80758  node             150M 0.0 
+80744  node             150M 0.0 
+80756  node             148M 0.0 
+80760  node             147M 0.0 
+80750  node             146M 0.0 
+80748  node             145M 0.0 
+4053   node             144M 0.0 
+3320   Commander One    132M 0.0 
+2363   T3 Code (Beta)   131M 0.0 
+5319   DockHelper       98M  0.0 
+778    Spotlight        84M  0.0 
+661    Finder           75M  0.0 
+653    Dock             51M  0.0 
+413    loginwindow      45M  0.0 
+4034   node             43M  0.0 
+654    ControlCenter    42M  0.0 
+494    syspolicyd       39M  0.0 
+78113  com.apple.WebKit 35M  0.0 
+552    com.apple.Driver 31M  0.0 
+740    NotificationCent 29M  0.0 
+
+=== SAMPLE 18 UTC: 2026-12-18T15:47:40Z ===
+--- uptime ---
+16:47  up  5:03, 1 user, load averages: 1.00 1.18 1.21
+--- sysctl ---
+kern.memorystatus_level: 78
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 2048.00M  used = 467.75M  free = 1580.25M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 1.00 1.18 1.21 }
+--- vm_stat ---
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                    68759.
+Pages active:                                 355171.
+Pages inactive:                               330223.
+Pages speculative:                             24456.
+Pages throttled:                                   0.
+Pages wired down:                             149974.
+Pages purgeable:                               21118.
+"Translation faults":                      112610232.
+Pages copy-on-write:                         6946095.
+Pages zero filled:                          70973375.
+Pages reactivated:                           8612249.
+Pages purged:                                2409316.
+File-backed pages:                            343305.
+Anonymous pages:                              366545.
+Pages stored in compressor:                   175328.
+Pages occupied by compressor:                  67099.
+Decompressions:                              7812613.
+Compressions:                               10777071.
+Pageins:                                     3189276.
+Pageouts:                                     232169.
+Swapins:                                       72460.
+Swapouts:                                     136252.
+--- top_mem_30 ---
+Processes: 548 total, 2 running, 546 sleeping, 2619 threads 
+2026/12/18 16:47:40
+Load Avg: 1.00, 1.18, 1.21 
+CPU usage: 1.6% user, 7.48% sys, 91.44% idle 
+SharedLibs: 658M resident, 156M data, 113M linkedit.
+MemRegions: 138812 total, 3391M resident, 367M private, 1683M shared.
+PhysMem: 14G used (2339M wired, 1048M compressor), 1454M unused.
+VM: 228T vsize, 6144M framework vsize, 72460(0) swapins, 136252(0) swapouts.
+Networks: packets: 8694965/9130M in, 3486807/999M out.
+Disks: 1771739/50G read, 1512632/43G written.
+
+PID    COMMAND          MEM  %CPU
+410    WindowServer     603M 0.0 
+2365   T3 Code (Beta) H 533M 0.0 
+2387   T3 Code (Beta) H 356M 0.0 
+2396   T3 Code (Beta)   302M 0.0 
+80752  node             154M 0.0 
+80754  node             152M 0.0 
+80762  node             152M 0.0 
+80746  node             151M 0.0 
+4032   antigravity      151M 0.0 
+80758  node             150M 0.0 
+77801  AltTab           150M 0.0 
+80744  node             149M 0.0 
+80756  node             148M 0.0 
+80760  node             147M 0.0 
+80750  node             146M 0.0 
+80748  node             145M 0.0 
+4053   node             144M 0.0 
+3320   Commander One    132M 0.0 
+2363   T3 Code (Beta)   131M 0.0 
+5319   DockHelper       98M  0.0 
+778    Spotlight        84M  0.0 
+661    Finder           75M  0.0 
+653    Dock             51M  0.0 
+413    loginwindow      45M  0.0 
+4034   node             43M  0.0 
+654    ControlCenter    42M  0.0 
+494    syspolicyd       39M  0.0 
+78113  com.apple.WebKit 35M  0.0 
+552    com.apple.Driver 31M  0.0 
+740    NotificationCent 29M  0.0 
+
+=== SAMPLE 19 UTC: 2026-12-18T15:47:50Z ===
+--- uptime ---
+16:47  up  5:03, 1 user, load averages: 1.00 1.17 1.21
+--- sysctl ---
+kern.memorystatus_level: 78
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 2048.00M  used = 467.75M  free = 1580.25M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 1.00 1.17 1.21 }
+--- vm_stat ---
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                    70125.
+Pages active:                                 355239.
+Pages inactive:                               330314.
+Pages speculative:                             24459.
+Pages throttled:                                   0.
+Pages wired down:                             148599.
+Pages purgeable:                               21375.
+"Translation faults":                      112614783.
+Pages copy-on-write:                         6946895.
+Pages zero filled:                          70975129.
+Pages reactivated:                           8612249.
+Pages purged:                                2409316.
+File-backed pages:                            343308.
+Anonymous pages:                              366704.
+Pages stored in compressor:                   175328.
+Pages occupied by compressor:                  67099.
+Decompressions:                              7812613.
+Compressions:                               10777071.
+Pageins:                                     3189284.
+Pageouts:                                     232169.
+Swapins:                                       72460.
+Swapouts:                                     136252.
+--- top_mem_30 ---
+Processes: 548 total, 2 running, 546 sleeping, 2604 threads 
+2026/12/18 16:47:50
+Load Avg: 1.00, 1.17, 1.21 
+CPU usage: 1.61% user, 8.6% sys, 90.32% idle 
+SharedLibs: 658M resident, 156M data, 113M linkedit.
+MemRegions: 138771 total, 3392M resident, 367M private, 1675M shared.
+PhysMem: 14G used (2322M wired, 1048M compressor), 1475M unused.
+VM: 228T vsize, 6144M framework vsize, 72460(0) swapins, 136252(0) swapouts.
+Networks: packets: 8695087/9130M in, 3486938/999M out.
+Disks: 1771739/50G read, 1512639/43G written.
+
+PID    COMMAND          MEM  %CPU
+410    WindowServer     603M 0.0 
+2365   T3 Code (Beta) H 515M 0.0 
+2387   T3 Code (Beta) H 356M 0.0 
+2396   T3 Code (Beta)   304M 0.0 
+80752  node             154M 0.0 
+80754  node             152M 0.0 
+80762  node             152M 0.0 
+80746  node             151M 0.0 
+4032   antigravity      151M 0.0 
+80758  node             150M 0.0 
+77801  AltTab           150M 0.0 
+80744  node             149M 0.0 
+80756  node             148M 0.0 
+80760  node             147M 0.0 
+80750  node             146M 0.0 
+80748  node             145M 0.0 
+4053   node             144M 0.0 
+3320   Commander One    132M 0.0 
+2363   T3 Code (Beta)   131M 0.0 
+5319   DockHelper       98M  0.0 
+778    Spotlight        84M  0.0 
+661    Finder           74M  0.0 
+653    Dock             51M  0.0 
+413    loginwindow      45M  0.0 
+4034   node             43M  0.0 
+654    ControlCenter    42M  0.0 
+494    syspolicyd       39M  0.0 
+78113  com.apple.WebKit 35M  0.0 
+552    com.apple.Driver 31M  0.0 
+740    NotificationCent 29M  0.0 
+
+=== SAMPLE 20 UTC: 2026-12-18T15:48:00Z ===
+--- uptime ---
+16:48  up  5:04, 1 user, load averages: 1.00 1.17 1.20
+--- sysctl ---
+kern.memorystatus_level: 77
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 2048.00M  used = 467.75M  free = 1580.25M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 1.00 1.17 1.20 }
+--- vm_stat ---
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                    57297.
+Pages active:                                 355059.
+Pages inactive:                               331938.
+Pages speculative:                             24518.
+Pages throttled:                                   0.
+Pages wired down:                             159887.
+Pages purgeable:                               21331.
+"Translation faults":                      112659964.
+Pages copy-on-write:                         6954174.
+Pages zero filled:                          70994870.
+Pages reactivated:                           8612249.
+Pages purged:                                2409331.
+File-backed pages:                            343380.
+Anonymous pages:                              368135.
+Pages stored in compressor:                   175328.
+Pages occupied by compressor:                  67099.
+Decompressions:                              7812613.
+Compressions:                               10777071.
+Pageins:                                     3189349.
+Pageouts:                                     232169.
+Swapins:                                       72460.
+Swapouts:                                     136252.
+--- top_mem_30 ---
+Processes: 549 total, 2 running, 547 sleeping, 2645 threads 
+2026/12/18 16:48:00
+Load Avg: 1.00, 1.17, 1.20 
+CPU usage: 2.11% user, 8.99% sys, 88.88% idle 
+SharedLibs: 658M resident, 156M data, 113M linkedit.
+MemRegions: 139002 total, 3499M resident, 368M private, 1686M shared.
+PhysMem: 14G used (2440M wired, 1048M compressor), 1263M unused.
+VM: 228T vsize, 6144M framework vsize, 72460(0) swapins, 136252(0) swapouts.
+Networks: packets: 8695384/9130M in, 3487208/999M out.
+Disks: 1771790/50G read, 1512957/43G written.
+
+PID    COMMAND          MEM  %CPU
+410    WindowServer     683M 0.0 
+2365   T3 Code (Beta) H 499M 0.0 
+2387   T3 Code (Beta) H 360M 0.0 
+2396   T3 Code (Beta)   303M 0.0 
+80752  node             154M 0.0 
+80754  node             152M 0.0 
+80762  node             152M 0.0 
+80746  node             151M 0.0 
+4032   antigravity      151M 0.0 
+80758  node             150M 0.0 
+77801  AltTab           150M 0.0 
+80744  node             149M 0.0 
+80756  node             147M 0.0 
+80760  node             147M 0.0 
+80750  node             146M 0.0 
+80748  node             145M 0.0 
+4053   node             144M 0.0 
+3320   Commander One    132M 0.0 
+2363   T3 Code (Beta)   131M 0.0 
+6388   antigravity      121M 0.0 
+5319   DockHelper       98M  0.0 
+778    Spotlight        84M  0.0 
+661    Finder           75M  0.0 
+653    Dock             51M  0.0 
+413    loginwindow      45M  0.0 
+4034   node             43M  0.0 
+654    ControlCenter    42M  0.0 
+494    syspolicyd       39M  0.0 
+78113  com.apple.WebKit 35M  0.0 
+552    com.apple.Driver 31M  0.0 
+
+=== SAMPLE 21 UTC: 2026-12-18T15:48:10Z ===
+--- uptime ---
+16:48  up  5:04, 1 user, load averages: 1.00 1.16 1.20
+--- sysctl ---
+kern.memorystatus_level: 77
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 2048.00M  used = 467.75M  free = 1580.25M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 1.00 1.16 1.20 }
+--- vm_stat ---
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                    64833.
+Pages active:                                 354622.
+Pages inactive:                               330847.
+Pages speculative:                             24680.
+Pages throttled:                                   0.
+Pages wired down:                             153669.
+Pages purgeable:                               26451.
+"Translation faults":                      112684937.
+Pages copy-on-write:                         6957526.
+Pages zero filled:                          71002964.
+Pages reactivated:                           8612249.
+Pages purged:                                2409346.
+File-backed pages:                            343543.
+Anonymous pages:                              366606.
+Pages stored in compressor:                   175327.
+Pages occupied by compressor:                  67099.
+Decompressions:                              7812614.
+Compressions:                               10777071.
+Pageins:                                     3189630.
+Pageouts:                                     232169.
+Swapins:                                       72460.
+Swapouts:                                     136252.
+--- top_mem_30 ---
+Processes: 548 total, 2 running, 546 sleeping, 2611 threads 
+2026/12/18 16:48:10
+Load Avg: 1.00, 1.16, 1.20 
+CPU usage: 1.63% user, 8.19% sys, 90.16% idle 
+SharedLibs: 658M resident, 156M data, 113M linkedit.
+MemRegions: 138751 total, 3396M resident, 367M private, 1674M shared.
+PhysMem: 14G used (2292M wired, 1048M compressor), 1396M unused.
+VM: 228T vsize, 6144M framework vsize, 72460(0) swapins, 136252(0) swapouts.
+Networks: packets: 8695748/9130M in, 3487569/999M out.
+Disks: 1771845/50G read, 1513341/43G written.
+
+PID    COMMAND          MEM  %CPU
+410    WindowServer     602M 0.0 
+2365   T3 Code (Beta) H 499M 0.0 
+2387   T3 Code (Beta) H 363M 0.0 
+2396   T3 Code (Beta)   304M 0.0 
+80752  node             154M 0.0 
+80754  node             152M 0.0 
+80762  node             152M 0.0 
+4032   antigravity      151M 0.0 
+80746  node             151M 0.0 
+80758  node             150M 0.0 
+77801  AltTab           150M 0.0 
+80744  node             149M 0.0 
+80756  node             147M 0.0 
+80760  node             147M 0.0 
+80750  node             146M 0.0 
+80748  node             146M 0.0 
+4053   node             144M 0.0 
+3320   Commander One    132M 0.0 
+2363   T3 Code (Beta)   130M 0.0 
+5319   DockHelper       98M  0.0 
+778    Spotlight        84M  0.0 
+661    Finder           75M  0.0 
+653    Dock             51M  0.0 
+413    loginwindow      45M  0.0 
+4034   node             43M  0.0 
+654    ControlCenter    41M  0.0 
+494    syspolicyd       39M  0.0 
+78113  com.apple.WebKit 35M  0.0 
+552    com.apple.Driver 31M  0.0 
+740    NotificationCent 29M  0.0 
+
+=== SAMPLE 22 UTC: 2026-12-18T15:48:20Z ===
+--- uptime ---
+16:48  up  5:04, 1 user, load averages: 0.85 1.12 1.19
+--- sysctl ---
+kern.memorystatus_level: 78
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 2048.00M  used = 467.75M  free = 1580.25M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 0.85 1.12 1.19 }
+--- vm_stat ---
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                    65740.
+Pages active:                                 356532.
+Pages inactive:                               331266.
+Pages speculative:                             24683.
+Pages throttled:                                   0.
+Pages wired down:                             150384.
+Pages purgeable:                               25490.
+"Translation faults":                      112693416.
+Pages copy-on-write:                         6958634.
+Pages zero filled:                          71005281.
+Pages reactivated:                           8612249.
+Pages purged:                                2410306.
+File-backed pages:                            343546.
+Anonymous pages:                              368935.
+Pages stored in compressor:                   175327.
+Pages occupied by compressor:                  67099.
+Decompressions:                              7812614.
+Compressions:                               10777071.
+Pageins:                                     3189687.
+Pageouts:                                     232169.
+Swapins:                                       72460.
+Swapouts:                                     136252.
+--- top_mem_30 ---
+Processes: 548 total, 2 running, 546 sleeping, 2600 threads 
+2026/12/18 16:48:20
+Load Avg: 0.85, 1.12, 1.19 
+CPU usage: 0.55% user, 7.18% sys, 92.26% idle 
+SharedLibs: 658M resident, 156M data, 113M linkedit.
+MemRegions: 138724 total, 3393M resident, 367M private, 1674M shared.
+PhysMem: 14G used (2299M wired, 1048M compressor), 1410M unused.
+VM: 228T vsize, 6144M framework vsize, 72460(0) swapins, 136252(0) swapouts.
+Networks: packets: 8695875/9130M in, 3487706/999M out.
+Disks: 1771845/50G read, 1513349/43G written.
+
+PID    COMMAND          MEM  %CPU
+410    WindowServer     602M 0.0 
+2365   T3 Code (Beta) H 514M 0.0 
+2387   T3 Code (Beta) H 360M 0.0 
+2396   T3 Code (Beta)   304M 0.0 
+80752  node             154M 0.0 
+80754  node             152M 0.0 
+80762  node             152M 0.0 
+4032   antigravity      151M 0.0 
+80746  node             151M 0.0 
+80758  node             150M 0.0 
+77801  AltTab           150M 0.0 
+80744  node             149M 0.0 
+80756  node             147M 0.0 
+80760  node             147M 0.0 
+80750  node             146M 0.0 
+80748  node             146M 0.0 
+4053   node             144M 0.0 
+3320   Commander One    132M 0.0 
+2363   T3 Code (Beta)   130M 0.0 
+5319   DockHelper       98M  0.0 
+778    Spotlight        84M  0.0 
+661    Finder           74M  0.0 
+653    Dock             51M  0.0 
+413    loginwindow      45M  0.0 
+4034   node             43M  0.0 
+654    ControlCenter    41M  0.0 
+494    syspolicyd       39M  0.0 
+78113  com.apple.WebKit 35M  0.0 
+552    com.apple.Driver 31M  0.0 
+740    NotificationCent 29M  0.0 
+
+=== SAMPLE 23 UTC: 2026-12-18T15:48:30Z ===
+--- uptime ---
+16:48  up  5:04, 1 user, load averages: 0.72 1.08 1.17
+--- sysctl ---
+kern.memorystatus_level: 78
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 2048.00M  used = 467.75M  free = 1580.25M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 0.72 1.08 1.17 }
+--- vm_stat ---
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                    65760.
+Pages active:                                 356545.
+Pages inactive:                               331263.
+Pages speculative:                             24684.
+Pages throttled:                                   0.
+Pages wired down:                             150391.
+Pages purgeable:                               25490.
+"Translation faults":                      112701531.
+Pages copy-on-write:                         6959493.
+Pages zero filled:                          71007166.
+Pages reactivated:                           8612254.
+Pages purged:                                2410306.
+File-backed pages:                            343547.
+Anonymous pages:                              368945.
+Pages stored in compressor:                   175327.
+Pages occupied by compressor:                  67099.
+Decompressions:                              7812614.
+Compressions:                               10777071.
+Pageins:                                     3189702.
+Pageouts:                                     232169.
+Swapins:                                       72460.
+Swapouts:                                     136252.
+--- top_mem_30 ---
+Processes: 548 total, 2 running, 546 sleeping, 2610 threads 
+2026/12/18 16:48:30
+Load Avg: 0.72, 1.08, 1.17 
+CPU usage: 1.8% user, 7.56% sys, 91.35% idle 
+SharedLibs: 658M resident, 156M data, 113M linkedit.
+MemRegions: 138755 total, 3381M resident, 367M private, 1674M shared.
+PhysMem: 14G used (2299M wired, 1048M compressor), 1411M unused.
+VM: 228T vsize, 6144M framework vsize, 72460(0) swapins, 136252(0) swapouts.
+Networks: packets: 8696034/9130M in, 3487875/999M out.
+Disks: 1771845/50G read, 1513528/43G written.
+
+PID    COMMAND          MEM  %CPU
+410    WindowServer     602M 0.0 
+2365   T3 Code (Beta) H 515M 0.0 
+2387   T3 Code (Beta) H 347M 0.0 
+2396   T3 Code (Beta)   304M 0.0 
+80752  node             154M 0.0 
+80754  node             152M 0.0 
+80762  node             152M 0.0 
+80746  node             151M 0.0 
+80758  node             150M 0.0 
+77801  AltTab           150M 0.0 
+80744  node             149M 0.0 
+80756  node             147M 0.0 
+80760  node             147M 0.0 
+80750  node             146M 0.0 
+80748  node             146M 0.0 
+4053   node             144M 0.0 
+4032   antigravity      141M 0.0 
+3320   Commander One    132M 0.0 
+2363   T3 Code (Beta)   130M 0.0 
+5319   DockHelper       98M  0.0 
+778    Spotlight        84M  0.0 
+661    Finder           74M  0.0 
+653    Dock             51M  0.0 
+413    loginwindow      45M  0.0 
+4034   node             43M  0.0 
+654    ControlCenter    41M  0.0 
+494    syspolicyd       39M  0.0 
+78113  com.apple.WebKit 35M  0.0 
+552    com.apple.Driver 31M  0.0 
+740    NotificationCent 29M  0.0 
+
+=== SAMPLE 24 UTC: 2026-12-18T15:48:40Z ===
+--- uptime ---
+16:48  up  5:04, 1 user, load averages: 0.76 1.08 1.17
+--- sysctl ---
+kern.memorystatus_level: 77
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 2048.00M  used = 467.75M  free = 1580.25M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 0.76 1.08 1.17 }
+--- vm_stat ---
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                    64555.
+Pages active:                                 356711.
+Pages inactive:                               331310.
+Pages speculative:                             24685.
+Pages throttled:                                   0.
+Pages wired down:                             151468.
+Pages purgeable:                               25490.
+"Translation faults":                      112708535.
+Pages copy-on-write:                         6960626.
+Pages zero filled:                          71010674.
+Pages reactivated:                           8612256.
+Pages purged:                                2410306.
+File-backed pages:                            343548.
+Anonymous pages:                              369158.
+Pages stored in compressor:                   175319.
+Pages occupied by compressor:                  67096.
+Decompressions:                              7812622.
+Compressions:                               10777071.
+Pageins:                                     3189721.
+Pageouts:                                     232169.
+Swapins:                                       72460.
+Swapouts:                                     136252.
+--- top_mem_30 ---
+Processes: 548 total, 2 running, 546 sleeping, 2607 threads 
+2026/12/18 16:48:40
+Load Avg: 0.76, 1.08, 1.17 
+CPU usage: 0.54% user, 7.65% sys, 91.80% idle 
+SharedLibs: 658M resident, 156M data, 113M linkedit.
+MemRegions: 138762 total, 3384M resident, 367M private, 1683M shared.
+PhysMem: 14G used (2367M wired, 1048M compressor), 1392M unused.
+VM: 228T vsize, 6144M framework vsize, 72460(0) swapins, 136252(0) swapouts.
+Networks: packets: 8696165/9130M in, 3487990/999M out.
+Disks: 1771845/50G read, 1513639/43G written.
+
+PID    COMMAND          MEM  %CPU
+410    WindowServer     602M 0.0 
+2365   T3 Code (Beta) H 533M 0.0 
+2387   T3 Code (Beta) H 347M 0.0 
+2396   T3 Code (Beta)   302M 0.0 
+80752  node             154M 0.0 
+80754  node             152M 0.0 
+80762  node             152M 0.0 
+80746  node             151M 0.0 
+80758  node             151M 0.0 
+77801  AltTab           150M 0.0 
+80744  node             149M 0.0 
+80756  node             147M 0.0 
+80760  node             147M 0.0 
+80750  node             146M 0.0 
+80748  node             146M 0.0 
+4053   node             144M 0.0 
+4032   antigravity      141M 0.0 
+3320   Commander One    132M 0.0 
+2363   T3 Code (Beta)   130M 0.0 
+5319   DockHelper       98M  0.0 
+778    Spotlight        84M  0.0 
+661    Finder           75M  0.0 
+653    Dock             51M  0.0 
+413    loginwindow      45M  0.0 
+4034   node             43M  0.0 
+654    ControlCenter    41M  0.0 
+494    syspolicyd       39M  0.0 
+78113  com.apple.WebKit 35M  0.0 
+552    com.apple.Driver 31M  0.0 
+740    NotificationCent 29M  0.0 
+
+=== SAMPLE 25 UTC: 2026-12-18T15:48:50Z ===
+--- uptime ---
+16:48  up  5:04, 1 user, load averages: 0.72 1.06 1.16
+--- sysctl ---
+kern.memorystatus_level: 78
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 2048.00M  used = 467.75M  free = 1580.25M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 0.72 1.06 1.16 }
+--- vm_stat ---
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                    65664.
+Pages active:                                 356640.
+Pages inactive:                               331249.
+Pages speculative:                             24687.
+Pages throttled:                                   0.
+Pages wired down:                             150396.
+Pages purgeable:                               25490.
+"Translation faults":                      112712856.
+Pages copy-on-write:                         6961362.
+Pages zero filled:                          71012349.
+Pages reactivated:                           8612256.
+Pages purged:                                2410306.
+File-backed pages:                            343550.
+Anonymous pages:                              369026.
+Pages stored in compressor:                   175319.
+Pages occupied by compressor:                  67096.
+Decompressions:                              7812622.
+Compressions:                               10777071.
+Pageins:                                     3189728.
+Pageouts:                                     232169.
+Swapins:                                       72460.
+Swapouts:                                     136252.
+--- top_mem_30 ---
+Processes: 548 total, 2 running, 546 sleeping, 2599 threads 
+2026/12/18 16:48:50
+Load Avg: 0.72, 1.06, 1.16 
+CPU usage: 0.54% user, 8.64% sys, 90.81% idle 
+SharedLibs: 658M resident, 156M data, 113M linkedit.
+MemRegions: 138741 total, 3383M resident, 367M private, 1675M shared.
+PhysMem: 14G used (2350M wired, 1048M compressor), 1409M unused.
+VM: 228T vsize, 6144M framework vsize, 72460(0) swapins, 136252(0) swapouts.
+Networks: packets: 8696280/9130M in, 3488117/999M out.
+Disks: 1771848/50G read, 1513645/43G written.
+
+PID    COMMAND          MEM  %CPU
+410    WindowServer     602M 0.0 
+2365   T3 Code (Beta) H 515M 0.0 
+2387   T3 Code (Beta) H 347M 0.0 
+2396   T3 Code (Beta)   302M 0.0 
+80752  node             154M 0.0 
+80754  node             152M 0.0 
+80762  node             152M 0.0 
+80746  node             151M 0.0 
+80758  node             151M 0.0 
+77801  AltTab           150M 0.0 
+80744  node             149M 0.0 
+80756  node             147M 0.0 
+80760  node             147M 0.0 
+80750  node             146M 0.0 
+80748  node             146M 0.0 
+4053   node             144M 0.0 
+4032   antigravity      141M 0.0 
+3320   Commander One    132M 0.0 
+2363   T3 Code (Beta)   130M 0.0 
+5319   DockHelper       98M  0.0 
+778    Spotlight        84M  0.0 
+661    Finder           74M  0.0 
+653    Dock             51M  0.0 
+413    loginwindow      45M  0.0 
+4034   node             43M  0.0 
+654    ControlCenter    41M  0.0 
+494    syspolicyd       39M  0.0 
+78113  com.apple.WebKit 35M  0.0 
+552    com.apple.Driver 31M  0.0 
+740    NotificationCent 29M  0.0 
+
+=== SAMPLE 26 UTC: 2026-12-18T15:49:00Z ===
+--- uptime ---
+16:49  up  5:05, 1 user, load averages: 0.60 1.03 1.15
+--- sysctl ---
+kern.memorystatus_level: 77
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 2048.00M  used = 467.75M  free = 1580.25M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 0.60 1.03 1.15 }
+--- vm_stat ---
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                    64466.
+Pages active:                                 352661.
+Pages inactive:                               330173.
+Pages speculative:                             24903.
+Pages throttled:                                   0.
+Pages wired down:                             156544.
+Pages purgeable:                               21337.
+"Translation faults":                      112725230.
+Pages copy-on-write:                         6962657.
+Pages zero filled:                          71017341.
+Pages reactivated:                           8612256.
+Pages purged:                                2410306.
+File-backed pages:                            343762.
+Anonymous pages:                              363975.
+Pages stored in compressor:                   175319.
+Pages occupied by compressor:                  67096.
+Decompressions:                              7812622.
+Compressions:                               10777071.
+Pageins:                                     3189741.
+Pageouts:                                     232169.
+Swapins:                                       72460.
+Swapouts:                                     136252.
+--- top_mem_30 ---
+Processes: 548 total, 2 running, 546 sleeping, 2620 threads 
+2026/12/18 16:49:00
+Load Avg: 0.60, 1.03, 1.15 
+CPU usage: 0.58% user, 7.60% sys, 91.81% idle 
+SharedLibs: 658M resident, 156M data, 113M linkedit.
+MemRegions: 138788 total, 3387M resident, 367M private, 1675M shared.
+PhysMem: 14G used (2422M wired, 1048M compressor), 1394M unused.
+VM: 228T vsize, 6144M framework vsize, 72460(0) swapins, 136252(0) swapouts.
+Networks: packets: 8696664/9130M in, 3488384/999M out.
+Disks: 1772165/50G read, 1513877/43G written.
+
+PID    COMMAND          MEM  %CPU
+410    WindowServer     683M 0.0 
+2365   T3 Code (Beta) H 514M 0.0 
+2387   T3 Code (Beta) H 351M 0.0 
+2396   T3 Code (Beta)   305M 0.0 
+80752  node             154M 0.0 
+80754  node             152M 0.0 
+80762  node             152M 0.0 
+80746  node             151M 0.0 
+80758  node             151M 0.0 
+77801  AltTab           150M 0.0 
+80744  node             149M 0.0 
+80756  node             147M 0.0 
+80760  node             147M 0.0 
+80750  node             146M 0.0 
+80748  node             146M 0.0 
+4053   node             144M 0.0 
+4032   antigravity      141M 0.0 
+3320   Commander One    132M 0.0 
+2363   T3 Code (Beta)   131M 0.0 
+5319   DockHelper       98M  0.0 
+778    Spotlight        84M  0.0 
+661    Finder           75M  0.0 
+653    Dock             51M  0.0 
+413    loginwindow      45M  0.0 
+4034   node             43M  0.0 
+654    ControlCenter    42M  0.0 
+494    syspolicyd       39M  0.0 
+78113  com.apple.WebKit 35M  0.0 
+552    com.apple.Driver 31M  0.0 
+740    NotificationCent 29M  0.0 
+
+=== SAMPLE 27 UTC: 2026-12-18T15:49:10Z ===
+--- uptime ---
+16:49  up  5:05, 1 user, load averages: 0.58 1.01 1.14
+--- sysctl ---
+kern.memorystatus_level: 78
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 2048.00M  used = 467.75M  free = 1580.25M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 0.58 1.01 1.14 }
+--- vm_stat ---
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                    64366.
+Pages active:                                 358144.
+Pages inactive:                               332624.
+Pages speculative:                             24905.
+Pages throttled:                                   0.
+Pages wired down:                             148583.
+Pages purgeable:                               26457.
+"Translation faults":                      112731035.
+Pages copy-on-write:                         6963612.
+Pages zero filled:                          71019506.
+Pages reactivated:                           8612256.
+Pages purged:                                2410306.
+File-backed pages:                            343764.
+Anonymous pages:                              371909.
+Pages stored in compressor:                   175319.
+Pages occupied by compressor:                  67096.
+Decompressions:                              7812622.
+Compressions:                               10777071.
+Pageins:                                     3189758.
+Pageouts:                                     232169.
+Swapins:                                       72460.
+Swapouts:                                     136252.
+--- top_mem_30 ---
+Processes: 548 total, 2 running, 546 sleeping, 2599 threads 
+2026/12/18 16:49:10
+Load Avg: 0.58, 1.01, 1.14 
+CPU usage: 0.53% user, 7.44% sys, 92.2% idle 
+SharedLibs: 658M resident, 156M data, 113M linkedit.
+MemRegions: 138740 total, 3384M resident, 367M private, 1675M shared.
+PhysMem: 14G used (2322M wired, 1048M compressor), 1392M unused.
+VM: 228T vsize, 6144M framework vsize, 72460(0) swapins, 136252(0) swapouts.
+Networks: packets: 8696797/9130M in, 3488513/999M out.
+Disks: 1772165/50G read, 1513885/43G written.
+
+PID    COMMAND          MEM  %CPU
+410    WindowServer     603M 0.0 
+2365   T3 Code (Beta) H 515M 0.0 
+2387   T3 Code (Beta) H 348M 0.0 
+2396   T3 Code (Beta)   304M 0.0 
+80752  node             154M 0.0 
+80754  node             152M 0.0 
+80762  node             152M 0.0 
+80746  node             151M 0.0 
+80758  node             151M 0.0 
+77801  AltTab           150M 0.0 
+80744  node             149M 0.0 
+80756  node             147M 0.0 
+80760  node             147M 0.0 
+80750  node             146M 0.0 
+80748  node             146M 0.0 
+4053   node             144M 0.0 
+4032   antigravity      141M 0.0 
+3320   Commander One    132M 0.0 
+2363   T3 Code (Beta)   131M 0.0 
+5319   DockHelper       98M  0.0 
+778    Spotlight        84M  0.0 
+661    Finder           74M  0.0 
+653    Dock             51M  0.0 
+413    loginwindow      45M  0.0 
+4034   node             43M  0.0 
+654    ControlCenter    41M  0.0 
+494    syspolicyd       39M  0.0 
+78113  com.apple.WebKit 35M  0.0 
+552    com.apple.Driver 31M  0.0 
+740    NotificationCent 29M  0.0 
+
+=== SAMPLE 28 UTC: 2026-12-18T15:49:20Z ===
+--- uptime ---
+16:49  up  5:05, 1 user, load averages: 0.57 0.99 1.13
+--- sysctl ---
+kern.memorystatus_level: 78
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 2048.00M  used = 467.75M  free = 1580.25M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 0.57 0.99 1.13 }
+--- vm_stat ---
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                    65484.
+Pages active:                                 357641.
+Pages inactive:                               332128.
+Pages speculative:                             24905.
+Pages throttled:                                   0.
+Pages wired down:                             148583.
+Pages purgeable:                               25496.
+"Translation faults":                      112735229.
+Pages copy-on-write:                         6964347.
+Pages zero filled:                          71021141.
+Pages reactivated:                           8612256.
+Pages purged:                                2411266.
+File-backed pages:                            343764.
+Anonymous pages:                              370910.
+Pages stored in compressor:                   175319.
+Pages occupied by compressor:                  67096.
+Decompressions:                              7812622.
+Compressions:                               10777071.
+Pageins:                                     3189765.
+Pageouts:                                     232169.
+Swapins:                                       72460.
+Swapouts:                                     136252.
+--- top_mem_30 ---
+Processes: 548 total, 2 running, 546 sleeping, 2599 threads 
+2026/12/18 16:49:20
+Load Avg: 0.57, 0.99, 1.13 
+CPU usage: 1.6% user, 8.55% sys, 90.37% idle 
+SharedLibs: 658M resident, 156M data, 113M linkedit.
+MemRegions: 138739 total, 3383M resident, 367M private, 1675M shared.
+PhysMem: 14G used (2322M wired, 1048M compressor), 1410M unused.
+VM: 228T vsize, 6144M framework vsize, 72460(0) swapins, 136252(0) swapouts.
+Networks: packets: 8696911/9130M in, 3488638/999M out.
+Disks: 1772165/50G read, 1513891/43G written.
+
+PID    COMMAND          MEM  %CPU
+410    WindowServer     603M 0.0 
+2365   T3 Code (Beta) H 514M 0.0 
+2387   T3 Code (Beta) H 348M 0.0 
+2396   T3 Code (Beta)   302M 0.0 
+80752  node             154M 0.0 
+80754  node             152M 0.0 
+80762  node             152M 0.0 
+80746  node             151M 0.0 
+77801  AltTab           150M 0.0 
+80758  node             150M 0.0 
+80744  node             149M 0.0 
+80756  node             148M 0.0 
+80760  node             148M 0.0 
+80750  node             146M 0.0 
+80748  node             146M 0.0 
+4053   node             144M 0.0 
+4032   antigravity      141M 0.0 
+3320   Commander One    132M 0.0 
+2363   T3 Code (Beta)   131M 0.0 
+5319   DockHelper       98M  0.0 
+778    Spotlight        84M  0.0 
+661    Finder           74M  0.0 
+653    Dock             51M  0.0 
+413    loginwindow      45M  0.0 
+4034   node             43M  0.0 
+654    ControlCenter    41M  0.0 
+494    syspolicyd       39M  0.0 
+78113  com.apple.WebKit 35M  0.0 
+552    com.apple.Driver 31M  0.0 
+740    NotificationCent 29M  0.0 
+
+=== SAMPLE 29 UTC: 2026-12-18T15:49:30Z ===
+--- uptime ---
+16:49  up  5:05, 1 user, load averages: 0.56 0.98 1.12
+--- sysctl ---
+kern.memorystatus_level: 78
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 2048.00M  used = 467.75M  free = 1580.25M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 0.56 0.98 1.12 }
+--- vm_stat ---
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                    68478.
+Pages active:                                 356249.
+Pages inactive:                               330548.
+Pages speculative:                             24916.
+Pages throttled:                                   0.
+Pages wired down:                             148513.
+Pages purgeable:                               25488.
+"Translation faults":                      112739831.
+Pages copy-on-write:                         6965085.
+Pages zero filled:                          71023043.
+Pages reactivated:                           8612258.
+Pages purged:                                2411266.
+File-backed pages:                            343770.
+Anonymous pages:                              367943.
+Pages stored in compressor:                   175312.
+Pages occupied by compressor:                  67091.
+Decompressions:                              7812629.
+Compressions:                               10777071.
+Pageins:                                     3189772.
+Pageouts:                                     232169.
+Swapins:                                       72460.
+Swapouts:                                     136252.
+--- top_mem_30 ---
+Processes: 545 total, 2 running, 543 sleeping, 2650 threads 
+2026/12/18 16:49:30
+Load Avg: 0.56, 0.98, 1.12 
+CPU usage: 1.8% user, 8.64% sys, 90.27% idle 
+SharedLibs: 658M resident, 156M data, 113M linkedit.
+MemRegions: 138505 total, 3350M resident, 362M private, 1672M shared.
+PhysMem: 14G used (2321M wired, 1048M compressor), 1457M unused.
+VM: 227T vsize, 6144M framework vsize, 72460(0) swapins, 136252(0) swapouts.
+Networks: packets: 8697051/9130M in, 3488790/999M out.
+Disks: 1772166/50G read, 1514147/43G written.
+
+PID    COMMAND          MEM  %CPU
+410    WindowServer     602M 0.0 
+2365   T3 Code (Beta) H 515M 0.0 
+2387   T3 Code (Beta) H 348M 0.0 
+2396   T3 Code (Beta)   303M 0.0 
+80752  node             154M 0.0 
+80754  node             152M 0.0 
+80762  node             152M 0.0 
+80746  node             151M 0.0 
+80758  node             150M 0.0 
+80744  node             149M 0.0 
+80760  node             148M 0.0 
+80756  node             148M 0.0 
+80750  node             146M 0.0 
+80748  node             146M 0.0 
+4053   node             144M 0.0 
+77801  AltTab           142M 0.0 
+4032   antigravity      141M 0.0 
+3320   Commander One    132M 0.0 
+2363   T3 Code (Beta)   131M 0.0 
+5319   DockHelper       98M  0.0 
+778    Spotlight        84M  0.0 
+661    Finder           75M  0.0 
+653    Dock             51M  0.0 
+413    loginwindow      45M  0.0 
+4034   node             43M  0.0 
+654    ControlCenter    41M  0.0 
+494    syspolicyd       39M  0.0 
+78113  com.apple.WebKit 35M  0.0 
+552    com.apple.Driver 31M  0.0 
+740    NotificationCent 29M  0.0 
+
+=== SAMPLE 30 UTC: 2026-12-18T15:49:40Z ===
+--- uptime ---
+16:49  up  5:05, 1 user, load averages: 0.55 0.96 1.12
+--- sysctl ---
+kern.memorystatus_level: 78
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 2048.00M  used = 467.75M  free = 1580.25M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 0.55 0.96 1.12 }
+--- vm_stat ---
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                    67303.
+Pages active:                                 356269.
+Pages inactive:                               330569.
+Pages speculative:                             24918.
+Pages throttled:                                   0.
+Pages wired down:                             149579.
+Pages purgeable:                               25488.
+"Translation faults":                      112747184.
+Pages copy-on-write:                         6966287.
+Pages zero filled:                          71026628.
+Pages reactivated:                           8612258.
+Pages purged:                                2411266.
+File-backed pages:                            343772.
+Anonymous pages:                              367984.
+Pages stored in compressor:                   175312.
+Pages occupied by compressor:                  67091.
+Decompressions:                              7812629.
+Compressions:                               10777071.
+Pageins:                                     3189792.
+Pageouts:                                     232169.
+Swapins:                                       72460.
+Swapouts:                                     136252.
+--- top_mem_30 ---
+Processes: 545 total, 2 running, 543 sleeping, 2601 threads 
+2026/12/18 16:49:40
+Load Avg: 0.55, 0.96, 1.12 
+CPU usage: 1.59% user, 8.51% sys, 89.89% idle 
+SharedLibs: 658M resident, 156M data, 113M linkedit.
+MemRegions: 138404 total, 3348M resident, 361M private, 1680M shared.
+PhysMem: 14G used (2337M wired, 1048M compressor), 1438M unused.
+VM: 227T vsize, 6144M framework vsize, 72460(0) swapins, 136252(0) swapouts.
+Networks: packets: 8697204/9130M in, 3488931/999M out.
+Disks: 1772166/50G read, 1514155/43G written.
+
+PID    COMMAND          MEM  %CPU
+410    WindowServer     603M 0.0 
+2365   T3 Code (Beta) H 533M 0.0 
+2387   T3 Code (Beta) H 348M 0.0 
+2396   T3 Code (Beta)   304M 0.0 
+80752  node             154M 0.0 
+80754  node             153M 0.0 
+80762  node             152M 0.0 
+80746  node             151M 0.0 
+80758  node             150M 0.0 
+80744  node             149M 0.0 
+80756  node             148M 0.0 
+80760  node             147M 0.0 
+80750  node             147M 0.0 
+80748  node             146M 0.0 
+4053   node             144M 0.0 
+77801  AltTab           142M 0.0 
+4032   antigravity      141M 0.0 
+3320   Commander One    132M 0.0 
+2363   T3 Code (Beta)   131M 0.0 
+5319   DockHelper       98M  0.0 
+778    Spotlight        84M  0.0 
+661    Finder           75M  0.0 
+653    Dock             51M  0.0 
+413    loginwindow      45M  0.0 
+4034   node             43M  0.0 
+654    ControlCenter    41M  0.0 
+494    syspolicyd       39M  0.0 
+78113  com.apple.WebKit 35M  0.0 
+552    com.apple.Driver 31M  0.0 
+740    NotificationCent 29M  0.0 
+
+=== SAMPLE 31 UTC: 2026-12-18T15:49:50Z ===
+--- uptime ---
+16:49  up  5:05, 1 user, load averages: 0.76 0.99 1.13
+--- sysctl ---
+kern.memorystatus_level: 78
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 2048.00M  used = 467.75M  free = 1580.25M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 0.76 0.99 1.13 }
+--- vm_stat ---
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                    68692.
+Pages active:                                 356107.
+Pages inactive:                               330483.
+Pages speculative:                             24921.
+Pages throttled:                                   0.
+Pages wired down:                             148519.
+Pages purgeable:                               25488.
+"Translation faults":                      112751519.
+Pages copy-on-write:                         6967023.
+Pages zero filled:                          71028292.
+Pages reactivated:                           8612258.
+Pages purged:                                2411266.
+File-backed pages:                            343775.
+Anonymous pages:                              367736.
+Pages stored in compressor:                   175312.
+Pages occupied by compressor:                  67091.
+Decompressions:                              7812629.
+Compressions:                               10777071.
+Pageins:                                     3189799.
+Pageouts:                                     232169.
+Swapins:                                       72460.
+Swapouts:                                     136252.
+--- top_mem_30 ---
+Processes: 545 total, 2 running, 543 sleeping, 2594 threads 
+2026/12/18 16:49:50
+Load Avg: 0.76, 0.99, 1.13 
+CPU usage: 0.53% user, 8.60% sys, 90.86% idle 
+SharedLibs: 658M resident, 156M data, 113M linkedit.
+MemRegions: 138378 total, 3347M resident, 362M private, 1672M shared.
+PhysMem: 14G used (2269M wired, 1048M compressor), 1460M unused.
+VM: 227T vsize, 6144M framework vsize, 72460(0) swapins, 136252(0) swapouts.
+Networks: packets: 8697317/9130M in, 3489053/999M out.
+Disks: 1772166/50G read, 1514162/43G written.
+
+PID    COMMAND          MEM  %CPU
+410    WindowServer     603M 0.0 
+2365   T3 Code (Beta) H 515M 0.0 
+2387   T3 Code (Beta) H 348M 0.0 
+2396   T3 Code (Beta)   305M 0.0 
+80752  node             154M 0.0 
+80754  node             153M 0.0 
+80762  node             152M 0.0 
+80746  node             151M 0.0 
+80758  node             150M 0.0 
+80744  node             150M 0.0 
+80756  node             148M 0.0 
+80760  node             147M 0.0 
+80750  node             146M 0.0 
+80748  node             145M 0.0 
+4053   node             144M 0.0 
+77801  AltTab           142M 0.0 
+4032   antigravity      141M 0.0 
+3320   Commander One    132M 0.0 
+2363   T3 Code (Beta)   131M 0.0 
+5319   DockHelper       98M  0.0 
+778    Spotlight        84M  0.0 
+661    Finder           75M  0.0 
+653    Dock             51M  0.0 
+413    loginwindow      45M  0.0 
+4034   node             43M  0.0 
+654    ControlCenter    41M  0.0 
+494    syspolicyd       39M  0.0 
+78113  com.apple.WebKit 35M  0.0 
+552    com.apple.Driver 31M  0.0 
+740    NotificationCent 29M  0.0 
+
+=== SAMPLE 32 UTC: 2026-12-18T15:50:00Z ===
+--- uptime ---
+16:50  up  5:06, 1 user, load averages: 0.79 0.99 1.12
+--- sysctl ---
+kern.memorystatus_level: 77
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 2048.00M  used = 467.75M  free = 1580.25M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 0.79 0.99 1.12 }
+--- vm_stat ---
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                    67776.
+Pages active:                                 350159.
+Pages inactive:                               329523.
+Pages speculative:                             24928.
+Pages throttled:                                   0.
+Pages wired down:                             156454.
+Pages purgeable:                               21343.
+"Translation faults":                      112755771.
+Pages copy-on-write:                         6967758.
+Pages zero filled:                          71030960.
+Pages reactivated:                           8612258.
+Pages purged:                                2411266.
+File-backed pages:                            343782.
+Anonymous pages:                              360828.
+Pages stored in compressor:                   175304.
+Pages occupied by compressor:                  67086.
+Decompressions:                              7812629.
+Compressions:                               10777071.
+Pageins:                                     3189806.
+Pageouts:                                     232169.
+Swapins:                                       72460.
+Swapouts:                                     136252.
+--- top_mem_30 ---
+Processes: 545 total, 2 running, 543 sleeping, 2595 threads 
+2026/12/18 16:50:00
+Load Avg: 0.79, 0.99, 1.12 
+CPU usage: 1.6% user, 8.51% sys, 90.42% idle 
+SharedLibs: 658M resident, 156M data, 113M linkedit.
+MemRegions: 138386 total, 3348M resident, 362M private, 1672M shared.
+PhysMem: 14G used (2420M wired, 1048M compressor), 1447M unused.
+VM: 227T vsize, 6144M framework vsize, 72460(0) swapins, 136252(0) swapouts.
+Networks: packets: 8697433/9130M in, 3489186/999M out.
+Disks: 1772170/50G read, 1514279/43G written.
+
+PID    COMMAND          MEM  %CPU
+410    WindowServer     682M 0.0 
+2365   T3 Code (Beta) H 514M 0.0 
+2387   T3 Code (Beta) H 350M 0.0 
+2396   T3 Code (Beta)   304M 0.0 
+80752  node             154M 0.0 
+80754  node             153M 0.0 
+80762  node             153M 0.0 
+80746  node             151M 0.0 
+80758  node             150M 0.0 
+80744  node             150M 0.0 
+80756  node             148M 0.0 
+80760  node             147M 0.0 
+80750  node             146M 0.0 
+80748  node             145M 0.0 
+4053   node             144M 0.0 
+77801  AltTab           142M 0.0 
+4032   antigravity      141M 0.0 
+3320   Commander One    132M 0.0 
+2363   T3 Code (Beta)   130M 0.0 
+5319   DockHelper       98M  0.0 
+778    Spotlight        84M  0.0 
+661    Finder           75M  0.0 
+653    Dock             51M  0.0 
+413    loginwindow      45M  0.0 
+4034   node             43M  0.0 
+654    ControlCenter    41M  0.0 
+494    syspolicyd       39M  0.0 
+78113  com.apple.WebKit 35M  0.0 
+552    com.apple.Driver 31M  0.0 
+740    NotificationCent 29M  0.0 
+
+=== SAMPLE 33 UTC: 2026-12-18T15:50:10Z ===
+--- uptime ---
+16:50  up  5:06, 1 user, load averages: 0.82 0.99 1.12
+--- sysctl ---
+kern.memorystatus_level: 78
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 2048.00M  used = 467.75M  free = 1580.25M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 0.82 0.99 1.12 }
+--- vm_stat ---
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                    67867.
+Pages active:                                 355613.
+Pages inactive:                               330029.
+Pages speculative:                             24933.
+Pages throttled:                                   0.
+Pages wired down:                             150350.
+Pages purgeable:                               26463.
+"Translation faults":                      112762105.
+Pages copy-on-write:                         6968713.
+Pages zero filled:                          71033502.
+Pages reactivated:                           8612258.
+Pages purged:                                2411266.
+File-backed pages:                            343787.
+Anonymous pages:                              366788.
+Pages stored in compressor:                   175302.
+Pages occupied by compressor:                  67086.
+Decompressions:                              7812631.
+Compressions:                               10777071.
+Pageins:                                     3189823.
+Pageouts:                                     232169.
+Swapins:                                       72460.
+Swapouts:                                     136252.
+--- top_mem_30 ---
+Processes: 545 total, 2 running, 543 sleeping, 2591 threads 
+2026/12/18 16:50:10
+Load Avg: 0.82, 0.99, 1.12 
+CPU usage: 2.12% user, 8.51% sys, 89.36% idle 
+SharedLibs: 658M resident, 156M data, 113M linkedit.
+MemRegions: 138365 total, 3346M resident, 362M private, 1672M shared.
+PhysMem: 14G used (2349M wired, 1048M compressor), 1447M unused.
+VM: 227T vsize, 6144M framework vsize, 72460(0) swapins, 136252(0) swapouts.
+Networks: packets: 8697566/9130M in, 3489316/999M out.
+Disks: 1772170/50G read, 1514289/43G written.
+
+PID    COMMAND          MEM  %CPU
+410    WindowServer     602M 0.0 
+2365   T3 Code (Beta) H 515M 0.0 
+2387   T3 Code (Beta) H 348M 0.0 
+2396   T3 Code (Beta)   304M 0.0 
+80752  node             154M 0.0 
+80754  node             152M 0.0 
+80762  node             152M 0.0 
+80746  node             151M 0.0 
+80758  node             150M 0.0 
+80744  node             149M 0.0 
+80756  node             148M 0.0 
+80760  node             147M 0.0 
+80750  node             146M 0.0 
+80748  node             145M 0.0 
+4053   node             144M 0.0 
+77801  AltTab           142M 0.0 
+4032   antigravity      141M 0.0 
+3320   Commander One    132M 0.0 
+2363   T3 Code (Beta)   130M 0.0 
+5319   DockHelper       98M  0.0 
+778    Spotlight        84M  0.0 
+661    Finder           75M  0.0 
+653    Dock             51M  0.0 
+413    loginwindow      45M  0.0 
+4034   node             43M  0.0 
+654    ControlCenter    41M  0.0 
+494    syspolicyd       39M  0.0 
+78113  com.apple.WebKit 35M  0.0 
+552    com.apple.Driver 31M  0.0 
+740    NotificationCent 29M  0.0 
+
+=== SAMPLE 34 UTC: 2026-12-18T15:50:20Z ===
+--- uptime ---
+16:50  up  5:06, 1 user, load averages: 0.85 0.99 1.12
+--- sysctl ---
+kern.memorystatus_level: 78
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 2048.00M  used = 467.75M  free = 1580.25M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 0.85 0.99 1.12 }
+--- vm_stat ---
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                    68829.
+Pages active:                                 355189.
+Pages inactive:                               329521.
+Pages speculative:                             24935.
+Pages throttled:                                   0.
+Pages wired down:                             150354.
+Pages purgeable:                               25502.
+"Translation faults":                      112770942.
+Pages copy-on-write:                         6969881.
+Pages zero filled:                          71035877.
+Pages reactivated:                           8612258.
+Pages purged:                                2412226.
+File-backed pages:                            343789.
+Anonymous pages:                              365856.
+Pages stored in compressor:                   175302.
+Pages occupied by compressor:                  67086.
+Decompressions:                              7812631.
+Compressions:                               10777071.
+Pageins:                                     3189881.
+Pageouts:                                     232169.
+Swapins:                                       72460.
+Swapouts:                                     136252.
+--- top_mem_30 ---
+Processes: 545 total, 2 running, 543 sleeping, 2597 threads 
+2026/12/18 16:50:20
+Load Avg: 0.85, 0.99, 1.12 
+CPU usage: 0.54% user, 8.19% sys, 91.25% idle 
+SharedLibs: 658M resident, 156M data, 113M linkedit.
+MemRegions: 138381 total, 3346M resident, 362M private, 1672M shared.
+PhysMem: 14G used (2349M wired, 1048M compressor), 1462M unused.
+VM: 227T vsize, 6144M framework vsize, 72460(0) swapins, 136252(0) swapouts.
+Networks: packets: 8697685/9130M in, 3489445/1000M out.
+Disks: 1772170/50G read, 1514297/43G written.
+
+PID    COMMAND          MEM  %CPU
+410    WindowServer     602M 0.0 
+2365   T3 Code (Beta) H 514M 0.0 
+2387   T3 Code (Beta) H 348M 0.0 
+2396   T3 Code (Beta)   304M 0.0 
+80752  node             154M 0.0 
+80754  node             152M 0.0 
+80762  node             152M 0.0 
+80746  node             151M 0.0 
+80758  node             150M 0.0 
+80744  node             149M 0.0 
+80756  node             148M 0.0 
+80760  node             147M 0.0 
+80750  node             146M 0.0 
+80748  node             145M 0.0 
+4053   node             144M 0.0 
+77801  AltTab           142M 0.0 
+4032   antigravity      141M 0.0 
+3320   Commander One    132M 0.0 
+2363   T3 Code (Beta)   131M 0.0 
+5319   DockHelper       98M  0.0 
+778    Spotlight        84M  0.0 
+661    Finder           75M  0.0 
+653    Dock             51M  0.0 
+413    loginwindow      45M  0.0 
+4034   node             43M  0.0 
+654    ControlCenter    41M  0.0 
+494    syspolicyd       39M  0.0 
+78113  com.apple.WebKit 35M  0.0 
+552    com.apple.Driver 31M  0.0 
+740    NotificationCent 29M  0.0 
+
+=== SAMPLE 35 UTC: 2026-12-18T15:50:30Z ===
+--- uptime ---
+16:50  up  5:06, 1 user, load averages: 0.80 0.98 1.11
+--- sysctl ---
+kern.memorystatus_level: 78
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 2048.00M  used = 467.75M  free = 1580.25M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 0.80 0.98 1.11 }
+--- vm_stat ---
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                    68706.
+Pages active:                                 355203.
+Pages inactive:                               329519.
+Pages speculative:                             24938.
+Pages throttled:                                   0.
+Pages wired down:                             150358.
+Pages purgeable:                               25502.
+"Translation faults":                      112778393.
+Pages copy-on-write:                         6970618.
+Pages zero filled:                          71037538.
+Pages reactivated:                           8612262.
+Pages purged:                                2412226.
+File-backed pages:                            343792.
+Anonymous pages:                              365868.
+Pages stored in compressor:                   175299.
+Pages occupied by compressor:                  67086.
+Decompressions:                              7812634.
+Compressions:                               10777071.
+Pageins:                                     3189888.
+Pageouts:                                     232169.
+Swapins:                                       72460.
+Swapouts:                                     136252.
+--- top_mem_30 ---
+Processes: 545 total, 2 running, 543 sleeping, 2589 threads 
+2026/12/18 16:50:30
+Load Avg: 0.80, 0.98, 1.11 
+CPU usage: 1.60% user, 8.55% sys, 89.83% idle 
+SharedLibs: 658M resident, 156M data, 113M linkedit.
+MemRegions: 138365 total, 3345M resident, 362M private, 1672M shared.
+PhysMem: 14G used (2349M wired, 1048M compressor), 1461M unused.
+VM: 227T vsize, 6144M framework vsize, 72460(0) swapins, 136252(0) swapouts.
+Networks: packets: 8697838/9130M in, 3489603/1000M out.
+Disks: 1772170/50G read, 1514423/43G written.
+
+PID    COMMAND          MEM  %CPU
+410    WindowServer     602M 0.0 
+2365   T3 Code (Beta) H 515M 0.0 
+2387   T3 Code (Beta) H 348M 0.0 
+2396   T3 Code (Beta)   305M 0.0 
+80752  node             155M 0.0 
+80754  node             152M 0.0 
+80762  node             152M 0.0 
+80746  node             151M 0.0 
+80758  node             150M 0.0 
+80744  node             149M 0.0 
+80756  node             148M 0.0 
+80760  node             147M 0.0 
+80750  node             146M 0.0 
+80748  node             145M 0.0 
+4053   node             144M 0.0 
+77801  AltTab           142M 0.0 
+4032   antigravity      140M 0.0 
+3320   Commander One    132M 0.0 
+2363   T3 Code (Beta)   131M 0.0 
+5319   DockHelper       98M  0.0 
+778    Spotlight        84M  0.0 
+661    Finder           75M  0.0 
+653    Dock             51M  0.0 
+413    loginwindow      45M  0.0 
+4034   node             43M  0.0 
+654    ControlCenter    41M  0.0 
+494    syspolicyd       39M  0.0 
+78113  com.apple.WebKit 35M  0.0 
+552    com.apple.Driver 31M  0.0 
+740    NotificationCent 29M  0.0 
+
+=== SAMPLE 36 UTC: 2026-12-18T15:50:40Z ===
+--- uptime ---
+16:50  up  5:06, 1 user, load averages: 0.68 0.94 1.10
+--- sysctl ---
+kern.memorystatus_level: 77
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 2048.00M  used = 467.75M  free = 1580.25M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 0.68 0.94 1.10 }
+--- vm_stat ---
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                    67593.
+Pages active:                                 355230.
+Pages inactive:                               329561.
+Pages speculative:                             24942.
+Pages throttled:                                   0.
+Pages wired down:                             151420.
+Pages purgeable:                               25502.
+"Translation faults":                      112785439.
+Pages copy-on-write:                         6971754.
+Pages zero filled:                          71041057.
+Pages reactivated:                           8612262.
+Pages purged:                                2412226.
+File-backed pages:                            343796.
+Anonymous pages:                              365937.
+Pages stored in compressor:                   175299.
+Pages occupied by compressor:                  67086.
+Decompressions:                              7812634.
+Compressions:                               10777071.
+Pageins:                                     3189907.
+Pageouts:                                     232169.
+Swapins:                                       72460.
+Swapouts:                                     136252.
+--- top_mem_30 ---
+Processes: 545 total, 2 running, 543 sleeping, 2608 threads 
+2026/12/18 16:50:40
+Load Avg: 0.68, 0.94, 1.10 
+CPU usage: 0.54% user, 7.65% sys, 91.80% idle 
+SharedLibs: 658M resident, 156M data, 113M linkedit.
+MemRegions: 138404 total, 3344M resident, 362M private, 1680M shared.
+PhysMem: 14G used (2366M wired, 1048M compressor), 1444M unused.
+VM: 227T vsize, 6144M framework vsize, 72460(0) swapins, 136252(0) swapouts.
+Networks: packets: 8697971/9130M in, 3489724/1000M out.
+Disks: 1772170/50G read, 1514432/43G written.
+
+PID    COMMAND          MEM  %CPU
+410    WindowServer     602M 0.0 
+2365   T3 Code (Beta) H 533M 0.0 
+2387   T3 Code (Beta) H 348M 0.0 
+2396   T3 Code (Beta)   305M 0.0 
+80752  node             154M 0.0 
+80754  node             152M 0.0 
+80762  node             152M 0.0 
+80746  node             151M 0.0 
+80758  node             150M 0.0 
+80744  node             149M 0.0 
+80756  node             147M 0.0 
+80760  node             147M 0.0 
+80750  node             146M 0.0 
+80748  node             146M 0.0 
+4053   node             144M 0.0 
+77801  AltTab           142M 0.0 
+4032   antigravity      140M 0.0 
+3320   Commander One    132M 0.0 
+2363   T3 Code (Beta)   131M 0.0 
+5319   DockHelper       98M  0.0 
+778    Spotlight        84M  0.0 
+661    Finder           74M  0.0 
+653    Dock             51M  0.0 
+413    loginwindow      45M  0.0 
+4034   node             43M  0.0 
+654    ControlCenter    41M  0.0 
+494    syspolicyd       39M  0.0 
+78113  com.apple.WebKit 35M  0.0 
+552    com.apple.Driver 31M  0.0 
+740    NotificationCent 29M  0.0 
+
+=== SAMPLE 37 UTC: 2026-12-18T15:50:50Z ===
+--- uptime ---
+16:50  up  5:06, 1 user, load averages: 0.73 0.94 1.10
+--- sysctl ---
+kern.memorystatus_level: 78
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 2048.00M  used = 467.75M  free = 1580.25M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 0.73 0.94 1.10 }
+--- vm_stat ---
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                    68775.
+Pages active:                                 355132.
+Pages inactive:                               329493.
+Pages speculative:                             24944.
+Pages throttled:                                   0.
+Pages wired down:                             150367.
+Pages purgeable:                               25502.
+"Translation faults":                      112789905.
+Pages copy-on-write:                         6972554.
+Pages zero filled:                          71042747.
+Pages reactivated:                           8612262.
+Pages purged:                                2412226.
+File-backed pages:                            343798.
+Anonymous pages:                              365771.
+Pages stored in compressor:                   175299.
+Pages occupied by compressor:                  67086.
+Decompressions:                              7812634.
+Compressions:                               10777071.
+Pageins:                                     3189915.
+Pageouts:                                     232169.
+Swapins:                                       72460.
+Swapouts:                                     136252.
+--- top_mem_30 ---
+Processes: 545 total, 2 running, 543 sleeping, 2585 threads 
+2026/12/18 16:50:50
+Load Avg: 0.73, 0.94, 1.10 
+CPU usage: 0.53% user, 8.6% sys, 91.39% idle 
+SharedLibs: 658M resident, 156M data, 113M linkedit.
+MemRegions: 138353 total, 3344M resident, 362M private, 1672M shared.
+PhysMem: 14G used (2350M wired, 1048M compressor), 1462M unused.
+VM: 227T vsize, 6144M framework vsize, 72460(0) swapins, 136252(0) swapouts.
+Networks: packets: 8698072/9130M in, 3489835/1000M out.
+Disks: 1772170/50G read, 1514439/43G written.
+
+PID    COMMAND          MEM  %CPU
+410    WindowServer     603M 0.0 
+2365   T3 Code (Beta) H 515M 0.0 
+2387   T3 Code (Beta) H 348M 0.0 
+2396   T3 Code (Beta)   305M 0.0 
+80752  node             154M 0.0 
+80754  node             152M 0.0 
+80762  node             152M 0.0 
+80746  node             151M 0.0 
+80758  node             150M 0.0 
+80744  node             149M 0.0 
+80756  node             147M 0.0 
+80760  node             147M 0.0 
+80750  node             146M 0.0 
+80748  node             146M 0.0 
+4053   node             144M 0.0 
+77801  AltTab           142M 0.0 
+4032   antigravity      140M 0.0 
+3320   Commander One    132M 0.0 
+2363   T3 Code (Beta)   131M 0.0 
+5319   DockHelper       98M  0.0 
+778    Spotlight        84M  0.0 
+661    Finder           74M  0.0 
+653    Dock             51M  0.0 
+413    loginwindow      45M  0.0 
+4034   node             43M  0.0 
+654    ControlCenter    41M  0.0 
+494    syspolicyd       39M  0.0 
+78113  com.apple.WebKit 35M  0.0 
+552    com.apple.Driver 31M  0.0 
+740    NotificationCent 29M  0.0 
+
+=== SAMPLE 38 UTC: 2026-12-18T15:51:00Z ===
+--- uptime ---
+16:51  up  5:07, 1 user, load averages: 0.69 0.93 1.09
+--- sysctl ---
+kern.memorystatus_level: 77
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 2048.00M  used = 467.75M  free = 1580.25M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 0.69 0.93 1.09 }
+--- vm_stat ---
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                    67532.
+Pages active:                                 348673.
+Pages inactive:                               327748.
+Pages speculative:                             25015.
+Pages throttled:                                   0.
+Pages wired down:                             159720.
+Pages purgeable:                               21429.
+"Translation faults":                      112794371.
+Pages copy-on-write:                         6973291.
+Pages zero filled:                          71045594.
+Pages reactivated:                           8612264.
+Pages purged:                                2412226.
+File-backed pages:                            343869.
+Anonymous pages:                              357567.
+Pages stored in compressor:                   175299.
+Pages occupied by compressor:                  67086.
+Decompressions:                              7812634.
+Compressions:                               10777071.
+Pageins:                                     3189925.
+Pageouts:                                     232169.
+Swapins:                                       72460.
+Swapouts:                                     136252.
+--- top_mem_30 ---
+Processes: 545 total, 2 running, 543 sleeping, 2614 threads 
+2026/12/18 16:51:00
+Load Avg: 0.69, 0.93, 1.09 
+CPU usage: 0.54% user, 8.19% sys, 91.25% idle 
+SharedLibs: 658M resident, 156M data, 113M linkedit.
+MemRegions: 138414 total, 3347M resident, 362M private, 1672M shared.
+PhysMem: 14G used (2437M wired, 1048M compressor), 1444M unused.
+VM: 227T vsize, 6144M framework vsize, 72460(0) swapins, 136252(0) swapouts.
+Networks: packets: 8698191/9130M in, 3489970/1000M out.
+Disks: 1772224/50G read, 1514544/43G written.
+
+PID    COMMAND          MEM  %CPU
+410    WindowServer     682M 0.0 
+2365   T3 Code (Beta) H 499M 0.0 
+2387   T3 Code (Beta) H 347M 0.0 
+2396   T3 Code (Beta)   304M 0.0 
+80752  node             154M 0.0 
+80754  node             152M 0.0 
+80762  node             152M 0.0 
+80746  node             151M 0.0 
+80758  node             150M 0.0 
+80744  node             149M 0.0 
+80756  node             147M 0.0 
+80760  node             147M 0.0 
+80750  node             146M 0.0 
+80748  node             146M 0.0 
+4053   node             144M 0.0 
+77801  AltTab           142M 0.0 
+4032   antigravity      140M 0.0 
+3320   Commander One    132M 0.0 
+2363   T3 Code (Beta)   131M 0.0 
+5319   DockHelper       98M  0.0 
+778    Spotlight        84M  0.0 
+661    Finder           75M  0.0 
+653    Dock             51M  0.0 
+413    loginwindow      45M  0.0 
+4034   node             43M  0.0 
+654    ControlCenter    41M  0.0 
+494    syspolicyd       39M  0.0 
+78113  com.apple.WebKit 35M  0.0 
+552    com.apple.Driver 31M  0.0 
+740    NotificationCent 29M  0.0 
+
+=== SAMPLE 39 UTC: 2026-12-18T15:51:10Z ===
+--- uptime ---
+16:51  up  5:07, 1 user, load averages: 0.59 0.90 1.08
+--- sysctl ---
+kern.memorystatus_level: 78
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 2048.00M  used = 467.75M  free = 1580.25M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 0.59 0.90 1.08 }
+--- vm_stat ---
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                    67630.
+Pages active:                                 356552.
+Pages inactive:                               331067.
+Pages speculative:                             25026.
+Pages throttled:                                   0.
+Pages wired down:                             148509.
+Pages purgeable:                               26549.
+"Translation faults":                      112800289.
+Pages copy-on-write:                         6974246.
+Pages zero filled:                          71047884.
+Pages reactivated:                           8612264.
+Pages purged:                                2412226.
+File-backed pages:                            343880.
+Anonymous pages:                              368765.
+Pages stored in compressor:                   175298.
+Pages occupied by compressor:                  67086.
+Decompressions:                              7812635.
+Compressions:                               10777071.
+Pageins:                                     3189942.
+Pageouts:                                     232169.
+Swapins:                                       72460.
+Swapouts:                                     136252.
+--- top_mem_30 ---
+Processes: 545 total, 2 running, 543 sleeping, 2602 threads 
+2026/12/18 16:51:10
+Load Avg: 0.59, 0.90, 1.08 
+CPU usage: 1.6% user, 8.51% sys, 90.42% idle 
+SharedLibs: 658M resident, 156M data, 113M linkedit.
+MemRegions: 138390 total, 3347M resident, 362M private, 1672M shared.
+PhysMem: 14G used (2321M wired, 1048M compressor), 1446M unused.
+VM: 227T vsize, 6144M framework vsize, 72460(0) swapins, 136252(0) swapouts.
+Networks: packets: 8698333/9130M in, 3490112/1000M out.
+Disks: 1772224/50G read, 1514556/43G written.
+
+PID    COMMAND          MEM  %CPU
+410    WindowServer     603M 0.0 
+2365   T3 Code (Beta) H 515M 0.0 
+2387   T3 Code (Beta) H 346M 0.0 
+2396   T3 Code (Beta)   303M 0.0 
+80752  node             154M 0.0 
+80754  node             152M 0.0 
+80762  node             152M 0.0 
+80746  node             151M 0.0 
+80758  node             151M 0.0 
+80744  node             149M 0.0 
+80756  node             147M 0.0 
+80760  node             147M 0.0 
+80750  node             146M 0.0 
+80748  node             146M 0.0 
+4053   node             144M 0.0 
+77801  AltTab           142M 0.0 
+4032   antigravity      140M 0.0 
+3320   Commander One    132M 0.0 
+2363   T3 Code (Beta)   131M 0.0 
+5319   DockHelper       98M  0.0 
+778    Spotlight        84M  0.0 
+661    Finder           74M  0.0 
+653    Dock             51M  0.0 
+413    loginwindow      45M  0.0 
+4034   node             43M  0.0 
+654    ControlCenter    41M  0.0 
+494    syspolicyd       39M  0.0 
+78113  com.apple.WebKit 35M  0.0 
+552    com.apple.Driver 31M  0.0 
+740    NotificationCent 29M  0.0 
+
+=== SAMPLE 40 UTC: 2026-12-18T15:51:20Z ===
+--- uptime ---
+16:51  up  5:07, 1 user, load averages: 0.65 0.90 1.07
+--- sysctl ---
+kern.memorystatus_level: 78
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 2048.00M  used = 467.75M  free = 1580.25M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 0.65 0.90 1.07 }
+--- vm_stat ---
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                    68449.
+Pages active:                                 356115.
+Pages inactive:                               330551.
+Pages speculative:                             25027.
+Pages throttled:                                   0.
+Pages wired down:                             148513.
+Pages purgeable:                               25588.
+"Translation faults":                      112804467.
+Pages copy-on-write:                         6974981.
+Pages zero filled:                          71049531.
+Pages reactivated:                           8612264.
+Pages purged:                                2413186.
+File-backed pages:                            343881.
+Anonymous pages:                              367812.
+Pages stored in compressor:                   175298.
+Pages occupied by compressor:                  67086.
+Decompressions:                              7812635.
+Compressions:                               10777071.
+Pageins:                                     3189949.
+Pageouts:                                     232169.
+Swapins:                                       72460.
+Swapouts:                                     136252.
+--- top_mem_30 ---
+Processes: 545 total, 4 running, 541 sleeping, 2591 threads 
+2026/12/18 16:51:20
+Load Avg: 0.65, 0.90, 1.07 
+CPU usage: 0.53% user, 9.13% sys, 90.32% idle 
+SharedLibs: 658M resident, 156M data, 113M linkedit.
+MemRegions: 138370 total, 3346M resident, 362M private, 1672M shared.
+PhysMem: 14G used (2321M wired, 1048M compressor), 1458M unused.
+VM: 227T vsize, 6144M framework vsize, 72460(0) swapins, 136252(0) swapouts.
+Networks: packets: 8698435/9130M in, 3490224/1000M out.
+Disks: 1772224/50G read, 1514562/43G written.
+
+PID    COMMAND          MEM  %CPU
+410    WindowServer     603M 0.0 
+2365   T3 Code (Beta) H 514M 0.0 
+2387   T3 Code (Beta) H 346M 0.0 
+2396   T3 Code (Beta)   303M 0.0 
+80752  node             154M 0.0 
+80754  node             152M 0.0 
+80762  node             152M 0.0 
+80746  node             151M 0.0 
+80758  node             151M 0.0 
+80744  node             149M 0.0 
+80756  node             147M 0.0 
+80760  node             147M 0.0 
+80750  node             146M 0.0 
+80748  node             146M 0.0 
+4053   node             144M 0.0 
+77801  AltTab           142M 0.0 
+4032   antigravity      140M 0.0 
+3320   Commander One    132M 0.0 
+2363   T3 Code (Beta)   131M 0.0 
+5319   DockHelper       98M  0.0 
+778    Spotlight        84M  0.0 
+661    Finder           74M  0.0 
+653    Dock             51M  0.0 
+413    loginwindow      45M  0.0 
+4034   node             43M  0.0 
+654    ControlCenter    41M  0.0 
+494    syspolicyd       39M  0.0 
+78113  com.apple.WebKit 35M  0.0 
+552    com.apple.Driver 31M  0.0 
+740    NotificationCent 29M  0.0 
+
+=== SAMPLE 41 UTC: 2026-12-18T15:51:30Z ===
+--- uptime ---
+16:51  up  5:07, 1 user, load averages: 0.55 0.87 1.06
+--- sysctl ---
+kern.memorystatus_level: 78
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 2048.00M  used = 467.75M  free = 1580.25M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 0.55 0.87 1.06 }
+--- vm_stat ---
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                    68382.
+Pages active:                                 356137.
+Pages inactive:                               330543.
+Pages speculative:                             25029.
+Pages throttled:                                   0.
+Pages wired down:                             148507.
+Pages purgeable:                               25588.
+"Translation faults":                      112809015.
+Pages copy-on-write:                         6975781.
+Pages zero filled:                          71051260.
+Pages reactivated:                           8612277.
+Pages purged:                                2413186.
+File-backed pages:                            343883.
+Anonymous pages:                              367826.
+Pages stored in compressor:                   175298.
+Pages occupied by compressor:                  67086.
+Decompressions:                              7812635.
+Compressions:                               10777071.
+Pageins:                                     3189957.
+Pageouts:                                     232169.
+Swapins:                                       72460.
+Swapouts:                                     136252.
+--- top_mem_30 ---
+Processes: 545 total, 2 running, 543 sleeping, 2586 threads 
+2026/12/18 16:51:30
+Load Avg: 0.55, 0.87, 1.06 
+CPU usage: 0.54% user, 7.60% sys, 91.84% idle 
+SharedLibs: 658M resident, 156M data, 113M linkedit.
+MemRegions: 138358 total, 3347M resident, 362M private, 1672M shared.
+PhysMem: 14G used (2269M wired, 1048M compressor), 1457M unused.
+VM: 227T vsize, 6144M framework vsize, 72460(0) swapins, 136252(0) swapouts.
+Networks: packets: 8698551/9130M in, 3490350/1000M out.
+Disks: 1772228/50G read, 1514753/43G written.
+
+PID    COMMAND          MEM  %CPU
+410    WindowServer     603M 0.0 
+2365   T3 Code (Beta) H 515M 0.0 
+2387   T3 Code (Beta) H 346M 0.0 
+2396   T3 Code (Beta)   304M 0.0 
+80752  node             154M 0.0 
+80754  node             152M 0.0 
+80762  node             152M 0.0 
+80746  node             151M 0.0 
+80758  node             151M 0.0 
+80744  node             149M 0.0 
+80756  node             147M 0.0 
+80760  node             147M 0.0 
+80750  node             146M 0.0 
+80748  node             146M 0.0 
+4053   node             144M 0.0 
+77801  AltTab           142M 0.0 
+4032   antigravity      140M 0.0 
+3320   Commander One    132M 0.0 
+2363   T3 Code (Beta)   131M 0.0 
+5319   DockHelper       98M  0.0 
+778    Spotlight        84M  0.0 
+661    Finder           75M  0.0 
+653    Dock             51M  0.0 
+413    loginwindow      45M  0.0 
+4034   node             43M  0.0 
+654    ControlCenter    41M  0.0 
+494    syspolicyd       39M  0.0 
+78113  com.apple.WebKit 35M  0.0 
+552    com.apple.Driver 31M  0.0 
+740    NotificationCent 29M  0.0 
+
+=== SAMPLE 42 UTC: 2026-12-18T15:51:40Z ===
+--- uptime ---
+16:51  up  5:07, 1 user, load averages: 0.85 0.92 1.08
+--- sysctl ---
+kern.memorystatus_level: 78
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 2048.00M  used = 467.75M  free = 1580.25M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 0.85 0.92 1.08 }
+--- vm_stat ---
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                    67193.
+Pages active:                                 356331.
+Pages inactive:                               330593.
+Pages speculative:                             25032.
+Pages throttled:                                   0.
+Pages wired down:                             149584.
+Pages purgeable:                               25588.
+"Translation faults":                      112816050.
+Pages copy-on-write:                         6976912.
+Pages zero filled:                          71054770.
+Pages reactivated:                           8612277.
+Pages purged:                                2413186.
+File-backed pages:                            343886.
+Anonymous pages:                              368070.
+Pages stored in compressor:                   175298.
+Pages occupied by compressor:                  67086.
+Decompressions:                              7812635.
+Compressions:                               10777071.
+Pageins:                                     3189976.
+Pageouts:                                     232169.
+Swapins:                                       72460.
+Swapouts:                                     136252.
+--- top_mem_30 ---
+Processes: 545 total, 2 running, 543 sleeping, 2600 threads 
+2026/12/18 16:51:40
+Load Avg: 0.85, 0.92, 1.08 
+CPU usage: 1.9% user, 7.69% sys, 91.20% idle 
+SharedLibs: 658M resident, 156M data, 113M linkedit.
+MemRegions: 138396 total, 3349M resident, 361M private, 1680M shared.
+PhysMem: 14G used (2337M wired, 1048M compressor), 1438M unused.
+VM: 227T vsize, 6144M framework vsize, 72460(0) swapins, 136252(0) swapouts.
+Networks: packets: 8698690/9130M in, 3490479/1000M out.
+Disks: 1772228/50G read, 1514763/43G written.
+
+PID    COMMAND          MEM  %CPU
+410    WindowServer     603M 0.0 
+2365   T3 Code (Beta) H 533M 0.0 
+2387   T3 Code (Beta) H 347M 0.0 
+2396   T3 Code (Beta)   303M 0.0 
+80752  node             154M 0.0 
+80754  node             152M 0.0 
+80762  node             152M 0.0 
+80746  node             151M 0.0 
+80758  node             151M 0.0 
+80744  node             149M 0.0 
+80756  node             148M 0.0 
+80760  node             147M 0.0 
+80750  node             146M 0.0 
+80748  node             146M 0.0 
+4053   node             144M 0.0 
+77801  AltTab           142M 0.0 
+4032   antigravity      140M 0.0 
+3320   Commander One    132M 0.0 
+2363   T3 Code (Beta)   131M 0.0 
+5319   DockHelper       98M  0.0 
+778    Spotlight        84M  0.0 
+661    Finder           75M  0.0 
+653    Dock             51M  0.0 
+413    loginwindow      45M  0.0 
+4034   node             43M  0.0 
+654    ControlCenter    41M  0.0 
+494    syspolicyd       39M  0.0 
+78113  com.apple.WebKit 35M  0.0 
+552    com.apple.Driver 31M  0.0 
+740    NotificationCent 29M  0.0 
+
+=== SAMPLE 43 UTC: 2026-12-18T15:51:50Z ===
+--- uptime ---
+16:51  up  5:07, 1 user, load averages: 0.71 0.89 1.07
+--- sysctl ---
+kern.memorystatus_level: 78
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 2048.00M  used = 467.75M  free = 1580.25M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 0.71 0.89 1.07 }
+--- vm_stat ---
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                    68434.
+Pages active:                                 356269.
+Pages inactive:                               330525.
+Pages speculative:                             25035.
+Pages throttled:                                   0.
+Pages wired down:                             148534.
+Pages purgeable:                               25588.
+"Translation faults":                      112820281.
+Pages copy-on-write:                         6977647.
+Pages zero filled:                          71056416.
+Pages reactivated:                           8612277.
+Pages purged:                                2413186.
+File-backed pages:                            343890.
+Anonymous pages:                              367939.
+Pages stored in compressor:                   175298.
+Pages occupied by compressor:                  67086.
+Decompressions:                              7812635.
+Compressions:                               10777071.
+Pageins:                                     3189985.
+Pageouts:                                     232169.
+Swapins:                                       72460.
+Swapouts:                                     136252.
+--- top_mem_30 ---
+Processes: 545 total, 2 running, 543 sleeping, 2596 threads 
+2026/12/18 16:51:50
+Load Avg: 0.71, 0.89, 1.07 
+CPU usage: 1.8% user, 8.10% sys, 90.81% idle 
+SharedLibs: 658M resident, 156M data, 113M linkedit.
+MemRegions: 138383 total, 3349M resident, 361M private, 1672M shared.
+PhysMem: 14G used (2321M wired, 1048M compressor), 1457M unused.
+VM: 227T vsize, 6144M framework vsize, 72460(0) swapins, 136252(0) swapouts.
+Networks: packets: 8698815/9130M in, 3490616/1000M out.
+Disks: 1772229/50G read, 1514769/43G written.
+
+PID    COMMAND          MEM  %CPU
+410    WindowServer     603M 0.0 
+2365   T3 Code (Beta) H 515M 0.0 
+2387   T3 Code (Beta) H 347M 0.0 
+2396   T3 Code (Beta)   304M 0.0 
+80752  node             154M 0.0 
+80754  node             152M 0.0 
+80762  node             152M 0.0 
+80746  node             151M 0.0 
+80758  node             151M 0.0 
+80744  node             149M 0.0 
+80756  node             148M 0.0 
+80760  node             148M 0.0 
+80750  node             146M 0.0 
+80748  node             146M 0.0 
+4053   node             144M 0.0 
+77801  AltTab           142M 0.0 
+4032   antigravity      140M 0.0 
+3320   Commander One    132M 0.0 
+2363   T3 Code (Beta)   131M 0.0 
+5319   DockHelper       98M  0.0 
+778    Spotlight        84M  0.0 
+661    Finder           74M  0.0 
+653    Dock             51M  0.0 
+413    loginwindow      45M  0.0 
+4034   node             43M  0.0 
+654    ControlCenter    41M  0.0 
+494    syspolicyd       39M  0.0 
+78113  com.apple.WebKit 35M  0.0 
+552    com.apple.Driver 31M  0.0 
+740    NotificationCent 29M  0.0 
+
+=== SAMPLE 44 UTC: 2026-12-18T15:52:00Z ===
+--- uptime ---
+16:52  up  5:08, 1 user, load averages: 0.84 0.91 1.07
+--- sysctl ---
+kern.memorystatus_level: 77
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 2048.00M  used = 467.75M  free = 1580.25M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 0.84 0.91 1.07 }
+--- vm_stat ---
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                    67921.
+Pages active:                                 354328.
+Pages inactive:                               329601.
+Pages speculative:                             25035.
+Pages throttled:                                   0.
+Pages wired down:                             151773.
+Pages purgeable:                               25543.
+"Translation faults":                      112824800.
+Pages copy-on-write:                         6978448.
+Pages zero filled:                          71058548.
+Pages reactivated:                           8612277.
+Pages purged:                                2413186.
+File-backed pages:                            343890.
+Anonymous pages:                              365074.
+Pages stored in compressor:                   175298.
+Pages occupied by compressor:                  67086.
+Decompressions:                              7812635.
+Compressions:                               10777071.
+Pageins:                                     3189993.
+Pageouts:                                     232169.
+Swapins:                                       72460.
+Swapouts:                                     136252.
+--- top_mem_30 ---
+Processes: 545 total, 2 running, 543 sleeping, 2599 threads 
+2026/12/18 16:52:00
+Load Avg: 0.84, 0.91, 1.07 
+CPU usage: 1.5% user, 7.40% sys, 91.53% idle 
+SharedLibs: 658M resident, 156M data, 113M linkedit.
+MemRegions: 138392 total, 3349M resident, 362M private, 1672M shared.
+PhysMem: 14G used (2372M wired, 1048M compressor), 1450M unused.
+VM: 227T vsize, 6144M framework vsize, 72460(0) swapins, 136252(0) swapouts.
+Networks: packets: 8698954/9130M in, 3490764/1000M out.
+Disks: 1772229/50G read, 1514875/43G written.
+
+PID    COMMAND          MEM  %CPU
+410    WindowServer     609M 0.0 
+2365   T3 Code (Beta) H 514M 0.0 
+2387   T3 Code (Beta) H 347M 0.0 
+2396   T3 Code (Beta)   304M 0.0 
+80752  node             154M 0.0 
+80754  node             152M 0.0 
+80762  node             152M 0.0 
+80746  node             151M 0.0 
+80758  node             150M 0.0 
+80744  node             149M 0.0 
+80756  node             148M 0.0 
+80760  node             148M 0.0 
+80750  node             146M 0.0 
+80748  node             146M 0.0 
+4053   node             144M 0.0 
+77801  AltTab           142M 0.0 
+4032   antigravity      140M 0.0 
+3320   Commander One    132M 0.0 
+2363   T3 Code (Beta)   132M 0.0 
+5319   DockHelper       98M  0.0 
+778    Spotlight        84M  0.0 
+661    Finder           75M  0.0 
+653    Dock             51M  0.0 
+413    loginwindow      45M  0.0 
+4034   node             43M  0.0 
+654    ControlCenter    41M  0.0 
+494    syspolicyd       39M  0.0 
+78113  com.apple.WebKit 35M  0.0 
+552    com.apple.Driver 31M  0.0 
+740    NotificationCent 29M  0.0 
+
+=== SAMPLE 45 UTC: 2026-12-18T15:52:10Z ===
+--- uptime ---
+16:52  up  5:08, 1 user, load averages: 0.78 0.90 1.06
+--- sysctl ---
+kern.memorystatus_level: 78
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 2048.00M  used = 467.75M  free = 1580.25M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 0.78 0.90 1.06 }
+--- vm_stat ---
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                    67962.
+Pages active:                                 355524.
+Pages inactive:                               329835.
+Pages speculative:                             25068.
+Pages throttled:                                   0.
+Pages wired down:                             150374.
+Pages purgeable:                               25979.
+"Translation faults":                      112831825.
+Pages copy-on-write:                         6979534.
+Pages zero filled:                          71061141.
+Pages reactivated:                           8612277.
+Pages purged:                                2413186.
+File-backed pages:                            343924.
+Anonymous pages:                              366503.
+Pages stored in compressor:                   175297.
+Pages occupied by compressor:                  67086.
+Decompressions:                              7812636.
+Compressions:                               10777071.
+Pageins:                                     3190013.
+Pageouts:                                     232169.
+Swapins:                                       72460.
+Swapouts:                                     136252.
+--- top_mem_30 ---
+Processes: 545 total, 2 running, 543 sleeping, 2600 threads 
+2026/12/18 16:52:10
+Load Avg: 0.78, 0.90, 1.06 
+CPU usage: 1.11% user, 7.26% sys, 91.62% idle 
+SharedLibs: 658M resident, 156M data, 113M linkedit.
+MemRegions: 138401 total, 3350M resident, 362M private, 1672M shared.
+PhysMem: 14G used (2350M wired, 1048M compressor), 1451M unused.
+VM: 227T vsize, 6144M framework vsize, 72460(0) swapins, 136252(0) swapouts.
+Networks: packets: 8699105/9130M in, 3490904/1000M out.
+Disks: 1772276/50G read, 1514886/43G written.
+
+PID    COMMAND          MEM  %CPU
+410    WindowServer     603M 0.0 
+2365   T3 Code (Beta) H 515M 0.0 
+2387   T3 Code (Beta) H 346M 0.0 
+2396   T3 Code (Beta)   303M 0.0 
+80752  node             154M 0.0 
+80754  node             152M 0.0 
+80762  node             152M 0.0 
+80746  node             151M 0.0 
+80758  node             150M 0.0 
+80744  node             149M 0.0 
+80756  node             148M 0.0 
+80760  node             148M 0.0 
+80750  node             146M 0.0 
+80748  node             146M 0.0 
+4053   node             144M 0.0 
+77801  AltTab           142M 0.0 
+4032   antigravity      140M 0.0 
+3320   Commander One    132M 0.0 
+2363   T3 Code (Beta)   132M 0.0 
+5319   DockHelper       98M  0.0 
+778    Spotlight        84M  0.0 
+661    Finder           74M  0.0 
+653    Dock             51M  0.0 
+413    loginwindow      45M  0.0 
+4034   node             43M  0.0 
+654    ControlCenter    41M  0.0 
+494    syspolicyd       39M  0.0 
+78113  com.apple.WebKit 35M  0.0 
+552    com.apple.Driver 31M  0.0 
+740    NotificationCent 29M  0.0 
+
+=== SAMPLE 46 UTC: 2026-12-18T15:52:20Z ===
+--- uptime ---
+16:52  up  5:08, 1 user, load averages: 0.74 0.88 1.06
+--- sysctl ---
+kern.memorystatus_level: 78
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 2048.00M  used = 467.75M  free = 1580.25M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 0.74 0.88 1.06 }
+--- vm_stat ---
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                    68528.
+Pages active:                                 355331.
+Pages inactive:                               329586.
+Pages speculative:                             25071.
+Pages throttled:                                   0.
+Pages wired down:                             150373.
+Pages purgeable:                               25594.
+"Translation faults":                      112836069.
+Pages copy-on-write:                         6980269.
+Pages zero filled:                          71062848.
+Pages reactivated:                           8612277.
+Pages purged:                                2413570.
+File-backed pages:                            343927.
+Anonymous pages:                              366061.
+Pages stored in compressor:                   175297.
+Pages occupied by compressor:                  67086.
+Decompressions:                              7812636.
+Compressions:                               10777071.
+Pageins:                                     3190020.
+Pageouts:                                     232169.
+Swapins:                                       72460.
+Swapouts:                                     136252.
+--- top_mem_30 ---
+Processes: 545 total, 2 running, 543 sleeping, 2599 threads 
+2026/12/18 16:52:20
+Load Avg: 0.74, 0.88, 1.06 
+CPU usage: 1.63% user, 7.65% sys, 90.71% idle 
+SharedLibs: 658M resident, 156M data, 113M linkedit.
+MemRegions: 138393 total, 3348M resident, 362M private, 1672M shared.
+PhysMem: 14G used (2350M wired, 1048M compressor), 1459M unused.
+VM: 227T vsize, 6144M framework vsize, 72460(0) swapins, 136252(0) swapouts.
+Networks: packets: 8699220/9130M in, 3491034/1000M out.
+Disks: 1772276/50G read, 1514893/43G written.
+
+PID    COMMAND          MEM  %CPU
+410    WindowServer     603M 0.0 
+2365   T3 Code (Beta) H 514M 0.0 
+2387   T3 Code (Beta) H 346M 0.0 
+2396   T3 Code (Beta)   303M 0.0 
+80752  node             154M 0.0 
+80754  node             153M 0.0 
+80762  node             152M 0.0 
+80746  node             151M 0.0 
+80758  node             150M 0.0 
+80744  node             150M 0.0 
+80756  node             148M 0.0 
+80760  node             147M 0.0 
+80748  node             146M 0.0 
+80750  node             146M 0.0 
+4053   node             144M 0.0 
+77801  AltTab           142M 0.0 
+4032   antigravity      140M 0.0 
+3320   Commander One    132M 0.0 
+2363   T3 Code (Beta)   132M 0.0 
+5319   DockHelper       98M  0.0 
+778    Spotlight        84M  0.0 
+661    Finder           75M  0.0 
+653    Dock             51M  0.0 
+413    loginwindow      45M  0.0 
+4034   node             43M  0.0 
+654    ControlCenter    41M  0.0 
+494    syspolicyd       39M  0.0 
+78113  com.apple.WebKit 35M  0.0 
+552    com.apple.Driver 31M  0.0 
+740    NotificationCent 29M  0.0 
+
+=== SAMPLE 47 UTC: 2026-12-18T15:52:30Z ===
+--- uptime ---
+16:52  up  5:08, 1 user, load averages: 0.70 0.87 1.05
+--- sysctl ---
+kern.memorystatus_level: 78
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 2048.00M  used = 467.75M  free = 1580.25M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 0.70 0.87 1.05 }
+--- vm_stat ---
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                    67445.
+Pages active:                                 355527.
+Pages inactive:                               328836.
+Pages speculative:                             26485.
+Pages throttled:                                   0.
+Pages wired down:                             150372.
+Pages purgeable:                               22834.
+"Translation faults":                      112851288.
+Pages copy-on-write:                         6981581.
+Pages zero filled:                          71068757.
+Pages reactivated:                           8612281.
+Pages purged:                                2413570.
+File-backed pages:                            345370.
+Anonymous pages:                              365478.
+Pages stored in compressor:                   175289.
+Pages occupied by compressor:                  67085.
+Decompressions:                              7812644.
+Compressions:                               10777071.
+Pageins:                                     3190084.
+Pageouts:                                     232169.
+Swapins:                                       72464.
+Swapouts:                                     136252.
+--- top_mem_30 ---
+Processes: 545 total, 2 running, 543 sleeping, 2602 threads 
+2026/12/18 16:52:30
+Load Avg: 0.70, 0.87, 1.05 
+CPU usage: 1.6% user, 8.51% sys, 90.42% idle 
+SharedLibs: 658M resident, 156M data, 113M linkedit.
+MemRegions: 138402 total, 3348M resident, 362M private, 1638M shared.
+PhysMem: 14G used (2350M wired, 1048M compressor), 1462M unused.
+VM: 227T vsize, 6144M framework vsize, 72464(0) swapins, 136252(0) swapouts.
+Networks: packets: 8700074/9131M in, 3491316/1000M out.
+Disks: 1773934/50G read, 1515607/43G written.
+
+PID    COMMAND          MEM  %CPU
+410    WindowServer     603M 0.0 
+2365   T3 Code (Beta) H 549M 0.0 
+2387   T3 Code (Beta) H 347M 0.0 
+2396   T3 Code (Beta)   303M 0.0 
+80752  node             154M 0.0 
+80754  node             153M 0.0 
+80762  node             153M 0.0 
+80746  node             151M 0.0 
+80758  node             150M 0.0 
+80744  node             150M 0.0 
+80756  node             148M 0.0 
+80760  node             147M 0.0 
+80750  node             146M 0.0 
+80748  node             145M 0.0 
+4053   node             144M 0.0 
+77801  AltTab           142M 0.0 
+4032   antigravity      140M 0.0 
+2363   T3 Code (Beta)   137M 0.0 
+3320   Commander One    132M 0.0 
+5319   DockHelper       98M  0.0 
+778    Spotlight        84M  0.0 
+661    Finder           75M  0.0 
+653    Dock             51M  0.0 
+413    loginwindow      45M  0.0 
+4034   node             43M  0.0 
+654    ControlCenter    41M  0.0 
+494    syspolicyd       39M  0.0 
+78113  com.apple.WebKit 35M  0.0 
+552    com.apple.Driver 31M  0.0 
+740    NotificationCent 29M  0.0 
+
+=== SAMPLE 48 UTC: 2026-12-18T15:52:40Z ===
+--- uptime ---
+16:52  up  5:08, 1 user, load averages: 0.75 0.87 1.05
+--- sysctl ---
+kern.memorystatus_level: 77
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 2048.00M  used = 467.75M  free = 1580.25M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 0.75 0.87 1.05 }
+--- vm_stat ---
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                    68305.
+Pages active:                                 354719.
+Pages inactive:                               327720.
+Pages speculative:                             26495.
+Pages throttled:                                   0.
+Pages wired down:                             151447.
+Pages purgeable:                               22834.
+"Translation faults":                      112874223.
+Pages copy-on-write:                         6984267.
+Pages zero filled:                          71075968.
+Pages reactivated:                           8612281.
+Pages purged:                                2413570.
+File-backed pages:                            345385.
+Anonymous pages:                              363549.
+Pages stored in compressor:                   175284.
+Pages occupied by compressor:                  67084.
+Decompressions:                              7812649.
+Compressions:                               10777071.
+Pageins:                                     3190212.
+Pageouts:                                     232169.
+Swapins:                                       72464.
+Swapouts:                                     136252.
+--- top_mem_30 ---
+Processes: 545 total, 2 running, 543 sleeping, 2613 threads 
+2026/12/18 16:52:40
+Load Avg: 0.75, 0.87, 1.05 
+CPU usage: 0.54% user, 8.19% sys, 91.25% idle 
+SharedLibs: 658M resident, 156M data, 113M linkedit.
+MemRegions: 138435 total, 3349M resident, 361M private, 1637M shared.
+PhysMem: 14G used (2366M wired, 1048M compressor), 1478M unused.
+VM: 227T vsize, 6144M framework vsize, 72464(0) swapins, 136252(0) swapouts.
+Networks: packets: 8700230/9131M in, 3491466/1000M out.
+Disks: 1773941/50G read, 1515616/43G written.
+
+PID    COMMAND          MEM  %CPU
+410    WindowServer     603M 0.0 
+2365   T3 Code (Beta) H 533M 0.0 
+2387   T3 Code (Beta) H 346M 0.0 
+2396   T3 Code (Beta)   303M 0.0 
+80752  node             154M 0.0 
+80754  node             153M 0.0 
+80762  node             153M 0.0 
+80746  node             151M 0.0 
+80758  node             150M 0.0 
+80744  node             150M 0.0 
+80756  node             148M 0.0 
+80760  node             147M 0.0 
+80750  node             146M 0.0 
+80748  node             145M 0.0 
+4053   node             144M 0.0 
+77801  AltTab           142M 0.0 
+4032   antigravity      140M 0.0 
+2363   T3 Code (Beta)   136M 0.0 
+3320   Commander One    132M 0.0 
+5319   DockHelper       98M  0.0 
+778    Spotlight        84M  0.0 
+661    Finder           75M  0.0 
+653    Dock             51M  0.0 
+413    loginwindow      45M  0.0 
+4034   node             43M  0.0 
+654    ControlCenter    41M  0.0 
+494    syspolicyd       39M  0.0 
+78113  com.apple.WebKit 35M  0.0 
+552    com.apple.Driver 31M  0.0 
+740    NotificationCent 29M  0.0 
+
+=== SAMPLE 49 UTC: 2026-12-18T15:52:50Z ===
+--- uptime ---
+16:52  up  5:08, 1 user, load averages: 0.79 0.88 1.05
+--- sysctl ---
+kern.memorystatus_level: 78
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 2048.00M  used = 467.75M  free = 1580.25M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 0.79 0.88 1.05 }
+--- vm_stat ---
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                    69700.
+Pages active:                                 354551.
+Pages inactive:                               327565.
+Pages speculative:                             26501.
+Pages throttled:                                   0.
+Pages wired down:                             150383.
+Pages purgeable:                               22834.
+"Translation faults":                      112878408.
+Pages copy-on-write:                         6985002.
+Pages zero filled:                          71077624.
+Pages reactivated:                           8612281.
+Pages purged:                                2413570.
+File-backed pages:                            345392.
+Anonymous pages:                              363225.
+Pages stored in compressor:                   175284.
+Pages occupied by compressor:                  67084.
+Decompressions:                              7812649.
+Compressions:                               10777071.
+Pageins:                                     3190224.
+Pageouts:                                     232169.
+Swapins:                                       72464.
+Swapouts:                                     136252.
+--- top_mem_30 ---
+Processes: 545 total, 2 running, 543 sleeping, 2597 threads 
+2026/12/18 16:52:50
+Load Avg: 0.79, 0.88, 1.05 
+CPU usage: 1.7% user, 7.52% sys, 91.39% idle 
+SharedLibs: 658M resident, 156M data, 113M linkedit.
+MemRegions: 138378 total, 3345M resident, 361M private, 1629M shared.
+PhysMem: 14G used (2350M wired, 1048M compressor), 1500M unused.
+VM: 227T vsize, 6144M framework vsize, 72464(0) swapins, 136252(0) swapouts.
+Networks: packets: 8700340/9131M in, 3491582/1000M out.
+Disks: 1773943/50G read, 1515627/43G written.
+
+PID    COMMAND          MEM  %CPU
+410    WindowServer     603M 0.0 
+2365   T3 Code (Beta) H 515M 0.0 
+2387   T3 Code (Beta) H 342M 0.0 
+2396   T3 Code (Beta)   303M 0.0 
+80752  node             154M 0.0 
+80754  node             152M 0.0 
+80762  node             152M 0.0 
+80746  node             151M 0.0 
+80758  node             150M 0.0 
+80744  node             149M 0.0 
+80756  node             148M 0.0 
+80760  node             147M 0.0 
+80750  node             146M 0.0 
+80748  node             145M 0.0 
+4053   node             144M 0.0 
+77801  AltTab           142M 0.0 
+4032   antigravity      140M 0.0 
+2363   T3 Code (Beta)   136M 0.0 
+3320   Commander One    132M 0.0 
+5319   DockHelper       98M  0.0 
+778    Spotlight        84M  0.0 
+661    Finder           75M  0.0 
+653    Dock             51M  0.0 
+413    loginwindow      45M  0.0 
+4034   node             43M  0.0 
+654    ControlCenter    41M  0.0 
+494    syspolicyd       39M  0.0 
+78113  com.apple.WebKit 35M  0.0 
+552    com.apple.Driver 31M  0.0 
+740    NotificationCent 29M  0.0 
+
+=== SAMPLE 50 UTC: 2026-12-18T15:53:00Z ===
+--- uptime ---
+16:53  up  5:09, 1 user, load averages: 0.75 0.87 1.04
+--- sysctl ---
+kern.memorystatus_level: 77
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 2048.00M  used = 467.75M  free = 1580.25M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 0.75 0.87 1.04 }
+--- vm_stat ---
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                    60018.
+Pages active:                                 354460.
+Pages inactive:                               330053.
+Pages speculative:                             26510.
+Pages throttled:                                   0.
+Pages wired down:                             157656.
+Pages purgeable:                               19663.
+"Translation faults":                      112923185.
+Pages copy-on-write:                         6992212.
+Pages zero filled:                          71093390.
+Pages reactivated:                           8612283.
+Pages purged:                                2413570.
+File-backed pages:                            345406.
+Anonymous pages:                              365617.
+Pages stored in compressor:                   175284.
+Pages occupied by compressor:                  67084.
+Decompressions:                              7812649.
+Compressions:                               10777071.
+Pageins:                                     3190254.
+Pageouts:                                     232169.
+Swapins:                                       72464.
+Swapouts:                                     136252.
+--- top_mem_30 ---
+Processes: 546 total, 2 running, 544 sleeping, 2624 threads 
+2026/12/18 16:53:00
+Load Avg: 0.75, 0.87, 1.04 
+CPU usage: 1.61% user, 8.60% sys, 89.78% idle 
+SharedLibs: 658M resident, 156M data, 113M linkedit.
+MemRegions: 138606 total, 3446M resident, 362M private, 1649M shared.
+PhysMem: 14G used (2388M wired, 1048M compressor), 1348M unused.
+VM: 227T vsize, 6144M framework vsize, 72464(0) swapins, 136252(0) swapouts.
+Networks: packets: 8700645/9132M in, 3491845/1000M out.
+Disks: 1773950/50G read, 1515817/43G written.
+
+PID    COMMAND          MEM  %CPU
+410    WindowServer     683M 0.0 
+2365   T3 Code (Beta) H 499M 0.0 
+2387   T3 Code (Beta) H 344M 0.0 
+2396   T3 Code (Beta)   302M 0.0 
+80752  node             154M 0.0 
+80754  node             152M 0.0 
+80762  node             152M 0.0 
+80746  node             151M 0.0 
+80758  node             150M 0.0 
+80744  node             149M 0.0 
+80756  node             148M 0.0 
+80760  node             147M 0.0 
+80750  node             146M 0.0 
+80748  node             145M 0.0 
+4053   node             144M 0.0 
+77801  AltTab           142M 0.0 
+4032   antigravity      140M 0.0 
+2363   T3 Code (Beta)   136M 0.0 
+3320   Commander One    132M 0.0 
+7888   antigravity      121M 0.0 
+5319   DockHelper       98M  0.0 
+778    Spotlight        84M  0.0 
+661    Finder           74M  0.0 
+653    Dock             51M  0.0 
+413    loginwindow      45M  0.0 
+4034   node             43M  0.0 
+654    ControlCenter    41M  0.0 
+494    syspolicyd       39M  0.0 
+78113  com.apple.WebKit 35M  0.0 
+552    com.apple.Driver 31M  0.0 
+
+=== SAMPLE 51 UTC: 2026-12-18T15:53:10Z ===
+--- uptime ---
+16:53  up  5:09, 1 user, load averages: 0.78 0.87 1.04
+--- sysctl ---
+kern.memorystatus_level: 78
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 2048.00M  used = 467.75M  free = 1580.25M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 0.78 0.87 1.04 }
+--- vm_stat ---
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                    64459.
+Pages active:                                 357849.
+Pages inactive:                               331076.
+Pages speculative:                             26675.
+Pages throttled:                                   0.
+Pages wired down:                             148607.
+Pages purgeable:                               23809.
+"Translation faults":                      112947555.
+Pages copy-on-write:                         6995548.
+Pages zero filled:                          71100882.
+Pages reactivated:                           8612283.
+Pages purged:                                2413591.
+File-backed pages:                            345673.
+Anonymous pages:                              369927.
+Pages stored in compressor:                   175260.
+Pages occupied by compressor:                  67077.
+Decompressions:                              7812673.
+Compressions:                               10777071.
+Pageins:                                     3190514.
+Pageouts:                                     232169.
+Swapins:                                       72464.
+Swapouts:                                     136252.
+--- top_mem_30 ---
+Processes: 546 total, 3 running, 543 sleeping, 2646 threads 
+2026/12/18 16:53:10
+Load Avg: 0.78, 0.87, 1.04 
+CPU usage: 1.6% user, 8.51% sys, 90.42% idle 
+SharedLibs: 659M resident, 156M data, 113M linkedit.
+MemRegions: 138876 total, 3394M resident, 370M private, 1636M shared.
+PhysMem: 14G used (2322M wired, 1048M compressor), 1422M unused.
+VM: 227T vsize, 6144M framework vsize, 72464(0) swapins, 136252(0) swapouts.
+Networks: packets: 8701016/9132M in, 3492168/1000M out.
+Disks: 1773998/50G read, 1516256/43G written.
+
+PID    COMMAND          MEM  %CPU
+410    WindowServer     603M 0.0 
+2365   T3 Code (Beta) H 515M 0.0 
+2387   T3 Code (Beta) H 349M 0.0 
+2396   T3 Code (Beta)   303M 0.0 
+80752  node             154M 0.0 
+80754  node             152M 0.0 
+80762  node             152M 0.0 
+80746  node             151M 0.0 
+80758  node             150M 0.0 
+80744  node             149M 0.0 
+80756  node             147M 0.0 
+80760  node             147M 0.0 
+80750  node             146M 0.0 
+80748  node             146M 0.0 
+4053   node             144M 0.0 
+77801  AltTab           142M 0.0 
+4032   antigravity      140M 0.0 
+2363   T3 Code (Beta)   137M 0.0 
+3320   Commander One    132M 0.0 
+5319   DockHelper       98M  0.0 
+778    Spotlight        84M  0.0 
+661    Finder           75M  0.0 
+653    Dock             51M  0.0 
+7940   claude           45M  0.0 
+413    loginwindow      45M  0.0 
+4034   node             43M  0.0 
+654    ControlCenter    41M  0.0 
+494    syspolicyd       39M  0.0 
+78113  com.apple.WebKit 35M  0.0 
+552    com.apple.Driver 31M  0.0 
+
+=== SAMPLE 52 UTC: 2026-12-18T15:53:20Z ===
+--- uptime ---
+16:53  up  5:09, 1 user, load averages: 0.66 0.84 1.03
+--- sysctl ---
+kern.memorystatus_level: 78
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 2048.00M  used = 467.75M  free = 1580.25M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 0.66 0.84 1.03 }
+--- vm_stat ---
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                    69477.
+Pages active:                                 355510.
+Pages inactive:                               328488.
+Pages speculative:                             26682.
+Pages throttled:                                   0.
+Pages wired down:                             148551.
+Pages purgeable:                               22848.
+"Translation faults":                      112952002.
+Pages copy-on-write:                         6996287.
+Pages zero filled:                          71102691.
+Pages reactivated:                           8612283.
+Pages purged:                                2414556.
+File-backed pages:                            345606.
+Anonymous pages:                              365074.
+Pages stored in compressor:                   175260.
+Pages occupied by compressor:                  67077.
+Decompressions:                              7812673.
+Compressions:                               10777071.
+Pageins:                                     3190521.
+Pageouts:                                     232169.
+Swapins:                                       72464.
+Swapouts:                                     136252.
+--- top_mem_30 ---
+Processes: 545 total, 2 running, 543 sleeping, 2598 threads 
+2026/12/18 16:53:20
+Load Avg: 0.66, 0.84, 1.03 
+CPU usage: 1.62% user, 8.10% sys, 90.27% idle 
+SharedLibs: 659M resident, 156M data, 113M linkedit.
+MemRegions: 138381 total, 3347M resident, 361M private, 1629M shared.
+PhysMem: 14G used (2321M wired, 1048M compressor), 1500M unused.
+VM: 227T vsize, 6144M framework vsize, 72464(0) swapins, 136252(0) swapouts.
+Networks: packets: 8701133/9132M in, 3492302/1000M out.
+Disks: 1773998/50G read, 1516263/43G written.
+
+PID    COMMAND          MEM  %CPU
+410    WindowServer     603M 0.0 
+2365   T3 Code (Beta) H 514M 0.0 
+2387   T3 Code (Beta) H 348M 0.0 
+2396   T3 Code (Beta)   303M 0.0 
+80752  node             154M 0.0 
+80754  node             152M 0.0 
+80762  node             152M 0.0 
+80746  node             151M 0.0 
+80758  node             150M 0.0 
+80744  node             149M 0.0 
+80756  node             147M 0.0 
+80760  node             147M 0.0 
+80750  node             146M 0.0 
+80748  node             146M 0.0 
+4053   node             144M 0.0 
+77801  AltTab           142M 0.0 
+4032   antigravity      140M 0.0 
+2363   T3 Code (Beta)   136M 0.0 
+3320   Commander One    132M 0.0 
+5319   DockHelper       98M  0.0 
+778    Spotlight        84M  0.0 
+661    Finder           75M  0.0 
+653    Dock             51M  0.0 
+413    loginwindow      45M  0.0 
+4034   node             43M  0.0 
+654    ControlCenter    41M  0.0 
+494    syspolicyd       39M  0.0 
+78113  com.apple.WebKit 35M  0.0 
+552    com.apple.Driver 31M  0.0 
+740    NotificationCent 29M  0.0 
+
+=== SAMPLE 53 UTC: 2026-12-18T15:53:30Z ===
+--- uptime ---
+16:53  up  5:09, 1 user, load averages: 0.78 0.86 1.03
+--- sysctl ---
+kern.memorystatus_level: 78
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 2048.00M  used = 467.75M  free = 1580.25M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 0.78 0.86 1.03 }
+--- vm_stat ---
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                    69448.
+Pages active:                                 355558.
+Pages inactive:                               328455.
+Pages speculative:                             26684.
+Pages throttled:                                   0.
+Pages wired down:                             148543.
+Pages purgeable:                               22848.
+"Translation faults":                      112956904.
+Pages copy-on-write:                         6997023.
+Pages zero filled:                          71104758.
+Pages reactivated:                           8612289.
+Pages purged:                                2414556.
+File-backed pages:                            345608.
+Anonymous pages:                              365089.
+Pages stored in compressor:                   175260.
+Pages occupied by compressor:                  67077.
+Decompressions:                              7812673.
+Compressions:                               10777071.
+Pageins:                                     3190528.
+Pageouts:                                     232169.
+Swapins:                                       72464.
+Swapouts:                                     136252.
+--- top_mem_30 ---
+Processes: 545 total, 2 running, 543 sleeping, 2596 threads 
+2026/12/18 16:53:30
+Load Avg: 0.78, 0.86, 1.03 
+CPU usage: 0.54% user, 8.15% sys, 91.30% idle 
+SharedLibs: 659M resident, 156M data, 113M linkedit.
+MemRegions: 138379 total, 3348M resident, 362M private, 1629M shared.
+PhysMem: 14G used (2321M wired, 1048M compressor), 1499M unused.
+VM: 227T vsize, 6144M framework vsize, 72464(0) swapins, 136252(0) swapouts.
+Networks: packets: 8701272/9132M in, 3492450/1000M out.
+Disks: 1773999/50G read, 1516414/43G written.
+
+PID    COMMAND          MEM  %CPU
+410    WindowServer     603M 0.0 
+2365   T3 Code (Beta) H 515M 0.0 
+2387   T3 Code (Beta) H 348M 0.0 
+2396   T3 Code (Beta)   304M 0.0 
+80752  node             154M 0.0 
+80754  node             152M 0.0 
+80762  node             152M 0.0 
+80746  node             151M 0.0 
+80758  node             150M 0.0 
+80744  node             149M 0.0 
+80756  node             147M 0.0 
+80760  node             147M 0.0 
+80750  node             146M 0.0 
+80748  node             146M 0.0 
+4053   node             144M 0.0 
+77801  AltTab           142M 0.0 
+4032   antigravity      140M 0.0 
+2363   T3 Code (Beta)   136M 0.0 
+3320   Commander One    132M 0.0 
+5319   DockHelper       98M  0.0 
+778    Spotlight        84M  0.0 
+661    Finder           75M  0.0 
+653    Dock             51M  0.0 
+413    loginwindow      45M  0.0 
+4034   node             43M  0.0 
+654    ControlCenter    41M  0.0 
+494    syspolicyd       39M  0.0 
+78113  com.apple.WebKit 35M  0.0 
+552    com.apple.Driver 31M  0.0 
+740    NotificationCent 29M  0.0 
+
+=== SAMPLE 54 UTC: 2026-12-18T15:53:40Z ===
+--- uptime ---
+16:53  up  5:09, 1 user, load averages: 0.82 0.86 1.03
+--- sysctl ---
+kern.memorystatus_level: 78
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 2048.00M  used = 467.75M  free = 1580.25M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 0.82 0.86 1.03 }
+--- vm_stat ---
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                    68054.
+Pages active:                                 355604.
+Pages inactive:                               328338.
+Pages speculative:                             26687.
+Pages throttled:                                   0.
+Pages wired down:                             149919.
+Pages purgeable:                               22600.
+"Translation faults":                      112964998.
+Pages copy-on-write:                         6998155.
+Pages zero filled:                          71108458.
+Pages reactivated:                           8612291.
+Pages purged:                                2414556.
+File-backed pages:                            345611.
+Anonymous pages:                              365018.
+Pages stored in compressor:                   175248.
+Pages occupied by compressor:                  67073.
+Decompressions:                              7812685.
+Compressions:                               10777071.
+Pageins:                                     3190547.
+Pageouts:                                     232169.
+Swapins:                                       72464.
+Swapouts:                                     136252.
+--- top_mem_30 ---
+Processes: 545 total, 2 running, 543 sleeping, 2601 threads 
+2026/12/18 16:53:40
+Load Avg: 0.82, 0.86, 1.03 
+CPU usage: 1.8% user, 7.56% sys, 91.35% idle 
+SharedLibs: 659M resident, 156M data, 113M linkedit.
+MemRegions: 138396 total, 3349M resident, 362M private, 1638M shared.
+PhysMem: 14G used (2338M wired, 1048M compressor), 1476M unused.
+VM: 227T vsize, 6144M framework vsize, 72464(0) swapins, 136252(0) swapouts.
+Networks: packets: 8701447/9132M in, 3492593/1000M out.
+Disks: 1773999/50G read, 1516520/43G written.
+
+PID    COMMAND          MEM  %CPU
+410    WindowServer     603M 0.0 
+2365   T3 Code (Beta) H 533M 0.0 
+2387   T3 Code (Beta) H 348M 0.0 
+2396   T3 Code (Beta)   304M 0.0 
+80752  node             154M 0.0 
+80754  node             152M 0.0 
+80762  node             152M 0.0 
+80746  node             151M 0.0 
+80758  node             151M 0.0 
+80744  node             149M 0.0 
+80756  node             147M 0.0 
+80760  node             147M 0.0 
+80750  node             146M 0.0 
+80748  node             146M 0.0 
+4053   node             144M 0.0 
+77801  AltTab           142M 0.0 
+4032   antigravity      140M 0.0 
+2363   T3 Code (Beta)   136M 0.0 
+3320   Commander One    132M 0.0 
+5319   DockHelper       98M  0.0 
+778    Spotlight        84M  0.0 
+661    Finder           75M  0.0 
+653    Dock             51M  0.0 
+413    loginwindow      45M  0.0 
+4034   node             43M  0.0 
+654    ControlCenter    41M  0.0 
+494    syspolicyd       39M  0.0 
+78113  com.apple.WebKit 35M  0.0 
+552    com.apple.Driver 31M  0.0 
+740    NotificationCent 29M  0.0 
+
+=== SAMPLE 55 UTC: 2026-12-18T15:53:50Z ===
+--- uptime ---
+16:53  up  5:09, 1 user, load averages: 0.77 0.85 1.02
+--- sysctl ---
+kern.memorystatus_level: 78
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 2048.00M  used = 467.75M  free = 1580.25M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 0.77 0.85 1.02 }
+--- vm_stat ---
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                    69322.
+Pages active:                                 355680.
+Pages inactive:                               328433.
+Pages speculative:                             26687.
+Pages throttled:                                   0.
+Pages wired down:                             148550.
+Pages purgeable:                               22848.
+"Translation faults":                      112969714.
+Pages copy-on-write:                         6998955.
+Pages zero filled:                          71110308.
+Pages reactivated:                           8612291.
+Pages purged:                                2414556.
+File-backed pages:                            345611.
+Anonymous pages:                              365189.
+Pages stored in compressor:                   175248.
+Pages occupied by compressor:                  67073.
+Decompressions:                              7812685.
+Compressions:                               10777071.
+Pageins:                                     3190555.
+Pageouts:                                     232169.
+Swapins:                                       72464.
+Swapouts:                                     136252.
+--- top_mem_30 ---
+Processes: 545 total, 2 running, 543 sleeping, 2591 threads 
+2026/12/18 16:53:50
+Load Avg: 0.77, 0.85, 1.02 
+CPU usage: 0.55% user, 7.73% sys, 91.71% idle 
+SharedLibs: 659M resident, 156M data, 113M linkedit.
+MemRegions: 138375 total, 3349M resident, 362M private, 1629M shared.
+PhysMem: 14G used (2321M wired, 1048M compressor), 1496M unused.
+VM: 227T vsize, 6144M framework vsize, 72464(0) swapins, 136252(0) swapouts.
+Networks: packets: 8701549/9132M in, 3492709/1000M out.
+Disks: 1773999/50G read, 1516527/43G written.
+
+PID    COMMAND          MEM  %CPU
+410    WindowServer     603M 0.0 
+2365   T3 Code (Beta) H 515M 0.0 
+2387   T3 Code (Beta) H 348M 0.0 
+2396   T3 Code (Beta)   305M 0.0 
+80752  node             154M 0.0 
+80754  node             152M 0.0 
+80762  node             152M 0.0 
+80746  node             151M 0.0 
+80758  node             151M 0.0 
+80744  node             149M 0.0 
+80756  node             147M 0.0 
+80760  node             147M 0.0 
+80750  node             146M 0.0 
+80748  node             146M 0.0 
+4053   node             144M 0.0 
+77801  AltTab           142M 0.0 
+4032   antigravity      140M 0.0 
+2363   T3 Code (Beta)   136M 0.0 
+3320   Commander One    132M 0.0 
+5319   DockHelper       98M  0.0 
+778    Spotlight        84M  0.0 
+661    Finder           75M  0.0 
+653    Dock             51M  0.0 
+413    loginwindow      45M  0.0 
+4034   node             43M  0.0 
+654    ControlCenter    41M  0.0 
+494    syspolicyd       39M  0.0 
+78113  com.apple.WebKit 35M  0.0 
+552    com.apple.Driver 31M  0.0 
+740    NotificationCent 29M  0.0 
+
+=== SAMPLE 56 UTC: 2026-12-18T15:54:00Z ===
+--- uptime ---
+16:54  up  5:10, 1 user, load averages: 0.81 0.86 1.02
+--- sysctl ---
+kern.memorystatus_level: 77
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 2048.00M  used = 467.75M  free = 1580.25M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 0.81 0.86 1.02 }
+--- vm_stat ---
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                    66018.
+Pages active:                                 348901.
+Pages inactive:                               327248.
+Pages speculative:                             26699.
+Pages throttled:                                   0.
+Pages wired down:                             159962.
+Pages purgeable:                               18552.
+"Translation faults":                      112981223.
+Pages copy-on-write:                         7000158.
+Pages zero filled:                          71115154.
+Pages reactivated:                           8612291.
+Pages purged:                                2414556.
+File-backed pages:                            345629.
+Anonymous pages:                              357219.
+Pages stored in compressor:                   175247.
+Pages occupied by compressor:                  67073.
+Decompressions:                              7812686.
+Compressions:                               10777071.
+Pageins:                                     3190562.
+Pageouts:                                     232169.
+Swapins:                                       72464.
+Swapouts:                                     136252.
+--- top_mem_30 ---
+Processes: 546 total, 2 running, 544 sleeping, 2691 threads 
+2026/12/18 16:54:00
+Load Avg: 0.81, 0.86, 1.02 
+CPU usage: 1.7% user, 7.52% sys, 91.39% idle 
+SharedLibs: 659M resident, 156M data, 113M linkedit.
+MemRegions: 138802 total, 3385M resident, 363M private, 1724M shared.
+PhysMem: 14G used (2441M wired, 1048M compressor), 1446M unused.
+VM: 227T vsize, 6144M framework vsize, 72464(0) swapins, 136252(0) swapouts.
+Networks: packets: 8701894/9132M in, 3492944/1000M out.
+Disks: 1774010/50G read, 1516620/43G written.
+
+PID    COMMAND          MEM  %CPU
+410    WindowServer     685M 0.0 
+2365   T3 Code (Beta) H 499M 0.0 
+2387   T3 Code (Beta) H 345M 0.0 
+2396   T3 Code (Beta)   307M 0.0 
+80752  node             154M 0.0 
+80754  node             152M 0.0 
+80762  node             152M 0.0 
+80746  node             151M 0.0 
+80758  node             151M 0.0 
+80744  node             149M 0.0 
+80756  node             147M 0.0 
+80760  node             147M 0.0 
+80750  node             146M 0.0 
+80748  node             146M 0.0 
+4053   node             144M 0.0 
+77801  AltTab           142M 0.0 
+4032   antigravity      140M 0.0 
+2363   T3 Code (Beta)   136M 0.0 
+3320   Commander One    132M 0.0 
+5319   DockHelper       98M  0.0 
+778    Spotlight        84M  0.0 
+661    Finder           75M  0.0 
+653    Dock             51M  0.0 
+413    loginwindow      45M  0.0 
+4034   node             43M  0.0 
+654    ControlCenter    41M  0.0 
+494    syspolicyd       39M  0.0 
+8164   codex            38M  0.0 
+78113  com.apple.WebKit 35M  0.0 
+552    com.apple.Driver 31M  0.0 
+
+=== SAMPLE 57 UTC: 2026-12-18T15:54:10Z ===
+--- uptime ---
+16:54  up  5:10, 1 user, load averages: 0.84 0.86 1.02
+--- sysctl ---
+kern.memorystatus_level: 78
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 2048.00M  used = 467.75M  free = 1580.25M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 0.84 0.86 1.02 }
+--- vm_stat ---
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                    68308.
+Pages active:                                 355297.
+Pages inactive:                               327998.
+Pages speculative:                             26707.
+Pages throttled:                                   0.
+Pages wired down:                             150376.
+Pages purgeable:                               23812.
+"Translation faults":                      112987696.
+Pages copy-on-write:                         7001143.
+Pages zero filled:                          71117576.
+Pages reactivated:                           8612292.
+Pages purged:                                2414571.
+File-backed pages:                            345631.
+Anonymous pages:                              364371.
+Pages stored in compressor:                   175247.
+Pages occupied by compressor:                  67073.
+Decompressions:                              7812686.
+Compressions:                               10777071.
+Pageins:                                     3190580.
+Pageouts:                                     232169.
+Swapins:                                       72464.
+Swapouts:                                     136252.
+--- top_mem_30 ---
+Processes: 545 total, 2 running, 543 sleeping, 2599 threads 
+2026/12/18 16:54:10
+Load Avg: 0.84, 0.86, 1.02 
+CPU usage: 1.8% user, 8.10% sys, 90.81% idle 
+SharedLibs: 659M resident, 156M data, 113M linkedit.
+MemRegions: 138382 total, 3348M resident, 362M private, 1629M shared.
+PhysMem: 14G used (2350M wired, 1048M compressor), 1482M unused.
+VM: 227T vsize, 6144M framework vsize, 72464(0) swapins, 136252(0) swapouts.
+Networks: packets: 8702025/9132M in, 3493071/1000M out.
+Disks: 1774017/50G read, 1516897/43G written.
+
+PID    COMMAND          MEM  %CPU
+410    WindowServer     603M 0.0 
+2365   T3 Code (Beta) H 515M 0.0 
+2387   T3 Code (Beta) H 347M 0.0 
+2396   T3 Code (Beta)   306M 0.0 
+80752  node             154M 0.0 
+80754  node             152M 0.0 
+80762  node             152M 0.0 
+80746  node             151M 0.0 
+80758  node             151M 0.0 
+80744  node             149M 0.0 
+80756  node             148M 0.0 
+80760  node             147M 0.0 
+80750  node             146M 0.0 
+80748  node             146M 0.0 
+4053   node             144M 0.0 
+77801  AltTab           142M 0.0 
+4032   antigravity      140M 0.0 
+2363   T3 Code (Beta)   136M 0.0 
+3320   Commander One    132M 0.0 
+5319   DockHelper       98M  0.0 
+778    Spotlight        84M  0.0 
+661    Finder           75M  0.0 
+653    Dock             51M  0.0 
+413    loginwindow      45M  0.0 
+4034   node             43M  0.0 
+654    ControlCenter    41M  0.0 
+494    syspolicyd       39M  0.0 
+78113  com.apple.WebKit 35M  0.0 
+552    com.apple.Driver 31M  0.0 
+740    NotificationCent 29M  0.0 
+
+=== SAMPLE 58 UTC: 2026-12-18T15:54:20Z ===
+--- uptime ---
+16:54  up  5:10, 1 user, load averages: 0.86 0.87 1.02
+--- sysctl ---
+kern.memorystatus_level: 78
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 2048.00M  used = 467.75M  free = 1580.25M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 0.86 0.87 1.02 }
+--- vm_stat ---
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                    69245.
+Pages active:                                 354872.
+Pages inactive:                               327488.
+Pages speculative:                             26709.
+Pages throttled:                                   0.
+Pages wired down:                             150380.
+Pages purgeable:                               22851.
+"Translation faults":                      112996393.
+Pages copy-on-write:                         7002311.
+Pages zero filled:                          71119905.
+Pages reactivated:                           8612292.
+Pages purged:                                2415531.
+File-backed pages:                            345633.
+Anonymous pages:                              363436.
+Pages stored in compressor:                   175247.
+Pages occupied by compressor:                  67073.
+Decompressions:                              7812686.
+Compressions:                               10777071.
+Pageins:                                     3190638.
+Pageouts:                                     232169.
+Swapins:                                       72464.
+Swapouts:                                     136252.
+--- top_mem_30 ---
+Processes: 545 total, 3 running, 542 sleeping, 2601 threads 
+2026/12/18 16:54:20
+Load Avg: 0.86, 0.87, 1.02 
+CPU usage: 1.9% user, 7.65% sys, 91.25% idle 
+SharedLibs: 659M resident, 156M data, 113M linkedit.
+MemRegions: 138386 total, 3349M resident, 362M private, 1629M shared.
+PhysMem: 14G used (2350M wired, 1048M compressor), 1497M unused.
+VM: 227T vsize, 6144M framework vsize, 72464(0) swapins, 136252(0) swapouts.
+Networks: packets: 8702107/9132M in, 3493168/1000M out.
+Disks: 1774017/50G read, 1516904/43G written.
+
+PID    COMMAND          MEM  %CPU
+410    WindowServer     603M 0.0 
+2365   T3 Code (Beta) H 514M 0.0 
+2387   T3 Code (Beta) H 347M 0.0 
+2396   T3 Code (Beta)   306M 0.0 
+80752  node             154M 0.0 
+80754  node             152M 0.0 
+80762  node             152M 0.0 
+80746  node             151M 0.0 
+80758  node             151M 0.0 
+80744  node             149M 0.0 
+80756  node             148M 0.0 
+80760  node             148M 0.0 
+80750  node             146M 0.0 
+80748  node             146M 0.0 
+4053   node             144M 0.0 
+77801  AltTab           142M 0.0 
+4032   antigravity      140M 0.0 
+2363   T3 Code (Beta)   136M 0.0 
+3320   Commander One    132M 0.0 
+5319   DockHelper       98M  0.0 
+778    Spotlight        84M  0.0 
+661    Finder           75M  0.0 
+653    Dock             51M  0.0 
+413    loginwindow      45M  0.0 
+4034   node             43M  0.0 
+654    ControlCenter    41M  0.0 
+494    syspolicyd       39M  0.0 
+78113  com.apple.WebKit 35M  0.0 
+552    com.apple.Driver 31M  0.0 
+740    NotificationCent 29M  0.0 
+
+=== SAMPLE 59 UTC: 2026-12-18T15:54:30Z ===
+--- uptime ---
+16:54  up  5:10, 1 user, load averages: 0.87 0.87 1.02
+--- sysctl ---
+kern.memorystatus_level: 78
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 2048.00M  used = 467.75M  free = 1580.25M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 0.87 0.87 1.02 }
+--- vm_stat ---
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                    69195.
+Pages active:                                 354885.
+Pages inactive:                               327488.
+Pages speculative:                             26710.
+Pages throttled:                                   0.
+Pages wired down:                             150377.
+Pages purgeable:                               22851.
+"Translation faults":                      113003324.
+Pages copy-on-write:                         7003046.
+Pages zero filled:                          71121581.
+Pages reactivated:                           8612294.
+Pages purged:                                2415531.
+File-backed pages:                            345634.
+Anonymous pages:                              363449.
+Pages stored in compressor:                   175247.
+Pages occupied by compressor:                  67073.
+Decompressions:                              7812686.
+Compressions:                               10777071.
+Pageins:                                     3190645.
+Pageouts:                                     232169.
+Swapins:                                       72464.
+Swapouts:                                     136252.
+--- top_mem_30 ---
+Processes: 545 total, 2 running, 543 sleeping, 2602 threads 
+2026/12/18 16:54:30
+Load Avg: 0.88, 0.87, 1.02 
+CPU usage: 0.54% user, 7.65% sys, 91.80% idle 
+SharedLibs: 659M resident, 156M data, 113M linkedit.
+MemRegions: 138388 total, 3349M resident, 362M private, 1629M shared.
+PhysMem: 14G used (2350M wired, 1048M compressor), 1497M unused.
+VM: 227T vsize, 6144M framework vsize, 72464(0) swapins, 136252(0) swapouts.
+Networks: packets: 8702229/9132M in, 3493300/1000M out.
+Disks: 1774018/50G read, 1517058/43G written.
+
+PID    COMMAND          MEM  %CPU
+410    WindowServer     603M 0.0 
+2365   T3 Code (Beta) H 515M 0.0 
+2387   T3 Code (Beta) H 347M 0.0 
+2396   T3 Code (Beta)   306M 0.0 
+80752  node             154M 0.0 
+80754  node             152M 0.0 
+80762  node             152M 0.0 
+80746  node             151M 0.0 
+80758  node             151M 0.0 
+80744  node             149M 0.0 
+80756  node             148M 0.0 
+80760  node             148M 0.0 
+80750  node             146M 0.0 
+80748  node             146M 0.0 
+4053   node             144M 0.0 
+77801  AltTab           142M 0.0 
+4032   antigravity      140M 0.0 
+2363   T3 Code (Beta)   136M 0.0 
+3320   Commander One    132M 0.0 
+5319   DockHelper       98M  0.0 
+778    Spotlight        84M  0.0 
+661    Finder           75M  0.0 
+653    Dock             51M  0.0 
+413    loginwindow      45M  0.0 
+4034   node             43M  0.0 
+654    ControlCenter    41M  0.0 
+494    syspolicyd       39M  0.0 
+78113  com.apple.WebKit 35M  0.0 
+552    com.apple.Driver 31M  0.0 
+740    NotificationCent 29M  0.0 
+
+=== SAMPLE 60 UTC: 2026-12-18T15:54:40Z ===
+--- uptime ---
+16:54  up  5:10, 1 user, load averages: 0.89 0.87 1.02
+--- sysctl ---
+kern.memorystatus_level: 77
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 2048.00M  used = 467.75M  free = 1580.25M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 0.89 0.87 1.02 }
+--- vm_stat ---
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                    68048.
+Pages active:                                 354832.
+Pages inactive:                               327718.
+Pages speculative:                             26711.
+Pages throttled:                                   0.
+Pages wired down:                             151455.
+Pages purgeable:                               22851.
+"Translation faults":                      113010263.
+Pages copy-on-write:                         7004167.
+Pages zero filled:                          71125060.
+Pages reactivated:                           8612296.
+Pages purged:                                2415531.
+File-backed pages:                            345635.
+Anonymous pages:                              363626.
+Pages stored in compressor:                   175242.
+Pages occupied by compressor:                  67070.
+Decompressions:                              7812691.
+Compressions:                               10777071.
+Pageins:                                     3190664.
+Pageouts:                                     232169.
+Swapins:                                       72464.
+Swapouts:                                     136252.
+--- top_mem_30 ---
+Processes: 545 total, 2 running, 543 sleeping, 2601 threads 
+2026/12/18 16:54:40
+Load Avg: 0.90, 0.87, 1.02 
+CPU usage: 0.54% user, 8.15% sys, 91.30% idle 
+SharedLibs: 659M resident, 156M data, 113M linkedit.
+MemRegions: 138399 total, 3350M resident, 362M private, 1638M shared.
+PhysMem: 14G used (2367M wired, 1048M compressor), 1478M unused.
+VM: 227T vsize, 6144M framework vsize, 72464(0) swapins, 136252(0) swapouts.
+Networks: packets: 8702360/9132M in, 3493419/1000M out.
+Disks: 1774018/50G read, 1517147/43G written.
+
+PID    COMMAND          MEM  %CPU
+410    WindowServer     603M 0.0 
+2365   T3 Code (Beta) H 533M 0.0 
+2387   T3 Code (Beta) H 347M 0.0 
+2396   T3 Code (Beta)   306M 0.0 
+80752  node             154M 0.0 
+80754  node             153M 0.0 
+80762  node             152M 0.0 
+80746  node             151M 0.0 
+80758  node             150M 0.0 
+80744  node             150M 0.0 
+80760  node             148M 0.0 
+80756  node             148M 0.0 
+80750  node             146M 0.0 
+80748  node             146M 0.0 
+4053   node             144M 0.0 
+77801  AltTab           142M 0.0 
+4032   antigravity      140M 0.0 
+2363   T3 Code (Beta)   136M 0.0 
+3320   Commander One    132M 0.0 
+5319   DockHelper       98M  0.0 
+778    Spotlight        84M  0.0 
+661    Finder           74M  0.0 
+653    Dock             51M  0.0 
+413    loginwindow      45M  0.0 
+4034   node             43M  0.0 
+654    ControlCenter    41M  0.0 
+494    syspolicyd       39M  0.0 
+78113  com.apple.WebKit 35M  0.0 
+552    com.apple.Driver 31M  0.0 
+740    NotificationCent 29M  0.0 
+
+=== AFTER 10-MIN SERIES END UTC: 2026-12-18T15:54:40Z ===

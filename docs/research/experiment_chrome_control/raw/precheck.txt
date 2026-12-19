@@ -1,0 +1,71 @@
+timestamp=2026-12-18T20:37:22Z
+21:37  up  9:53, 2 users, load averages: 2.30 1.72 1.79
+vm.loadavg: { 2.30 1.72 1.79 }
+kern.memorystatus_vm_pressure_level: 1
+kern.memorystatus_level: 50
+vm.swapusage: total = 3072.00M  used = 1823.44M  free = 1248.56M  (encrypted)
+The system has 17179869184 (1048576 pages with a page size of 16384).
+
+Stats: 
+Pages free: 3907 
+Pages purgeable: 12244 
+Pages purged: 3724336 
+
+Swap I/O:
+Swapins: 167263 
+Swapouts: 338258 
+
+Page Q counts:
+Pages active: 249680 
+Pages inactive: 244659 
+Pages speculative: 2371 
+Pages throttled: 0 
+Pages wired down: 210999 
+
+Compressor Stats:
+Pages used by compressor: 284142 
+Pages decompressed: 15887197 
+Pages compressed: 22414902 
+
+File I/O:
+Pageins: 5644664 
+Pageouts: 245273 
+
+System-wide memory free percentage: 50%
+app[Google Chrome]=running
+app[Visual Studio Code]=not-detected-by-pgrep
+app[Cursor]=running
+app[OrbStack]=running
+app[T3 Code]=not-detected-by-pgrep
+Code
+Code Helper
+Code Helper (Plugin)
+Code Helper (Renderer)
+Cursor
+Cursor Helper
+Cursor Helper (Plugin)
+Cursor Helper (Plugin): extension-host (user) Embedding [1-1]
+Cursor Helper (Plugin): extension-host (user) Embedding [1-2]
+Cursor Helper (Renderer)
+Cursor Helper: fileWatcher [1:e996b7ac778a53df75687c86d65bb884]
+Cursor Helper: mcp-process
+Cursor Helper: shared-process
+CursorUIViewService
+Google Chrome
+Google Chrome Helper (Aperitif Renderer)
+Google Chrome Helper (Aperitif)
+ImageDecodeService
+MediaDecodeService
+MediaDecodeStandbyService
+OrbStack
+OrbStack Helper
+T3 Code (Beta)
+T3 Code (Beta) Helper
+T3 Code (Beta) Helper (Renderer)
+VTDecoderXPCService
+chrome_crashpad_handler
+codex
+codex-code-mode-host
+com.apple.CodeSigningHelper
+cursor-agent
+t3-resource-monitor

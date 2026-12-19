@@ -1,0 +1,1004 @@
+=== BEFORE 2-MIN SERIES START UTC: 2026-12-18T15:42:11Z ===
+
+=== SAMPLE 00 UTC: 2026-12-18T15:42:11Z ===
+--- uptime ---
+16:42  up  4:58, 1 user, load averages: 1.82 1.55 1.32
+--- sysctl ---
+kern.memorystatus_level: 76
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 2048.00M  used = 712.06M  free = 1335.94M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 1.82 1.55 1.32 }
+--- vm_stat ---
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                    39850.
+Pages active:                                 360982.
+Pages inactive:                               348702.
+Pages speculative:                             11488.
+Pages throttled:                                   0.
+Pages wired down:                             159715.
+Pages purgeable:                               22602.
+"Translation faults":                      111488433.
+Pages copy-on-write:                         6855530.
+Pages zero filled:                          70084297.
+Pages reactivated:                           8611255.
+Pages purged:                                2396563.
+File-backed pages:                            288636.
+Anonymous pages:                              432536.
+Pages stored in compressor:                   212121.
+Pages occupied by compressor:                  75057.
+Decompressions:                              7798476.
+Compressions:                               10777071.
+Pageins:                                     3128358.
+Pageouts:                                     232117.
+Swapins:                                       67780.
+Swapouts:                                     136252.
+--- top_mem_30 ---
+Processes: 567 total, 2 running, 565 sleeping, 3019 threads 
+2026/12/18 16:42:11
+Load Avg: 1.82, 1.55, 1.32 
+CPU usage: 1.41% user, 7.77% sys, 90.81% idle 
+SharedLibs: 590M resident, 152M data, 109M linkedit.
+MemRegions: 279496 total, 4450M resident, 354M private, 1968M shared.
+PhysMem: 14G used (2504M wired, 1173M compressor), 799M unused.
+VM: 250T vsize, 6144M framework vsize, 67780(0) swapins, 136252(0) swapouts.
+Networks: packets: 8686161/9126M in, 3478444/997M out.
+Disks: 1722151/49G read, 1494298/42G written.
+
+PID    COMMAND          MEM  %CPU
+410    WindowServer     615M 0.0 
+2365   T3 Code (Beta) H 562M 0.0 
+2387   T3 Code (Beta) H 364M 0.0 
+4053   node             334M 0.0 
+2396   T3 Code (Beta)   312M 0.0 
+82181  Google Chrome He 278M 0.0 
+3744   node             226M 0.0 
+77710  Google Chrome    225M 0.0 
+77716  Google Chrome He 222M 0.0 
+80752  node             154M 0.0 
+80754  node             153M 0.0 
+80762  node             152M 0.0 
+80746  node             151M 0.0 
+4032   antigravity      150M 0.0 
+80758  node             150M 0.0 
+80744  node             150M 0.0 
+80756  node             148M 0.0 
+80760  node             147M 0.0 
+80750  node             146M 0.0 
+80748  node             145M 0.0 
+2363   T3 Code (Beta)   129M 0.0 
+77801  AltTab           126M 0.0 
+3320   Commander One    102M 0.0 
+5319   DockHelper       97M  0.0 
+3729   node             97M  0.0 
+778    Spotlight        82M  0.0 
+78095  Google Chrome He 79M  0.0 
+661    Finder           71M  0.0 
+83069  Google Chrome He 69M  0.0 
+3724   claude           59M  0.0 
+
+=== SAMPLE 01 UTC: 2026-12-18T15:42:21Z ===
+--- uptime ---
+16:42  up  4:58, 1 user, load averages: 1.91 1.58 1.33
+--- sysctl ---
+kern.memorystatus_level: 75
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 2048.00M  used = 712.06M  free = 1335.94M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 1.91 1.58 1.33 }
+--- vm_stat ---
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                    39398.
+Pages active:                                 360225.
+Pages inactive:                               345312.
+Pages speculative:                             11617.
+Pages throttled:                                   0.
+Pages wired down:                             164320.
+Pages purgeable:                               22666.
+"Translation faults":                      111518846.
+Pages copy-on-write:                         6856555.
+Pages zero filled:                          70098686.
+Pages reactivated:                           8611260.
+Pages purged:                                2396563.
+File-backed pages:                            288787.
+Anonymous pages:                              428367.
+Pages stored in compressor:                   212120.
+Pages occupied by compressor:                  75056.
+Decompressions:                              7798477.
+Compressions:                               10777071.
+Pageins:                                     3128391.
+Pageouts:                                     232117.
+Swapins:                                       67780.
+Swapouts:                                     136252.
+--- top_mem_30 ---
+Processes: 567 total, 2 running, 565 sleeping, 3021 threads 
+2026/12/18 16:42:21
+Load Avg: 1.91, 1.58, 1.33 
+CPU usage: 1.36% user, 7.82% sys, 90.81% idle 
+SharedLibs: 590M resident, 152M data, 109M linkedit.
+MemRegions: 279477 total, 4451M resident, 354M private, 1970M shared.
+PhysMem: 14G used (2576M wired, 1173M compressor), 794M unused.
+VM: 250T vsize, 6144M framework vsize, 67780(0) swapins, 136252(0) swapouts.
+Networks: packets: 8686400/9126M in, 3478722/997M out.
+Disks: 1722188/49G read, 1494829/42G written.
+
+PID    COMMAND          MEM  %CPU
+410    WindowServer     615M 0.0 
+2365   T3 Code (Beta) H 562M 0.0 
+2387   T3 Code (Beta) H 364M 0.0 
+4053   node             334M 0.0 
+2396   T3 Code (Beta)   312M 0.0 
+82181  Google Chrome He 277M 0.0 
+3744   node             227M 0.0 
+77710  Google Chrome    225M 0.0 
+77716  Google Chrome He 222M 0.0 
+4032   antigravity      156M 0.0 
+80752  node             154M 0.0 
+80754  node             152M 0.0 
+80762  node             152M 0.0 
+80746  node             151M 0.0 
+80758  node             150M 0.0 
+80744  node             149M 0.0 
+80756  node             148M 0.0 
+80760  node             147M 0.0 
+80750  node             146M 0.0 
+80748  node             145M 0.0 
+2363   T3 Code (Beta)   129M 0.0 
+77801  AltTab           126M 0.0 
+3320   Commander One    102M 0.0 
+5319   DockHelper       97M  0.0 
+3729   node             97M  0.0 
+778    Spotlight        82M  0.0 
+78095  Google Chrome He 79M  0.0 
+661    Finder           71M  0.0 
+83069  Google Chrome He 69M  0.0 
+3724   claude           59M  0.0 
+
+=== SAMPLE 02 UTC: 2026-12-18T15:42:31Z ===
+--- uptime ---
+16:42  up  4:58, 1 user, load averages: 1.85 1.58 1.33
+--- sysctl ---
+kern.memorystatus_level: 76
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 2048.00M  used = 712.06M  free = 1335.94M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 1.85 1.58 1.33 }
+--- vm_stat ---
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                    39579.
+Pages active:                                 363713.
+Pages inactive:                               346157.
+Pages speculative:                             11641.
+Pages throttled:                                   0.
+Pages wired down:                             159690.
+Pages purgeable:                               22602.
+"Translation faults":                      111540313.
+Pages copy-on-write:                         6857598.
+Pages zero filled:                          70110459.
+Pages reactivated:                           8611319.
+Pages purged:                                2396627.
+File-backed pages:                            288830.
+Anonymous pages:                              432681.
+Pages stored in compressor:                   212116.
+Pages occupied by compressor:                  75053.
+Decompressions:                              7798481.
+Compressions:                               10777071.
+Pageins:                                     3128440.
+Pageouts:                                     232117.
+Swapins:                                       67780.
+Swapouts:                                     136252.
+--- top_mem_30 ---
+Processes: 567 total, 2 running, 565 sleeping, 3014 threads 
+2026/12/18 16:42:31
+Load Avg: 1.85, 1.58, 1.33 
+CPU usage: 2.0% user, 7.33% sys, 90.66% idle 
+SharedLibs: 590M resident, 152M data, 109M linkedit.
+MemRegions: 279443 total, 4443M resident, 354M private, 1969M shared.
+PhysMem: 14G used (2503M wired, 1173M compressor), 798M unused.
+VM: 250T vsize, 6144M framework vsize, 67780(0) swapins, 136252(0) swapouts.
+Networks: packets: 8686673/9126M in, 3479012/997M out.
+Disks: 1722215/49G read, 1495358/42G written.
+
+PID    COMMAND          MEM  %CPU
+410    WindowServer     614M 0.0 
+2365   T3 Code (Beta) H 562M 0.0 
+2387   T3 Code (Beta) H 365M 0.0 
+4053   node             334M 0.0 
+2396   T3 Code (Beta)   303M 0.0 
+82181  Google Chrome He 277M 0.0 
+3744   node             227M 0.0 
+77710  Google Chrome    225M 0.0 
+77716  Google Chrome He 221M 0.0 
+4032   antigravity      157M 0.0 
+80752  node             154M 0.0 
+80754  node             152M 0.0 
+80762  node             152M 0.0 
+80746  node             151M 0.0 
+80758  node             150M 0.0 
+80744  node             149M 0.0 
+80756  node             148M 0.0 
+80760  node             147M 0.0 
+80750  node             146M 0.0 
+80748  node             145M 0.0 
+2363   T3 Code (Beta)   128M 0.0 
+77801  AltTab           126M 0.0 
+3320   Commander One    102M 0.0 
+5319   DockHelper       97M  0.0 
+3729   node             97M  0.0 
+778    Spotlight        82M  0.0 
+78095  Google Chrome He 79M  0.0 
+661    Finder           71M  0.0 
+83069  Google Chrome He 69M  0.0 
+3724   claude           59M  0.0 
+
+=== SAMPLE 03 UTC: 2026-12-18T15:42:41Z ===
+--- uptime ---
+16:42  up  4:58, 1 user, load averages: 1.72 1.56 1.33
+--- sysctl ---
+kern.memorystatus_level: 76
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 2048.00M  used = 712.06M  free = 1335.94M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 1.72 1.56 1.33 }
+--- vm_stat ---
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                    44825.
+Pages active:                                 364220.
+Pages inactive:                               347045.
+Pages speculative:                             11642.
+Pages throttled:                                   0.
+Pages wired down:                             153044.
+Pages purgeable:                               24564.
+"Translation faults":                      111548327.
+Pages copy-on-write:                         6858772.
+Pages zero filled:                          70113661.
+Pages reactivated:                           8611325.
+Pages purged:                                2396627.
+File-backed pages:                            288833.
+Anonymous pages:                              434074.
+Pages stored in compressor:                   212115.
+Pages occupied by compressor:                  75057.
+Decompressions:                              7798482.
+Compressions:                               10777071.
+Pageins:                                     3128461.
+Pageouts:                                     232117.
+Swapins:                                       67784.
+Swapouts:                                     136252.
+--- top_mem_30 ---
+Processes: 567 total, 2 running, 565 sleeping, 3002 threads 
+2026/12/18 16:42:41
+Load Avg: 1.72, 1.56, 1.33 
+CPU usage: 1.32% user, 8.63% sys, 90.3% idle 
+SharedLibs: 590M resident, 152M data, 109M linkedit.
+MemRegions: 279442 total, 4348M resident, 354M private, 1968M shared.
+PhysMem: 14G used (2392M wired, 1173M compressor), 879M unused.
+VM: 250T vsize, 6144M framework vsize, 67784(0) swapins, 136252(0) swapouts.
+Networks: packets: 8686962/9126M in, 3479298/997M out.
+Disks: 1722221/49G read, 1495511/42G written.
+
+PID    COMMAND          MEM  %CPU
+410    WindowServer     614M 0.0 
+2365   T3 Code (Beta) H 530M 0.0 
+2387   T3 Code (Beta) H 361M 0.0 
+2396   T3 Code (Beta)   304M 0.0 
+82181  Google Chrome He 281M 0.0 
+4053   node             240M 0.0 
+3744   node             227M 0.0 
+77710  Google Chrome    226M 0.0 
+77716  Google Chrome He 221M 0.0 
+4032   antigravity      157M 0.0 
+80752  node             154M 0.0 
+80754  node             152M 0.0 
+80762  node             152M 0.0 
+80746  node             151M 0.0 
+80758  node             150M 0.0 
+80744  node             149M 0.0 
+80756  node             147M 0.0 
+80760  node             147M 0.0 
+80750  node             146M 0.0 
+80748  node             145M 0.0 
+2363   T3 Code (Beta)   127M 0.0 
+77801  AltTab           126M 0.0 
+3320   Commander One    102M 0.0 
+5319   DockHelper       97M  0.0 
+3729   node             97M  0.0 
+778    Spotlight        82M  0.0 
+78095  Google Chrome He 79M  0.0 
+661    Finder           71M  0.0 
+83069  Google Chrome He 69M  0.0 
+3724   claude           59M  0.0 
+
+=== SAMPLE 04 UTC: 2026-12-18T15:42:51Z ===
+--- uptime ---
+16:42  up  4:58, 1 user, load averages: 1.53 1.52 1.32
+--- sysctl ---
+kern.memorystatus_level: 76
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 2048.00M  used = 712.06M  free = 1335.94M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 1.53 1.52 1.32 }
+--- vm_stat ---
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                    49956.
+Pages active:                                 362400.
+Pages inactive:                               342189.
+Pages speculative:                             11074.
+Pages throttled:                                   0.
+Pages wired down:                             155048.
+Pages purgeable:                               23671.
+"Translation faults":                      111563336.
+Pages copy-on-write:                         6859556.
+Pages zero filled:                          70124519.
+Pages reactivated:                           8611329.
+Pages purged:                                2396627.
+File-backed pages:                            287693.
+Anonymous pages:                              427970.
+Pages stored in compressor:                   212115.
+Pages occupied by compressor:                  75057.
+Decompressions:                              7798482.
+Compressions:                               10777071.
+Pageins:                                     3128470.
+Pageouts:                                     232117.
+Swapins:                                       67784.
+Swapouts:                                     136252.
+--- top_mem_30 ---
+Processes: 565 total, 3 running, 562 sleeping, 2969 threads 
+2026/12/18 16:42:51
+Load Avg: 1.53, 1.52, 1.32 
+CPU usage: 1.8% user, 8.69% sys, 90.21% idle 
+SharedLibs: 590M resident, 152M data, 109M linkedit.
+MemRegions: 255307 total, 4311M resident, 352M private, 1948M shared.
+PhysMem: 14G used (2431M wired, 1173M compressor), 953M unused.
+VM: 247T vsize, 6144M framework vsize, 67784(0) swapins, 136252(0) swapouts.
+Networks: packets: 8687144/9126M in, 3479498/997M out.
+Disks: 1722222/49G read, 1495631/42G written.
+
+PID    COMMAND          MEM  %CPU
+410    WindowServer     619M 0.0 
+2365   T3 Code (Beta) H 525M 0.0 
+2387   T3 Code (Beta) H 362M 0.0 
+2396   T3 Code (Beta)   306M 0.0 
+82181  Google Chrome He 280M 0.0 
+4053   node             240M 0.0 
+3744   node             227M 0.0 
+77710  Google Chrome    224M 0.0 
+77716  Google Chrome He 221M 0.0 
+4032   antigravity      157M 0.0 
+80752  node             154M 0.0 
+80754  node             152M 0.0 
+80762  node             152M 0.0 
+80746  node             151M 0.0 
+80758  node             150M 0.0 
+80744  node             149M 0.0 
+80760  node             147M 0.0 
+80756  node             147M 0.0 
+80750  node             146M 0.0 
+80748  node             145M 0.0 
+2363   T3 Code (Beta)   128M 0.0 
+77801  AltTab           126M 0.0 
+3320   Commander One    102M 0.0 
+5319   DockHelper       97M  0.0 
+3729   node             97M  0.0 
+778    Spotlight        82M  0.0 
+78095  Google Chrome He 79M  0.0 
+661    Finder           71M  0.0 
+83069  Google Chrome He 69M  0.0 
+3724   claude           59M  0.0 
+
+=== SAMPLE 05 UTC: 2026-12-18T15:43:01Z ===
+--- uptime ---
+16:43  up  4:59, 1 user, load averages: 1.44 1.51 1.31
+--- sysctl ---
+kern.memorystatus_level: 75
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 2048.00M  used = 712.06M  free = 1335.94M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 1.44 1.51 1.31 }
+--- vm_stat ---
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                    36901.
+Pages active:                                 360992.
+Pages inactive:                               345195.
+Pages speculative:                             11446.
+Pages throttled:                                   0.
+Pages wired down:                             166596.
+Pages purgeable:                               25240.
+"Translation faults":                      111631936.
+Pages copy-on-write:                         6866598.
+Pages zero filled:                          70182857.
+Pages reactivated:                           8611423.
+Pages purged:                                2396627.
+File-backed pages:                            288789.
+Anonymous pages:                              428844.
+Pages stored in compressor:                   211737.
+Pages occupied by compressor:                  74757.
+Decompressions:                              7798858.
+Compressions:                               10777071.
+Pageins:                                     3129244.
+Pageouts:                                     232117.
+Swapins:                                       67784.
+Swapouts:                                     136252.
+--- top_mem_30 ---
+Processes: 566 total, 2 running, 564 sleeping, 3021 threads 
+2026/12/18 16:43:01
+Load Avg: 1.44, 1.51, 1.31 
+CPU usage: 4.76% user, 10.20% sys, 85.3% idle 
+SharedLibs: 590M resident, 152M data, 109M linkedit.
+MemRegions: 267577 total, 4353M resident, 353M private, 2059M shared.
+PhysMem: 14G used (2603M wired, 1168M compressor), 777M unused.
+VM: 248T vsize, 6144M framework vsize, 67784(0) swapins, 136252(0) swapouts.
+Networks: packets: 8688099/9127M in, 3480146/997M out.
+Disks: 1722892/49G read, 1496578/42G written.
+
+PID    COMMAND          MEM  %CPU
+410    WindowServer     638M 0.0 
+2365   T3 Code (Beta) H 506M 0.0 
+2387   T3 Code (Beta) H 362M 0.0 
+77716  Google Chrome He 319M 0.0 
+82181  Google Chrome He 311M 0.0 
+2396   T3 Code (Beta)   303M 0.0 
+4053   node             240M 0.0 
+77710  Google Chrome    230M 0.0 
+3744   node             227M 0.0 
+4032   antigravity      157M 0.0 
+80752  node             154M 0.0 
+80754  node             152M 0.0 
+80762  node             152M 0.0 
+80746  node             151M 0.0 
+80758  node             150M 0.0 
+80744  node             149M 0.0 
+80760  node             147M 0.0 
+80756  node             147M 0.0 
+80750  node             146M 0.0 
+80748  node             145M 0.0 
+2363   T3 Code (Beta)   128M 0.0 
+77801  AltTab           126M 0.0 
+3320   Commander One    102M 0.0 
+5319   DockHelper       97M  0.0 
+3729   node             97M  0.0 
+778    Spotlight        82M  0.0 
+78095  Google Chrome He 79M  0.0 
+661    Finder           71M  0.0 
+83069  Google Chrome He 69M  0.0 
+3724   claude           59M  0.0 
+
+=== SAMPLE 06 UTC: 2026-12-18T15:43:11Z ===
+--- uptime ---
+16:43  up  4:59, 1 user, load averages: 1.44 1.50 1.32
+--- sysctl ---
+kern.memorystatus_level: 75
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 2048.00M  used = 704.06M  free = 1343.94M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 1.44 1.50 1.32 }
+--- vm_stat ---
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                    29952.
+Pages active:                                 360384.
+Pages inactive:                               348821.
+Pages speculative:                             11414.
+Pages throttled:                                   0.
+Pages wired down:                             170673.
+Pages purgeable:                               24187.
+"Translation faults":                      111708420.
+Pages copy-on-write:                         6871075.
+Pages zero filled:                          70264667.
+Pages reactivated:                           8611479.
+Pages purged:                                2396627.
+File-backed pages:                            288822.
+Anonymous pages:                              431797.
+Pages stored in compressor:                   211204.
+Pages occupied by compressor:                  74556.
+Decompressions:                              7799391.
+Compressions:                               10777071.
+Pageins:                                     3129652.
+Pageouts:                                     232117.
+Swapins:                                       67943.
+Swapouts:                                     136252.
+--- top_mem_30 ---
+Processes: 566 total, 2 running, 564 sleeping, 3075 threads 
+2026/12/18 16:43:11
+Load Avg: 1.44, 1.50, 1.32 
+CPU usage: 1.70% user, 8.84% sys, 89.45% idle 
+SharedLibs: 590M resident, 152M data, 109M linkedit.
+MemRegions: 267775 total, 4373M resident, 353M private, 2113M shared.
+PhysMem: 15G used (2667M wired, 1165M compressor), 644M unused.
+VM: 248T vsize, 6144M framework vsize, 67943(0) swapins, 136252(0) swapouts.
+Networks: packets: 8688659/9127M in, 3480752/998M out.
+Disks: 1723121/49G read, 1497409/42G written.
+
+PID    COMMAND          MEM  %CPU
+2365   T3 Code (Beta) H 720M 0.0 
+410    WindowServer     632M 0.0 
+2387   T3 Code (Beta) H 361M 0.0 
+82181  Google Chrome He 321M 0.0 
+2396   T3 Code (Beta)   305M 0.0 
+77716  Google Chrome He 242M 0.0 
+4053   node             240M 0.0 
+77710  Google Chrome    230M 0.0 
+3744   node             227M 0.0 
+4032   antigravity      157M 0.0 
+80752  node             154M 0.0 
+80754  node             152M 0.0 
+80762  node             152M 0.0 
+80746  node             151M 0.0 
+80758  node             150M 0.0 
+80744  node             149M 0.0 
+80760  node             147M 0.0 
+80756  node             147M 0.0 
+80750  node             146M 0.0 
+80748  node             146M 0.0 
+2363   T3 Code (Beta)   128M 0.0 
+77801  AltTab           127M 0.0 
+3320   Commander One    102M 0.0 
+5319   DockHelper       97M  0.0 
+3729   node             97M  0.0 
+778    Spotlight        82M  0.0 
+78095  Google Chrome He 79M  0.0 
+661    Finder           71M  0.0 
+83069  Google Chrome He 69M  0.0 
+3724   claude           59M  0.0 
+
+=== SAMPLE 07 UTC: 2026-12-18T15:43:21Z ===
+--- uptime ---
+16:43  up  4:59, 1 user, load averages: 1.38 1.49 1.31
+--- sysctl ---
+kern.memorystatus_level: 75
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 2048.00M  used = 704.06M  free = 1343.94M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 1.38 1.49 1.31 }
+--- vm_stat ---
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                    40673.
+Pages active:                                 356004.
+Pages inactive:                               344084.
+Pages speculative:                             11536.
+Pages throttled:                                   0.
+Pages wired down:                             168903.
+Pages purgeable:                               24214.
+"Translation faults":                      111743204.
+Pages copy-on-write:                         6871757.
+Pages zero filled:                          70288727.
+Pages reactivated:                           8611479.
+Pages purged:                                2397755.
+File-backed pages:                            288945.
+Anonymous pages:                              422679.
+Pages stored in compressor:                   211159.
+Pages occupied by compressor:                  74528.
+Decompressions:                              7799436.
+Compressions:                               10777071.
+Pageins:                                     3129660.
+Pageouts:                                     232117.
+Swapins:                                       67943.
+Swapouts:                                     136252.
+--- top_mem_30 ---
+Processes: 566 total, 3 running, 563 sleeping, 2988 threads 
+2026/12/18 16:43:21
+Load Avg: 1.38, 1.49, 1.31 
+CPU usage: 1.2% user, 7.87% sys, 91.9% idle 
+SharedLibs: 590M resident, 152M data, 109M linkedit.
+MemRegions: 267532 total, 4361M resident, 353M private, 1982M shared.
+PhysMem: 14G used (2638M wired, 1165M compressor), 824M unused.
+VM: 248T vsize, 6144M framework vsize, 67943(0) swapins, 136252(0) swapouts.
+Networks: packets: 8688840/9127M in, 3480971/998M out.
+Disks: 1723165/49G read, 1497529/42G written.
+
+PID    COMMAND          MEM  %CPU
+410    WindowServer     616M 0.0 
+2365   T3 Code (Beta) H 572M 0.0 
+2387   T3 Code (Beta) H 361M 0.0 
+82181  Google Chrome He 314M 0.0 
+2396   T3 Code (Beta)   305M 0.0 
+77716  Google Chrome He 240M 0.0 
+4053   node             240M 0.0 
+77710  Google Chrome    227M 0.0 
+3744   node             227M 0.0 
+4032   antigravity      157M 0.0 
+80752  node             154M 0.0 
+80754  node             152M 0.0 
+80762  node             152M 0.0 
+80746  node             151M 0.0 
+80758  node             150M 0.0 
+80744  node             149M 0.0 
+80756  node             147M 0.0 
+80760  node             147M 0.0 
+80750  node             146M 0.0 
+80748  node             146M 0.0 
+2363   T3 Code (Beta)   129M 0.0 
+77801  AltTab           126M 0.0 
+3320   Commander One    102M 0.0 
+5319   DockHelper       97M  0.0 
+3729   node             97M  0.0 
+778    Spotlight        82M  0.0 
+78095  Google Chrome He 79M  0.0 
+661    Finder           71M  0.0 
+83069  Google Chrome He 69M  0.0 
+3724   claude           59M  0.0 
+
+=== SAMPLE 08 UTC: 2026-12-18T15:43:31Z ===
+--- uptime ---
+16:43  up  4:59, 1 user, load averages: 1.17 1.44 1.30
+--- sysctl ---
+kern.memorystatus_level: 76
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 2048.00M  used = 704.06M  free = 1343.94M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 1.17 1.44 1.30 }
+--- vm_stat ---
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                    42994.
+Pages active:                                 361226.
+Pages inactive:                               349136.
+Pages speculative:                             11593.
+Pages throttled:                                   0.
+Pages wired down:                             156339.
+Pages purgeable:                               23884.
+"Translation faults":                      111853030.
+Pages copy-on-write:                         6892861.
+Pages zero filled:                          70330022.
+Pages reactivated:                           8611613.
+Pages purged:                                2397755.
+File-backed pages:                            289008.
+Anonymous pages:                              432947.
+Pages stored in compressor:                   211144.
+Pages occupied by compressor:                  74522.
+Decompressions:                              7799451.
+Compressions:                               10777071.
+Pageins:                                     3129931.
+Pageouts:                                     232117.
+Swapins:                                       67943.
+Swapouts:                                     136252.
+--- top_mem_30 ---
+Processes: 565 total, 3 running, 562 sleeping, 2997 threads 
+2026/12/18 16:43:31
+Load Avg: 1.17, 1.44, 1.30 
+CPU usage: 5.16% user, 12.25% sys, 82.58% idle 
+SharedLibs: 590M resident, 152M data, 109M linkedit.
+MemRegions: 267506 total, 4350M resident, 352M private, 1954M shared.
+PhysMem: 14G used (2447M wired, 1164M compressor), 849M unused.
+VM: 248T vsize, 6144M framework vsize, 67943(0) swapins, 136252(0) swapouts.
+Networks: packets: 8689076/9127M in, 3481225/998M out.
+Disks: 1723227/49G read, 1497988/42G written.
+
+PID    COMMAND          MEM  %CPU
+410    WindowServer     630M 0.0 
+2365   T3 Code (Beta) H 532M 0.0 
+2387   T3 Code (Beta) H 361M 0.0 
+2396   T3 Code (Beta)   306M 0.0 
+82181  Google Chrome He 280M 0.0 
+77716  Google Chrome He 240M 0.0 
+4053   node             240M 0.0 
+77710  Google Chrome    227M 0.0 
+3744   node             227M 0.0 
+4032   antigravity      157M 0.0 
+80752  node             154M 0.0 
+80754  node             152M 0.0 
+80762  node             152M 0.0 
+80746  node             151M 0.0 
+80758  node             150M 0.0 
+80744  node             149M 0.0 
+80756  node             147M 0.0 
+80760  node             147M 0.0 
+80750  node             146M 0.0 
+80748  node             146M 0.0 
+2363   T3 Code (Beta)   128M 0.0 
+77801  AltTab           126M 0.0 
+3320   Commander One    102M 0.0 
+5319   DockHelper       97M  0.0 
+3729   node             97M  0.0 
+778    Spotlight        82M  0.0 
+78095  Google Chrome He 79M  0.0 
+661    Finder           71M  0.0 
+83069  Google Chrome He 69M  0.0 
+3724   claude           59M  0.0 
+
+=== SAMPLE 09 UTC: 2026-12-18T15:43:41Z ===
+--- uptime ---
+16:43  up  4:59, 1 user, load averages: 1.21 1.44 1.30
+--- sysctl ---
+kern.memorystatus_level: 76
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 2048.00M  used = 704.06M  free = 1343.94M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 1.21 1.44 1.30 }
+--- vm_stat ---
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                    81460.
+Pages active:                                 341818.
+Pages inactive:                               327529.
+Pages speculative:                             12575.
+Pages throttled:                                   0.
+Pages wired down:                             157901.
+Pages purgeable:                               24969.
+"Translation faults":                      111923734.
+Pages copy-on-write:                         6896051.
+Pages zero filled:                          70370762.
+Pages reactivated:                           8611616.
+Pages purged:                                2397755.
+File-backed pages:                            279997.
+Anonymous pages:                              401925.
+Pages stored in compressor:                   211112.
+Pages occupied by compressor:                  74526.
+Decompressions:                              7799483.
+Compressions:                               10777071.
+Pageins:                                     3130743.
+Pageouts:                                     232117.
+Swapins:                                       67959.
+Swapouts:                                     136252.
+--- top_mem_30 ---
+Processes: 563 total, 2 running, 561 sleeping, 3005 threads 
+2026/12/18 16:43:41
+Load Avg: 1.21, 1.44, 1.30 
+CPU usage: 3.84% user, 11.18% sys, 84.96% idle 
+SharedLibs: 590M resident, 152M data, 109M linkedit.
+MemRegions: 254648 total, 3949M resident, 346M private, 1919M shared.
+PhysMem: 14G used (2475M wired, 1164M compressor), 1465M unused.
+VM: 246T vsize, 6144M framework vsize, 67959(0) swapins, 136252(0) swapouts.
+Networks: packets: 8689309/9127M in, 3481468/998M out.
+Disks: 1726087/49G read, 1498477/42G written.
+
+PID    COMMAND          MEM  %CPU
+410    WindowServer     616M 0.0 
+2365   T3 Code (Beta) H 538M 0.0 
+2387   T3 Code (Beta) H 361M 0.0 
+2396   T3 Code (Beta)   307M 0.0 
+82181  Google Chrome He 280M 0.0 
+77716  Google Chrome He 240M 0.0 
+4053   node             240M 0.0 
+77710  Google Chrome    227M 0.0 
+4032   antigravity      157M 0.0 
+80752  node             154M 0.0 
+80754  node             152M 0.0 
+80762  node             152M 0.0 
+80746  node             151M 0.0 
+80758  node             151M 0.0 
+80744  node             149M 0.0 
+80756  node             147M 0.0 
+80760  node             147M 0.0 
+80750  node             146M 0.0 
+80748  node             146M 0.0 
+2363   T3 Code (Beta)   128M 0.0 
+77801  AltTab           126M 0.0 
+3320   Commander One    102M 0.0 
+5319   DockHelper       98M  0.0 
+778    Spotlight        82M  0.0 
+78095  Google Chrome He 79M  0.0 
+661    Finder           71M  0.0 
+83069  Google Chrome He 69M  0.0 
+653    Dock             53M  0.0 
+78090  Google Chrome He 49M  0.0 
+413    loginwindow      45M  0.0 
+
+=== SAMPLE 10 UTC: 2026-12-18T15:43:51Z ===
+--- uptime ---
+16:43  up  4:59, 1 user, load averages: 1.18 1.42 1.30
+--- sysctl ---
+kern.memorystatus_level: 77
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 2048.00M  used = 704.06M  free = 1343.94M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 1.18 1.42 1.30 }
+--- vm_stat ---
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                    81167.
+Pages active:                                 346012.
+Pages inactive:                               326842.
+Pages speculative:                             13979.
+Pages throttled:                                   0.
+Pages wired down:                             153299.
+Pages purgeable:                               25827.
+"Translation faults":                      111945036.
+Pages copy-on-write:                         6896787.
+Pages zero filled:                          70387696.
+Pages reactivated:                           8611619.
+Pages purged:                                2397845.
+File-backed pages:                            281213.
+Anonymous pages:                              405620.
+Pages stored in compressor:                   210902.
+Pages occupied by compressor:                  74527.
+Decompressions:                              7799692.
+Compressions:                               10777071.
+Pageins:                                     3131985.
+Pageouts:                                     232117.
+Swapins:                                       68007.
+Swapouts:                                     136252.
+--- top_mem_30 ---
+Processes: 561 total, 2 running, 559 sleeping, 2935 threads 
+2026/12/18 16:43:51
+Load Avg: 1.18, 1.42, 1.30 
+CPU usage: 1.78% user, 8.57% sys, 89.64% idle 
+SharedLibs: 590M resident, 152M data, 109M linkedit.
+MemRegions: 254418 total, 3941M resident, 345M private, 1919M shared.
+PhysMem: 14G used (2403M wired, 1164M compressor), 1491M unused.
+VM: 245T vsize, 6144M framework vsize, 68007(0) swapins, 136252(0) swapouts.
+Networks: packets: 8689456/9127M in, 3481636/998M out.
+Disks: 1726329/49G read, 1500041/42G written.
+
+PID    COMMAND          MEM  %CPU
+410    WindowServer     616M 0.0 
+2365   T3 Code (Beta) H 517M 0.0 
+2387   T3 Code (Beta) H 361M 0.0 
+2396   T3 Code (Beta)   307M 0.0 
+82181  Google Chrome He 277M 0.0 
+4053   node             240M 0.0 
+77716  Google Chrome He 231M 0.0 
+77710  Google Chrome    225M 0.0 
+4032   antigravity      157M 0.0 
+80752  node             154M 0.0 
+80754  node             152M 0.0 
+80762  node             152M 0.0 
+80746  node             151M 0.0 
+80758  node             151M 0.0 
+80744  node             149M 0.0 
+80756  node             147M 0.0 
+80760  node             147M 0.0 
+80750  node             146M 0.0 
+80748  node             146M 0.0 
+2363   T3 Code (Beta)   127M 0.0 
+77801  AltTab           126M 0.0 
+3320   Commander One    102M 0.0 
+5319   DockHelper       98M  0.0 
+778    Spotlight        82M  0.0 
+78095  Google Chrome He 79M  0.0 
+661    Finder           71M  0.0 
+83069  Google Chrome He 69M  0.0 
+653    Dock             53M  0.0 
+78090  Google Chrome He 49M  0.0 
+413    loginwindow      45M  0.0 
+
+=== SAMPLE 11 UTC: 2026-12-18T15:44:01Z ===
+--- uptime ---
+16:44  up 5 hrs, 1 user, load averages: 1.08 1.39 1.29
+--- sysctl ---
+kern.memorystatus_level: 80
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 2048.00M  used = 515.75M  free = 1532.25M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 1.08 1.39 1.29 }
+--- vm_stat ---
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                    38088.
+Pages active:                                 380630.
+Pages inactive:                               358247.
+Pages speculative:                             24599.
+Pages throttled:                                   0.
+Pages wired down:                             119689.
+Pages purgeable:                               32712.
+"Translation faults":                      112083866.
+Pages copy-on-write:                         6899342.
+Pages zero filled:                          70510758.
+Pages reactivated:                           8611721.
+Pages purged:                                2398107.
+File-backed pages:                            338182.
+Anonymous pages:                              425294.
+Pages stored in compressor:                   204518.
+Pages occupied by compressor:                  74442.
+Decompressions:                              7804679.
+Compressions:                               10777071.
+Pageins:                                     3175965.
+Pageouts:                                     232117.
+Swapins:                                       69766.
+Swapouts:                                     136252.
+--- top_mem_30 ---
+Processes: 560 total, 2 running, 558 sleeping, 3289 threads 
+2026/12/18 16:44:01
+Load Avg: 1.08, 1.39, 1.29 
+CPU usage: 2.49% user, 7.47% sys, 90.3% idle 
+SharedLibs: 610M resident, 154M data, 111M linkedit.
+MemRegions: 255210 total, 4006M resident, 355M private, 1386M shared.
+PhysMem: 14G used (1870M wired, 1163M compressor), 978M unused.
+VM: 244T vsize, 6144M framework vsize, 69766(0) swapins, 136252(0) swapouts.
+Networks: packets: 8689904/9127M in, 3482090/998M out.
+Disks: 1755571/50G read, 1501905/43G written.
+
+PID    COMMAND          MEM  %CPU
+410    WindowServer     378M 0.0 
+2387   T3 Code (Beta) H 370M 0.0 
+2396   T3 Code (Beta)   308M 0.0 
+82181  Google Chrome He 287M 0.0 
+4053   node             240M 0.0 
+77710  Google Chrome    225M 0.0 
+4032   antigravity      157M 0.0 
+80752  node             154M 0.0 
+80754  node             152M 0.0 
+80762  node             152M 0.0 
+77801  AltTab           151M 0.0 
+80746  node             151M 0.0 
+80758  node             151M 0.0 
+80744  node             149M 0.0 
+80756  node             147M 0.0 
+80760  node             147M 0.0 
+80750  node             146M 0.0 
+80748  node             146M 0.0 
+77716  Google Chrome He 143M 0.0 
+2363   T3 Code (Beta)   128M 0.0 
+3320   Commander One    118M 0.0 
+413    loginwindow      116M 0.0 
+2365   T3 Code (Beta) H 108M 0.0 
+5319   DockHelper       98M  0.0 
+778    Spotlight        82M  0.0 
+78095  Google Chrome He 79M  0.0 
+661    Finder           73M  0.0 
+83069  Google Chrome He 71M  0.0 
+78090  Google Chrome He 44M  0.0 
+4034   node             43M  0.0 
+
+=== SAMPLE 12 UTC: 2026-12-18T15:44:12Z ===
+--- uptime ---
+16:44  up 5 hrs, 1 user, load averages: 0.99 1.36 1.28
+--- sysctl ---
+kern.memorystatus_level: 78
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 2048.00M  used = 483.75M  free = 1564.25M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 0.99 1.36 1.28 }
+--- vm_stat ---
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                    19057.
+Pages active:                                 384617.
+Pages inactive:                               361147.
+Pages speculative:                             19113.
+Pages throttled:                                   0.
+Pages wired down:                             136507.
+Pages purgeable:                               26322.
+"Translation faults":                      112196523.
+Pages copy-on-write:                         6901122.
+Pages zero filled:                          70648918.
+Pages reactivated:                           8611863.
+Pages purged:                                2404947.
+File-backed pages:                            337939.
+Anonymous pages:                              426938.
+Pages stored in compressor:                   199712.
+Pages occupied by compressor:                  75313.
+Decompressions:                              7809086.
+Compressions:                               10777071.
+Pageins:                                     3183958.
+Pageouts:                                     232169.
+Swapins:                                       71430.
+Swapouts:                                     136252.
+--- top_mem_30 ---
+Processes: 565 total, 2 running, 563 sleeping, 3163 threads 
+2026/12/18 16:44:13
+Load Avg: 0.99, 1.36, 1.28 
+CPU usage: 1.41% user, 8.48% sys, 90.10% idle 
+SharedLibs: 646M resident, 156M data, 112M linkedit.
+MemRegions: 255627 total, 4037M resident, 373M private, 1501M shared.
+PhysMem: 15G used (2156M wired, 1177M compressor), 596M unused.
+VM: 246T vsize, 6144M framework vsize, 71430(0) swapins, 136252(0) swapouts.
+Networks: packets: 8690515/9128M in, 3482762/998M out.
+Disks: 1763403/50G read, 1505161/43G written.
+
+PID    COMMAND          MEM  %CPU
+410    WindowServer     467M 0.0 
+2387   T3 Code (Beta) H 362M 0.0 
+82181  Google Chrome He 310M 0.0 
+2396   T3 Code (Beta)   307M 0.0 
+2365   T3 Code (Beta) H 250M 0.0 
+77710  Google Chrome    225M 0.0 
+77716  Google Chrome He 223M 0.0 
+4032   antigravity      157M 0.0 
+77801  AltTab           157M 0.0 
+80752  node             154M 0.0 
+80754  node             152M 0.0 
+80762  node             152M 0.0 
+80746  node             151M 0.0 
+80758  node             150M 0.0 
+80744  node             149M 0.0 
+80760  node             147M 0.0 
+80756  node             147M 0.0 
+80750  node             146M 0.0 
+80748  node             146M 0.0 
+4053   node             144M 0.0 
+2363   T3 Code (Beta)   127M 0.0 
+3320   Commander One    118M 0.0 
+413    loginwindow      104M 0.0 
+5319   DockHelper       98M  0.0 
+778    Spotlight        82M  0.0 
+78095  Google Chrome He 80M  0.0 
+661    Finder           73M  0.0 
+83069  Google Chrome He 71M  0.0 
+653    Dock             50M  0.0 
+78090  Google Chrome He 44M  0.0 
+
+=== BEFORE 2-MIN SERIES END UTC: 2026-12-18T15:44:13Z ===

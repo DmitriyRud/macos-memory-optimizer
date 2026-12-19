@@ -1,0 +1,726 @@
+"""Command-line interface, contract in docs/spec/CLI-Specification.md.
+
+All commands only read. Checks run in this order: arguments, permission,
+result. With --json, stdout carries exactly one JSON v1 object (also for
+handled errors); hints and sanitised diagnostics go to stderr.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import re
+import sys
+import time
+import traceback
+from collections.abc import Callable, Sequence
+from dataclasses import dataclass, field
+from typing import Any, TextIO
+
+from mmo import admission as adm
+from mmo import procinfo
+from mmo.collect import FOOTPRINT_INDICES, Collector
+from mmo.envelope import (
+    EXIT_ERROR,
+    EXIT_INVALID,
+    EXIT_OK,
+    EXIT_PARTIAL,
+    EXIT_REFUSED,
+    build_envelope,
+    dumps,
+    issue,
+    metric,
+    metric_value,
+    parse_rfc3339,
+    rfc3339,
+    unknown,
+    validate_envelope,
+)
+from mmo.metrics import REQUIRED_PATHS, VERIFIED_BUILDS
+from mmo.parsers import (
+    ProcessRow,
+    Signature,
+    parse_codesign,
+    parse_print_disabled,
+    parse_print_domain,
+    parse_ps,
+)
+from mmo.plan import build_plan
+from mmo.redact import Redactor
+from mmo.runner import PS_ARGV, PolicyViolation, Runner, SubprocessRunner
+from mmo.services import (
+    LIMITATIONS,
+    DomainInputs,
+    FileSystem,
+    RealFileSystem,
+    build_inventory,
+    discover_definitions,
+)
+
+COMMANDS = ("profile", "memory", "processes", "services", "explain", "measure", "admission",
+            "plan")
+LABEL_RE = re.compile(r"^[A-Za-z0-9._@\-]+$")
+MAX_INPUT_BYTES = 8 * 1024 * 1024
+DEFAULT_MAX_AGE_S = 300
+
+
+@dataclass
+class Context:
+    runner: Runner = field(default_factory=SubprocessRunner)
+    clock: Callable[[], float] = time.time
+    sleep: Callable[[float], None] = time.sleep
+    redactor: Redactor = field(default_factory=Redactor.from_environment)
+    uid: int = field(default_factory=os.getuid)
+    home: str | None = field(default_factory=lambda: os.path.expanduser("~"))
+    fs: FileSystem = field(default_factory=RealFileSystem)
+    footprint_fn: Callable[[int], tuple[int | None, str | None]] = procinfo.phys_footprint
+    self_pid: int = field(default_factory=os.getpid)
+    stdout: TextIO = field(default_factory=lambda: sys.stdout)
+    stderr: TextIO = field(default_factory=lambda: sys.stderr)
+
+
+@dataclass
+class Outcome:
+    exit_code: int
+    data: Any
+    build: str | None = None
+    samples: int = 0
+    window_s: float = 0
+    warnings: list[dict[str, str]] = field(default_factory=list)
+    errors: list[dict[str, str]] = field(default_factory=list)
+
+
+class ArgError(Exception):
+    pass
+
+
+class _Parser(argparse.ArgumentParser):
+    def __init__(self, *args: Any, **kwargs: Any) -> None:
+        kwargs.setdefault("allow_abbrev", False)  # F-13: no prefix matching of options
+        super().__init__(*args, **kwargs)
+
+    def error(self, message: str) -> None:  # type: ignore[override]
+        raise ArgError(message)
+
+
+def _build_parser() -> _Parser:
+    parser = _Parser(prog="mmo", description="Read-only macOS memory and service observer (MVP).")
+    sub = parser.add_subparsers(dest="command", parser_class=_Parser)
+    sub.add_parser("profile", help="OS build, page size, usable memory, source availability")
+    sub.add_parser("memory", help="one snapshot of layers 0-5 (no admission)")
+    p = sub.add_parser("processes", help="per-process footprint coverage")
+    p.add_argument("--sudo-read", action="store_true", help="not available in this MVP")
+    s = sub.add_parser("services", help="launchd service inventory with identity checks")
+    s.add_argument("--domain", help="system or gui/<uid> of the current session")
+    s.add_argument("--sudo-read", action="store_true", help="not available in this MVP")
+    e = sub.add_parser("explain", help="layers, evidence and limitations for one job")
+    e.add_argument("domain")
+    e.add_argument("label")
+    m = sub.add_parser("measure", help="VM series (blocking; 61 x 10 s by default)")
+    m.add_argument("--samples", type=int, default=adm.WINDOW_POINTS)
+    m.add_argument("--interval", type=float, default=adm.STEP_TARGET_S)
+    a = sub.add_parser("admission", help="M2 window decision (fresh window or --input)")
+    a.add_argument("--input", help="JSON output of 'mmo measure --json'")
+    a.add_argument("--max-age", type=int, default=DEFAULT_MAX_AGE_S,
+                   help="maximum age of --input in seconds (default 300)")
+    pl = sub.add_parser("plan", help="dry-run disable plan under rule S1 (never applied)")
+    pl.add_argument("--dry-run", action="store_true", default=True,
+                    help="preview only (default and the only mode in this MVP)")
+    pl.add_argument("--apply", action="store_true", help="refused: no apply path in this MVP")
+    pl.add_argument("--keep", action="append", default=[], metavar="LABEL",
+                    help="keep this job enabled (opt-out of S1); repeatable")
+    return parser
+
+
+# ------------------------------------------------------------------ helpers
+
+
+def _dedupe(entries: list[dict[str, str]]) -> list[dict[str, str]]:
+    seen: set[tuple[str, str, str]] = set()
+    out = []
+    for e in entries:
+        key = (e["code"], e["field"], e["message"])
+        if key not in seen:
+            seen.add(key)
+            out.append(e)
+    return out
+
+
+def _gui_domain(ctx: Context) -> str:
+    return f"gui/{ctx.uid}"
+
+
+def _signature_fn(ctx: Context) -> Callable[[str], Signature]:
+    cache: dict[tuple[str, int, int], Signature] = {}
+
+    def lookup(path: str) -> Signature:
+        key = ctx.fs.stat_key(path)
+        if key is None:
+            return Signature(None, None, "executable not found")
+        ck = (path, *key)  # cached by (inode, mtime)
+        if ck not in cache:
+            res = ctx.runner.run(["codesign", "-dvvv", path])
+            cache[ck] = parse_codesign(res.stderr + res.stdout, res.returncode)
+        return cache[ck]
+
+    return lookup
+
+
+def _processes_fn(ctx: Context) -> Callable[[], dict[int, ProcessRow] | None]:
+    def read() -> dict[int, ProcessRow] | None:
+        res = ctx.runner.run(list(PS_ARGV))
+        return parse_ps(res.stdout) if res.returncode == 0 else None
+
+    return read
+
+
+def _collect_domain(ctx: Context, domain: str, build: str | None
+                    ) -> tuple[list[dict[str, Any]], list[dict[str, str]], bool, list[str]]:
+    """Return (records, warnings, complete, evidence) for one domain."""
+    warnings: list[dict[str, str]] = []
+    evidence: list[str] = []
+    dis = ctx.runner.run(["launchctl", "print-disabled", domain])
+    overrides = parse_print_disabled(dis.stdout) if dis.returncode == 0 else None
+    if overrides is None or not overrides.complete:
+        warnings.append(issue("overrides_unknown", f"{domain}.override",
+                              "print-disabled failed or was incomplete; override is UNKNOWN"))
+    evidence.append(f"launchctl print-disabled {domain}: "
+                    f"{'complete' if overrides and overrides.complete else 'unavailable'}")
+    reg = ctx.runner.run(["launchctl", "print", domain])
+    listing = parse_print_domain(reg.stdout) if reg.returncode == 0 else None
+    if listing is None or not listing.complete:
+        warnings.append(issue("registration_incomplete", f"{domain}.loaded",
+                              "launchctl print listing failed or was incomplete"))
+    evidence.append(f"launchctl print {domain}: "
+                    f"{'complete' if listing and listing.complete else 'unavailable'}")
+    defs, def_warn = discover_definitions(ctx.fs, domain,
+                                          ctx.home if domain != "system" else None)
+    warnings.extend(def_warn)
+    unlabeled = [d for d in defs if d.label is None]
+    if unlabeled:
+        warnings.append(issue("definition_unlabeled", f"{domain}.definition",
+                              f"{len(unlabeled)} plist files without a readable Label"))
+    evidence.append(f"plist definitions read: {len(defs)}")
+    inputs = DomainInputs(
+        domain=domain,
+        definitions=defs,
+        overrides=overrides.entries if overrides else {},
+        overrides_complete=bool(overrides and overrides.complete),
+        loaded=listing.services if listing else {},
+        loaded_complete=bool(listing and listing.complete),
+    )
+    records = build_inventory(inputs, build=build, verified_builds=VERIFIED_BUILDS,
+                              signature_fn=_signature_fn(ctx), footprint_fn=ctx.footprint_fn,
+                              processes=_processes_fn(ctx))
+    complete = inputs.overrides_complete and inputs.loaded_complete
+    return records, warnings, complete, evidence
+
+
+def _refuse_sudo() -> Outcome:
+    return Outcome(EXIT_REFUSED, None, errors=[issue(
+        "privileged_mode_unavailable", "--sudo-read",
+        "The consented read-only root collection (full footprint, BTM) is not shipped in this "
+        "MVP. No privileged collection was started. Run without --sudo-read.")])
+
+
+# ------------------------------------------------------------------ commands
+
+
+def cmd_profile(ctx: Context, args: argparse.Namespace) -> Outcome:
+    col = Collector(ctx.runner, ctx.clock, ctx.sleep)
+    info = col.build_info()
+    sysctl = col.sysctl(("hw.memsize", "hw.memsize_usable", "hw.pagesize", "kern.boottime"))
+    point = col.snapshot(info.build, with_footprint=True)
+    vm_ok = ctx.runner.run(["vm_stat"]).returncode == 0
+    gui = _gui_domain(ctx)
+    caps = {
+        "sysctl": bool(sysctl),
+        "vm_stat": vm_ok,
+        "host_vm_info64": False,
+        "footprint_sysFootprint": point["sys_footprint"] is not None,
+        "launchctl_print_gui": ctx.runner.run(["launchctl", "print", gui]).returncode == 0,
+        "launchctl_print_disabled": ctx.runner.run(
+            ["launchctl", "print-disabled", gui]).returncode == 0,
+        "proc_pid_rusage_self": ctx.footprint_fn(ctx.self_pid)[1] is None,
+        "btm": False,
+        "sudo_read": False,
+    }
+    lvl0 = point["levels"]["0"]
+    data = {
+        "os_version": info.product_version,
+        "build": info.build,
+        "build_verified": info.build in VERIFIED_BUILDS,
+        "page_size": lvl0["page_size"],
+        "usable_memory": lvl0["memsize_usable"],
+        "boot_time": point["boot_time"],
+        "boot_carveout": lvl0["boot_carveout"],
+        "capabilities": caps,
+        "capability_notes": {
+            "host_vm_info64": "not used: binding not verified; vm_stat parser is used",
+            "btm": "UNKNOWN without consented root mode (not shipped in MVP)",
+            "sudo_read": "not shipped in MVP",
+        },
+        "self_pid": ctx.self_pid,
+    }
+    warnings = list(col.warnings)
+    if info.build not in VERIFIED_BUILDS:
+        warnings.append(issue("unverified_build", "build",
+                              "parsers and tolerances are verified only for "
+                              + ", ".join(sorted(VERIFIED_BUILDS))))
+    ok = info.build is not None and metric_value(lvl0["page_size"]) is not None \
+        and metric_value(lvl0["memsize_usable"]) is not None
+    return Outcome(EXIT_OK if ok else EXIT_PARTIAL, data, build=info.build, samples=1,
+                   warnings=warnings)
+
+
+def _required_missing(point: dict[str, Any]) -> list[str]:
+    missing = []
+    for layer, key in REQUIRED_PATHS:
+        if key == "reconciliation":
+            continue
+        if metric_value(point["levels"][layer].get(key)) is None:
+            missing.append(f"levels.{layer}.{key}")
+    for key in ("free", "active", "inactive", "wired", "compressor_occupied"):
+        if metric_value(point["levels"]["1"].get(key)) is None:
+            missing.append(f"levels.1.{key}")
+    return missing
+
+
+def cmd_memory(ctx: Context, args: argparse.Namespace) -> Outcome:
+    col = Collector(ctx.runner, ctx.clock, ctx.sleep)
+    info = col.build_info()
+    point = col.snapshot(info.build, with_footprint=True)
+    warnings = list(col.warnings)
+    missing = _required_missing(point)
+    if len(missing) >= 8:
+        return Outcome(EXIT_ERROR, None, build=info.build, warnings=warnings,
+                       errors=[issue("collection_failed", "levels", "sysctl and vm_stat failed")])
+    if point["inconsistent_snapshot"]:
+        warnings.append(issue("inconsistent_snapshot", "levels.1",
+                              "layer 1 balance or page size is inconsistent"))
+    if metric_value(point["levels"]["1"]["reconciliation"]) is None:
+        warnings.append(issue("reconciliation_unknown", "levels.1.reconciliation",
+                              point["levels"]["1"]["reconciliation"]["reason"]))
+    errors = [issue("required_metric_missing", m, "required metric is UNKNOWN") for m in missing]
+    data = {
+        "timestamp": point["timestamp"],
+        "boot_time": point["boot_time"],
+        "levels": point["levels"],
+        "inconsistent_snapshot": point["inconsistent_snapshot"],
+        "sys_footprint": point["sys_footprint"] or unknown(
+            "bytes", "gauge", "footprint --sysFootprint", "unavailable"),
+        "notes": ["sys_footprint change does not prove the effect of any action"],
+    }
+    return Outcome(EXIT_PARTIAL if missing else EXIT_OK, data, build=info.build, samples=1,
+                   warnings=warnings, errors=errors)
+
+
+def cmd_processes(ctx: Context, args: argparse.Namespace) -> Outcome:
+    if args.sudo_read:
+        return _refuse_sudo()
+    info = Collector(ctx.runner).build_info()
+    read = _processes_fn(ctx)
+    before = read()
+    if before is None:
+        return Outcome(EXIT_ERROR, None, build=info.build,
+                       errors=[issue("collection_failed", "processes", "ps failed")])
+    after_fp: dict[int, tuple[int | None, str | None]] = {
+        pid: ctx.footprint_fn(pid) for pid in before}
+    after = read() or {}
+    items = []
+    covered = 0
+    src = "proc_pid_rusage ri_phys_footprint"
+    observer = unknown("bytes", "gauge", src, "own process not listed")
+    for pid, row in sorted(before.items()):
+        value, err = after_fp[pid]
+        same = pid in after and after[pid].start_epoch == row.start_epoch
+        if value is not None and same:
+            fp = metric(value, "bytes", "gauge", src, "MEASURED")
+            covered += 1
+        else:
+            fp = unknown("bytes", "gauge", src,
+                         err or ("process instance changed" if not same else "unavailable"))
+        if pid == ctx.self_pid:
+            observer = fp
+        items.append({
+            "pid": pid,
+            "start": rfc3339(row.start_epoch),
+            "footprint": fp,
+            "rss": metric(row.rss_bytes, "bytes", "gauge", "ps rss (secondary, never summed)",
+                          "MEASURED"),
+            "self": pid == ctx.self_pid,
+        })
+    total = len(items)
+    data = {
+        "items": items,
+        "coverage": {
+            "processes": total,
+            "footprint_available": covered,
+            "percent": metric(round(100.0 * covered / total, 2) if total else 0.0, "percent",
+                              "gauge", "footprint_available / processes", "COMPUTED"),
+        },
+        "self_pid": ctx.self_pid,
+        "observer_footprint": observer,
+        "notes": ["Sum of RSS is not published as consumption.",
+                  "Group sums of footprint would be approximate and are not published."],
+    }
+    warnings = []
+    if covered < total:
+        warnings.append(issue("footprint_partial", "items.footprint",
+                              f"footprint unavailable for {total - covered} of {total} processes "
+                              "without root (consented root mode not shipped)"))
+    return Outcome(EXIT_OK, data, build=info.build, samples=1, warnings=warnings)
+
+
+def _validate_domain(ctx: Context, domain: str) -> str | None:
+    if domain in ("system", _gui_domain(ctx)):
+        return None
+    return f"domain must be 'system' or '{_gui_domain(ctx)}' (current session)"
+
+
+def cmd_services(ctx: Context, args: argparse.Namespace) -> Outcome:
+    if args.domain is not None and (msg := _validate_domain(ctx, args.domain)):
+        raise ArgError(msg)
+    if args.sudo_read:
+        return _refuse_sudo()
+    info = Collector(ctx.runner).build_info()
+    domains = [args.domain] if args.domain else [_gui_domain(ctx), "system"]
+    items: list[dict[str, Any]] = []
+    warnings: list[dict[str, str]] = []
+    complete = True
+    for domain in domains:
+        records, warns, ok, _ = _collect_domain(ctx, domain, info.build)
+        items.extend(records)
+        warnings.extend(warns)
+        complete = complete and ok
+    warnings.append(issue("btm_unknown", "btm", "BTM is UNKNOWN without consented root mode"))
+    if info.build not in VERIFIED_BUILDS:
+        warnings.append(issue("unverified_build", "build",
+                              "classification downgraded to NEEDS_VERIFICATION"))
+    counts: dict[str, int] = {}
+    for rec in items:
+        counts[rec["protection"]["class"]] = counts.get(rec["protection"]["class"], 0) + 1
+    data = {
+        "items": items,
+        "graph_complete": False,
+        "protection_counts": counts,
+        "limitations": LIMITATIONS,
+    }
+    return Outcome(EXIT_OK if complete else EXIT_PARTIAL, data, build=info.build, samples=1,
+                   warnings=warnings)
+
+
+def cmd_explain(ctx: Context, args: argparse.Namespace) -> Outcome:
+    if msg := _validate_domain(ctx, args.domain):
+        raise ArgError(msg)
+    if not LABEL_RE.match(args.label):
+        raise ArgError("label contains unsupported characters")
+    info = Collector(ctx.runner).build_info()
+    records, warnings, complete, evidence = _collect_domain(ctx, args.domain, info.build)
+    record = next((r for r in records if r["label"] == args.label), None)
+    limitations = list(LIMITATIONS)
+    if record is None:
+        limitations.insert(0, "No definition, override or registration found for this key in "
+                              "this domain. Same labels in other domains are not merged.")
+        return Outcome(EXIT_PARTIAL, {"service": None, "evidence": evidence,
+                                      "limitations": limitations, "graph_complete": False},
+                       build=info.build, samples=1, warnings=warnings)
+    return Outcome(EXIT_OK if complete else EXIT_PARTIAL,
+                   {"service": record, "evidence": evidence, "limitations": limitations,
+                    "graph_complete": False},
+                   build=info.build, samples=1, warnings=warnings)
+
+
+def _window_seconds(points: list[dict[str, Any]]) -> float:
+    if len(points) < 2:
+        return 0
+    try:
+        return round(parse_rfc3339(points[-1]["timestamp"]) - parse_rfc3339(points[0]["timestamp"]),
+                     3)
+    except (KeyError, ValueError):
+        return 0
+
+
+def _series_payload(points: list[dict[str, Any]]) -> dict[str, Any]:
+    from mmo.series import summarize
+
+    fps = [{"index": i, "timestamp": p["timestamp"], "boot_time": p["boot_time"],
+            "sys_footprint": p["sys_footprint"]}
+           for i, p in enumerate(points) if p.get("sys_footprint") is not None]
+    series = [{k: v for k, v in p.items() if k != "sys_footprint"} for p in points]
+    return {"series": series, "summary": summarize(points), "sys_footprint": fps,
+            "sys_footprint_schedule": list(FOOTPRINT_INDICES)}
+
+
+def cmd_measure(ctx: Context, args: argparse.Namespace) -> Outcome:
+    if not 1 <= args.samples <= adm.WINDOW_POINTS:
+        raise ArgError(f"--samples must be between 1 and {adm.WINDOW_POINTS}")
+    if not 1 <= args.interval <= 60:
+        raise ArgError("--interval must be between 1 and 60 seconds")
+    col = Collector(ctx.runner, ctx.clock, ctx.sleep)
+    info = col.build_info()
+    ctx.stderr.write(ctx.redactor.text(
+        f"mmo: collecting {args.samples} samples every {args.interval:g} s "
+        f"(~{(args.samples - 1) * args.interval:.0f} s, blocking, no background process)\n"))
+    points = col.series(info.build, args.samples, args.interval)
+    result = adm.evaluate(points)
+    payload = _series_payload(points)
+    payload["self_pid"] = ctx.self_pid
+    payload["window_problems"] = result.problems
+    warnings = list(col.warnings)
+    if len(payload["sys_footprint"]) < 4:
+        warnings.append(issue("sys_footprint_sparse", "sys_footprint",
+                              "fewer than 4 sys_footprint points; no series is formed"))
+    code = EXIT_OK if result.window_valid else EXIT_PARTIAL
+    return Outcome(code, payload, build=info.build, samples=len(points),
+                   window_s=_window_seconds(points), warnings=warnings)
+
+
+def _load_measure_input(ctx: Context, path: str, max_age: int, current_boot: int | None,
+                        current_build: str | None
+                        ) -> tuple[list[dict[str, Any]] | None, list[dict[str, Any]], str | None]:
+    """Return (points, freshness_problems, fatal_error)."""
+    try:
+        with open(path, "rb") as fh:
+            raw = fh.read(MAX_INPUT_BYTES + 1)
+    except OSError:
+        raise ArgError("--input file cannot be read") from None
+    if len(raw) > MAX_INPUT_BYTES:
+        return None, [], "input file too large"
+    try:
+        obj = json.loads(raw.decode("utf-8"))
+    except (UnicodeDecodeError, ValueError):
+        return None, [], "input is not valid UTF-8 JSON"
+    if validate_envelope(obj):
+        return None, [], "input is not a valid JSON v1 envelope"
+    if obj["command"] != "measure" or not isinstance(obj["data"], dict) \
+            or not isinstance(obj["data"].get("series"), list):
+        return None, [], "input is not the output of 'mmo measure'"
+    problems: list[dict[str, Any]] = []
+    try:
+        age = ctx.clock() - parse_rfc3339(obj["collected_at"])
+    except (TypeError, ValueError):
+        age = None
+    if age is None:
+        problems.append({"code": "stale_input", "detail": "collected_at missing or invalid"})
+    elif age > max_age:
+        problems.append({"code": "stale_input", "detail": f"age {age:.0f} s > {max_age} s"})
+    elif age < -60:
+        problems.append({"code": "stale_input", "detail": "collected_at is in the future"})
+    points = obj["data"]["series"]
+    if not all(isinstance(p, dict) for p in points):
+        return None, [], "input series contains non-object points"
+    _check_point_times(points, obj["collected_at"], max_age, ctx.clock(), problems)
+    if current_boot is None:
+        problems.append({"code": "boot_time_mismatch", "detail": "current boot_time unknown"})
+    elif any(p.get("boot_time") != current_boot for p in points if isinstance(p, dict)):
+        problems.append({"code": "boot_time_mismatch", "detail": "input from another boot"})
+    if current_build is None or obj.get("build") is None:
+        # None == None must not pass: an unknown build cannot vouch for the input.
+        problems.append({"code": "build_mismatch", "detail": "build unknown on one side"})
+    elif obj["build"] != current_build:
+        problems.append({"code": "build_mismatch", "detail": "input from another build"})
+    return points, problems, None
+
+
+TIME_SKEW_S = 1.0
+
+
+def _check_point_times(points: list[dict[str, Any]], collected_at: Any, max_age: int,
+                       now: float, problems: list[dict[str, Any]]) -> None:
+    """F-09: the points' own timestamps must agree with the envelope's collected_at."""
+    stamps: list[float] = []
+    for p in points:
+        try:
+            stamps.append(parse_rfc3339(p["timestamp"]))
+        except (KeyError, TypeError, ValueError):
+            problems.append({"code": "stale_input", "detail": "point timestamp missing or invalid"})
+            return
+    if not stamps:
+        return
+    last = max(stamps)
+    if now - last > max_age:
+        problems.append({"code": "stale_input",
+                         "detail": f"last point age {now - last:.0f} s > {max_age} s"})
+    try:
+        collected = parse_rfc3339(collected_at)
+    except (TypeError, ValueError):
+        return  # already reported by the collected_at check
+    if last > collected + TIME_SKEW_S:
+        problems.append({"code": "stale_input",
+                         "detail": "last point is later than collected_at"})
+
+
+def cmd_admission(ctx: Context, args: argparse.Namespace) -> Outcome:
+    if not 1 <= args.max_age <= 3600:
+        raise ArgError("--max-age must be between 1 and 3600 seconds")
+    col = Collector(ctx.runner, ctx.clock, ctx.sleep)
+    info = col.build_info()
+    if args.input:
+        boot = col.boot_time()
+        points, fresh_problems, fatal = _load_measure_input(ctx, args.input, args.max_age, boot,
+                                                            info.build)
+        if fatal or points is None:
+            return Outcome(EXIT_ERROR, None, build=info.build,
+                           errors=[issue("invalid_input", "--input", fatal or "unusable input")])
+        result = adm.evaluate(points, fresh_problems)
+        if fresh_problems:
+            # H2: a stale or mismatching snapshot is UNKNOWN / INVALID_WINDOW, whatever it shows.
+            result.decision, result.reason = "UNKNOWN", "INVALID_WINDOW"
+    else:
+        ctx.stderr.write("mmo: collecting a fresh M2 window: 61 samples x 10 s (~600 s, "
+                         "blocking, no background process)\n")
+        points = col.series(info.build, adm.WINDOW_POINTS, adm.STEP_TARGET_S)
+        result = adm.evaluate(points)
+    data = result.to_data()
+    data["source"] = "input" if args.input else "fresh_window"
+    return Outcome(result.exit_code, data, build=info.build, samples=len(points),
+                   window_s=_window_seconds(points), warnings=list(col.warnings))
+
+
+def cmd_plan(ctx: Context, args: argparse.Namespace) -> Outcome:
+    for label in args.keep:
+        if not LABEL_RE.match(label):
+            raise ArgError("--keep label contains unsupported characters")
+    if args.apply:
+        return Outcome(EXIT_REFUSED, None, errors=[issue(
+            "apply_not_available", "--apply",
+            "There is no apply path in this MVP. Live changes are never applied; "
+            "the plan is a dry-run preview only.")])
+    info = Collector(ctx.runner).build_info()
+    domain = _gui_domain(ctx)  # the system domain is never planned
+    records, warnings, complete, _ = _collect_domain(ctx, domain, info.build)
+    plan = build_plan(records, domain=domain, keep=frozenset(args.keep))
+    if info.build not in VERIFIED_BUILDS:
+        warnings.append(issue("unverified_build", "build",
+                              "read-only enforced; candidates downgraded to NEEDS_VERIFICATION"))
+    return Outcome(EXIT_OK if complete else EXIT_PARTIAL, plan, build=info.build, samples=1,
+                   warnings=warnings)
+
+
+HANDLERS: dict[str, Callable[[Context, argparse.Namespace], Outcome]] = {
+    "profile": cmd_profile,
+    "memory": cmd_memory,
+    "processes": cmd_processes,
+    "services": cmd_services,
+    "explain": cmd_explain,
+    "measure": cmd_measure,
+    "admission": cmd_admission,
+    "plan": cmd_plan,
+}
+
+
+# ------------------------------------------------------------------ output
+
+
+def _text(env: dict[str, Any]) -> str:
+    lines = [f"mmo {env['command'] or '?'}: {env['status']} (exit {env['exit_code']})"]
+    data = env["data"]
+    cmd = env["command"]
+    if isinstance(data, dict):
+        if cmd == "memory":
+            l1, l3, l4 = data["levels"]["1"], data["levels"]["3"], data["levels"]["4"]
+            lines.append(f"pressure: {metric_value(l3['pressure_state'])} "
+                         f"(level {metric_value(l3['pressure_level'])})")
+            lines.append(f"swap used: {metric_value(l4['swap_used'])} bytes")
+            lines.append(f"immediately free: {metric_value(l1['immediately_free'])} bytes")
+            lines.append(f"layer 1 residual: {metric_value(l1['residual'])} pages, "
+                         f"reconciliation {metric_value(l1['reconciliation']) or 'UNKNOWN'}")
+        elif cmd == "admission":
+            lines.append(f"decision: {data['decision']} / {data['reason']}")
+            for p in data.get("problems", []):
+                lines.append(f"  problem: {p['code']} {p['detail']}")
+        elif cmd == "services":
+            lines.append(f"jobs: {len(data['items'])}, graph_complete=false")
+            for cls, n in sorted(data["protection_counts"].items()):
+                lines.append(f"  {cls}: {n}")
+        elif cmd == "plan":
+            lines.append(f"DRY RUN ONLY (apply not available). Domain {data['domain']}")
+            for item in data["items"]:
+                lines.append(f"  would disable background launch: {item['label']}")
+            lines.append(f"  excluded: {len(data['excluded'])}")
+        elif cmd == "explain" and data.get("service"):
+            svc = data["service"]
+            lines.append(f"{svc['domain']} {svc['label']}: protection "
+                         f"{svc['protection']['class']}, override {svc['override']}, "
+                         f"loaded {svc['loaded']}, running {svc['running']['state']}")
+        else:
+            lines.append("use --json for full details")
+    for w in env["warnings"]:
+        lines.append(f"warning: {w['code']}: {w['message']}")
+    for e in env["errors"]:
+        lines.append(f"error: {e['code']}: {e['message']}")
+    return "\n".join(lines) + "\n"
+
+
+def _emit(ctx: Context, env: dict[str, Any], as_json: bool) -> int:
+    env = ctx.redactor.tree(env)
+    problems = validate_envelope(env)
+    if problems:
+        env = build_envelope(env.get("command"), EXIT_ERROR, None, collected_at=None, build=None,
+                             errors=[issue("internal_schema_error", "envelope", problems[0])])
+    if as_json:
+        ctx.stdout.write(dumps(env) + "\n")
+    else:
+        ctx.stdout.write(_text(env))
+    return int(env["exit_code"])
+
+
+def _redacting_excepthook(redactor: Redactor) -> Callable[..., None]:
+    """Last line of defence (F-02): an uncaught error never prints a raw path or user name."""
+    def hook(exc_type: type[BaseException], exc: BaseException, tb: Any) -> None:
+        text = "".join(traceback.format_exception(exc_type, exc, tb))
+        sys.stderr.write(redactor.text(text))
+    return hook
+
+
+def main(argv: Sequence[str] | None = None, ctx: Context | None = None) -> int:
+    ctx = ctx or Context()
+    if argv is None:  # a real process entry, not a test call
+        sys.excepthook = _redacting_excepthook(ctx.redactor)
+    args_list = list(sys.argv[1:] if argv is None else argv)
+    as_json = "--json" in args_list
+    args_list = [a for a in args_list if a != "--json"]
+    command = args_list[0] if args_list and args_list[0] in COMMANDS else None
+    parser = _build_parser()
+
+    def finish(outcome: Outcome) -> int:
+        env = build_envelope(
+            command, outcome.exit_code, outcome.data, collected_at=rfc3339(ctx.clock()),
+            build=outcome.build, samples=outcome.samples, window_s=outcome.window_s,
+            warnings=_dedupe(outcome.warnings), errors=outcome.errors)
+        return _emit(ctx, env, as_json)
+
+    try:
+        args = parser.parse_args(args_list)
+    except ArgError as exc:
+        return finish(Outcome(EXIT_INVALID, None,
+                              errors=[issue("invalid_arguments", "argv", str(exc))]))
+    except SystemExit as exc:  # --help
+        return int(exc.code or 0)
+    if args.command is None:
+        return finish(Outcome(EXIT_INVALID, None,
+                              errors=[issue("missing_command", "argv",
+                                            "a command is required: " + ", ".join(COMMANDS))]))
+    try:
+        outcome = HANDLERS[args.command](ctx, args)
+    except KeyboardInterrupt:
+        # F-02: Ctrl-C in a blocking window must still end with one redacted JSON object.
+        ctx.stderr.write(ctx.redactor.text("mmo: interrupted; no result\n"))
+        outcome = Outcome(EXIT_ERROR, None, errors=[issue(
+            "interrupted", "command", "interrupted by the user before a result was produced")])
+    except ArgError as exc:
+        outcome = Outcome(EXIT_INVALID, None, errors=[issue("invalid_arguments", "argv", str(exc))])
+    except PolicyViolation as exc:
+        outcome = Outcome(EXIT_REFUSED, None,
+                          errors=[issue("policy_violation", "runner", str(exc))])
+    except Exception as exc:  # noqa: BLE001 - always answer with one JSON object
+        ctx.stderr.write(ctx.redactor.text(f"mmo: internal error: {type(exc).__name__}\n"))
+        outcome = Outcome(EXIT_ERROR, None, errors=[issue("internal_error", "command",
+                                                          type(exc).__name__)])
+    return finish(outcome)
+
+
+if __name__ == "__main__":  # pragma: no cover
+    sys.exit(main())

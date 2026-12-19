@@ -1,0 +1,83 @@
+experiment=experiment_chrome_5
+precheck_wait_start_utc=2026-12-18T19:13:51Z
+
+--- uptime_at_30s ---
+2026-12-18T19:14:21Z
+20:14  up  8:30, 1 user, load averages: 2.67 2.12 1.57
+
+--- uptime_at_60s ---
+2026-12-18T19:14:51Z
+20:14  up  8:30, 1 user, load averages: 2.36 2.10 1.58
+
+--- final_precheck_utc ---
+2026-12-18T19:14:51Z
+
+--- uptime ---
+20:14  up  8:30, 1 user, load averages: 2.36 2.10 1.58
+
+--- sysctl ---
+kern.memorystatus_level: 47
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 3072.00M  used = 1927.44M  free = 1144.56M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 2.36 2.10 1.58 }
+
+--- applications ---
+Finder, T3 Code (Beta), OrbStack, Ollama, Google Chrome, Code, Cursor, Commander One, VLC, Telegram, firefox, gimp-3.2
+
+--- chrome_running ---
+true
+
+--- top ---
+Processes: 587 total, 3 running, 584 sleeping, 4335 threads 
+2026/12/18 20:14:52
+Load Avg: 2.57, 2.15, 1.60 
+CPU usage: 4.34% user, 9.18% sys, 86.47% idle 
+SharedLibs: 479M resident, 104M data, 80M linkedit.
+MemRegions: 647902 total, 3358M resident, 154M private, 3019M shared.
+PhysMem: 15G used (3222M wired, 4689M compressor), 161M unused.
+VM: 293T vsize, 6144M framework vsize, 160220(0) swapins, 338258(0) swapouts.
+Networks: packets: 9215064/9554M in, 3810271/1090M out.
+Disks: 2868890/82G read, 2212403/61G written.
+
+PID    COMMAND          MEM   %CPU
+10032  OrbStack Helper  1139M 0.0 
+410    WindowServer     924M  0.0 
+2365   T3 Code (Beta) H 536M  0.0 
+11012  Cursor Helper (R 482M  0.0 
+10485  Code Helper      461M  0.0 
+11482  Cursor Helper (P 387M  0.0 
+10487  Code Helper (Ren 380M  0.0 
+2387   T3 Code (Beta) H 377M  0.0 
+2396   T3 Code (Beta)   366M  0.0 
+76983  gimp-3.2         332M  0.0 
+76536  jellyfin         314M  0.0 
+10431  Google Chrome He 287M  0.0 
+10394  Google Chrome He 287M  0.0 
+10733  Code Helper (Plu 272M  0.0 
+77997  node             249M  0.0 
+10995  Cursor Helper    248M  0.0 
+76914  node             241M  0.0 
+76795  Tor Browser GPU  239M  0.0 
+77702  codex            220M  0.0 
+10925  Cursor           199M  0.0 
+10369  Google Chrome    194M  0.0 
+11962  node             192M  0.0 
+10961  Code Helper (Plu 184M  0.0 
+77801  AltTab           183M  0.0 
+10731  Code Helper      180M  0.0 
+12749  Telegram         170M  0.0 
+11227  Cursor Helper    166M  0.0 
+80746  node             155M  0.0 
+80756  node             152M  0.0 
+80760  node             152M  0.0 
+80750  node             151M  0.0 
+80758  node             151M  0.0 
+80748  node             150M  0.0 
+80762  node             149M  0.0 
+80752  node             149M  0.0 
+80744  node             148M  0.0 
+80754  node             148M  0.0 
+10470  Code             147M  0.0 
+57109  node             144M  0.0 
+61495  node             144M  0.0 

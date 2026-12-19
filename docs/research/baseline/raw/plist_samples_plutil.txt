@@ -1,0 +1,120 @@
+TS=2026-12-18T12:37:15Z
+=== PLUTIL: /System/Library/LaunchAgents/com.apple.Siri.agent.plist ===
+{
+  "Disabled" => false
+  "KeepAlive" => {
+    "SuccessfulExit" => false
+  }
+  "Label" => "com.apple.Siri.agent"
+  "MachServices" => {
+    "com.apple.siri.activation" => true
+    "com.apple.siri.invoke" => true
+    "com.apple.Siri.running" => {
+      "HideUntilCheckIn" => true
+      "ResetAtClose" => true
+    }
+  }
+  "POSIXSpawnType" => "App"
+  "ProgramArguments" => [
+    0 => "/System/Library/CoreServices/Siri.app/Contents/MacOS/Siri"
+    1 => "launchd"
+  ]
+  "ThrottleInterval" => 1
+}
+=== PLUTIL: /System/Library/LaunchDaemons/com.apple.metadata.mds.plist ===
+{
+  "_ExponentialThrottling" => true
+  "CFBundleIdentifier" => "com.apple.Spotlight"
+  "EnvironmentVariables" => {
+  }
+  "HardResourceLimits" => {
+    "NumberOfFiles" => 2048
+  }
+  "KeepAlive" => true
+  "Label" => "com.apple.metadata.mds"
+  "LaunchEvents" => {
+    "com.apple.xpc.activity" => {
+      "com.apple.mds.abandonedIndexDeletion" => {
+        "Delay" => 518400
+        "GracePeriod" => 259200
+        "Interval" => 518400
+        "Priority" => "Maintenance"
+        "Repeating" => true
+      }
+      "com.apple.mds.repeatingHealthCheck" => {
+        "Delay" => 518400
+        "GracePeriod" => 259200
+        "Interval" => 518400
+        "Priority" => "Maintenance"
+        "Repeating" => true
+      }
+    }
+  }
+  "LowPriorityBackgroundIO" => false
+  "MachServices" => {
+    "com.apple.metadata.mds" => true
+    "com.apple.metadata.mds.cachedelete" => true
+    "com.apple.metadata.mds.legacy" => true
+    "com.apple.metadata.mds.xpcs" => true
+  }
+  "ProcessType" => "Interactive"
+  "ProgramArguments" => [
+    0 => "/System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/Metadata.framework/Versions/A/Support/mds"
+  ]
+  "RunAtLoad" => true
+  "SoftResourceLimits" => {
+    "NumberOfFiles" => 2048
+  }
+}
+=== PLUTIL: /System/Cryptexes/App/System/Library/LaunchAgents/com.apple.SafariLaunchAgent.plist ===
+{
+  "EnablePressuredExit" => true
+  "KeepAlive" => false
+  "Label" => "com.apple.SafariLaunchAgent"
+  "MachServices" => {
+    "com.apple.SafariLaunchAgent" => true
+    "com.apple.SafariLaunchAgent.push" => true
+  }
+  "Program" => "/System/Cryptexes/App/usr/libexec/SafariLaunchAgent"
+}
+=== PLUTIL: /Library/Apple/System/Library/LaunchDaemons/com.apple.XProtect.daemon.scan.plist ===
+{
+  "EnablePressuredExit" => true
+  "EnvironmentVariables" => {
+    "CHECK_IN" => "1"
+  }
+  "Label" => "com.apple.XProtect.daemon.scan"
+  "LaunchEvents" => {
+    "com.apple.xpc.activity" => {
+      "com.apple.XProtect.PluginService.daemon.fast.scan" => {
+        "AllowBattery" => true
+        "CPUIntensive" => true
+        "DiskIntensive" => true
+        "Interval" => 21600
+        "PowerNap" => true
+        "Priority" => "Utility"
+        "Repeating" => true
+      }
+      "com.apple.XProtect.PluginService.daemon.scan" => {
+        "AllowBattery" => false
+        "CPUIntensive" => true
+        "DiskIntensive" => true
+        "Interval" => 86400
+        "PowerNap" => true
+        "Priority" => "Utility"
+        "Repeating" => true
+      }
+      "com.apple.XProtect.PluginService.daemon.slow.scan" => {
+        "AllowBattery" => false
+        "CPUIntensive" => true
+        "DiskIntensive" => true
+        "Interval" => 604800
+        "PowerNap" => true
+        "Priority" => "Utility"
+        "Repeating" => true
+      }
+    }
+  }
+  "ProcessType" => "Background"
+  "Program" => "/Library/Apple/System/Library/CoreServices/XProtect.app/Contents/MacOS/XProtect"
+}

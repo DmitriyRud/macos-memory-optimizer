@@ -1,0 +1,66 @@
+UTC precheck start: 2026-12-18T13:46:06Z
+
+$ uptime
+14:46  up  3:02, 1 user, load averages: 1.80 1.65 1.49
+
+$ sysctl vm.loadavg
+vm.loadavg: { 1.80 1.65 1.49 }
+
+$ top -l 1 -o mem -stats pid,command,mem,cpu -n 40
+Processes: 674 total, 4 running, 670 sleeping, 3241 threads 
+2026/12/18 14:46:07
+Load Avg: 1.80, 1.65, 1.49 
+CPU usage: 5.13% user, 13.1% sys, 81.84% idle 
+SharedLibs: 713M resident, 171M data, 115M linkedit.
+MemRegions: 252342 total, 4022M resident, 368M private, 4518M shared.
+PhysMem: 15G used (2761M wired, 1321M compressor), 412M unused.
+VM: 291T vsize, 6144M framework vsize, 0(0) swapins, 0(0) swapouts.
+Networks: packets: 538740/433M in, 315350/104M out.
+Disks: 743926/19G read, 759250/21G written.
+
+PID    COMMAND          MEM   %CPU
+77380  OrbStack Helper  1454M 0.0 
+410    WindowServer     889M  0.0 
+2365   T3 Code (Beta) H 598M  0.0 
+78530  node             333M  0.0 
+77716  Google Chrome He 320M  0.0 
+2396   T3 Code (Beta)   307M  0.0 
+2387   T3 Code (Beta) H 303M  0.0 
+78036  jellyfin         283M  0.0 
+77056  node             227M  0.0 
+78253  codex            194M  0.0 
+77710  Google Chrome    171M  0.0 
+77957  com.apple.WebKit 167M  0.0 
+2363   T3 Code (Beta)   121M  0.0 
+78093  Google Chrome He 98M   0.0 
+77022  node             97M   0.0 
+778    Spotlight        92M   0.0 
+78310  node             72M   0.0 
+77376  OrbStack         71M   0.0 
+661    Finder           68M   0.0 
+77801  AltTab           67M   0.0 
+78095  Google Chrome He 67M   0.0 
+77015  claude           67M   0.0 
+5319   DockHelper       64M   0.0 
+653    Dock             50M   0.0 
+494    syspolicyd       45M   0.0 
+78099  Google Chrome He 44M   0.0 
+413    loginwindow      44M   0.0 
+77023  node             44M   0.0 
+78090  Google Chrome He 43M   0.0 
+78311  node             43M   0.0 
+77952  Ollama           40M   0.0 
+654    ControlCenter    39M   0.0 
+78113  com.apple.WebKit 33M   0.0 
+716    corespotlightd   32M   0.0 
+552    com.apple.Driver 31M   0.0 
+71794  com.apple.Stream 30M   0.0 
+77717  Google Chrome He 30M   0.0 
+740    NotificationCent 29M   0.0 
+78097  Google Chrome He 28M   0.0 
+77954  com.apple.WebKit 28M   0.0 
+
+$ osascript (running application names only)
+Finder, T3 Code (Beta), OrbStack, Google Chrome, Ollama
+
+UTC precheck end: 2026-12-18T13:46:07Z

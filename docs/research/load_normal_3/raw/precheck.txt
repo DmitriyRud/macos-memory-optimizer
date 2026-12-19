@@ -1,0 +1,76 @@
+UTC:
+2026-12-18T13:50:16Z
+
+UPTIME:
+14:50  up  3:06, 1 user, load averages: 4.40 2.71 1.93
+
+TOP:
+Processes: 702 total, 5 running, 697 sleeping, 4356 threads 
+2026/12/18 14:50:17
+Load Avg: 4.40, 2.71, 1.93 
+CPU usage: 14.68% user, 16.99% sys, 68.31% idle 
+SharedLibs: 268M resident, 68M data, 66M linkedit.
+MemRegions: 611253 total, 3590M resident, 126M private, 2434M shared.
+PhysMem: 15G used (2899M wired, 5690M compressor), 186M unused.
+VM: 337T vsize, 6144M framework vsize, 1894(0) swapins, 44884(0) swapouts.
+Networks: packets: 1648616/1995M in, 434645/124M out.
+Disks: 1014502/26G read, 857391/28G written.
+
+PID    COMMAND          MEM   %CPU
+77380  OrbStack Helper  1213M 0.0 
+410    WindowServer     721M  0.0 
+2365   T3 Code (Beta) H 625M  0.0 
+80492  Cursor Helper (R 550M  0.0 
+77716  Google Chrome He 449M  0.0 
+79624  Code Helper (Ren 408M  0.0 
+80717  Cursor Helper (P 398M  0.0 
+79622  Code Helper      346M  0.0 
+82830  node             334M  0.0 
+2396   T3 Code (Beta)   317M  0.0 
+2387   T3 Code (Beta) H 317M  0.0 
+80101  Cursor Helper    281M  0.0 
+82181  Google Chrome He 267M  0.0 
+82554  codex            262M  0.0 
+78036  jellyfin         260M  0.0 
+80328  node             251M  0.0 
+80819  Cursor Helper (P 228M  0.0 
+79852  Code Helper (Plu 220M  0.0 
+82339  Google Chrome He 204M  0.0 
+80320  Cursor Helper    192M  0.0 
+80096  Cursor           178M  0.0 
+77710  Google Chrome    177M  0.0 
+77957  com.apple.WebKit 164M  0.0 
+80762  node             159M  0.0 
+80744  node             159M  0.0 
+80750  node             158M  0.0 
+80754  node             158M  0.0 
+79850  Code Helper      155M  0.0 
+81165  agy              154M  0.0 
+80748  node             152M  0.0 
+80265  Cursor Helper (R 149M  0.0 
+80752  node             149M  0.0 
+80746  node             146M  0.0 
+80758  node             146M  0.0 
+82059  node             145M  0.0 
+77056  node             144M  0.0 
+80829  node             144M  0.0 
+80440  node             143M  0.0 
+80756  node             143M  0.0 
+80760  node             143M  0.0 
+
+RUNNING_APPLICATION_NAMES (names only):
+Finder
+T3 Code (Beta)
+OrbStack
+Google Chrome
+Ollama
+Code
+Cursor
+Activity Monitor
+
+PRECHECK:
+- IDE: Cursor and Code present.
+- Browser: Google Chrome present.
+- Docker/OrbStack: OrbStack present.
+- T3 Code: T3 Code (Beta) present.
+- 1-minute load average: 4.40; threshold 2.00 met.

@@ -1,0 +1,35 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "macos-memory-optimizer"
+version = "0.1.0"
+description = "Read-only macOS memory pressure metrics, launchd inventory and LOCAL_AI admission (MVP)"
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.11"
+dependencies = []
+
+[project.scripts]
+mmo = "mmo.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "B", "I", "UP", "SIM", "S", "BLE"]
+ignore = [
+    "S101",  # assert is used for internal invariants only
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S108", "S311", "E402"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["mmo", "helpers", "test_research_fixtures"]

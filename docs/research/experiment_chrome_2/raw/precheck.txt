@@ -1,0 +1,67 @@
+=== PRECHECK UTC ===
+2026-12-18T15:59:46Z
+=== UPTIME ===
+16:59  up  5:15, 1 user, load averages: 2.66 1.68 1.30
+=== SYSCTL ===
+kern.memorystatus_level: 40
+kern.memorystatus_vm_pressure_level: 2
+vm.swapusage: total = 2048.00M  used = 335.81M  free = 1712.19M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 2.66 1.68 1.30 }
+=== APPS (foreground) ===
+Finder, T3 Code (Beta), OrbStack, Ollama, Google Chrome, Code, Cursor, Commander One, VLC, Telegram
+=== CHROME RUNNING ===
+true
+=== TOP -n 40 ===
+Processes: 577 total, 3 running, 574 sleeping, 4125 threads 
+2026/12/18 16:59:47
+Load Avg: 2.92, 1.75, 1.33 
+CPU usage: 9.67% user, 14.35% sys, 75.97% idle 
+SharedLibs: 297M resident, 79M data, 80M linkedit.
+MemRegions: 667434 total, 3209M resident, 147M private, 2617M shared.
+PhysMem: 15G used (3290M wired, 6123M compressor), 126M unused.
+VM: 294T vsize, 6144M framework vsize, 73980(0) swapins, 136252(0) swapouts.
+Networks: packets: 8742131/9172M in, 3520450/1019M out.
+Disks: 2121684/57G read, 1585619/44G written.
+
+PID    COMMAND          MEM   %CPU
+10032  OrbStack Helper  1244M 0.0 
+410    WindowServer     792M  0.0 
+2365   T3 Code (Beta) H 592M  0.0 
+11012  Cursor Helper (R 529M  0.0 
+10485  Code Helper      447M  0.0 
+10487  Code Helper (Ren 421M  0.0 
+2387   T3 Code (Beta) H 392M  0.0 
+11482  Cursor Helper (P 387M  0.0 
+2396   T3 Code (Beta)   328M  0.0 
+10431  Google Chrome He 310M  0.0 
+10733  Code Helper (Plu 272M  0.0 
+10995  Cursor Helper    251M  0.0 
+12810  node             225M  0.0 
+11505  Cursor Helper (P 215M  0.0 
+10961  Code Helper (Plu 197M  0.0 
+11227  Cursor Helper    197M  0.0 
+12749  Telegram         194M  0.0 
+10925  Cursor           191M  0.0 
+11962  node             184M  0.0 
+10731  Code Helper      181M  0.0 
+10394  Google Chrome He 181M  0.0 
+80752  node             155M  0.0 
+77801  AltTab           154M  0.0 
+10369  Google Chrome    153M  0.0 
+80746  node             151M  0.0 
+80758  node             150M  0.0 
+12791  antigravity      150M  0.0 
+11951  agy              149M  0.0 
+80756  node             148M  0.0 
+80760  node             148M  0.0 
+80750  node             146M  0.0 
+80748  node             146M  0.0 
+80754  node             145M  0.0 
+12350  node             145M  0.0 
+80762  node             144M  0.0 
+80744  node             144M  0.0 
+11864  node             144M  0.0 
+12265  node             143M  0.0 
+12546  node             140M  0.0 
+11226  Cursor Helper (R 139M  0.0 

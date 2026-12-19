@@ -1,0 +1,241 @@
+=== END SNAPSHOT UTC: 2026-12-18T15:54:40Z ===
+--- open_apps ---
+Finder, T3 Code (Beta), Commander One
+--- chrome_running ---
+false
+--- memory_pressure -Q ---
+The system has 17179869184 (1048576 pages with a page size of 16384).
+System-wide memory free percentage: 78%
+--- footprint --sysFootprint ---
+
+System auxiliary data:
+    boot_carveout:              819 MB
+    sys_wired:                 2316 MB
+    sys_unwired:               7780 MB
+    ---------------------------------------
+    sys_footprint:            10914 MB
+--- top_mem_6 ---
+Processes: 547 total, 3 running, 544 sleeping, 2691 threads 
+2026/12/18 16:54:40
+Load Avg: 0.90, 0.87, 1.02 
+CPU usage: 3.70% user, 11.64% sys, 84.65% idle 
+SharedLibs: 659M resident, 156M data, 113M linkedit.
+MemRegions: 138791 total, 3367M resident, 366M private, 1639M shared.
+PhysMem: 14G used (2316M wired, 1048M compressor), 1452M unused.
+VM: 228T vsize, 6144M framework vsize, 72464(0) swapins, 136252(0) swapouts.
+Networks: packets: 8702371/9132M in, 3493426/1000M out.
+Disks: 1774022/50G read, 1517149/43G written.
+
+PID    COMMAND          MEM  %CPU
+410    WindowServer     603M 0.0 
+2365   T3 Code (Beta) H 533M 0.0 
+2387   T3 Code (Beta) H 347M 0.0 
+2396   T3 Code (Beta)   306M 0.0 
+80752  node             154M 0.0 
+80754  node             153M 0.0 
+--- footprint 410 ---
+
+[stderr]
+footprint: Unable to find pid for process matching '410'
+footprint: Unable to find any processes matching the supplied process names or pids (try as root?)
+--- footprint 2365 ---
+======================================================================
+T3 Code (Beta) Helper [2365]: 64-bit    Footprint: 533 MB (16384 bytes per page)
+======================================================================
+
+  Dirty      Clean  Reclaimable    Regions    Category
+    ---        ---          ---        ---    ---
+ 360 MB        0 B          0 B         64    IOSurface
+  94 MB        0 B          0 B         55    Owned physical footprint (unmapped) (graphics)
+  26 MB        0 B          0 B        208    Owned physical footprint (unmapped)
+  25 MB        0 B      8448 KB       1039    app-specific tag 14
+  20 MB        0 B        47 MB        890    IOAccelerator (graphics)
+1472 KB        0 B          0 B         45    untagged (VM_ALLOCATE)
+1290 KB        0 B          0 B        972    __DATA
+ 913 KB        0 B          0 B          1    page table
+ 912 KB        0 B          0 B         34    stack
+ 800 KB        0 B          0 B         11    MALLOC metadata
+ 780 KB        0 B          0 B        867    __DATA_DIRTY
+ 736 KB        0 B          0 B          5    MALLOC_SMALL
+ 304 KB        0 B        48 KB          1    libdispatch
+ 256 KB        0 B          0 B          6    IOAccelerator
+ 112 KB        0 B          0 B       1016    __AUTH_CONST
+ 106 KB        0 B          0 B       2510    unused dyld shared cache area
+  96 KB        0 B          0 B          1    MALLOC_TINY
+  96 KB        0 B          0 B          4    Mach message
+  96 KB        0 B          0 B          2    __TPRO_CONST
+  80 KB        0 B          0 B          8    IOKit
+  64 KB        0 B          0 B          3    ColorSync
+  32 KB    1024 KB          0 B       1029    __DATA_CONST
+  32 KB        0 B          0 B        629    __AUTH
+  32 KB        0 B          0 B          2    CoreGraphics
+  16 KB        0 B          0 B          1    Activity Tracing
+  16 KB        0 B          0 B          1    tag 22
+  16 KB        0 B          0 B          1    os_alloc_once
+    0 B      24 MB          0 B       1051    __TEXT
+    0 B     256 KB          0 B         12    mapped file
+    0 B        0 B          0 B          9    __LINKEDIT
+    0 B        0 B          0 B          1    __FONT_DATA
+    0 B        0 B          0 B          1    PROTECTED_MEMORY
+    0 B        0 B          0 B          1    __CTF
+    ---        ---          ---        ---    ---
+ 533 MB      26 MB        55 MB      10482    TOTAL
+
+Auxiliary data:
+    phys_footprint: 533 MB
+    phys_footprint_peak: 1365 MB
+--- footprint 2387 ---
+======================================================================
+T3 Code (Beta) Helper (Renderer) [2387]: 64-bit    Footprint: 347 MB (16384 bytes per page)
+======================================================================
+
+  Dirty      Clean  Reclaimable    Regions    Category
+    ---        ---          ---        ---    ---
+ 215 MB        0 B      6352 KB      12177    app-specific tag 16
+ 123 MB        0 B       150 MB       4751    app-specific tag 14
+2128 KB        0 B          0 B        574    untagged (VM_ALLOCATE)
+1786 KB     240 KB          0 B        973    __DATA
+1650 KB        0 B          0 B          1    page table
+1072 KB        0 B          0 B         42    stack
+ 760 KB        0 B          0 B        868    __DATA_DIRTY
+ 464 KB        0 B          0 B          9    MALLOC metadata
+ 368 KB        0 B          0 B          4    MALLOC_SMALL
+ 208 KB        0 B          0 B          1    libdispatch
+ 192 KB        0 B          0 B          6    Mach message
+  96 KB        0 B          0 B          1    MALLOC_TINY
+  96 KB        0 B          0 B          2    __TPRO_CONST
+  95 KB        0 B          0 B       2512    unused dyld shared cache area
+  48 KB        0 B          0 B        628    __AUTH
+  16 KB        0 B          0 B          1    tag 22
+  16 KB        0 B          0 B          1    PROTECTED_MEMORY
+  16 KB        0 B          0 B          1    ColorSync
+  16 KB        0 B          0 B          1    os_alloc_once
+  16 KB        0 B          0 B          1    Activity Tracing
+    0 B        0 B        64 KB          8    ImageIO
+    0 B      64 MB          0 B       1051    __TEXT
+    0 B    8752 KB          0 B         17    mapped file
+    0 B    3408 KB          0 B       1029    __DATA_CONST
+    0 B        0 B          0 B          1    __CTF
+    0 B        0 B          0 B       1016    __AUTH_CONST
+    0 B        0 B          0 B          2    app-specific tag 1
+    0 B        0 B          0 B          1    __FONT_DATA
+    0 B        0 B          0 B          8    __LINKEDIT
+    ---        ---          ---        ---    ---
+ 347 MB      76 MB       156 MB      25689    TOTAL
+
+Auxiliary data:
+    phys_footprint: 347 MB
+    phys_footprint_peak: 488 MB
+--- footprint 2396 ---
+======================================================================
+T3 Code (Beta) [2396]: 64-bit    Footprint: 306 MB (16384 bytes per page)
+======================================================================
+
+  Dirty      Clean  Reclaimable    Regions    Category
+    ---        ---          ---        ---    ---
+ 218 MB        0 B      4640 KB      12514    app-specific tag 16
+  81 MB        0 B        23 MB       2642    app-specific tag 14
+1763 KB        0 B          0 B          1    page table
+1130 KB      16 KB          0 B        971    __DATA
+1120 KB        0 B          0 B         45    stack
+1008 KB        0 B          0 B         52    untagged (VM_ALLOCATE)
+ 749 KB        0 B          0 B        866    __DATA_DIRTY
+ 608 KB        0 B          0 B         10    MALLOC metadata
+ 432 KB        0 B          0 B          3    MALLOC_SMALL
+ 272 KB        0 B        96 KB          1    libdispatch
+ 105 KB        0 B          0 B       2510    unused dyld shared cache area
+  96 KB        0 B          0 B          1    MALLOC_TINY
+  80 KB        0 B          0 B          2    __TPRO_CONST
+  64 KB    1056 KB          0 B       1030    __DATA_CONST
+  32 KB        0 B          0 B          2    os_alloc_once
+  32 KB        0 B          0 B          1    Activity Tracing
+  32 KB        0 B          0 B        627    __AUTH
+  16 KB        0 B          0 B          1    tag 22
+    0 B      37 MB          0 B       1052    __TEXT
+    0 B    2016 KB          0 B         10    mapped file
+    0 B        0 B          0 B          1    __CTF
+    0 B        0 B          0 B       1014    __AUTH_CONST
+    0 B        0 B          0 B          1    __FONT_DATA
+    0 B        0 B          0 B         11    __LINKEDIT
+    0 B        0 B          0 B          1    PROTECTED_MEMORY
+    ---        ---          ---        ---    ---
+ 306 MB      40 MB        28 MB      23371    TOTAL
+
+Auxiliary data:
+    phys_footprint: 306 MB
+    phys_footprint_peak: 373 MB
+--- footprint 80752 ---
+======================================================================
+node [80752]: 64-bit    Footprint: 154 MB (16384 bytes per page)
+======================================================================
+
+  Dirty      Clean  Reclaimable    Regions    Category
+    ---        ---          ---        ---    ---
+  73 MB        0 B          0 B        503    app-specific tag 16
+  33 MB        0 B          0 B          2    MALLOC_LARGE
+  32 MB        0 B          0 B         27    MALLOC_SMALL
+  12 MB        0 B          0 B          1    page table
+1152 KB        0 B          0 B         23    untagged (VM_ALLOCATE)
+1056 KB        0 B          0 B         48    stack
+ 816 KB        0 B          0 B          9    MALLOC metadata
+ 650 KB        0 B          0 B        301    __DATA
+ 473 KB        0 B          0 B        284    __DATA_DIRTY
+ 304 KB        0 B          0 B          1    MALLOC_TINY
+ 240 KB        0 B        48 KB          1    libdispatch
+ 233 KB     736 KB          0 B        343    __DATA_CONST
+ 100 KB        0 B          0 B        849    unused dyld shared cache area
+  48 KB        0 B          0 B          2    __TPRO_CONST
+  16 KB        0 B          0 B        149    __AUTH
+  16 KB        0 B          0 B          1    os_alloc_once
+  16 KB        0 B          0 B          1    Activity Tracing
+  16 KB        0 B          0 B          1    tag 22
+    0 B      17 MB          0 B        352    __TEXT
+    0 B      16 KB          0 B          6    mapped file
+    0 B        0 B          0 B          1    __CTF
+    0 B        0 B          0 B        340    __AUTH_CONST
+    0 B        0 B          0 B          1    __FONT_DATA
+    0 B        0 B          0 B          7    __LINKEDIT
+    ---        ---          ---        ---    ---
+ 154 MB      18 MB        48 KB       3255    TOTAL
+
+Auxiliary data:
+    phys_footprint: 154 MB
+    phys_footprint_peak: 249 MB
+--- footprint 80754 ---
+======================================================================
+node [80754]: 64-bit    Footprint: 152 MB (16384 bytes per page)
+======================================================================
+
+  Dirty      Clean  Reclaimable    Regions    Category
+    ---        ---          ---        ---    ---
+  73 MB        0 B          0 B        502    app-specific tag 16
+  33 MB        0 B          0 B          2    MALLOC_LARGE
+  29 MB        0 B          0 B         26    MALLOC_SMALL
+  12 MB        0 B          0 B          1    page table
+1152 KB        0 B          0 B         23    untagged (VM_ALLOCATE)
+1040 KB        0 B          0 B         48    stack
+ 800 KB        0 B          0 B          9    MALLOC metadata
+ 650 KB        0 B          0 B        301    __DATA
+ 473 KB        0 B          0 B        284    __DATA_DIRTY
+ 320 KB        0 B          0 B          1    MALLOC_TINY
+ 272 KB        0 B        64 KB          1    libdispatch
+ 233 KB     736 KB          0 B        343    __DATA_CONST
+ 100 KB        0 B          0 B        849    unused dyld shared cache area
+  48 KB        0 B          0 B          2    __TPRO_CONST
+  16 KB        0 B          0 B        149    __AUTH
+  16 KB        0 B          0 B          1    os_alloc_once
+  16 KB        0 B          0 B          1    Activity Tracing
+  16 KB        0 B          0 B          1    tag 22
+    0 B      17 MB          0 B        352    __TEXT
+    0 B      16 KB          0 B          6    mapped file
+    0 B        0 B          0 B          1    __CTF
+    0 B        0 B          0 B        340    __AUTH_CONST
+    0 B        0 B          0 B          1    __FONT_DATA
+    0 B        0 B          0 B          7    __LINKEDIT
+    ---        ---          ---        ---    ---
+ 152 MB      18 MB        64 KB       3253    TOTAL
+
+Auxiliary data:
+    phys_footprint: 153 MB
+    phys_footprint_peak: 239 MB
+=== END SNAPSHOT END UTC: 2026-12-18T15:54:41Z ===

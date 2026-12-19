@@ -1,0 +1,15 @@
+TS=2026-12-18T12:37:07Z
+ProductName:		macOS
+ProductVersion:		26.7.3
+BuildVersion:		25G342
+Darwin <HOST> 25.6.0 Darwin Kernel Version 25.6.0: Mon Oct 12 00:41:28 PDT 2026; root:xnu-12377.161.15.701.48~2/RELEASE_ARM64_T6020 arm64
+hw.model: Mac14,9
+hw.memsize: 17179869184
+hw.memsize_usable: 16321478656
+hw.pagesize: 16384
+kern.boottime: { sec = 1797590667, usec = 133981 } Fri Dec 18 11:44:27 2026
+hw.ncpu: 12
+hw.perflevel0.logicalcpu: 8
+hw.perflevel1.logicalcpu: 4
+System Integrity Protection status: enabled.
+UID=501

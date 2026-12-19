@@ -1,0 +1,14 @@
+experiment=experiment_chrome_5
+action=graceful_quit_google_chrome
+action_start_utc=2026-12-18T19:26:26Z
+command=osascript -e 'tell application "Google Chrome" to quit'
+osascript_exit=0
+quit_command_end_utc=2026-12-18T19:26:26Z
+check_01_utc=2026-12-18T19:26:26Z
+running=true
+check_02_utc=2026-12-18T19:26:27Z
+running=false
+action_end_utc=2026-12-18T19:26:27Z
+closed_within_30s=true
+post_window_check_utc=2026-12-18T19:38:15Z
+chrome_running_after_window=false

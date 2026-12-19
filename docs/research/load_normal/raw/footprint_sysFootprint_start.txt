@@ -1,0 +1,9 @@
+2026-12-18T13:31:02Z
+
+System auxiliary data:
+    boot_carveout:              819 MB
+    sys_wired:                 2080 MB
+    sys_unwired:               6433 MB
+    ---------------------------------------
+    sys_footprint:             9332 MB
+

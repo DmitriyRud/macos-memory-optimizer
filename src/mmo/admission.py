@@ -1,0 +1,103 @@
+"""LOCAL_AI admission over one window (Memory-Metrics.md, assumption M2).
+
+Rules are applied top to bottom:
+  reliable CRITICAL (4)           -> DENY / CRITICAL
+  reliable WARN (2)               -> DEFER / WARN
+  incomplete or invalid window    -> UNKNOWN / INVALID_WINDOW
+  all NORMAL with any growth      -> DEFER / GROWTH
+  all NORMAL without growth       -> ALLOW / STABLE
+Free + Inactive, load average and percents do not vote. Nothing is started,
+stopped or unloaded.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+from typing import Any
+
+from mmo.envelope import EXIT_OK, EXIT_PARTIAL
+from mmo.series import TREND_SIGNALS, compute_rates, point_value
+
+WINDOW_POINTS = 61
+STEP_TARGET_S = 10.0
+STEP_MIN_S = 9.0
+STEP_MAX_S = 11.0
+RELIABLE_LEVELS = frozenset({1, 2, 4})
+
+
+@dataclass
+class AdmissionResult:
+    decision: str
+    reason: str
+    pressure_levels: list[int | None]
+    trends: dict[str, list[float | None]]
+    problems: list[dict[str, Any]] = field(default_factory=list)
+
+    @property
+    def window_valid(self) -> bool:
+        return not self.problems
+
+    @property
+    def exit_code(self) -> int:
+        # H3: code 0 only on a complete valid window; otherwise 3, decision kept.
+        return EXIT_OK if self.window_valid and self.decision != "UNKNOWN" else EXIT_PARTIAL
+
+    def to_data(self) -> dict[str, Any]:
+        return {
+            "decision": self.decision,
+            "reason": self.reason,
+            "window_valid": self.window_valid,
+            "problems": self.problems,
+            "pressure_levels": self.pressure_levels,
+            "trends": self.trends,
+            "policy": "M2 (preliminary, not calibrated for LOCAL_AI)",
+            "limitations": [
+                "Admission describes conditions; it does not guarantee that a model fits.",
+                "Required bytes for a model are UNKNOWN without model, context and "
+                "parallelism data.",
+                "System-wide pressure is not attributed to any single application.",
+            ],
+        }
+
+
+def _reliable_level(point: dict[str, Any]) -> int | None:
+    value = point_value(point, "3", "pressure_level")
+    return value if isinstance(value, int) and value in RELIABLE_LEVELS else None
+
+
+def evaluate(points: list[dict[str, Any]], extra_problems: list[dict[str, Any]] | None = None
+             ) -> AdmissionResult:
+    levels = [_reliable_level(p) for p in points]
+    rates = compute_rates(points)
+    problems: list[dict[str, Any]] = list(extra_problems or [])
+
+    if len(points) != WINDOW_POINTS:
+        problems.append({"code": "incomplete_window",
+                         "detail": f"{len(points)} points, {WINDOW_POINTS} required"})
+    unknown_idx = [i for i, lv in enumerate(levels) if lv is None]
+    if unknown_idx:
+        problems.append({"code": "unknown_pressure", "detail": f"indices {unknown_idx[:10]}"})
+    for brk in rates.breaks:
+        problems.append({"code": "discontinuity", "detail": f"{brk['reason']} at {brk['index']}"})
+    for i, dt in enumerate(rates.intervals, start=1):
+        if dt is not None and dt > 0 and not (STEP_MIN_S <= dt <= STEP_MAX_S):
+            problems.append({"code": "step_out_of_range", "detail": f"dt={dt} at {i}"})
+    bad_recon = [i for i, p in enumerate(points)
+                 if point_value(p, "1", "reconciliation") != "VALID"]
+    if bad_recon:
+        problems.append({"code": "layer1_invalid", "detail": f"indices {bad_recon[:10]}"})
+    if rates.unavailable:
+        signals = sorted({u["signal"] for u in rates.unavailable})
+        problems.append({"code": "trend_unavailable", "detail": ", ".join(signals)})
+
+    if any(lv == 4 for lv in levels):
+        decision, reason = "DENY", "CRITICAL"
+    elif any(lv == 2 for lv in levels):
+        decision, reason = "DEFER", "WARN"
+    elif problems:
+        decision, reason = "UNKNOWN", "INVALID_WINDOW"
+    elif any(r is not None and r > 0 for name in TREND_SIGNALS for r in rates.rates[name]):
+        decision, reason = "DEFER", "GROWTH"
+    else:
+        decision, reason = "ALLOW", "STABLE"
+    return AdmissionResult(decision, reason, levels, rates.rates, problems)

@@ -1,0 +1,18 @@
+TS=2026-12-18T12:37:07Z
+
+	disabled services = {
+		"com.rogueamoeba.aceagent.label" => enabled
+		"com.adobe.ARMDC.Communicator" => enabled
+		"com.apple.CSCSupportd" => disabled
+		"com.apple.ftpd" => disabled
+		"com.apple.mdmclient.daemon.runatboot" => disabled
+		"com.rogueamoeba.acetool.label" => enabled
+		"com.apple.smbd" => disabled
+		"postgresql-15" => enabled
+		"com.logitech.LogiRightSight" => enabled
+		"com.apple.bootpd" => disabled
+		"com.apple.locate" => enabled
+		"com.adobe.ARMDC.SMJobBlessHelper" => enabled
+		"com.apple.ftp-proxy" => enabled
+		"dev.orbstack.OrbStack.privhelper" => enabled
+	}

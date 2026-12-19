@@ -1,0 +1,36 @@
+=== footprint sample 00 2026-12-18T16:15:48Z
+
+System auxiliary data:
+    boot_carveout:              819 MB
+    sys_wired:                 3128 MB
+    sys_unwired:              18035 MB
+    ---------------------------------------
+    sys_footprint:            21982 MB
+
+=== footprint sample 20 2026-12-18T16:19:07Z
+
+System auxiliary data:
+    boot_carveout:              819 MB
+    sys_wired:                 2886 MB
+    sys_unwired:              17617 MB
+    ---------------------------------------
+    sys_footprint:            21322 MB
+
+=== footprint sample 40 2026-12-18T16:22:27Z
+
+System auxiliary data:
+    boot_carveout:              819 MB
+    sys_wired:                 2920 MB
+    sys_unwired:              18148 MB
+    ---------------------------------------
+    sys_footprint:            21886 MB
+
+=== footprint sample 60 2026-12-18T16:25:48Z
+
+System auxiliary data:
+    boot_carveout:              819 MB
+    sys_wired:                 2905 MB
+    sys_unwired:              18037 MB
+    ---------------------------------------
+    sys_footprint:            21761 MB
+

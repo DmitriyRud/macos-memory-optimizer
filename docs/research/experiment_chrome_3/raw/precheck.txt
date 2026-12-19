@@ -1,0 +1,72 @@
+=== precheck 2026-12-18T16:15:34Z
+--- uptime
+17:15  up  5:31, 1 user, load averages: 3.81 8.05 5.54
+--- sysctl
+kern.memorystatus_level: 62
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 4096.00M  used = 2808.50M  free = 1287.50M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 3.81 8.05 5.54 }
+--- apps
+Finder, T3 Code (Beta), OrbStack, Ollama, Google Chrome, Code, Cursor, Commander One, VLC, Telegram
+--- chrome running
+true
+--- top
+Processes: 498 total, 3 running, 495 sleeping, 3839 threads 
+2026/12/18 17:15:35
+Load Avg: 3.81, 8.05, 5.54 
+CPU usage: 3.24% user, 9.5% sys, 87.69% idle 
+SharedLibs: 370M resident, 85M data, 68M linkedit.
+MemRegions: 649516 total, 4082M resident, 159M private, 2724M shared.
+PhysMem: 13G used (3007M wired, 2736M compressor), 1995M unused.
+VM: 260T vsize, 6144M framework vsize, 115601(0) swapins, 335476(0) swapouts.
+Networks: packets: 8802564/9205M in, 3575952/1038M out.
+Disks: 2352430/62G read, 1853548/55G written.
+
+PID    COMMAND          MEM   %CPU
+10032  OrbStack Helper  1134M 0.0 
+410    WindowServer     775M  0.0 
+2365   T3 Code (Beta) H 612M  0.0 
+11012  Cursor Helper (R 534M  0.0 
+10485  Code Helper      447M  0.0 
+2387   T3 Code (Beta) H 420M  0.0 
+10487  Code Helper (Ren 401M  0.0 
+11482  Cursor Helper (P 386M  0.0 
+54711  node             350M  0.0 
+2396   T3 Code (Beta)   346M  0.0 
+10431  Google Chrome He 320M  0.0 
+10733  Code Helper (Plu 270M  0.0 
+10995  Cursor Helper    251M  0.0 
+53848  node             226M  0.0 
+11505  Cursor Helper (P 217M  0.0 
+11227  Cursor Helper    198M  0.0 
+10925  Cursor           192M  0.0 
+10394  Google Chrome He 190M  0.0 
+10961  Code Helper (Plu 184M  0.0 
+10731  Code Helper      181M  0.0 
+11962  node             178M  0.0 
+10369  Google Chrome    159M  0.0 
+77801  AltTab           153M  0.0 
+80746  node             153M  0.0 
+12749  Telegram         150M  0.0 
+80756  node             148M  0.0 
+80760  node             147M  0.0 
+80750  node             147M  0.0 
+80758  node             146M  0.0 
+80748  node             146M  0.0 
+80762  node             145M  0.0 
+80744  node             145M  0.0 
+80754  node             145M  0.0 
+80752  node             144M  0.0 
+11951  agy              143M  0.0 
+2363   T3 Code (Beta)   137M  0.0 
+10470  Code             135M  0.0 
+11226  Cursor Helper (R 134M  0.0 
+10729  Code Helper      131M  0.0 
+11009  Cursor Helper    129M  0.0 
+--- apps at window start 2026-12-18T16:15:44Z
+Finder, T3 Code (Beta), OrbStack, Ollama, Google Chrome, Code, Cursor, Commander One, VLC, Telegram
+--- post-gate check 2026-12-18T16:26:00Z
+Finder, T3 Code (Beta), OrbStack, Ollama, Google Chrome, Code, Cursor, Commander One, VLC, Telegram
+chrome running:
+true

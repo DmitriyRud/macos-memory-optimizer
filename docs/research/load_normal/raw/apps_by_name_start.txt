@@ -1,0 +1,4 @@
+Finder
+T3 Code (Beta)
+Terminal
+TextEdit

@@ -1,0 +1,1025 @@
+========================
+ Records for UID -2 : FFFFEEEE-DDDD-CCCC-BBBB-AAAAFFFFFFFE
+========================
+
+ ServiceManagement migrated: true
+ LaunchServices registered: false
+
+ Items:
+
+ #1:
+                 UUID: <UUID>
+                 Name: (null)
+       Developer Name: (null)
+                 Type: developer (0x20)
+                Flags: [  ] (0)
+          Disposition: [disabled, allowed, not notified] (0x2)
+           Identifier: Unknown Developer
+                  URL: (null)
+           Generation: 0
+  Embedded Item Identifiers:
+    #1: 16./Library/LaunchDaemons/com.wondershare.dcSharedMemory.plist
+
+ #2:
+                 UUID: <UUID>
+                 Name: sysctl
+       Developer Name: (null)
+                 Type: legacy daemon (0x10010)
+                Flags: [ legacy ] (0x1)
+          Disposition: [enabled, disallowed, notified] (0x9)
+           Identifier: 16./Library/LaunchDaemons/com.wondershare.dcSharedMemory.plist
+                  URL: file:///Library/LaunchDaemons/com.wondershare.dcSharedMemory.plist
+      Executable Path: /usr/sbin/sysctl
+           Generation: 18
+    Parent Identifier: Unknown Developer
+
+ #3:
+                 UUID: <UUID>
+                 Name: Adobe Acrobat Reader DC
+       Developer Name: Adobe Acrobat Reader DC
+                 Type: developer (0x20)
+                Flags: [ curated ] (0x4)
+          Disposition: [disabled, allowed, not notified] (0x2)
+           Identifier: Adobe Acrobat Reader DC
+                  URL: (null)
+           Generation: 0
+  Embedded Item Identifiers:
+    #1: 16.com.adobe.ARMDC.SMJobBlessHelper
+
+ #4:
+                 UUID: <UUID>
+                 Name: com.adobe.ARMDC.Communicator
+       Developer Name: Adobe Acrobat Reader DC
+      Team Identifier: JQ525L2MZD
+                 Type: legacy daemon (0x10010)
+                Flags: [ legacy, curated ] (0x5)
+          Disposition: [enabled, disallowed, notified] (0x9)
+           Identifier: 16.com.adobe.ARMDC.Communicator
+                  URL: file:///Library/LaunchDaemons/com.adobe.ARMDC.Communicator.plist
+      Executable Path: /Library/PrivilegedHelperTools/com.adobe.ARMDC.Communicator
+           Generation: 7
+    Assoc. Bundle IDs: [ com.adobe.Reader ]
+    Parent Identifier: Adobe Acrobat Reader DC
+
+ #5:
+                 UUID: <UUID>
+                 Name: com.adobe.ARMDC.SMJobBlessHelper
+       Developer Name: Adobe Acrobat Reader DC
+      Team Identifier: JQ525L2MZD
+                 Type: legacy daemon (0x10010)
+                Flags: [ legacy, curated ] (0x5)
+          Disposition: [enabled, disallowed, notified] (0x9)
+           Identifier: 16.com.adobe.ARMDC.SMJobBlessHelper
+                  URL: file:///Library/LaunchDaemons/com.adobe.ARMDC.SMJobBlessHelper.plist
+      Executable Path: /Library/PrivilegedHelperTools/com.adobe.ARMDC.SMJobBlessHelper
+           Generation: 7
+    Assoc. Bundle IDs: [ com.adobe.Reader ]
+    Parent Identifier: Adobe Acrobat Reader DC
+
+ #6:
+                 UUID: <UUID>
+                 Name: EnterpriseDB Corporation
+       Developer Name: EnterpriseDB Corporation
+                 Type: developer (0x20)
+                Flags: [  ] (0)
+          Disposition: [disabled, allowed, not notified] (0x2)
+           Identifier: EnterpriseDB Corporation
+                  URL: (null)
+           Generation: 0
+  Embedded Item Identifiers:
+    #1: 16.postgresql-15
+
+ #7:
+                 UUID: <UUID>
+                 Name: postmaster
+       Developer Name: EnterpriseDB Corporation
+      Team Identifier: 26QKX55P9K
+                 Type: legacy daemon (0x10010)
+                Flags: [ legacy ] (0x1)
+          Disposition: [enabled, disallowed, notified] (0x9)
+           Identifier: 16.postgresql-15
+                  URL: file:///Library/LaunchDaemons/postgresql-15.plist
+      Executable Path: /Library/PostgreSQL/15/bin/postmaster
+           Generation: 4
+    Parent Identifier: EnterpriseDB Corporation
+
+ #8:
+                 UUID: <UUID>
+                 Name: LogiTune
+       Developer Name: (null)
+      Team Identifier: QED4VVPZWA
+                 Type: app (0x2)
+                Flags: [  ] (0)
+          Disposition: [disabled, allowed, not notified] (0x2)
+           Identifier: 2.com.logitech.logitune
+                  URL: file:///Applications/LogiTune.app/
+           Generation: 0
+    Bundle Identifier: com.logitech.logitune
+  Embedded Item Identifiers:
+    #1: 16.com.logitech.logitune.updater
+
+ #9:
+                 UUID: <UUID>
+                 Name: LogiTune
+       Developer Name: Logitech Inc.
+      Team Identifier: QED4VVPZWA
+                 Type: legacy daemon (0x10010)
+                Flags: [ legacy ] (0x1)
+          Disposition: [enabled, disallowed, notified] (0x9)
+           Identifier: 16.com.logitech.LogiRightSight
+                  URL: file:///Library/LaunchDaemons/com.logitech.LogiRightSight.plist
+      Executable Path: /Applications/LogiTune.app/Contents/Frameworks/LogiRightSight.app/Contents/MacOS/LogiRightSight
+           Generation: 3
+    Assoc. Bundle IDs: [ com.logitech.logitune ]
+    Parent Identifier: 2.com.logitech.logitune
+
+ #10:
+                 UUID: <UUID>
+                 Name: LogiTune
+       Developer Name: Logitech Inc.
+      Team Identifier: QED4VVPZWA
+                 Type: legacy daemon (0x10010)
+                Flags: [ legacy ] (0x1)
+          Disposition: [enabled, disallowed, notified] (0x9)
+           Identifier: 16.com.logitech.logitune.updater
+                  URL: file:///Library/LaunchDaemons/com.logitech.logitune.updater.plist
+      Executable Path: /Applications/LogiTune.app/Contents/Frameworks/LogiTuneUpdater.app/Contents/MacOS/LogiTuneUpdater
+           Generation: 2
+    Assoc. Bundle IDs: [ com.logitech.logitune ]
+    Parent Identifier: 2.com.logitech.logitune
+
+ #11:
+                 UUID: <UUID>
+                 Name: Microsoft Teams
+       Developer Name: Microsoft Teams
+                 Type: developer (0x20)
+                Flags: [ curated ] (0x4)
+          Disposition: [disabled, allowed, not notified] (0x2)
+           Identifier: Microsoft Teams
+                  URL: (null)
+           Generation: 0
+  Embedded Item Identifiers:
+    #1: 16.com.microsoft.teams.TeamsUpdaterDaemon
+
+ #12:
+                 UUID: <UUID>
+                 Name: Microsoft Teams
+       Developer Name: Microsoft Teams
+      Team Identifier: UBF8T346G9
+                 Type: legacy daemon (0x10010)
+                Flags: [ legacy, curated ] (0x5)
+          Disposition: [enabled, disallowed, notified] (0x9)
+           Identifier: 16.com.microsoft.teams.TeamsUpdaterDaemon
+                  URL: file:///Library/LaunchDaemons/com.microsoft.teams.TeamsUpdaterDaemon.plist
+      Executable Path: /Applications/Microsoft Teams.app/Contents/TeamsUpdaterDaemon.xpc/Contents/MacOS/TeamsUpdaterDaemon
+           Generation: 2
+    Assoc. Bundle IDs: [ com.microsoft.teams ]
+    Parent Identifier: Microsoft Teams
+
+ #13:
+                 UUID: <UUID>
+                 Name: OrbStack
+       Developer Name: (null)
+      Team Identifier: HUAQ24HBR6
+                 Type: app (0x2)
+                Flags: [  ] (0)
+          Disposition: [disabled, allowed, not notified] (0x2)
+           Identifier: 2.dev.kdrag0n.MacVirt
+                  URL: file:///Applications/OrbStack.app/
+           Generation: 0
+    Bundle Identifier: dev.kdrag0n.MacVirt
+  Embedded Item Identifiers:
+    #1: 16.dev.orbstack.OrbStack.privhelper
+
+ #14:
+                 UUID: <UUID>
+                 Name: dev.orbstack.OrbStack.privhelper
+       Developer Name: Orbital Labs, LLC (U.S.)
+      Team Identifier: HUAQ24HBR6
+                 Type: legacy daemon (0x10010)
+                Flags: [ legacy ] (0x1)
+          Disposition: [enabled, allowed, notified] (0xb)
+           Identifier: 16.dev.orbstack.OrbStack.privhelper
+                  URL: file:///Library/LaunchDaemons/dev.orbstack.OrbStack.privhelper.plist
+      Executable Path: /Library/PrivilegedHelperTools/dev.orbstack.OrbStack.privhelper
+           Generation: 3
+    Assoc. Bundle IDs: [ dev.kdrag0n.MacVirt ]
+    Parent Identifier: 2.dev.kdrag0n.MacVirt
+
+ #15:
+                 UUID: <UUID>
+                 Name: RealVNC Limited
+       Developer Name: RealVNC Limited
+                 Type: developer (0x20)
+                Flags: [  ] (0)
+          Disposition: [disabled, allowed, not notified] (0x2)
+           Identifier: RealVNC Limited
+                  URL: (null)
+           Generation: 1
+  Embedded Item Identifiers:
+    #1: 16.com.realvnc.vncserver
+
+ #16:
+                 UUID: <UUID>
+                 Name: vncagent
+       Developer Name: RealVNC Limited
+      Team Identifier: ZNCQ8JEH7X
+                 Type: legacy agent (0x10008)
+                Flags: [ legacy ] (0x1)
+          Disposition: [enabled, allowed, not notified] (0x3)
+           Identifier: 8.com.realvnc.vncserver.prelogin
+                  URL: file:///Library/LaunchAgents/com.realvnc.vncserver.prelogin.plist
+      Executable Path: /Library/vnc/vncagent
+           Generation: 0
+    Parent Identifier: RealVNC Limited
+
+ #17:
+                 UUID: <UUID>
+                 Name: vncserver
+       Developer Name: RealVNC Limited
+      Team Identifier: ZNCQ8JEH7X
+                 Type: legacy daemon (0x10010)
+                Flags: [ legacy ] (0x1)
+          Disposition: [enabled, disallowed, notified] (0x9)
+           Identifier: 16.com.realvnc.vncserver
+                  URL: file:///Library/LaunchDaemons/com.realvnc.vncserver.plist
+      Executable Path: /Library/vnc/vncserver
+           Generation: 2
+    Parent Identifier: RealVNC Limited
+
+ #18:
+                 UUID: <UUID>
+                 Name: Rogue Amoeba Audio Capture Engine (ACE)
+       Developer Name: (null)
+      Team Identifier: 7266XEXAPM
+                 Type: app (0x2)
+                Flags: [  ] (0)
+          Disposition: [disabled, allowed, not notified] (0x2)
+           Identifier: 2.com.rogueamoeba.ace
+                  URL: file:///Library/Audio/Plug-Ins/HAL/ACE.driver/Contents/Resources/Rogue%20Amoeba%20Audio%20Capture%20Engine%20(ACE).app/
+           Generation: 0
+    Bundle Identifier: com.rogueamoeba.ace
+  Embedded Item Identifiers:
+    #1: 16.com.rogueamoeba.aceagent.label
+
+ #19:
+                 UUID: <UUID>
+                 Name: aceagent
+       Developer Name: Rogue Amoeba Software, Inc.
+      Team Identifier: 7266XEXAPM
+                 Type: legacy daemon (0x10010)
+                Flags: [ legacy ] (0x1)
+          Disposition: [enabled, disallowed, notified] (0x9)
+           Identifier: 16.com.rogueamoeba.aceagent.label
+                  URL: file:///Library/LaunchDaemons/com.rogueamoeba.aceagent.plist
+      Executable Path: /Library/Audio/Plug-Ins/HAL/ACE.driver/Contents/Resources/aceagent
+           Generation: 2
+    Assoc. Bundle IDs: [ com.rogueamoeba.ace ]
+    Parent Identifier: 2.com.rogueamoeba.ace
+
+ #20:
+                 UUID: <UUID>
+                 Name: acetool
+       Developer Name: Rogue Amoeba Software, Inc.
+      Team Identifier: 7266XEXAPM
+                 Type: legacy daemon (0x10010)
+                Flags: [ legacy ] (0x1)
+          Disposition: [enabled, disallowed, notified] (0x9)
+           Identifier: 16.com.rogueamoeba.acetool.label
+                  URL: file:///Library/LaunchDaemons/com.rogueamoeba.acetool.plist
+      Executable Path: /Library/Audio/Plug-Ins/HAL/ACE.driver/Contents/Resources/acetool
+           Generation: 2
+    Assoc. Bundle IDs: [ com.rogueamoeba.ace ]
+    Parent Identifier: 2.com.rogueamoeba.ace
+
+ #21:
+                 UUID: <UUID>
+                 Name: zoom.us
+       Developer Name: (null)
+      Team Identifier: BJ4HAAB9B3
+                 Type: app (0x2)
+                Flags: [  ] (0)
+          Disposition: [disabled, allowed, not notified] (0x2)
+           Identifier: 2.us.zoom.xos
+                  URL: file:///Applications/zoom.us.app/
+           Generation: 7
+    Bundle Identifier: us.zoom.xos
+  Embedded Item Identifiers:
+    #1: 16.us.zoom.ZoomDaemon
+
+ #22:
+                 UUID: <UUID>
+                 Name: us.zoom.ZoomDaemon
+       Developer Name: Zoom Video Communications, Inc.
+      Team Identifier: BJ4HAAB9B3
+                 Type: legacy daemon (0x10010)
+                Flags: [ legacy ] (0x1)
+          Disposition: [enabled, disallowed, notified] (0x9)
+           Identifier: 16.us.zoom.ZoomDaemon
+                  URL: file:///Library/LaunchDaemons/us.zoom.ZoomDaemon.plist
+      Executable Path: /Library/PrivilegedHelperTools/us.zoom.ZoomDaemon
+           Generation: 10
+    Assoc. Bundle IDs: [ us.zoom.xos ]
+    Parent Identifier: 2.us.zoom.xos
+
+
+========================
+ Records for UID 0 : <UUID>
+========================
+
+ ServiceManagement migrated: false
+ LaunchServices registered: false
+
+ Items:
+
+ #1:
+                 UUID: <UUID>
+                 Name: (null)
+       Developer Name: (null)
+                 Type: developer (0x20)
+                Flags: [  ] (0)
+          Disposition: [disabled, allowed, not notified] (0x2)
+           Identifier: Unknown Developer
+                  URL: (null)
+           Generation: 22
+
+ #2:
+                 UUID: <UUID>
+                 Name: Adobe Acrobat Reader DC
+       Developer Name: Adobe Acrobat Reader DC
+                 Type: developer (0x20)
+                Flags: [ curated ] (0x4)
+          Disposition: [disabled, allowed, not notified] (0x2)
+           Identifier: Adobe Acrobat Reader DC
+                  URL: (null)
+           Generation: 8
+
+ #3:
+                 UUID: <UUID>
+                 Name: EnterpriseDB Corporation
+       Developer Name: EnterpriseDB Corporation
+                 Type: developer (0x20)
+                Flags: [  ] (0)
+          Disposition: [disabled, allowed, not notified] (0x2)
+           Identifier: EnterpriseDB Corporation
+                  URL: (null)
+           Generation: 3
+
+ #4:
+                 UUID: <UUID>
+                 Name: LogiTune
+       Developer Name: (null)
+      Team Identifier: QED4VVPZWA
+                 Type: app (0x2)
+                Flags: [  ] (0)
+          Disposition: [disabled, allowed, not notified] (0x2)
+           Identifier: 2.com.logitech.logitune
+                  URL: file:///Applications/LogiTune.app/
+           Generation: 2
+    Bundle Identifier: com.logitech.logitune
+
+ #5:
+                 UUID: <UUID>
+                 Name: Microsoft Teams
+       Developer Name: Microsoft Teams
+                 Type: developer (0x20)
+                Flags: [ curated ] (0x4)
+          Disposition: [disabled, allowed, not notified] (0x2)
+           Identifier: Microsoft Teams
+                  URL: (null)
+           Generation: 1
+
+ #6:
+                 UUID: <UUID>
+                 Name: OrbStack
+       Developer Name: (null)
+      Team Identifier: HUAQ24HBR6
+                 Type: app (0x2)
+                Flags: [  ] (0)
+          Disposition: [disabled, allowed, not notified] (0x2)
+           Identifier: 2.dev.kdrag0n.MacVirt
+                  URL: file:///Applications/OrbStack.app/
+           Generation: 1
+    Bundle Identifier: dev.kdrag0n.MacVirt
+
+ #7:
+                 UUID: <UUID>
+                 Name: RealVNC Limited
+       Developer Name: RealVNC Limited
+                 Type: developer (0x20)
+                Flags: [  ] (0)
+          Disposition: [disabled, allowed, not notified] (0x2)
+           Identifier: RealVNC Limited
+                  URL: (null)
+           Generation: 1
+
+ #8:
+                 UUID: <UUID>
+                 Name: Rogue Amoeba Audio Capture Engine (ACE)
+       Developer Name: (null)
+      Team Identifier: 7266XEXAPM
+                 Type: app (0x2)
+                Flags: [  ] (0)
+          Disposition: [disabled, allowed, not notified] (0x2)
+           Identifier: 2.com.rogueamoeba.ace
+                  URL: file:///Library/Audio/Plug-Ins/HAL/ACE.driver/Contents/Resources/Rogue%20Amoeba%20Audio%20Capture%20Engine%20(ACE).app/
+           Generation: 2
+    Bundle Identifier: com.rogueamoeba.ace
+
+ #9:
+                 UUID: <UUID>
+                 Name: zoom.us
+       Developer Name: (null)
+      Team Identifier: BJ4HAAB9B3
+                 Type: app (0x2)
+                Flags: [  ] (0)
+          Disposition: [disabled, allowed, not notified] (0x2)
+           Identifier: 2.us.zoom.xos
+                  URL: file:///Applications/zoom.us.app/
+           Generation: 17
+    Bundle Identifier: us.zoom.xos
+
+
+========================
+ Records for UID 88 : <UUID>
+========================
+
+ ServiceManagement migrated: false
+ LaunchServices registered: false
+
+ Items:
+
+
+========================
+ Records for UID 501 : <UUID>
+========================
+
+ ServiceManagement migrated: true
+ LaunchServices registered: true
+
+ Items:
+
+ #1:
+                 UUID: <UUID>
+                 Name: (null)
+       Developer Name: (null)
+                 Type: developer (0x20)
+                Flags: [  ] (0)
+          Disposition: [disabled, allowed, not notified] (0x2)
+           Identifier: Unknown Developer
+                  URL: (null)
+           Generation: 4
+
+ #2:
+                 UUID: <UUID>
+                 Name: postgres
+       Developer Name: (null)
+                 Type: legacy agent (0x10008)
+                Flags: [ legacy ] (0x1)
+          Disposition: [enabled, disallowed, notified] (0x9)
+           Identifier: 8.homebrew.mxcl.postgresql@15
+                  URL: file://<HOME>/Library/LaunchAgents/homebrew.mxcl.postgresql@15.plist
+      Executable Path: /opt/homebrew/opt/postgresql@15/bin/postgres
+           Generation: 4
+    Parent Identifier: Unknown Developer
+
+ #3:
+                 UUID: <UUID>
+                 Name: Adobe Acrobat Reader DC
+       Developer Name: Adobe Acrobat Reader DC
+                 Type: developer (0x20)
+                Flags: [ curated ] (0x4)
+          Disposition: [disabled, allowed, notified] (0xa)
+           Identifier: Adobe Acrobat Reader DC
+                  URL: (null)
+           Generation: 5
+  Embedded Item Identifiers:
+    #1: 16.com.adobe.ARMDC.Communicator
+
+ #4:
+                 UUID: <UUID>
+                 Name: Acrobat Update Helper
+       Developer Name: Adobe Acrobat Reader DC
+      Team Identifier: JQ525L2MZD
+                 Type: legacy agent (0x10008)
+                Flags: [ legacy, curated ] (0x5)
+          Disposition: [enabled, disallowed, notified] (0x9)
+           Identifier: 8.com.adobe.ARMDCHelper.cc24aef4a1b90ed56a725c38014c95072f92651fb65e1bf9c8e43c37a23d420d
+                  URL: file:///Library/LaunchAgents/com.adobe.ARMDCHelper.cc24aef4a1b90ed56a725c38014c95072f92651fb65e1bf9c8e43c37a23d420d.plist
+      Executable Path: /Library/Application Support/Adobe/ARMDC/Application/Acrobat Update Helper.app/Contents/MacOS/Acrobat Update Helper
+           Generation: 7
+    Assoc. Bundle IDs: [ com.adobe.Reader ]
+    Parent Identifier: Adobe Acrobat Reader DC
+
+ #5:
+                 UUID: <UUID>
+                 Name: AltTab
+       Developer Name: (null)
+      Team Identifier: QXD7GW8FHY
+                 Type: app (0x2)
+                Flags: [  ] (0)
+          Disposition: [disabled, allowed, not notified] (0x2)
+           Identifier: 2.com.lwouis.alt-tab-macos
+                  URL: file:///Applications/AltTab.app/
+           Generation: 46
+    Bundle Identifier: com.lwouis.alt-tab-macos
+
+ #6:
+                 UUID: <UUID>
+                 Name: AltTab
+       Developer Name: Louis Pontoise
+      Team Identifier: QXD7GW8FHY
+                 Type: legacy agent (0x10008)
+                Flags: [ legacy ] (0x1)
+          Disposition: [enabled, disallowed, notified] (0x9)
+           Identifier: 8.com.lwouis.alt-tab-macos
+                  URL: file://<HOME>/Library/LaunchAgents/com.lwouis.alt-tab-macos.plist
+      Executable Path: /Applications/AltTab.app/Contents/MacOS/AltTab
+           Generation: 46
+    Assoc. Bundle IDs: [ com.lwouis.alt-tab-macos ]
+    Parent Identifier: 2.com.lwouis.alt-tab-macos
+
+ #7:
+                 UUID: <UUID>
+                 Name: ChatGPT
+       Developer Name: OpenAI OpCo, LLC
+      Team Identifier: 2DC432GLL2
+                 Type: app (0x2)
+                Flags: [  ] (0)
+          Disposition: [disabled, allowed, notified] (0xa)
+           Identifier: 2.com.openai.codex
+                  URL: file:///Applications/ChatGPT.app/
+           Generation: 1
+    Bundle Identifier: com.openai.codex
+
+ #8:
+                 UUID: <UUID>
+                 Name: CodexDockTilePlugin.docktileplugin
+       Developer Name: (null)
+      Team Identifier: 2DC432GLL2
+                 Type: dock tile (0x80)
+                Flags: [  ] (0)
+          Disposition: [enabled, allowed, notified] (0xb)
+           Identifier: 128.com.openai.codex.dock-tile-plugin
+                  URL: Contents/Plugins/CodexDockTilePlugin.docktileplugin
+           Generation: 1
+    Bundle Identifier: com.openai.codex.dock-tile-plugin
+    Parent Identifier: 2.com.openai.codex
+
+ #9:
+                 UUID: <UUID>
+                 Name: Cursor
+       Developer Name: Hilary Stout
+      Team Identifier: VDXQ22DGB9
+                 Type: app (0x2)
+                Flags: [  ] (0)
+          Disposition: [disabled, allowed, not notified] (0x2)
+           Identifier: 2.com.todesktop.230313mzl4w4u92
+                  URL: file:///Applications/Cursor.app/
+           Generation: 5
+    Bundle Identifier: com.todesktop.230313mzl4w4u92
+
+ #10:
+                 UUID: <UUID>
+                 Name: true
+       Developer Name: (null)
+                 Type: agent (0x8)
+                Flags: [  ] (0)
+          Disposition: [enabled, disallowed, notified] (0x9)
+           Identifier: 8.com.todesktop.230313mzl4w4u92.BackgroundActivityCheck
+                  URL: Contents/Library/LaunchAgents/com.todesktop.230313mzl4w4u92.BackgroundActivityCheck.plist
+      Executable Path: /usr/bin/true
+           Generation: 2
+    Parent Identifier: 2.com.todesktop.230313mzl4w4u92
+
+ #11:
+                 UUID: <UUID>
+                 Name: EnterpriseDB Corporation
+       Developer Name: EnterpriseDB Corporation
+                 Type: developer (0x20)
+                Flags: [  ] (0)
+          Disposition: [disabled, allowed, notified] (0xa)
+           Identifier: EnterpriseDB Corporation
+                  URL: (null)
+           Generation: 1
+  Embedded Item Identifiers:
+    #1: 16.postgresql-15
+
+ #12:
+                 UUID: <UUID>
+                 Name: Google LLC
+       Developer Name: Google LLC
+                 Type: developer (0x20)
+                Flags: [  ] (0)
+          Disposition: [disabled, allowed, not notified] (0x2)
+           Identifier: Google LLC
+                  URL: (null)
+           Generation: 29
+
+ #13:
+                 UUID: <UUID>
+                 Name: GoogleUpdater
+       Developer Name: Google LLC
+      Team Identifier: EQHXZ8M8AV
+                 Type: legacy agent (0x10008)
+                Flags: [ legacy ] (0x1)
+          Disposition: [enabled, disallowed, notified] (0x9)
+           Identifier: 8.com.google.GoogleUpdater.wake
+                  URL: file://<HOME>/Library/LaunchAgents/com.google.GoogleUpdater.wake.plist
+      Executable Path: <HOME>/Library/Application Support/Google/GoogleUpdater/Current/GoogleUpdater.app/Contents/MacOS/GoogleUpdater
+           Generation: 51
+    Assoc. Bundle IDs: [ com.google.GoogleUpdater ]
+    Parent Identifier: Google LLC
+
+ #14:
+                 UUID: <UUID>
+                 Name: Google Updater
+       Developer Name: Google Updater
+                 Type: developer (0x20)
+                Flags: [ curated ] (0x4)
+          Disposition: [disabled, allowed, not notified] (0x2)
+           Identifier: Google Updater
+                  URL: (null)
+           Generation: 2
+
+ #15:
+                 UUID: <UUID>
+                 Name: GoogleSoftwareUpdateAgent
+       Developer Name: Google Updater
+      Team Identifier: EQHXZ8M8AV
+                 Type: legacy agent (0x10008)
+                Flags: [ legacy, curated ] (0x5)
+          Disposition: [enabled, disallowed, notified] (0x9)
+           Identifier: 8.com.google.keystone.user.xpcservice
+                  URL: file://<HOME>/Library/LaunchAgents/com.google.keystone.xpcservice.plist
+      Executable Path: <HOME>/Library/Google/GoogleSoftwareUpdate/GoogleSoftwareUpdate.bundle/Contents/Resources/GoogleSoftwareUpdateAgent.app/Contents/MacOS/GoogleSoftwareUpdateAgent
+           Generation: 2
+    Assoc. Bundle IDs: [ com.google.Chrome, com.google.drivefs ]
+    Parent Identifier: Google Updater
+
+ #16:
+                 UUID: <UUID>
+                 Name: GoogleSoftwareUpdateAgent
+       Developer Name: Google Updater
+      Team Identifier: EQHXZ8M8AV
+                 Type: legacy agent (0x10008)
+                Flags: [ legacy, curated ] (0x5)
+          Disposition: [enabled, disallowed, notified] (0x9)
+           Identifier: 8.com.google.keystone.user.agent
+                  URL: file://<HOME>/Library/LaunchAgents/com.google.keystone.agent.plist
+      Executable Path: <HOME>/Library/Google/GoogleSoftwareUpdate/GoogleSoftwareUpdate.bundle/Contents/Resources/GoogleSoftwareUpdateAgent.app/Contents/MacOS/GoogleSoftwareUpdateAgent
+           Generation: 2
+    Assoc. Bundle IDs: [ com.google.Chrome, com.google.drivefs ]
+    Parent Identifier: Google Updater
+
+ #17:
+                 UUID: <UUID>
+                 Name: LogiTune
+       Developer Name: (null)
+      Team Identifier: QED4VVPZWA
+                 Type: app (0x2)
+                Flags: [  ] (0)
+          Disposition: [disabled, allowed, notified] (0xa)
+           Identifier: 2.com.logitech.logitune
+                  URL: file:///Applications/LogiTune.app/
+           Generation: 2
+    Bundle Identifier: com.logitech.logitune
+  Embedded Item Identifiers:
+    #1: 16.com.logitech.logitune.updater
+
+ #18:
+                 UUID: <UUID>
+                 Name: Logitech Inc.
+       Developer Name: Logitech Inc.
+                 Type: developer (0x20)
+                Flags: [  ] (0)
+          Disposition: [disabled, allowed, not notified] (0x2)
+           Identifier: Logitech Inc.
+                  URL: (null)
+           Generation: 1
+
+ #19:
+                 UUID: <UUID>
+                 Name: LogiTune
+       Developer Name: Logitech Inc.
+      Team Identifier: QED4VVPZWA
+                 Type: legacy agent (0x10008)
+                Flags: [ legacy ] (0x1)
+          Disposition: [enabled, disallowed, notified] (0x9)
+           Identifier: 8.com.logitech.logitune.launcher
+                  URL: file:///Library/LaunchAgents/com.logitech.logitune.launcher.plist
+      Executable Path: /Applications/LogiTune.app/Contents/MacOS/LogiTune
+           Generation: 3
+    Assoc. Bundle IDs: [ com.logitech.logitune ]
+    Parent Identifier: Logitech Inc.
+
+ #20:
+                 UUID: <UUID>
+                 Name: Microsoft Teams
+       Developer Name: Microsoft Teams
+                 Type: developer (0x20)
+                Flags: [ curated ] (0x4)
+          Disposition: [disabled, allowed, notified] (0xa)
+           Identifier: Microsoft Teams
+                  URL: (null)
+           Generation: 1
+  Embedded Item Identifiers:
+    #1: 16.com.microsoft.teams.TeamsUpdaterDaemon
+
+ #21:
+                 UUID: <UUID>
+                 Name: Ollama
+       Developer Name: Infra Technologies, Inc
+      Team Identifier: 3MU9H2V9Y9
+                 Type: app (0x2)
+                Flags: [  ] (0)
+          Disposition: [disabled, allowed, not notified] (0x2)
+           Identifier: 2.com.electron.ollama
+                  URL: file:///Applications/Ollama.app/
+           Generation: 3
+    Bundle Identifier: com.electron.ollama
+
+ #22:
+                 UUID: <UUID>
+                 Name: Squirrel
+       Developer Name: (null)
+      Team Identifier: 3MU9H2V9Y9
+                 Type: agent (0x8)
+                Flags: [  ] (0)
+          Disposition: [enabled, disallowed, notified] (0x9)
+           Identifier: 8.com.ollama.ollama
+                  URL: Contents/Library/LaunchAgents/com.ollama.ollama.plist
+      Executable Path: Contents/Frameworks/Squirrel.framework/Versions/A/Squirrel
+           Generation: 2
+    Parent Identifier: 2.com.electron.ollama
+
+ #23:
+                 UUID: <UUID>
+                 Name: OrbStack
+       Developer Name: (null)
+      Team Identifier: HUAQ24HBR6
+                 Type: app (0x2)
+                Flags: [  ] (0)
+          Disposition: [disabled, allowed, notified] (0xa)
+           Identifier: 2.dev.kdrag0n.MacVirt
+                  URL: file:///Applications/OrbStack.app/
+           Generation: 1
+    Bundle Identifier: dev.kdrag0n.MacVirt
+
+ #24:
+                 UUID: <UUID>
+                 Name: RealVNC Limited
+       Developer Name: RealVNC Limited
+                 Type: developer (0x20)
+                Flags: [  ] (0)
+          Disposition: [disabled, allowed, notified] (0xa)
+           Identifier: RealVNC Limited
+                  URL: (null)
+           Generation: 3
+  Embedded Item Identifiers:
+    #1: 16.com.realvnc.vncserver
+
+ #25:
+                 UUID: <UUID>
+                 Name: vncagent
+       Developer Name: RealVNC Limited
+      Team Identifier: ZNCQ8JEH7X
+                 Type: legacy agent (0x10008)
+                Flags: [ legacy ] (0x1)
+          Disposition: [enabled, disallowed, notified] (0x9)
+           Identifier: 8.com.realvnc.vncserver.peruser
+                  URL: file:///Library/LaunchAgents/com.realvnc.vncserver.peruser.plist
+      Executable Path: /Library/vnc/vncagent
+           Generation: 2
+    Parent Identifier: RealVNC Limited
+
+ #26:
+                 UUID: <UUID>
+                 Name: vncagent
+       Developer Name: RealVNC Limited
+      Team Identifier: ZNCQ8JEH7X
+                 Type: legacy agent (0x10008)
+                Flags: [ legacy ] (0x1)
+          Disposition: [enabled, disallowed, notified] (0x9)
+           Identifier: 8.com.realvnc.vncserver.prelogin
+                  URL: file:///Library/LaunchAgents/com.realvnc.vncserver.prelogin.plist
+      Executable Path: /Library/vnc/vncagent
+           Generation: 2
+    Parent Identifier: RealVNC Limited
+
+ #27:
+                 UUID: <UUID>
+                 Name: Rogue Amoeba Audio Capture Engine (ACE)
+       Developer Name: (null)
+      Team Identifier: 7266XEXAPM
+                 Type: app (0x2)
+                Flags: [  ] (0)
+          Disposition: [disabled, allowed, notified] (0xa)
+           Identifier: 2.com.rogueamoeba.ace
+                  URL: file:///Library/Audio/Plug-Ins/HAL/ACE.driver/Contents/Resources/Rogue%20Amoeba%20Audio%20Capture%20Engine%20(ACE).app/
+           Generation: 1
+    Bundle Identifier: com.rogueamoeba.ace
+  Embedded Item Identifiers:
+    #1: 16.com.rogueamoeba.aceagent.label
+
+ #28:
+                 UUID: <UUID>
+                 Name: Spotify
+       Developer Name: Spotify
+      Team Identifier: 2FNC3A47ZF
+                 Type: app (0x2)
+                Flags: [  ] (0)
+          Disposition: [disabled, allowed, not notified] (0x2)
+           Identifier: 2.com.spotify.client
+                  URL: file:///Applications/Spotify.app/
+           Generation: 1
+    Bundle Identifier: com.spotify.client
+
+ #29:
+                 UUID: <UUID>
+                 Name: StartUpHelper
+       Developer Name: Spotify
+      Team Identifier: 2FNC3A47ZF
+                 Type: login item (0x4)
+                Flags: [  ] (0)
+          Disposition: [enabled, disallowed, notified] (0x9)
+           Identifier: 4.com.spotify.client.startuphelper
+                  URL: Contents/Library/LoginItems/StartUpHelper.app
+           Generation: 2
+    Bundle Identifier: com.spotify.client.startuphelper
+    Parent Identifier: 2.com.spotify.client
+
+ #30:
+                 UUID: <UUID>
+                 Name: zoom.us
+       Developer Name: (null)
+      Team Identifier: BJ4HAAB9B3
+                 Type: app (0x2)
+                Flags: [  ] (0)
+          Disposition: [disabled, allowed, notified] (0xa)
+           Identifier: 2.us.zoom.xos
+                  URL: file:///Applications/zoom.us.app/
+           Generation: 12
+    Bundle Identifier: us.zoom.xos
+  Embedded Item Identifiers:
+    #1: 16.us.zoom.ZoomDaemon
+
+ #31:
+                 UUID: <UUID>
+                 Name: Zoom
+       Developer Name: Zoom Communications, Inc.
+      Team Identifier: BJ4HAAB9B3
+                 Type: legacy agent (0x10008)
+                Flags: [ legacy ] (0x1)
+          Disposition: [enabled, disallowed, notified] (0x9)
+           Identifier: 8.us.zoom.updater.login.check
+                  URL: file:///Library/LaunchAgents/us.zoom.updater.login.check.plist
+      Executable Path: /Applications/zoom.us.app/Contents/Library/LaunchAgents/ZoomUpdater.app/Contents/MacOS/ZoomUpdater
+           Generation: 2
+    Assoc. Bundle IDs: [ us.zoom.xos ]
+    Parent Identifier: 2.us.zoom.xos
+
+ #32:
+                 UUID: <UUID>
+                 Name: Zoom
+       Developer Name: Zoom Communications, Inc.
+      Team Identifier: BJ4HAAB9B3
+                 Type: legacy agent (0x10008)
+                Flags: [ legacy ] (0x1)
+          Disposition: [enabled, disallowed, notified] (0x9)
+           Identifier: 8.us.zoom.updater
+                  URL: file:///Library/LaunchAgents/us.zoom.updater.plist
+      Executable Path: /Applications/zoom.us.app/Contents/Library/LaunchAgents/ZoomUpdater.app/Contents/MacOS/ZoomUpdater
+           Generation: 2
+    Assoc. Bundle IDs: [ us.zoom.xos ]
+    Parent Identifier: 2.us.zoom.xos
+
+
+========================
+ Records for UID 502 : <UUID>
+========================
+
+ ServiceManagement migrated: false
+ LaunchServices registered: false
+
+ Items:
+
+ #1:
+                 UUID: <UUID>
+                 Name: (null)
+       Developer Name: (null)
+                 Type: developer (0x20)
+                Flags: [  ] (0)
+          Disposition: [disabled, allowed, notified] (0xa)
+           Identifier: Unknown Developer
+                  URL: (null)
+           Generation: 1
+  Embedded Item Identifiers:
+    #1: 16./Library/LaunchDaemons/com.wondershare.dcSharedMemory.plist
+
+ #2:
+                 UUID: <UUID>
+                 Name: Adobe Acrobat Reader DC
+       Developer Name: Adobe Acrobat Reader DC
+                 Type: developer (0x20)
+                Flags: [ curated ] (0x4)
+          Disposition: [disabled, allowed, notified] (0xa)
+           Identifier: Adobe Acrobat Reader DC
+                  URL: (null)
+           Generation: 1
+  Embedded Item Identifiers:
+    #1: 16.com.adobe.ARMDC.Communicator
+
+ #3:
+                 UUID: <UUID>
+                 Name: EnterpriseDB Corporation
+       Developer Name: EnterpriseDB Corporation
+                 Type: developer (0x20)
+                Flags: [  ] (0)
+          Disposition: [disabled, allowed, notified] (0xa)
+           Identifier: EnterpriseDB Corporation
+                  URL: (null)
+           Generation: 1
+  Embedded Item Identifiers:
+    #1: 16.postgresql-15
+
+ #4:
+                 UUID: <UUID>
+                 Name: LogiTune
+       Developer Name: (null)
+      Team Identifier: QED4VVPZWA
+                 Type: app (0x2)
+                Flags: [  ] (0)
+          Disposition: [disabled, allowed, notified] (0xa)
+           Identifier: 2.com.logitech.logitune
+                  URL: file:///Applications/LogiTune.app/
+           Generation: 1
+    Bundle Identifier: com.logitech.logitune
+
+ #5:
+                 UUID: <UUID>
+                 Name: Microsoft Teams
+       Developer Name: Microsoft Teams
+                 Type: developer (0x20)
+                Flags: [ curated ] (0x4)
+          Disposition: [disabled, allowed, notified] (0xa)
+           Identifier: Microsoft Teams
+                  URL: (null)
+           Generation: 1
+  Embedded Item Identifiers:
+    #1: 16.com.microsoft.teams.TeamsUpdaterDaemon
+
+ #6:
+                 UUID: <UUID>
+                 Name: OrbStack
+       Developer Name: (null)
+      Team Identifier: HUAQ24HBR6
+                 Type: app (0x2)
+                Flags: [  ] (0)
+          Disposition: [disabled, allowed, notified] (0xa)
+           Identifier: 2.dev.kdrag0n.MacVirt
+                  URL: file:///Applications/OrbStack.app/
+           Generation: 1
+    Bundle Identifier: dev.kdrag0n.MacVirt
+
+ #7:
+                 UUID: <UUID>
+                 Name: RealVNC Limited
+       Developer Name: RealVNC Limited
+                 Type: developer (0x20)
+                Flags: [  ] (0)
+          Disposition: [disabled, allowed, notified] (0xa)
+           Identifier: RealVNC Limited
+                  URL: (null)
+           Generation: 1
+  Embedded Item Identifiers:
+    #1: 16.com.realvnc.vncserver
+
+ #8:
+                 UUID: <UUID>
+                 Name: Rogue Amoeba Audio Capture Engine (ACE)
+       Developer Name: (null)
+      Team Identifier: 7266XEXAPM
+                 Type: app (0x2)
+                Flags: [  ] (0)
+          Disposition: [disabled, allowed, notified] (0xa)
+           Identifier: 2.com.rogueamoeba.ace
+                  URL: file:///Library/Audio/Plug-Ins/HAL/ACE.driver/Contents/Resources/Rogue%20Amoeba%20Audio%20Capture%20Engine%20(ACE).app/
+           Generation: 1
+    Bundle Identifier: com.rogueamoeba.ace
+
+ #9:
+                 UUID: <UUID>
+                 Name: zoom.us
+       Developer Name: (null)
+      Team Identifier: BJ4HAAB9B3
+                 Type: app (0x2)
+                Flags: [  ] (0)
+          Disposition: [disabled, allowed, notified] (0xa)
+           Identifier: 2.us.zoom.xos
+                  URL: file:///Applications/zoom.us.app/
+           Generation: 8
+    Bundle Identifier: us.zoom.xos
+
+
+

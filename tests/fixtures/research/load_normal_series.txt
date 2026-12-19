@@ -1,0 +1,2263 @@
+=== SAMPLE 00 | TS=2026-12-18T13:31:02Z | EPOCH=1797600662 ===
+--- SYSCTL ---
+kern.memorystatus_level: 82
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 0.00M  used = 0.00M  free = 0.00M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 1.50 1.44 1.38 }
+--- VM_STAT ---
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                   143338.
+Pages active:                                 338147.
+Pages inactive:                               259497.
+Pages speculative:                             78218.
+Pages throttled:                                   0.
+Pages wired down:                             133085.
+Pages purgeable:                               26744.
+"Translation faults":                       76596408.
+Pages copy-on-write:                         5390329.
+Pages zero filled:                          38744433.
+Pages reactivated:                           2910990.
+Pages purged:                                 496717.
+File-backed pages:                            328132.
+Anonymous pages:                              347730.
+Pages stored in compressor:                   129939.
+Pages occupied by compressor:                  43527.
+Decompressions:                              1235793.
+Compressions:                                2474768.
+Pageins:                                     1184170.
+Pageouts:                                       1750.
+Swapins:                                           0.
+Swapouts:                                          0.
+=== SAMPLE 01 | TS=2026-12-18T13:31:11Z | EPOCH=1797600671 ===
+--- SYSCTL ---
+kern.memorystatus_level: 80
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 0.00M  used = 0.00M  free = 0.00M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 1.42 1.43 1.37 }
+--- VM_STAT ---
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                   123208.
+Pages active:                                 340338.
+Pages inactive:                               261726.
+Pages speculative:                             79033.
+Pages throttled:                                   0.
+Pages wired down:                             148054.
+Pages purgeable:                               25627.
+"Translation faults":                       76658822.
+Pages copy-on-write:                         5394197.
+Pages zero filled:                          38791881.
+Pages reactivated:                           2910992.
+Pages purged:                                 496723.
+File-backed pages:                            329684.
+Anonymous pages:                              351413.
+Pages stored in compressor:                   129807.
+Pages occupied by compressor:                  43487.
+Decompressions:                              1235925.
+Compressions:                                2474768.
+Pageins:                                     1185154.
+Pageouts:                                       1750.
+Swapins:                                           0.
+Swapouts:                                          0.
+=== SAMPLE 02 | TS=2026-12-18T13:31:20Z | EPOCH=1797600680 ===
+--- SYSCTL ---
+kern.memorystatus_level: 81
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 0.00M  used = 0.00M  free = 0.00M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 1.38 1.42 1.37 }
+--- VM_STAT ---
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                   136599.
+Pages active:                                 334059.
+Pages inactive:                               259508.
+Pages speculative:                             79075.
+Pages throttled:                                   0.
+Pages wired down:                             143065.
+Pages purgeable:                               25049.
+"Translation faults":                       76750460.
+Pages copy-on-write:                         5408174.
+Pages zero filled:                          38831603.
+Pages reactivated:                           2910993.
+Pages purged:                                 496723.
+File-backed pages:                            329744.
+Anonymous pages:                              342898.
+Pages stored in compressor:                   129802.
+Pages occupied by compressor:                  43486.
+Decompressions:                              1235930.
+Compressions:                                2474768.
+Pageins:                                     1185469.
+Pageouts:                                       1750.
+Swapins:                                           0.
+Swapouts:                                          0.
+=== SAMPLE 03 | TS=2026-12-18T13:31:29Z | EPOCH=1797600689 ===
+--- SYSCTL ---
+kern.memorystatus_level: 78
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 0.00M  used = 0.00M  free = 0.00M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 1.24 1.39 1.36 }
+--- VM_STAT ---
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                   103487.
+Pages active:                                 337977.
+Pages inactive:                               258512.
+Pages speculative:                             79071.
+Pages throttled:                                   0.
+Pages wired down:                             173262.
+Pages purgeable:                               23958.
+"Translation faults":                       76821227.
+Pages copy-on-write:                         5413925.
+Pages zero filled:                          38899199.
+Pages reactivated:                           2911027.
+Pages purged:                                 497747.
+File-backed pages:                            329785.
+Anonymous pages:                              345775.
+Pages stored in compressor:                   129774.
+Pages occupied by compressor:                  43477.
+Decompressions:                              1235933.
+Compressions:                                2474768.
+Pageins:                                     1185695.
+Pageouts:                                       1750.
+Swapins:                                           0.
+Swapouts:                                          0.
+=== SAMPLE 04 | TS=2026-12-18T13:31:39Z | EPOCH=1797600699 ===
+--- SYSCTL ---
+kern.memorystatus_level: 81
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 0.00M  used = 0.00M  free = 0.00M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 1.36 1.41 1.37 }
+--- VM_STAT ---
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                   143262.
+Pages active:                                 326444.
+Pages inactive:                               264054.
+Pages speculative:                             79116.
+Pages throttled:                                   0.
+Pages wired down:                             139391.
+Pages purgeable:                               23957.
+"Translation faults":                       76865201.
+Pages copy-on-write:                         5414765.
+Pages zero filled:                          38935691.
+Pages reactivated:                           2911029.
+Pages purged:                                 497890.
+File-backed pages:                            329852.
+Anonymous pages:                              339762.
+Pages stored in compressor:                   129731.
+Pages occupied by compressor:                  43460.
+Decompressions:                              1235971.
+Compressions:                                2474768.
+Pageins:                                     1185747.
+Pageouts:                                       1750.
+Swapins:                                           0.
+Swapouts:                                          0.
+=== SAMPLE 05 | TS=2026-12-18T13:31:48Z | EPOCH=1797600708 ===
+--- SYSCTL ---
+kern.memorystatus_level: 82
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 0.00M  used = 0.00M  free = 0.00M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 1.30 1.40 1.36 }
+--- VM_STAT ---
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                   138034.
+Pages active:                                 337969.
+Pages inactive:                               262671.
+Pages speculative:                             79116.
+Pages throttled:                                   0.
+Pages wired down:                             134441.
+Pages purgeable:                               24163.
+"Translation faults":                       76888858.
+Pages copy-on-write:                         5415778.
+Pages zero filled:                          38957553.
+Pages reactivated:                           2911029.
+Pages purged:                                 498042.
+File-backed pages:                            329853.
+Anonymous pages:                              349903.
+Pages stored in compressor:                   129726.
+Pages occupied by compressor:                  43458.
+Decompressions:                              1235976.
+Compressions:                                2474768.
+Pageins:                                     1185757.
+Pageouts:                                       1750.
+Swapins:                                           0.
+Swapouts:                                          0.
+=== SAMPLE 06 | TS=2026-12-18T13:31:57Z | EPOCH=1797600717 ===
+--- SYSCTL ---
+kern.memorystatus_level: 81
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 0.00M  used = 0.00M  free = 0.00M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 1.34 1.40 1.36 }
+--- VM_STAT ---
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                   148442.
+Pages active:                                 327296.
+Pages inactive:                               261377.
+Pages speculative:                             79119.
+Pages throttled:                                   0.
+Pages wired down:                             136104.
+Pages purgeable:                               24304.
+"Translation faults":                       76907216.
+Pages copy-on-write:                         5416534.
+Pages zero filled:                          38971192.
+Pages reactivated:                           2911039.
+Pages purged:                                 498042.
+File-backed pages:                            329856.
+Anonymous pages:                              337936.
+Pages stored in compressor:                   129726.
+Pages occupied by compressor:                  43458.
+Decompressions:                              1235976.
+Compressions:                                2474768.
+Pageins:                                     1185767.
+Pageouts:                                       1750.
+Swapins:                                           0.
+Swapouts:                                          0.
+=== SAMPLE 07 | TS=2026-12-18T13:32:06Z | EPOCH=1797600726 ===
+--- SYSCTL ---
+kern.memorystatus_level: 80
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 0.00M  used = 0.00M  free = 0.00M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 1.53 1.43 1.38 }
+--- VM_STAT ---
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                   148896.
+Pages active:                                 315654.
+Pages inactive:                               261372.
+Pages speculative:                             79130.
+Pages throttled:                                   0.
+Pages wired down:                             147380.
+Pages purgeable:                               25420.
+"Translation faults":                       76936013.
+Pages copy-on-write:                         5417586.
+Pages zero filled:                          38991754.
+Pages reactivated:                           2911039.
+Pages purged:                                 498042.
+File-backed pages:                            329876.
+Anonymous pages:                              326280.
+Pages stored in compressor:                   129725.
+Pages occupied by compressor:                  43458.
+Decompressions:                              1235977.
+Compressions:                                2474768.
+Pageins:                                     1185781.
+Pageouts:                                       1750.
+Swapins:                                           0.
+Swapouts:                                          0.
+=== SAMPLE 08 | TS=2026-12-18T13:32:15Z | EPOCH=1797600735 ===
+--- SYSCTL ---
+kern.memorystatus_level: 82
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 0.00M  used = 0.00M  free = 0.00M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 1.41 1.41 1.37 }
+--- VM_STAT ---
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                   142836.
+Pages active:                                 336828.
+Pages inactive:                               261372.
+Pages speculative:                             79131.
+Pages throttled:                                   0.
+Pages wired down:                             132175.
+Pages purgeable:                               25854.
+"Translation faults":                       76972113.
+Pages copy-on-write:                         5418584.
+Pages zero filled:                          39021982.
+Pages reactivated:                           2911039.
+Pages purged:                                 499002.
+File-backed pages:                            329877.
+Anonymous pages:                              347454.
+Pages stored in compressor:                   129725.
+Pages occupied by compressor:                  43458.
+Decompressions:                              1235977.
+Compressions:                                2474768.
+Pageins:                                     1185791.
+Pageouts:                                       1750.
+Swapins:                                           0.
+Swapouts:                                          0.
+=== SAMPLE 09 | TS=2026-12-18T13:32:25Z | EPOCH=1797600745 ===
+--- SYSCTL ---
+kern.memorystatus_level: 82
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 0.00M  used = 0.00M  free = 0.00M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 1.58 1.45 1.38 }
+--- VM_STAT ---
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                   162814.
+Pages active:                                 322531.
+Pages inactive:                               254092.
+Pages speculative:                             79132.
+Pages throttled:                                   0.
+Pages wired down:                             133731.
+Pages purgeable:                               24797.
+"Translation faults":                       77009145.
+Pages copy-on-write:                         5419745.
+Pages zero filled:                          39041119.
+Pages reactivated:                           2911041.
+Pages purged:                                 499002.
+File-backed pages:                            329878.
+Anonymous pages:                              325877.
+Pages stored in compressor:                   129725.
+Pages occupied by compressor:                  43458.
+Decompressions:                              1235977.
+Compressions:                                2474768.
+Pageins:                                     1185858.
+Pageouts:                                       1750.
+Swapins:                                           0.
+Swapouts:                                          0.
+=== SAMPLE 10 | TS=2026-12-18T13:32:34Z | EPOCH=1797600754 ===
+--- SYSCTL ---
+kern.memorystatus_level: 79
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 0.00M  used = 0.00M  free = 0.00M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 1.81 1.50 1.40 }
+--- VM_STAT ---
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                    99971.
+Pages active:                                 346437.
+Pages inactive:                               267458.
+Pages speculative:                             79241.
+Pages throttled:                                   0.
+Pages wired down:                             159303.
+Pages purgeable:                               20420.
+"Translation faults":                       77199971.
+Pages copy-on-write:                         5423719.
+Pages zero filled:                          39139475.
+Pages reactivated:                           2911078.
+Pages purged:                                 499002.
+File-backed pages:                            333886.
+Anonymous pages:                              359250.
+Pages stored in compressor:                   129454.
+Pages occupied by compressor:                  43392.
+Decompressions:                              1236248.
+Compressions:                                2474768.
+Pageins:                                     1190440.
+Pageouts:                                       1750.
+Swapins:                                           0.
+Swapouts:                                          0.
+=== SAMPLE 11 | TS=2026-12-18T13:32:43Z | EPOCH=1797600763 ===
+--- SYSCTL ---
+kern.memorystatus_level: 81
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 0.00M  used = 0.00M  free = 0.00M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 1.68 1.48 1.39 }
+--- VM_STAT ---
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                    64129.
+Pages active:                                 372860.
+Pages inactive:                               289584.
+Pages speculative:                             83204.
+Pages throttled:                                   0.
+Pages wired down:                             142692.
+Pages purgeable:                               27409.
+"Translation faults":                       77330326.
+Pages copy-on-write:                         5425073.
+Pages zero filled:                          39249000.
+Pages reactivated:                           2911154.
+Pages purged:                                 499002.
+File-backed pages:                            339161.
+Anonymous pages:                              406487.
+Pages stored in compressor:                   129195.
+Pages occupied by compressor:                  43323.
+Decompressions:                              1236507.
+Compressions:                                2474768.
+Pageins:                                     1192292.
+Pageouts:                                       1750.
+Swapins:                                           0.
+Swapouts:                                          0.
+=== SAMPLE 12 | TS=2026-12-18T13:32:52Z | EPOCH=1797600772 ===
+--- SYSCTL ---
+kern.memorystatus_level: 80
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 0.00M  used = 0.00M  free = 0.00M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 1.88 1.53 1.41 }
+--- VM_STAT ---
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                    55317.
+Pages active:                                 376823.
+Pages inactive:                               290568.
+Pages speculative:                             85001.
+Pages throttled:                                   0.
+Pages wired down:                             144661.
+Pages purgeable:                               26106.
+"Translation faults":                       77399229.
+Pages copy-on-write:                         5431908.
+Pages zero filled:                          39283187.
+Pages reactivated:                           2911239.
+Pages purged:                                 499130.
+File-backed pages:                            341183.
+Anonymous pages:                              411209.
+Pages stored in compressor:                   129188.
+Pages occupied by compressor:                  43322.
+Decompressions:                              1236514.
+Compressions:                                2474768.
+Pageins:                                     1192495.
+Pageouts:                                       1750.
+Swapins:                                           0.
+Swapouts:                                          0.
+=== SAMPLE 13 | TS=2026-12-18T13:33:02Z | EPOCH=1797600782 ===
+--- SYSCTL ---
+kern.memorystatus_level: 80
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 0.00M  used = 0.00M  free = 0.00M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 1.99 1.56 1.43 }
+--- VM_STAT ---
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                    80536.
+Pages active:                                 354990.
+Pages inactive:                               281785.
+Pages speculative:                             85016.
+Pages throttled:                                   0.
+Pages wired down:                             150191.
+Pages purgeable:                               26133.
+"Translation faults":                       77476404.
+Pages copy-on-write:                         5437412.
+Pages zero filled:                          39332703.
+Pages reactivated:                           2911276.
+Pages purged:                                 499130.
+File-backed pages:                            341102.
+Anonymous pages:                              380689.
+Pages stored in compressor:                   129122.
+Pages occupied by compressor:                  43305.
+Decompressions:                              1236580.
+Compressions:                                2474768.
+Pageins:                                     1192904.
+Pageouts:                                       1750.
+Swapins:                                           0.
+Swapouts:                                          0.
+=== SAMPLE 14 | TS=2026-12-18T13:33:11Z | EPOCH=1797600791 ===
+--- SYSCTL ---
+kern.memorystatus_level: 81
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 0.00M  used = 0.00M  free = 0.00M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 1.91 1.55 1.42 }
+--- VM_STAT ---
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                   146435.
+Pages active:                                 319994.
+Pages inactive:                               257950.
+Pages speculative:                             85106.
+Pages throttled:                                   0.
+Pages wired down:                             143040.
+Pages purgeable:                               27160.
+"Translation faults":                       77501685.
+Pages copy-on-write:                         5438479.
+Pages zero filled:                          39376032.
+Pages reactivated:                           2915776.
+Pages purged:                                 499130.
+File-backed pages:                            338414.
+Anonymous pages:                              324636.
+Pages stored in compressor:                   129114.
+Pages occupied by compressor:                  43305.
+Decompressions:                              1236582.
+Compressions:                                2474768.
+Pageins:                                     1192988.
+Pageouts:                                       1750.
+Swapins:                                           0.
+Swapouts:                                          0.
+=== SAMPLE 15 | TS=2026-12-18T13:33:20Z | EPOCH=1797600800 ===
+--- SYSCTL ---
+kern.memorystatus_level: 80
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 0.00M  used = 0.00M  free = 0.00M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 2.07 1.60 1.44 }
+--- VM_STAT ---
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                   174732.
+Pages active:                                 297955.
+Pages inactive:                               249938.
+Pages speculative:                             84448.
+Pages throttled:                                   0.
+Pages wired down:                             145490.
+Pages purgeable:                               24976.
+"Translation faults":                       77541873.
+Pages copy-on-write:                         5440642.
+Pages zero filled:                          39395797.
+Pages reactivated:                           2915844.
+Pages purged:                                 499130.
+File-backed pages:                            337324.
+Anonymous pages:                              295017.
+Pages stored in compressor:                   129097.
+Pages occupied by compressor:                  43298.
+Decompressions:                              1236599.
+Compressions:                                2474768.
+Pageins:                                     1193096.
+Pageouts:                                       1750.
+Swapins:                                           0.
+Swapouts:                                          0.
+=== SAMPLE 16 | TS=2026-12-18T13:33:29Z | EPOCH=1797600809 ===
+--- SYSCTL ---
+kern.memorystatus_level: 81
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 0.00M  used = 0.00M  free = 0.00M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 1.97 1.59 1.44 }
+--- VM_STAT ---
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                   175054.
+Pages active:                                 306011.
+Pages inactive:                               249927.
+Pages speculative:                             84471.
+Pages throttled:                                   0.
+Pages wired down:                             137039.
+Pages purgeable:                               24855.
+"Translation faults":                       77580170.
+Pages copy-on-write:                         5442107.
+Pages zero filled:                          39415445.
+Pages reactivated:                           2915886.
+Pages purged:                                 499194.
+File-backed pages:                            337349.
+Anonymous pages:                              303060.
+Pages stored in compressor:                   129093.
+Pages occupied by compressor:                  43296.
+Decompressions:                              1236603.
+Compressions:                                2474768.
+Pageins:                                     1193118.
+Pageouts:                                       1750.
+Swapins:                                           0.
+Swapouts:                                          0.
+=== SAMPLE 17 | TS=2026-12-18T13:33:38Z | EPOCH=1797600818 ===
+--- SYSCTL ---
+kern.memorystatus_level: 80
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 0.00M  used = 0.00M  free = 0.00M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 1.82 1.57 1.43 }
+--- VM_STAT ---
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                   173502.
+Pages active:                                 295457.
+Pages inactive:                               249958.
+Pages speculative:                             84665.
+Pages throttled:                                   0.
+Pages wired down:                             148932.
+Pages purgeable:                               24787.
+"Translation faults":                       77605825.
+Pages copy-on-write:                         5442939.
+Pages zero filled:                          39431250.
+Pages reactivated:                           2915888.
+Pages purged:                                 499194.
+File-backed pages:                            337711.
+Anonymous pages:                              292369.
+Pages stored in compressor:                   129064.
+Pages occupied by compressor:                  43291.
+Decompressions:                              1236632.
+Compressions:                                2474768.
+Pageins:                                     1193297.
+Pageouts:                                       1750.
+Swapins:                                           0.
+Swapouts:                                          0.
+=== SAMPLE 18 | TS=2026-12-18T13:33:48Z | EPOCH=1797600828 ===
+--- SYSCTL ---
+kern.memorystatus_level: 82
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 0.00M  used = 0.00M  free = 0.00M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 1.69 1.56 1.43 }
+--- VM_STAT ---
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                   169486.
+Pages active:                                 313451.
+Pages inactive:                               249624.
+Pages speculative:                             84747.
+Pages throttled:                                   0.
+Pages wired down:                             135124.
+Pages purgeable:                               26458.
+"Translation faults":                       77693011.
+Pages copy-on-write:                         5448643.
+Pages zero filled:                          39472209.
+Pages reactivated:                           2915888.
+Pages purged:                                 499194.
+File-backed pages:                            337902.
+Anonymous pages:                              309920.
+Pages stored in compressor:                   129061.
+Pages occupied by compressor:                  43290.
+Decompressions:                              1236635.
+Compressions:                                2474768.
+Pageins:                                     1193893.
+Pageouts:                                       1750.
+Swapins:                                           0.
+Swapouts:                                          0.
+=== SAMPLE 19 | TS=2026-12-18T13:33:57Z | EPOCH=1797600837 ===
+--- SYSCTL ---
+kern.memorystatus_level: 80
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 0.00M  used = 0.00M  free = 0.00M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 1.59 1.54 1.42 }
+--- VM_STAT ---
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                   176114.
+Pages active:                                 289019.
+Pages inactive:                               249648.
+Pages speculative:                             84793.
+Pages throttled:                                   0.
+Pages wired down:                             152835.
+Pages purgeable:                               24726.
+"Translation faults":                       77704781.
+Pages copy-on-write:                         5449425.
+Pages zero filled:                          39480921.
+Pages reactivated:                           2915922.
+Pages purged:                                 500330.
+File-backed pages:                            337959.
+Anonymous pages:                              285501.
+Pages stored in compressor:                   128788.
+Pages occupied by compressor:                  43227.
+Decompressions:                              1236908.
+Compressions:                                2474768.
+Pageins:                                     1193925.
+Pageouts:                                       1750.
+Swapins:                                           0.
+Swapouts:                                          0.
+=== SAMPLE 20 | TS=2026-12-18T13:34:06Z | EPOCH=1797600846 ===
+--- SYSCTL ---
+kern.memorystatus_level: 82
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 0.00M  used = 0.00M  free = 0.00M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 1.54 1.53 1.42 }
+--- VM_STAT ---
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                   178202.
+Pages active:                                 313523.
+Pages inactive:                               249646.
+Pages speculative:                             84798.
+Pages throttled:                                   0.
+Pages wired down:                             126438.
+Pages purgeable:                               26446.
+"Translation faults":                       77739296.
+Pages copy-on-write:                         5450152.
+Pages zero filled:                          39501853.
+Pages reactivated:                           2915922.
+Pages purged:                                 500336.
+File-backed pages:                            337965.
+Anonymous pages:                              310002.
+Pages stored in compressor:                   128788.
+Pages occupied by compressor:                  43227.
+Decompressions:                              1236908.
+Compressions:                                2474768.
+Pageins:                                     1193935.
+Pageouts:                                       1750.
+Swapins:                                           0.
+Swapouts:                                          0.
+=== SAMPLE 21 | TS=2026-12-18T13:34:15Z | EPOCH=1797600855 ===
+--- SYSCTL ---
+kern.memorystatus_level: 80
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 0.00M  used = 0.00M  free = 0.00M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 1.45 1.51 1.41 }
+--- VM_STAT ---
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                   168728.
+Pages active:                                 302354.
+Pages inactive:                               249613.
+Pages speculative:                             84707.
+Pages throttled:                                   0.
+Pages wired down:                             147088.
+Pages purgeable:                               24675.
+"Translation faults":                       77786669.
+Pages copy-on-write:                         5452475.
+Pages zero filled:                          39536392.
+Pages reactivated:                           2915924.
+Pages purged:                                 501170.
+File-backed pages:                            338007.
+Anonymous pages:                              298667.
+Pages stored in compressor:                   128777.
+Pages occupied by compressor:                  43222.
+Decompressions:                              1236910.
+Compressions:                                2474768.
+Pageins:                                     1194076.
+Pageouts:                                       1750.
+Swapins:                                           0.
+Swapouts:                                          0.
+=== SAMPLE 22 | TS=2026-12-18T13:34:24Z | EPOCH=1797600864 ===
+--- SYSCTL ---
+kern.memorystatus_level: 80
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 0.00M  used = 0.00M  free = 0.00M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 1.39 1.49 1.41 }
+--- VM_STAT ---
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                   174218.
+Pages active:                                 298530.
+Pages inactive:                               249617.
+Pages speculative:                             84705.
+Pages throttled:                                   0.
+Pages wired down:                             145418.
+Pages purgeable:                               24902.
+"Translation faults":                       77855176.
+Pages copy-on-write:                         5455875.
+Pages zero filled:                          39564184.
+Pages reactivated:                           2915930.
+Pages purged:                                 501170.
+File-backed pages:                            337992.
+Anonymous pages:                              294860.
+Pages stored in compressor:                   128777.
+Pages occupied by compressor:                  43222.
+Decompressions:                              1236910.
+Compressions:                                2474768.
+Pageins:                                     1194312.
+Pageouts:                                       1750.
+Swapins:                                           0.
+Swapouts:                                          0.
+=== SAMPLE 23 | TS=2026-12-18T13:34:34Z | EPOCH=1797600874 ===
+--- SYSCTL ---
+kern.memorystatus_level: 80
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 0.00M  used = 0.00M  free = 0.00M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 1.72 1.56 1.43 }
+--- VM_STAT ---
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                   139917.
+Pages active:                                 316767.
+Pages inactive:                               252602.
+Pages speculative:                             92495.
+Pages throttled:                                   0.
+Pages wired down:                             150897.
+Pages purgeable:                               24822.
+"Translation faults":                       77955458.
+Pages copy-on-write:                         5463847.
+Pages zero filled:                          39621519.
+Pages reactivated:                           2915930.
+Pages purged:                                 501170.
+File-backed pages:                            353681.
+Anonymous pages:                              308183.
+Pages stored in compressor:                   128383.
+Pages occupied by compressor:                  43102.
+Decompressions:                              1237299.
+Compressions:                                2474768.
+Pageins:                                     1205127.
+Pageouts:                                       1750.
+Swapins:                                           0.
+Swapouts:                                          0.
+=== SAMPLE 24 | TS=2026-12-18T13:34:43Z | EPOCH=1797600883 ===
+--- SYSCTL ---
+kern.memorystatus_level: 80
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 0.00M  used = 0.00M  free = 0.00M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 1.61 1.54 1.43 }
+--- VM_STAT ---
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                   126813.
+Pages active:                                 331027.
+Pages inactive:                               253290.
+Pages speculative:                             92648.
+Pages throttled:                                   0.
+Pages wired down:                             150096.
+Pages purgeable:                               27099.
+"Translation faults":                       77995578.
+Pages copy-on-write:                         5466534.
+Pages zero filled:                          39665026.
+Pages reactivated:                           2915933.
+Pages purged:                                 501170.
+File-backed pages:                            355998.
+Anonymous pages:                              320967.
+Pages stored in compressor:                   125725.
+Pages occupied by compressor:                  42008.
+Decompressions:                              1238829.
+Compressions:                                2474768.
+Pageins:                                     1205565.
+Pageouts:                                       1750.
+Swapins:                                           0.
+Swapouts:                                          0.
+=== SAMPLE 25 | TS=2026-12-18T13:34:52Z | EPOCH=1797600892 ===
+--- SYSCTL ---
+kern.memorystatus_level: 80
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 0.00M  used = 0.00M  free = 0.00M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 1.36 1.49 1.41 }
+--- VM_STAT ---
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                   122467.
+Pages active:                                 331973.
+Pages inactive:                               253583.
+Pages speculative:                             93264.
+Pages throttled:                                   0.
+Pages wired down:                             152391.
+Pages purgeable:                               26664.
+"Translation faults":                       78044826.
+Pages copy-on-write:                         5470327.
+Pages zero filled:                          39716220.
+Pages reactivated:                           2915969.
+Pages purged:                                 501346.
+File-backed pages:                            357126.
+Anonymous pages:                              321694.
+Pages stored in compressor:                   125591.
+Pages occupied by compressor:                  41969.
+Decompressions:                              1238924.
+Compressions:                                2474768.
+Pageins:                                     1205770.
+Pageouts:                                       1750.
+Swapins:                                           0.
+Swapouts:                                          0.
+=== SAMPLE 26 | TS=2026-12-18T13:35:01Z | EPOCH=1797600901 ===
+--- SYSCTL ---
+kern.memorystatus_level: 81
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 0.00M  used = 0.00M  free = 0.00M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 1.57 1.53 1.42 }
+--- VM_STAT ---
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                   121688.
+Pages active:                                 340957.
+Pages inactive:                               253663.
+Pages speculative:                             93278.
+Pages throttled:                                   0.
+Pages wired down:                             144349.
+Pages purgeable:                               28177.
+"Translation faults":                       78073396.
+Pages copy-on-write:                         5474190.
+Pages zero filled:                          39739245.
+Pages reactivated:                           2915969.
+Pages purged:                                 501346.
+File-backed pages:                            357297.
+Anonymous pages:                              330601.
+Pages stored in compressor:                   125553.
+Pages occupied by compressor:                  41957.
+Decompressions:                              1238962.
+Compressions:                                2474768.
+Pageins:                                     1205827.
+Pageouts:                                       1750.
+Swapins:                                           0.
+Swapouts:                                          0.
+=== SAMPLE 27 | TS=2026-12-18T13:35:10Z | EPOCH=1797600910 ===
+--- SYSCTL ---
+kern.memorystatus_level: 81
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 0.00M  used = 0.00M  free = 0.00M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 1.48 1.51 1.42 }
+--- VM_STAT ---
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                   121474.
+Pages active:                                 341287.
+Pages inactive:                               253777.
+Pages speculative:                             93185.
+Pages throttled:                                   0.
+Pages wired down:                             144116.
+Pages purgeable:                               28119.
+"Translation faults":                       78088631.
+Pages copy-on-write:                         5478029.
+Pages zero filled:                          39751224.
+Pages reactivated:                           2915969.
+Pages purged:                                 501391.
+File-backed pages:                            357319.
+Anonymous pages:                              330930.
+Pages stored in compressor:                   125551.
+Pages occupied by compressor:                  41957.
+Decompressions:                              1238964.
+Compressions:                                2474768.
+Pageins:                                     1205837.
+Pageouts:                                       1750.
+Swapins:                                           0.
+Swapouts:                                          0.
+=== SAMPLE 28 | TS=2026-12-18T13:35:20Z | EPOCH=1797600920 ===
+--- SYSCTL ---
+kern.memorystatus_level: 80
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 0.00M  used = 0.00M  free = 0.00M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 1.87 1.59 1.45 }
+--- VM_STAT ---
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                   121720.
+Pages active:                                 337809.
+Pages inactive:                               253800.
+Pages speculative:                             92949.
+Pages throttled:                                   0.
+Pages wired down:                             147470.
+Pages purgeable:                               28101.
+"Translation faults":                       78103800.
+Pages copy-on-write:                         5481916.
+Pages zero filled:                          39764155.
+Pages reactivated:                           2915969.
+Pages purged:                                 501391.
+File-backed pages:                            357106.
+Anonymous pages:                              327452.
+Pages stored in compressor:                   125548.
+Pages occupied by compressor:                  41957.
+Decompressions:                              1238967.
+Compressions:                                2474768.
+Pageins:                                     1205847.
+Pageouts:                                       1750.
+Swapins:                                           0.
+Swapouts:                                          0.
+=== SAMPLE 29 | TS=2026-12-18T13:35:29Z | EPOCH=1797600929 ===
+--- SYSCTL ---
+kern.memorystatus_level: 80
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 0.00M  used = 0.00M  free = 0.00M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 1.89 1.61 1.45 }
+--- VM_STAT ---
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                   121644.
+Pages active:                                 337659.
+Pages inactive:                               253802.
+Pages speculative:                             92963.
+Pages throttled:                                   0.
+Pages wired down:                             147787.
+Pages purgeable:                               28128.
+"Translation faults":                       78119315.
+Pages copy-on-write:                         5485638.
+Pages zero filled:                          39776367.
+Pages reactivated:                           2915979.
+Pages purged:                                 501391.
+File-backed pages:                            357125.
+Anonymous pages:                              327299.
+Pages stored in compressor:                   125547.
+Pages occupied by compressor:                  41957.
+Decompressions:                              1238968.
+Compressions:                                2474768.
+Pageins:                                     1205860.
+Pageouts:                                       1750.
+Swapins:                                           0.
+Swapouts:                                          0.
+=== SAMPLE 30 | TS=2026-12-18T13:35:38Z | EPOCH=1797600938 ===
+--- SYSCTL ---
+kern.memorystatus_level: 80
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 0.00M  used = 0.00M  free = 0.00M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 1.82 1.60 1.45 }
+--- VM_STAT ---
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                   120425.
+Pages active:                                 339977.
+Pages inactive:                               253799.
+Pages speculative:                             93475.
+Pages throttled:                                   0.
+Pages wired down:                             146188.
+Pages purgeable:                               28095.
+"Translation faults":                       78135315.
+Pages copy-on-write:                         5489613.
+Pages zero filled:                          39790329.
+Pages reactivated:                           2915979.
+Pages purged:                                 501391.
+File-backed pages:                            357665.
+Anonymous pages:                              329586.
+Pages stored in compressor:                   125546.
+Pages occupied by compressor:                  41957.
+Decompressions:                              1238969.
+Compressions:                                2474768.
+Pageins:                                     1205888.
+Pageouts:                                       1750.
+Swapins:                                           0.
+Swapouts:                                          0.
+=== SAMPLE 31 | TS=2026-12-18T13:35:47Z | EPOCH=1797600947 ===
+--- SYSCTL ---
+kern.memorystatus_level: 80
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 0.00M  used = 0.00M  free = 0.00M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 1.62 1.57 1.44 }
+--- VM_STAT ---
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                   120482.
+Pages active:                                 337827.
+Pages inactive:                               253799.
+Pages speculative:                             93478.
+Pages throttled:                                   0.
+Pages wired down:                             148320.
+Pages purgeable:                               28131.
+"Translation faults":                       78155032.
+Pages copy-on-write:                         5493821.
+Pages zero filled:                          39803169.
+Pages reactivated:                           2915979.
+Pages purged:                                 501391.
+File-backed pages:                            357668.
+Anonymous pages:                              327436.
+Pages stored in compressor:                   125546.
+Pages occupied by compressor:                  41957.
+Decompressions:                              1238969.
+Compressions:                                2474768.
+Pageins:                                     1205948.
+Pageouts:                                       1750.
+Swapins:                                           0.
+Swapouts:                                          0.
+=== SAMPLE 32 | TS=2026-12-18T13:35:56Z | EPOCH=1797600956 ===
+--- SYSCTL ---
+kern.memorystatus_level: 80
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 0.00M  used = 0.00M  free = 0.00M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 1.49 1.54 1.43 }
+--- VM_STAT ---
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                   118482.
+Pages active:                                 332955.
+Pages inactive:                               253980.
+Pages speculative:                             93448.
+Pages throttled:                                   0.
+Pages wired down:                             154972.
+Pages purgeable:                               27397.
+"Translation faults":                       78187435.
+Pages copy-on-write:                         5497877.
+Pages zero filled:                          39832721.
+Pages reactivated:                           2915981.
+Pages purged:                                 501391.
+File-backed pages:                            357732.
+Anonymous pages:                              322651.
+Pages stored in compressor:                   125544.
+Pages occupied by compressor:                  41956.
+Decompressions:                              1238971.
+Compressions:                                2474768.
+Pageins:                                     1205966.
+Pageouts:                                       1750.
+Swapins:                                           0.
+Swapouts:                                          0.
+=== SAMPLE 33 | TS=2026-12-18T13:36:06Z | EPOCH=1797600966 ===
+--- SYSCTL ---
+kern.memorystatus_level: 80
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 0.00M  used = 0.00M  free = 0.00M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 1.34 1.50 1.42 }
+--- VM_STAT ---
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                   147835.
+Pages active:                                 304888.
+Pages inactive:                               253794.
+Pages speculative:                             93490.
+Pages throttled:                                   0.
+Pages wired down:                             153637.
+Pages purgeable:                               26183.
+"Translation faults":                       78239881.
+Pages copy-on-write:                         5502009.
+Pages zero filled:                          39902431.
+Pages reactivated:                           2915986.
+Pages purged:                                 501391.
+File-backed pages:                            357803.
+Anonymous pages:                              294369.
+Pages stored in compressor:                   125493.
+Pages occupied by compressor:                  41942.
+Decompressions:                              1239022.
+Compressions:                                2474768.
+Pageins:                                     1206174.
+Pageouts:                                       1750.
+Swapins:                                           0.
+Swapouts:                                          0.
+=== SAMPLE 34 | TS=2026-12-18T13:36:15Z | EPOCH=1797600975 ===
+--- SYSCTL ---
+kern.memorystatus_level: 82
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 0.00M  used = 0.00M  free = 0.00M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 1.51 1.54 1.43 }
+--- VM_STAT ---
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                   172993.
+Pages active:                                 299111.
+Pages inactive:                               253490.
+Pages speculative:                             93516.
+Pages throttled:                                   0.
+Pages wired down:                             134727.
+Pages purgeable:                               23327.
+"Translation faults":                       78262826.
+Pages copy-on-write:                         5502709.
+Pages zero filled:                          39951335.
+Pages reactivated:                           2915987.
+Pages purged:                                 501506.
+File-backed pages:                            357824.
+Anonymous pages:                              288293.
+Pages stored in compressor:                   125422.
+Pages occupied by compressor:                  41912.
+Decompressions:                              1239093.
+Compressions:                                2474768.
+Pageins:                                     1206190.
+Pageouts:                                       1750.
+Swapins:                                           0.
+Swapouts:                                          0.
+=== SAMPLE 35 | TS=2026-12-18T13:36:24Z | EPOCH=1797600984 ===
+--- SYSCTL ---
+kern.memorystatus_level: 82
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 0.00M  used = 0.00M  free = 0.00M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 1.50 1.53 1.43 }
+--- VM_STAT ---
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                   173516.
+Pages active:                                 303684.
+Pages inactive:                               253488.
+Pages speculative:                             93519.
+Pages throttled:                                   0.
+Pages wired down:                             129687.
+Pages purgeable:                               23413.
+"Translation faults":                       78274041.
+Pages copy-on-write:                         5503420.
+Pages zero filled:                          39956980.
+Pages reactivated:                           2916024.
+Pages purged:                                 501506.
+File-backed pages:                            357828.
+Anonymous pages:                              292863.
+Pages stored in compressor:                   125422.
+Pages occupied by compressor:                  41912.
+Decompressions:                              1239093.
+Compressions:                                2474768.
+Pageins:                                     1206206.
+Pageouts:                                       1750.
+Swapins:                                           0.
+Swapouts:                                          0.
+=== SAMPLE 36 | TS=2026-12-18T13:36:33Z | EPOCH=1797600993 ===
+--- SYSCTL ---
+kern.memorystatus_level: 82
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 0.00M  used = 0.00M  free = 0.00M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 1.43 1.52 1.43 }
+--- VM_STAT ---
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                   175887.
+Pages active:                                 301216.
+Pages inactive:                               253486.
+Pages speculative:                             93534.
+Pages throttled:                                   0.
+Pages wired down:                             129669.
+Pages purgeable:                               23038.
+"Translation faults":                       78278109.
+Pages copy-on-write:                         5503943.
+Pages zero filled:                          39958798.
+Pages reactivated:                           2916024.
+Pages purged:                                 501506.
+File-backed pages:                            357842.
+Anonymous pages:                              290394.
+Pages stored in compressor:                   125422.
+Pages occupied by compressor:                  41912.
+Decompressions:                              1239093.
+Compressions:                                2474768.
+Pageins:                                     1206213.
+Pageouts:                                       1750.
+Swapins:                                           0.
+Swapouts:                                          0.
+=== SAMPLE 37 | TS=2026-12-18T13:36:42Z | EPOCH=1797601002 ===
+--- SYSCTL ---
+kern.memorystatus_level: 82
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 0.00M  used = 0.00M  free = 0.00M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 1.36 1.50 1.42 }
+--- VM_STAT ---
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                   176942.
+Pages active:                                 300338.
+Pages inactive:                               253486.
+Pages speculative:                             93534.
+Pages throttled:                                   0.
+Pages wired down:                             129630.
+Pages purgeable:                               23030.
+"Translation faults":                       78281996.
+Pages copy-on-write:                         5504466.
+Pages zero filled:                          39960633.
+Pages reactivated:                           2916026.
+Pages purged:                                 501506.
+File-backed pages:                            357841.
+Anonymous pages:                              289517.
+Pages stored in compressor:                   125421.
+Pages occupied by compressor:                  41911.
+Decompressions:                              1239094.
+Compressions:                                2474768.
+Pageins:                                     1206220.
+Pageouts:                                       1750.
+Swapins:                                           0.
+Swapouts:                                          0.
+=== SAMPLE 38 | TS=2026-12-18T13:36:52Z | EPOCH=1797601012 ===
+--- SYSCTL ---
+kern.memorystatus_level: 82
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 0.00M  used = 0.00M  free = 0.00M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 1.33 1.49 1.42 }
+--- VM_STAT ---
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                   176245.
+Pages active:                                 296613.
+Pages inactive:                               253486.
+Pages speculative:                             93534.
+Pages throttled:                                   0.
+Pages wired down:                             133972.
+Pages purgeable:                               22952.
+"Translation faults":                       78285812.
+Pages copy-on-write:                         5504986.
+Pages zero filled:                          39963008.
+Pages reactivated:                           2916028.
+Pages purged:                                 501506.
+File-backed pages:                            357841.
+Anonymous pages:                              285792.
+Pages stored in compressor:                   125421.
+Pages occupied by compressor:                  41911.
+Decompressions:                              1239094.
+Compressions:                                2474768.
+Pageins:                                     1206227.
+Pageouts:                                       1750.
+Swapins:                                           0.
+Swapouts:                                          0.
+=== SAMPLE 39 | TS=2026-12-18T13:37:01Z | EPOCH=1797601021 ===
+--- SYSCTL ---
+kern.memorystatus_level: 82
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 0.00M  used = 0.00M  free = 0.00M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 1.28 1.47 1.41 }
+--- VM_STAT ---
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                   176505.
+Pages active:                                 301827.
+Pages inactive:                               253486.
+Pages speculative:                             93535.
+Pages throttled:                                   0.
+Pages wired down:                             128580.
+Pages purgeable:                               23758.
+"Translation faults":                       78289805.
+Pages copy-on-write:                         5505506.
+Pages zero filled:                          39965023.
+Pages reactivated:                           2916028.
+Pages purged:                                 501506.
+File-backed pages:                            357842.
+Anonymous pages:                              291006.
+Pages stored in compressor:                   125421.
+Pages occupied by compressor:                  41911.
+Decompressions:                              1239094.
+Compressions:                                2474768.
+Pageins:                                     1206234.
+Pageouts:                                       1750.
+Swapins:                                           0.
+Swapouts:                                          0.
+=== SAMPLE 40 | TS=2026-12-18T13:37:10Z | EPOCH=1797601030 ===
+--- SYSCTL ---
+kern.memorystatus_level: 82
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 0.00M  used = 0.00M  free = 0.00M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 1.48 1.51 1.43 }
+--- VM_STAT ---
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                   177153.
+Pages active:                                 300160.
+Pages inactive:                               253486.
+Pages speculative:                             93537.
+Pages throttled:                                   0.
+Pages wired down:                             129609.
+Pages purgeable:                               23030.
+"Translation faults":                       78293655.
+Pages copy-on-write:                         5506026.
+Pages zero filled:                          39966829.
+Pages reactivated:                           2916028.
+Pages purged:                                 501506.
+File-backed pages:                            357844.
+Anonymous pages:                              289339.
+Pages stored in compressor:                   125421.
+Pages occupied by compressor:                  41911.
+Decompressions:                              1239094.
+Compressions:                                2474768.
+Pageins:                                     1206241.
+Pageouts:                                       1750.
+Swapins:                                           0.
+Swapouts:                                          0.
+=== SAMPLE 41 | TS=2026-12-18T13:37:19Z | EPOCH=1797601039 ===
+--- SYSCTL ---
+kern.memorystatus_level: 82
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 0.00M  used = 0.00M  free = 0.00M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 1.25 1.46 1.41 }
+--- VM_STAT ---
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                   177130.
+Pages active:                                 300160.
+Pages inactive:                               253486.
+Pages speculative:                             93540.
+Pages throttled:                                   0.
+Pages wired down:                             129609.
+Pages purgeable:                               23030.
+"Translation faults":                       78297486.
+Pages copy-on-write:                         5506547.
+Pages zero filled:                          39968617.
+Pages reactivated:                           2916028.
+Pages purged:                                 501506.
+File-backed pages:                            357847.
+Anonymous pages:                              289339.
+Pages stored in compressor:                   125420.
+Pages occupied by compressor:                  41910.
+Decompressions:                              1239095.
+Compressions:                                2474768.
+Pageins:                                     1206248.
+Pageouts:                                       1750.
+Swapins:                                           0.
+Swapouts:                                          0.
+=== SAMPLE 42 | TS=2026-12-18T13:37:28Z | EPOCH=1797601048 ===
+--- SYSCTL ---
+kern.memorystatus_level: 82
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 0.00M  used = 0.00M  free = 0.00M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 1.21 1.44 1.40 }
+--- VM_STAT ---
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                   177091.
+Pages active:                                 300140.
+Pages inactive:                               253485.
+Pages speculative:                             93542.
+Pages throttled:                                   0.
+Pages wired down:                             129611.
+Pages purgeable:                               23030.
+"Translation faults":                       78301494.
+Pages copy-on-write:                         5507067.
+Pages zero filled:                          39970473.
+Pages reactivated:                           2916030.
+Pages purged:                                 501506.
+File-backed pages:                            357848.
+Anonymous pages:                              289319.
+Pages stored in compressor:                   125420.
+Pages occupied by compressor:                  41910.
+Decompressions:                              1239095.
+Compressions:                                2474768.
+Pageins:                                     1206255.
+Pageouts:                                       1750.
+Swapins:                                           0.
+Swapouts:                                          0.
+=== SAMPLE 43 | TS=2026-12-18T13:37:37Z | EPOCH=1797601057 ===
+--- SYSCTL ---
+kern.memorystatus_level: 82
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 0.00M  used = 0.00M  free = 0.00M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 1.19 1.43 1.40 }
+--- VM_STAT ---
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                   177160.
+Pages active:                                 299006.
+Pages inactive:                               253478.
+Pages speculative:                             93543.
+Pages throttled:                                   0.
+Pages wired down:                             130792.
+Pages purgeable:                               22936.
+"Translation faults":                       78305398.
+Pages copy-on-write:                         5507587.
+Pages zero filled:                          39972308.
+Pages reactivated:                           2916030.
+Pages purged:                                 501506.
+File-backed pages:                            357849.
+Anonymous pages:                              288178.
+Pages stored in compressor:                   125420.
+Pages occupied by compressor:                  41910.
+Decompressions:                              1239095.
+Compressions:                                2474768.
+Pageins:                                     1206262.
+Pageouts:                                       1750.
+Swapins:                                           0.
+Swapouts:                                          0.
+=== SAMPLE 44 | TS=2026-12-18T13:37:47Z | EPOCH=1797601067 ===
+--- SYSCTL ---
+kern.memorystatus_level: 82
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 0.00M  used = 0.00M  free = 0.00M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 1.16 1.42 1.40 }
+--- VM_STAT ---
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                   176972.
+Pages active:                                 300183.
+Pages inactive:                               253478.
+Pages speculative:                             93552.
+Pages throttled:                                   0.
+Pages wired down:                             129617.
+Pages purgeable:                               23030.
+"Translation faults":                       78313773.
+Pages copy-on-write:                         5508475.
+Pages zero filled:                          39974985.
+Pages reactivated:                           2916030.
+Pages purged:                                 501506.
+File-backed pages:                            357858.
+Anonymous pages:                              289355.
+Pages stored in compressor:                   125420.
+Pages occupied by compressor:                  41910.
+Decompressions:                              1239095.
+Compressions:                                2474768.
+Pageins:                                     1206319.
+Pageouts:                                       1750.
+Swapins:                                           0.
+Swapouts:                                          0.
+=== SAMPLE 45 | TS=2026-12-18T13:37:56Z | EPOCH=1797601076 ===
+--- SYSCTL ---
+kern.memorystatus_level: 82
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 0.00M  used = 0.00M  free = 0.00M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 1.14 1.40 1.39 }
+--- VM_STAT ---
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                   176329.
+Pages active:                                 298436.
+Pages inactive:                               253477.
+Pages speculative:                             93552.
+Pages throttled:                                   0.
+Pages wired down:                             132192.
+Pages purgeable:                               22745.
+"Translation faults":                       78358399.
+Pages copy-on-write:                         5515281.
+Pages zero filled:                          39991079.
+Pages reactivated:                           2916030.
+Pages purged:                                 501506.
+File-backed pages:                            357865.
+Anonymous pages:                              287600.
+Pages stored in compressor:                   125420.
+Pages occupied by compressor:                  41910.
+Decompressions:                              1239095.
+Compressions:                                2474768.
+Pageins:                                     1206343.
+Pageouts:                                       1750.
+Swapins:                                           0.
+Swapouts:                                          0.
+=== SAMPLE 46 | TS=2026-12-18T13:38:05Z | EPOCH=1797601085 ===
+--- SYSCTL ---
+kern.memorystatus_level: 82
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 0.00M  used = 0.00M  free = 0.00M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 1.12 1.39 1.39 }
+--- VM_STAT ---
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                   175411.
+Pages active:                                 301785.
+Pages inactive:                               253474.
+Pages speculative:                             93559.
+Pages throttled:                                   0.
+Pages wired down:                             129625.
+Pages purgeable:                               24600.
+"Translation faults":                       78380338.
+Pages copy-on-write:                         5518175.
+Pages zero filled:                          39999244.
+Pages reactivated:                           2916030.
+Pages purged:                                 501506.
+File-backed pages:                            357872.
+Anonymous pages:                              290946.
+Pages stored in compressor:                   125420.
+Pages occupied by compressor:                  41910.
+Decompressions:                              1239095.
+Compressions:                                2474768.
+Pageins:                                     1206508.
+Pageouts:                                       1750.
+Swapins:                                           0.
+Swapouts:                                          0.
+=== SAMPLE 47 | TS=2026-12-18T13:38:14Z | EPOCH=1797601094 ===
+--- SYSCTL ---
+kern.memorystatus_level: 82
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 0.00M  used = 0.00M  free = 0.00M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 1.10 1.38 1.38 }
+--- VM_STAT ---
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                   175409.
+Pages active:                                 301782.
+Pages inactive:                               253474.
+Pages speculative:                             93561.
+Pages throttled:                                   0.
+Pages wired down:                             129621.
+Pages purgeable:                               24600.
+"Translation faults":                       78384183.
+Pages copy-on-write:                         5518696.
+Pages zero filled:                          40001038.
+Pages reactivated:                           2916030.
+Pages purged:                                 501506.
+File-backed pages:                            357874.
+Anonymous pages:                              290943.
+Pages stored in compressor:                   125420.
+Pages occupied by compressor:                  41910.
+Decompressions:                              1239095.
+Compressions:                                2474768.
+Pageins:                                     1206515.
+Pageouts:                                       1750.
+Swapins:                                           0.
+Swapouts:                                          0.
+=== SAMPLE 48 | TS=2026-12-18T13:38:23Z | EPOCH=1797601103 ===
+--- SYSCTL ---
+kern.memorystatus_level: 82
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 0.00M  used = 0.00M  free = 0.00M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 1.16 1.38 1.38 }
+--- VM_STAT ---
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                   175374.
+Pages active:                                 301780.
+Pages inactive:                               253474.
+Pages speculative:                             93562.
+Pages throttled:                                   0.
+Pages wired down:                             129626.
+Pages purgeable:                               24600.
+"Translation faults":                       78388009.
+Pages copy-on-write:                         5519217.
+Pages zero filled:                          40002814.
+Pages reactivated:                           2916030.
+Pages purged:                                 501506.
+File-backed pages:                            357875.
+Anonymous pages:                              290941.
+Pages stored in compressor:                   125420.
+Pages occupied by compressor:                  41910.
+Decompressions:                              1239095.
+Compressions:                                2474768.
+Pageins:                                     1206522.
+Pageouts:                                       1750.
+Swapins:                                           0.
+Swapouts:                                          0.
+=== SAMPLE 49 | TS=2026-12-18T13:38:33Z | EPOCH=1797601113 ===
+--- SYSCTL ---
+kern.memorystatus_level: 82
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 0.00M  used = 0.00M  free = 0.00M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 1.07 1.36 1.37 }
+--- VM_STAT ---
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                   175440.
+Pages active:                                 301789.
+Pages inactive:                               253465.
+Pages speculative:                             93567.
+Pages throttled:                                   0.
+Pages wired down:                             129627.
+Pages purgeable:                               24600.
+"Translation faults":                       78399679.
+Pages copy-on-write:                         5520231.
+Pages zero filled:                          40006881.
+Pages reactivated:                           2916030.
+Pages purged:                                 501506.
+File-backed pages:                            357871.
+Anonymous pages:                              290950.
+Pages stored in compressor:                   125420.
+Pages occupied by compressor:                  41910.
+Decompressions:                              1239095.
+Compressions:                                2474768.
+Pageins:                                     1206530.
+Pageouts:                                       1750.
+Swapins:                                           0.
+Swapouts:                                          0.
+=== SAMPLE 50 | TS=2026-12-18T13:38:42Z | EPOCH=1797601122 ===
+--- SYSCTL ---
+kern.memorystatus_level: 82
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 0.00M  used = 0.00M  free = 0.00M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 1.06 1.35 1.37 }
+--- VM_STAT ---
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                   175571.
+Pages active:                                 301760.
+Pages inactive:                               253465.
+Pages speculative:                             93566.
+Pages throttled:                                   0.
+Pages wired down:                             129621.
+Pages purgeable:                               24600.
+"Translation faults":                       78403630.
+Pages copy-on-write:                         5520751.
+Pages zero filled:                          40008653.
+Pages reactivated:                           2916032.
+Pages purged:                                 501506.
+File-backed pages:                            357870.
+Anonymous pages:                              290921.
+Pages stored in compressor:                   125420.
+Pages occupied by compressor:                  41910.
+Decompressions:                              1239095.
+Compressions:                                2474768.
+Pageins:                                     1206537.
+Pageouts:                                       1750.
+Swapins:                                           0.
+Swapouts:                                          0.
+=== SAMPLE 51 | TS=2026-12-18T13:38:51Z | EPOCH=1797601131 ===
+--- SYSCTL ---
+kern.memorystatus_level: 82
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 0.00M  used = 0.00M  free = 0.00M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 1.05 1.33 1.36 }
+--- VM_STAT ---
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                   175480.
+Pages active:                                 303161.
+Pages inactive:                               253465.
+Pages speculative:                             93567.
+Pages throttled:                                   0.
+Pages wired down:                             128270.
+Pages purgeable:                               25503.
+"Translation faults":                       78407695.
+Pages copy-on-write:                         5521272.
+Pages zero filled:                          40010731.
+Pages reactivated:                           2916032.
+Pages purged:                                 501506.
+File-backed pages:                            357871.
+Anonymous pages:                              292322.
+Pages stored in compressor:                   125420.
+Pages occupied by compressor:                  41910.
+Decompressions:                              1239095.
+Compressions:                                2474768.
+Pageins:                                     1206544.
+Pageouts:                                       1750.
+Swapins:                                           0.
+Swapouts:                                          0.
+=== SAMPLE 52 | TS=2026-12-18T13:39:00Z | EPOCH=1797601140 ===
+--- SYSCTL ---
+kern.memorystatus_level: 82
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 0.00M  used = 0.00M  free = 0.00M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 1.04 1.32 1.36 }
+--- VM_STAT ---
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                   175292.
+Pages active:                                 299199.
+Pages inactive:                               253465.
+Pages speculative:                             93573.
+Pages throttled:                                   0.
+Pages wired down:                             132302.
+Pages purgeable:                               23876.
+"Translation faults":                       78411828.
+Pages copy-on-write:                         5521792.
+Pages zero filled:                          40013901.
+Pages reactivated:                           2916036.
+Pages purged:                                 502442.
+File-backed pages:                            357878.
+Anonymous pages:                              288359.
+Pages stored in compressor:                   125419.
+Pages occupied by compressor:                  41910.
+Decompressions:                              1239096.
+Compressions:                                2474768.
+Pageins:                                     1206552.
+Pageouts:                                       1750.
+Swapins:                                           0.
+Swapouts:                                          0.
+=== SAMPLE 53 | TS=2026-12-18T13:39:09Z | EPOCH=1797601149 ===
+--- SYSCTL ---
+kern.memorystatus_level: 82
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 0.00M  used = 0.00M  free = 0.00M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 1.03 1.31 1.35 }
+--- VM_STAT ---
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                   175978.
+Pages active:                                 302590.
+Pages inactive:                               253465.
+Pages speculative:                             93576.
+Pages throttled:                                   0.
+Pages wired down:                             128270.
+Pages purgeable:                               24927.
+"Translation faults":                       78415662.
+Pages copy-on-write:                         5522312.
+Pages zero filled:                          40015701.
+Pages reactivated:                           2916036.
+Pages purged:                                 502442.
+File-backed pages:                            357881.
+Anonymous pages:                              291750.
+Pages stored in compressor:                   125419.
+Pages occupied by compressor:                  41910.
+Decompressions:                              1239096.
+Compressions:                                2474768.
+Pageins:                                     1206559.
+Pageouts:                                       1750.
+Swapins:                                           0.
+Swapouts:                                          0.
+=== SAMPLE 54 | TS=2026-12-18T13:39:19Z | EPOCH=1797601159 ===
+--- SYSCTL ---
+kern.memorystatus_level: 82
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 0.00M  used = 0.00M  free = 0.00M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 1.11 1.32 1.36 }
+--- VM_STAT ---
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                   176326.
+Pages active:                                 300959.
+Pages inactive:                               253465.
+Pages speculative:                             93577.
+Pages throttled:                                   0.
+Pages wired down:                             129548.
+Pages purgeable:                               24543.
+"Translation faults":                       78420139.
+Pages copy-on-write:                         5522833.
+Pages zero filled:                          40017882.
+Pages reactivated:                           2916036.
+Pages purged:                                 502826.
+File-backed pages:                            357882.
+Anonymous pages:                              290119.
+Pages stored in compressor:                   125419.
+Pages occupied by compressor:                  41910.
+Decompressions:                              1239096.
+Compressions:                                2474768.
+Pageins:                                     1206566.
+Pageouts:                                       1750.
+Swapins:                                           0.
+Swapouts:                                          0.
+=== SAMPLE 55 | TS=2026-12-18T13:39:28Z | EPOCH=1797601168 ===
+--- SYSCTL ---
+kern.memorystatus_level: 82
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 0.00M  used = 0.00M  free = 0.00M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 1.09 1.31 1.35 }
+--- VM_STAT ---
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                   176475.
+Pages active:                                 302210.
+Pages inactive:                               253465.
+Pages speculative:                             93577.
+Pages throttled:                                   0.
+Pages wired down:                             128254.
+Pages purgeable:                               24543.
+"Translation faults":                       78423962.
+Pages copy-on-write:                         5523353.
+Pages zero filled:                          40019680.
+Pages reactivated:                           2916038.
+Pages purged:                                 502826.
+File-backed pages:                            357882.
+Anonymous pages:                              291370.
+Pages stored in compressor:                   125419.
+Pages occupied by compressor:                  41910.
+Decompressions:                              1239096.
+Compressions:                                2474768.
+Pageins:                                     1206573.
+Pageouts:                                       1750.
+Swapins:                                           0.
+Swapouts:                                          0.
+=== SAMPLE 56 | TS=2026-12-18T13:39:37Z | EPOCH=1797601177 ===
+--- SYSCTL ---
+kern.memorystatus_level: 82
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 0.00M  used = 0.00M  free = 0.00M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 1.08 1.30 1.35 }
+--- VM_STAT ---
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                   176474.
+Pages active:                                 302210.
+Pages inactive:                               253465.
+Pages speculative:                             93579.
+Pages throttled:                                   0.
+Pages wired down:                             128254.
+Pages purgeable:                               24543.
+"Translation faults":                       78427869.
+Pages copy-on-write:                         5523874.
+Pages zero filled:                          40021498.
+Pages reactivated:                           2916038.
+Pages purged:                                 502826.
+File-backed pages:                            357884.
+Anonymous pages:                              291370.
+Pages stored in compressor:                   125414.
+Pages occupied by compressor:                  41908.
+Decompressions:                              1239101.
+Compressions:                                2474768.
+Pageins:                                     1206580.
+Pageouts:                                       1750.
+Swapins:                                           0.
+Swapouts:                                          0.
+=== SAMPLE 57 | TS=2026-12-18T13:39:46Z | EPOCH=1797601186 ===
+--- SYSCTL ---
+kern.memorystatus_level: 82
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 0.00M  used = 0.00M  free = 0.00M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 1.07 1.29 1.34 }
+--- VM_STAT ---
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                   176310.
+Pages active:                                 302203.
+Pages inactive:                               253462.
+Pages speculative:                             93581.
+Pages throttled:                                   0.
+Pages wired down:                             128255.
+Pages purgeable:                               24543.
+"Translation faults":                       78431725.
+Pages copy-on-write:                         5524394.
+Pages zero filled:                          40023282.
+Pages reactivated:                           2916038.
+Pages purged:                                 502826.
+File-backed pages:                            357886.
+Anonymous pages:                              291360.
+Pages stored in compressor:                   125414.
+Pages occupied by compressor:                  41908.
+Decompressions:                              1239101.
+Compressions:                                2474768.
+Pageins:                                     1206587.
+Pageouts:                                       1750.
+Swapins:                                           0.
+Swapouts:                                          0.
+=== SAMPLE 58 | TS=2026-12-18T13:39:55Z | EPOCH=1797601195 ===
+--- SYSCTL ---
+kern.memorystatus_level: 82
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 0.00M  used = 0.00M  free = 0.00M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 1.06 1.28 1.34 }
+--- VM_STAT ---
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                   175523.
+Pages active:                                 298341.
+Pages inactive:                               253462.
+Pages speculative:                             93582.
+Pages throttled:                                   0.
+Pages wired down:                             132931.
+Pages purgeable:                               24258.
+"Translation faults":                       78435585.
+Pages copy-on-write:                         5524914.
+Pages zero filled:                          40025886.
+Pages reactivated:                           2916038.
+Pages purged:                                 502826.
+File-backed pages:                            357887.
+Anonymous pages:                              287498.
+Pages stored in compressor:                   125413.
+Pages occupied by compressor:                  41908.
+Decompressions:                              1239102.
+Compressions:                                2474768.
+Pageins:                                     1206594.
+Pageouts:                                       1750.
+Swapins:                                           0.
+Swapouts:                                          0.
+=== SAMPLE 59 | TS=2026-12-18T13:40:04Z | EPOCH=1797601204 ===
+--- SYSCTL ---
+kern.memorystatus_level: 82
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 0.00M  used = 0.00M  free = 0.00M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 1.20 1.30 1.35 }
+--- VM_STAT ---
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                   168454.
+Pages active:                                 306722.
+Pages inactive:                               253470.
+Pages speculative:                             93432.
+Pages throttled:                                   0.
+Pages wired down:                             131837.
+Pages purgeable:                               24623.
+"Translation faults":                       78464361.
+Pages copy-on-write:                         5525876.
+Pages zero filled:                          40051128.
+Pages reactivated:                           2916038.
+Pages purged:                                 502826.
+File-backed pages:                            357748.
+Anonymous pages:                              295876.
+Pages stored in compressor:                   125411.
+Pages occupied by compressor:                  41908.
+Decompressions:                              1239104.
+Compressions:                                2474768.
+Pageins:                                     1206608.
+Pageouts:                                       1750.
+Swapins:                                           0.
+Swapouts:                                          0.
+=== SAMPLE 60 | TS=2026-12-18T13:40:14Z | EPOCH=1797601214 ===
+--- SYSCTL ---
+kern.memorystatus_level: 80
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 0.00M  used = 0.00M  free = 0.00M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 1.10 1.28 1.34 }
+--- VM_STAT ---
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                   151663.
+Pages active:                                 299921.
+Pages inactive:                               253428.
+Pages speculative:                             93489.
+Pages throttled:                                   0.
+Pages wired down:                             155902.
+Pages purgeable:                               19660.
+"Translation faults":                       78600074.
+Pages copy-on-write:                         5547042.
+Pages zero filled:                          40172647.
+Pages reactivated:                           2916039.
+Pages purged:                                 502854.
+File-backed pages:                            357814.
+Anonymous pages:                              289024.
+Pages stored in compressor:                   123788.
+Pages occupied by compressor:                  41416.
+Decompressions:                              1240426.
+Compressions:                                2474768.
+Pageins:                                     1206776.
+Pageouts:                                       1750.
+Swapins:                                           0.
+Swapouts:                                          0.
+=== SAMPLE 61 | TS=2026-12-18T13:40:23Z | EPOCH=1797601223 ===
+--- SYSCTL ---
+kern.memorystatus_level: 81
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 0.00M  used = 0.00M  free = 0.00M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 1.31 1.32 1.35 }
+--- VM_STAT ---
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                   132515.
+Pages active:                                 330993.
+Pages inactive:                               254158.
+Pages speculative:                             93002.
+Pages throttled:                                   0.
+Pages wired down:                             143773.
+Pages purgeable:                               20369.
+"Translation faults":                       78702063.
+Pages copy-on-write:                         5555075.
+Pages zero filled:                          40228549.
+Pages reactivated:                           2916090.
+Pages purged:                                 503814.
+File-backed pages:                            357937.
+Anonymous pages:                              320216.
+Pages stored in compressor:                   123760.
+Pages occupied by compressor:                  41412.
+Decompressions:                              1240454.
+Compressions:                                2474768.
+Pageins:                                     1206799.
+Pageouts:                                       1750.
+Swapins:                                           0.
+Swapouts:                                          0.
+=== SAMPLE 62 | TS=2026-12-18T13:40:32Z | EPOCH=1797601232 ===
+--- SYSCTL ---
+kern.memorystatus_level: 80
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 0.00M  used = 0.00M  free = 0.00M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 1.19 1.29 1.34 }
+--- VM_STAT ---
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                   122446.
+Pages active:                                 330422.
+Pages inactive:                               254885.
+Pages speculative:                             93503.
+Pages throttled:                                   0.
+Pages wired down:                             153135.
+Pages purgeable:                               16421.
+"Translation faults":                       78749029.
+Pages copy-on-write:                         5557095.
+Pages zero filled:                          40271453.
+Pages reactivated:                           2916090.
+Pages purged:                                 503823.
+File-backed pages:                            359905.
+Anonymous pages:                              318905.
+Pages stored in compressor:                   123706.
+Pages occupied by compressor:                  41393.
+Decompressions:                              1240499.
+Compressions:                                2474768.
+Pageins:                                     1206914.
+Pageouts:                                       1750.
+Swapins:                                           0.
+Swapouts:                                          0.
+=== SAMPLE 63 | TS=2026-12-18T13:40:41Z | EPOCH=1797601241 ===
+--- SYSCTL ---
+kern.memorystatus_level: 80
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 0.00M  used = 0.00M  free = 0.00M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 1.16 1.28 1.33 }
+--- VM_STAT ---
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                   118528.
+Pages active:                                 330604.
+Pages inactive:                               255865.
+Pages speculative:                             93565.
+Pages throttled:                                   0.
+Pages wired down:                             155800.
+Pages purgeable:                               19510.
+"Translation faults":                       78790505.
+Pages copy-on-write:                         5558997.
+Pages zero filled:                          40322638.
+Pages reactivated:                           2916090.
+Pages purged:                                 503823.
+File-backed pages:                            360998.
+Anonymous pages:                              319036.
+Pages stored in compressor:                   123703.
+Pages occupied by compressor:                  41393.
+Decompressions:                              1240502.
+Compressions:                                2474768.
+Pageins:                                     1206978.
+Pageouts:                                       1750.
+Swapins:                                           0.
+Swapouts:                                          0.
+=== SAMPLE 64 | TS=2026-12-18T13:40:50Z | EPOCH=1797601250 ===
+--- SYSCTL ---
+kern.memorystatus_level: 81
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 0.00M  used = 0.00M  free = 0.00M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 1.29 1.31 1.34 }
+--- VM_STAT ---
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                   107801.
+Pages active:                                 353681.
+Pages inactive:                               257427.
+Pages speculative:                             94836.
+Pages throttled:                                   0.
+Pages wired down:                             140784.
+Pages purgeable:                               20971.
+"Translation faults":                       78824268.
+Pages copy-on-write:                         5559971.
+Pages zero filled:                          40368946.
+Pages reactivated:                           2916090.
+Pages purged:                                 504001.
+File-backed pages:                            363920.
+Anonymous pages:                              342024.
+Pages stored in compressor:                   123018.
+Pages occupied by compressor:                  41274.
+Decompressions:                              1241187.
+Compressions:                                2474768.
+Pageins:                                     1208823.
+Pageouts:                                       1750.
+Swapins:                                           0.
+Swapouts:                                          0.
+=== SAMPLE 65 | TS=2026-12-18T13:41:00Z | EPOCH=1797601260 ===
+--- SYSCTL ---
+kern.memorystatus_level: 79
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 0.00M  used = 0.00M  free = 0.00M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 1.09 1.26 1.32 }
+--- VM_STAT ---
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                    98439.
+Pages active:                                 340320.
+Pages inactive:                               257266.
+Pages speculative:                             94904.
+Pages throttled:                                   0.
+Pages wired down:                             163484.
+Pages purgeable:                               19270.
+"Translation faults":                       78877945.
+Pages copy-on-write:                         5561394.
+Pages zero filled:                          40440478.
+Pages reactivated:                           2916128.
+Pages purged:                                 504001.
+File-backed pages:                            364516.
+Anonymous pages:                              327974.
+Pages stored in compressor:                   122979.
+Pages occupied by compressor:                  41263.
+Decompressions:                              1241226.
+Compressions:                                2474768.
+Pageins:                                     1208883.
+Pageouts:                                       1750.
+Swapins:                                           0.
+Swapouts:                                          0.
+=== SAMPLE 66 | TS=2026-12-18T13:41:09Z | EPOCH=1797601269 ===
+--- SYSCTL ---
+kern.memorystatus_level: 80
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 0.00M  used = 0.00M  free = 0.00M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 1.00 1.24 1.32 }
+--- VM_STAT ---
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                   100598.
+Pages active:                                 351271.
+Pages inactive:                               256964.
+Pages speculative:                             94909.
+Pages throttled:                                   0.
+Pages wired down:                             150853.
+Pages purgeable:                               27597.
+"Translation faults":                       78911779.
+Pages copy-on-write:                         5564920.
+Pages zero filled:                          40479280.
+Pages reactivated:                           2916128.
+Pages purged:                                 504001.
+File-backed pages:                            364186.
+Anonymous pages:                              338958.
+Pages stored in compressor:                   122977.
+Pages occupied by compressor:                  41261.
+Decompressions:                              1241228.
+Compressions:                                2474768.
+Pageins:                                     1209108.
+Pageouts:                                       1750.
+Swapins:                                           0.
+Swapouts:                                          0.
+=== SAMPLE 67 | TS=2026-12-18T13:41:18Z | EPOCH=1797601278 ===
+--- SYSCTL ---
+kern.memorystatus_level: 80
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 0.00M  used = 0.00M  free = 0.00M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 1.23 1.28 1.33 }
+--- VM_STAT ---
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                    96347.
+Pages active:                                 352373.
+Pages inactive:                               257230.
+Pages speculative:                             95555.
+Pages throttled:                                   0.
+Pages wired down:                             153001.
+Pages purgeable:                               27459.
+"Translation faults":                       78950972.
+Pages copy-on-write:                         5567227.
+Pages zero filled:                          40542320.
+Pages reactivated:                           2916128.
+Pages purged:                                 504001.
+File-backed pages:                            365199.
+Anonymous pages:                              339959.
+Pages stored in compressor:                   122969.
+Pages occupied by compressor:                  41261.
+Decompressions:                              1241236.
+Compressions:                                2474768.
+Pageins:                                     1209138.
+Pageouts:                                       1750.
+Swapins:                                           0.
+Swapouts:                                          0.
+=== SAMPLE 68 | TS=2026-12-18T13:41:27Z | EPOCH=1797601287 ===
+--- SYSCTL ---
+kern.memorystatus_level: 80
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 0.00M  used = 0.00M  free = 0.00M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 1.19 1.27 1.33 }
+--- VM_STAT ---
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                    94424.
+Pages active:                                 349700.
+Pages inactive:                               258609.
+Pages speculative:                             95573.
+Pages throttled:                                   0.
+Pages wired down:                             156243.
+Pages purgeable:                               27537.
+"Translation faults":                       78982929.
+Pages copy-on-write:                         5569471.
+Pages zero filled:                          40589912.
+Pages reactivated:                           2916148.
+Pages purged:                                 504001.
+File-backed pages:                            365550.
+Anonymous pages:                              338332.
+Pages stored in compressor:                   122968.
+Pages occupied by compressor:                  41261.
+Decompressions:                              1241237.
+Compressions:                                2474768.
+Pageins:                                     1209149.
+Pageouts:                                       1750.
+Swapins:                                           0.
+Swapouts:                                          0.
+=== SAMPLE 69 | TS=2026-12-18T13:41:36Z | EPOCH=1797601296 ===
+--- SYSCTL ---
+kern.memorystatus_level: 79
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 0.00M  used = 0.00M  free = 0.00M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 1.46 1.33 1.35 }
+--- VM_STAT ---
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                    93150.
+Pages active:                                 349424.
+Pages inactive:                               258004.
+Pages speculative:                             95590.
+Pages throttled:                                   0.
+Pages wired down:                             158367.
+Pages purgeable:                               27848.
+"Translation faults":                       79004931.
+Pages copy-on-write:                         5571603.
+Pages zero filled:                          40633740.
+Pages reactivated:                           2916148.
+Pages purged:                                 504001.
+File-backed pages:                            365801.
+Anonymous pages:                              337217.
+Pages stored in compressor:                   122968.
+Pages occupied by compressor:                  41261.
+Decompressions:                              1241237.
+Compressions:                                2474768.
+Pageins:                                     1209159.
+Pageouts:                                       1750.
+Swapins:                                           0.
+Swapouts:                                          0.
+=== SAMPLE 70 | TS=2026-12-18T13:41:46Z | EPOCH=1797601306 ===
+--- SYSCTL ---
+kern.memorystatus_level: 79
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 0.00M  used = 0.00M  free = 0.00M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 1.61 1.37 1.36 }
+--- VM_STAT ---
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                    94941.
+Pages active:                                 348591.
+Pages inactive:                               258309.
+Pages speculative:                             95725.
+Pages throttled:                                   0.
+Pages wired down:                             157083.
+Pages purgeable:                               27599.
+"Translation faults":                       79032945.
+Pages copy-on-write:                         5573969.
+Pages zero filled:                          40680481.
+Pages reactivated:                           2916148.
+Pages purged:                                 504018.
+File-backed pages:                            366259.
+Anonymous pages:                              336366.
+Pages stored in compressor:                   122967.
+Pages occupied by compressor:                  41261.
+Decompressions:                              1241238.
+Compressions:                                2474768.
+Pageins:                                     1209231.
+Pageouts:                                       1750.
+Swapins:                                           0.
+Swapouts:                                          0.
+=== SAMPLE 71 | TS=2026-12-18T13:41:55Z | EPOCH=1797601315 ===
+--- SYSCTL ---
+kern.memorystatus_level: 80
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 0.00M  used = 0.00M  free = 0.00M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 1.58 1.37 1.36 }
+--- VM_STAT ---
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                    88835.
+Pages active:                                 357544.
+Pages inactive:                               260002.
+Pages speculative:                             96277.
+Pages throttled:                                   0.
+Pages wired down:                             151781.
+Pages purgeable:                               23742.
+"Translation faults":                       79071121.
+Pages copy-on-write:                         5575262.
+Pages zero filled:                          40736190.
+Pages reactivated:                           2916179.
+Pages purged:                                 504018.
+File-backed pages:                            368137.
+Anonymous pages:                              345686.
+Pages stored in compressor:                   122963.
+Pages occupied by compressor:                  41261.
+Decompressions:                              1241242.
+Compressions:                                2474768.
+Pageins:                                     1209252.
+Pageouts:                                       1750.
+Swapins:                                           0.
+Swapouts:                                          0.
+=== SAMPLE 72 | TS=2026-12-18T13:42:04Z | EPOCH=1797601324 ===
+--- SYSCTL ---
+kern.memorystatus_level: 79
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 0.00M  used = 0.00M  free = 0.00M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 1.69 1.40 1.37 }
+--- VM_STAT ---
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                    88767.
+Pages active:                                 352781.
+Pages inactive:                               260243.
+Pages speculative:                             96287.
+Pages throttled:                                   0.
+Pages wired down:                             156413.
+Pages purgeable:                               24055.
+"Translation faults":                       79089076.
+Pages copy-on-write:                         5576135.
+Pages zero filled:                          40772829.
+Pages reactivated:                           2916179.
+Pages purged:                                 504018.
+File-backed pages:                            368174.
+Anonymous pages:                              341137.
+Pages stored in compressor:                   122963.
+Pages occupied by compressor:                  41261.
+Decompressions:                              1241242.
+Compressions:                                2474768.
+Pageins:                                     1209286.
+Pageouts:                                       1750.
+Swapins:                                           0.
+Swapouts:                                          0.

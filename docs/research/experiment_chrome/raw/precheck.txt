@@ -1,0 +1,61 @@
+=== PRECHECK UTC: 2026-12-18T15:41:56Z ===
+--- uptime ---
+16:41  up  4:57, 1 user, load averages: 2.05 1.58 1.32
+--- open_apps ---
+Finder, T3 Code (Beta), Google Chrome, Commander One
+--- chrome_running ---
+true
+--- top_mem_40 ---
+Processes: 567 total, 5 running, 562 sleeping, 3107 threads 
+2026/12/18 16:41:56
+Load Avg: 2.05, 1.58, 1.32 
+CPU usage: 7.22% user, 15.31% sys, 77.45% idle 
+SharedLibs: 590M resident, 152M data, 109M linkedit.
+MemRegions: 279671 total, 4548M resident, 354M private, 1967M shared.
+PhysMem: 15G used (2568M wired, 1173M compressor), 706M unused.
+VM: 250T vsize, 6144M framework vsize, 67776(0) swapins, 136252(0) swapouts.
+Networks: packets: 8685791/9126M in, 3478043/997M out.
+Disks: 1722054/49G read, 1493395/42G written.
+
+PID    COMMAND          MEM  %CPU
+410    WindowServer     618M 0.0 
+2365   T3 Code (Beta) H 580M 0.0 
+2387   T3 Code (Beta) H 360M 0.0 
+4053   node             334M 0.0 
+3744   node             334M 0.0 
+2396   T3 Code (Beta)   327M 0.0 
+82181  Google Chrome He 281M 0.0 
+77716  Google Chrome He 226M 0.0 
+77710  Google Chrome    225M 0.0 
+80752  node             154M 0.0 
+80754  node             152M 0.0 
+80762  node             152M 0.0 
+80746  node             151M 0.0 
+80758  node             150M 0.0 
+80744  node             149M 0.0 
+80756  node             147M 0.0 
+80760  node             147M 0.0 
+80750  node             146M 0.0 
+80748  node             146M 0.0 
+4032   antigravity      142M 0.0 
+2363   T3 Code (Beta)   128M 0.0 
+77801  AltTab           127M 0.0 
+3320   Commander One    102M 0.0 
+5319   DockHelper       97M  0.0 
+3729   node             97M  0.0 
+778    Spotlight        82M  0.0 
+78095  Google Chrome He 79M  0.0 
+661    Finder           71M  0.0 
+83069  Google Chrome He 69M  0.0 
+3724   claude           59M  0.0 
+653    Dock             52M  0.0 
+78090  Google Chrome He 49M  0.0 
+413    loginwindow      45M  0.0 
+4034   node             43M  0.0 
+3730   node             43M  0.0 
+654    ControlCenter    41M  0.0 
+494    syspolicyd       40M  0.0 
+78113  com.apple.WebKit 35M  0.0 
+77717  Google Chrome He 33M  0.0 
+552    com.apple.Driver 31M  0.0 
+=== PRECHECK END UTC: 2026-12-18T15:41:56Z ===

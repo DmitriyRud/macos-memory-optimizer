@@ -1,0 +1,13 @@
+TS=2026-12-18T12:47:42Z
+The system has 17179869184 (1048576 pages with a page size of 16384).
+System-wide memory free percentage: 83%
+kern.memorystatus_level: 83
+kern.memorystatus_vm_pressure_level: 1
+
+System auxiliary data:
+    boot_carveout:              819 MB
+    sys_wired:                 1820 MB
+    sys_unwired:               5213 MB
+    ---------------------------------------
+    sys_footprint:             7852 MB
+

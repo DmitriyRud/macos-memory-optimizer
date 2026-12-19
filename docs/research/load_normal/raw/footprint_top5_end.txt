@@ -1,0 +1,15 @@
+=== PID 2365 2026-12-18T13:42:40Z
+T3 Code (Beta) Helper [2365]: 64-bit    Footprint: 545 MB (16384 bytes per page)
+ 545 MB      42 MB        84 MB      10424    TOTAL
+=== PID 2396 2026-12-18T13:42:40Z
+T3 Code (Beta) [2396]: 64-bit    Footprint: 292 MB (16384 bytes per page)
+ 292 MB      63 MB        81 MB      23323    TOTAL
+=== PID 2387 2026-12-18T13:42:40Z
+T3 Code (Beta) Helper (Renderer) [2387]: 64-bit    Footprint: 264 MB (16384 bytes per page)
+ 264 MB      92 MB       101 MB      23954    TOTAL
+=== PID 72773 2026-12-18T13:42:40Z
+node [72773]: 64-bit    Footprint: 250 MB (16384 bytes per page)
+ 250 MB      38 MB      3088 KB       3057    TOTAL
+=== PID 2363 2026-12-18T13:42:40Z
+T3 Code (Beta) [2363]: 64-bit    Footprint: 118 MB (16384 bytes per page)
+ 118 MB     109 MB        26 MB      22584    TOTAL

@@ -1,0 +1,2074 @@
+===== #00 2026-12-18T20:50:58Z =====
+21:50  up 10:07, 2 users, load averages: 1.99 1.46 1.51
+vm.loadavg: { 1.99 1.46 1.51 }
+kern.memorystatus_vm_pressure_level: 1
+kern.memorystatus_level: 42
+vm.swapusage: total = 3072.00M  used = 1823.44M  free = 1248.56M  (encrypted)
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                     5533.
+Pages active:                                 211332.
+Pages inactive:                               201928.
+Pages speculative:                              1634.
+Pages throttled:                                   0.
+Pages wired down:                             212531.
+Pages purgeable:                                1435.
+"Translation faults":                      195907331.
+Pages copy-on-write:                        11981404.
+Pages zero filled:                         116736310.
+Pages reactivated:                          18618705.
+Pages purged:                                3809401.
+File-backed pages:                            158153.
+Anonymous pages:                              256741.
+Pages stored in compressor:                   887701.
+Pages occupied by compressor:                 362892.
+Decompressions:                             16149898.
+Compressions:                               22836131.
+Pageins:                                     5757480.
+Pageouts:                                     246175.
+Swapins:                                      167394.
+Swapouts:                                     338258.
+PID    COMMAND          %CPU MEM  
+98644  naturallanguaged 0.0  2752K
+97427  com.apple.audio. 0.0  2912K
+97378  AudioComponentRe 0.0  2784K
+
+===== #01 2026-12-18T20:51:09Z =====
+21:51  up 10:07, 2 users, load averages: 2.30 1.54 1.54
+vm.loadavg: { 2.30 1.54 1.54 }
+kern.memorystatus_vm_pressure_level: 1
+kern.memorystatus_level: 43
+vm.swapusage: total = 3072.00M  used = 1823.44M  free = 1248.56M  (encrypted)
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                     8181.
+Pages active:                                 217163.
+Pages inactive:                               211994.
+Pages speculative:                              1454.
+Pages throttled:                                   0.
+Pages wired down:                             204163.
+Pages purgeable:                                8501.
+"Translation faults":                      195984052.
+Pages copy-on-write:                        11983393.
+Pages zero filled:                         116807072.
+Pages reactivated:                          18627050.
+Pages purged:                                3820634.
+File-backed pages:                            157290.
+Anonymous pages:                              273321.
+Pages stored in compressor:                   877535.
+Pages occupied by compressor:                 352770.
+Decompressions:                             16186321.
+Compressions:                               22865231.
+Pageins:                                     5759580.
+Pageouts:                                     246185.
+Swapins:                                      167394.
+Swapouts:                                     338258.
+PID    COMMAND          %CPU MEM  
+98644  naturallanguaged 0.0  2752K
+97427  com.apple.audio. 0.0  2912K
+97378  AudioComponentRe 0.0  2784K
+
+===== #02 2026-12-18T20:51:20Z =====
+21:51  up 10:07, 2 users, load averages: 2.10 1.52 1.53
+vm.loadavg: { 2.10 1.52 1.53 }
+kern.memorystatus_vm_pressure_level: 1
+kern.memorystatus_level: 44
+vm.swapusage: total = 3072.00M  used = 1823.44M  free = 1248.56M  (encrypted)
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                     3944.
+Pages active:                                 223906.
+Pages inactive:                               218988.
+Pages speculative:                               158.
+Pages throttled:                                   0.
+Pages wired down:                             207618.
+Pages purgeable:                                7679.
+"Translation faults":                      196037184.
+Pages copy-on-write:                        11984419.
+Pages zero filled:                         116818342.
+Pages reactivated:                          18627062.
+Pages purged:                                3821602.
+File-backed pages:                            153725.
+Anonymous pages:                              289327.
+Pages stored in compressor:                   855651.
+Pages occupied by compressor:                 341161.
+Decompressions:                             16207207.
+Compressions:                               22865231.
+Pageins:                                     5760067.
+Pageouts:                                     246197.
+Swapins:                                      167402.
+Swapouts:                                     338258.
+PID    COMMAND          %CPU MEM  
+98644  naturallanguaged 0.0  2752K
+97427  com.apple.audio. 0.0  2912K
+97378  AudioComponentRe 0.0  2784K
+
+===== #03 2026-12-18T20:51:30Z =====
+21:51  up 10:07, 2 users, load averages: 2.00 1.52 1.53
+vm.loadavg: { 2.00 1.52 1.53 }
+kern.memorystatus_vm_pressure_level: 1
+kern.memorystatus_level: 43
+vm.swapusage: total = 3072.00M  used = 1823.44M  free = 1248.56M  (encrypted)
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                    19707.
+Pages active:                                 211921.
+Pages inactive:                               204102.
+Pages speculative:                               711.
+Pages throttled:                                   0.
+Pages wired down:                             194839.
+Pages purgeable:                                7875.
+"Translation faults":                      196073678.
+Pages copy-on-write:                        11986017.
+Pages zero filled:                         116866587.
+Pages reactivated:                          18648182.
+Pages purged:                                3824499.
+File-backed pages:                            148958.
+Anonymous pages:                              267776.
+Pages stored in compressor:                   889616.
+Pages occupied by compressor:                 364553.
+Decompressions:                             16211315.
+Compressions:                               22904812.
+Pageins:                                     5760472.
+Pageouts:                                     246205.
+Swapins:                                      167402.
+Swapouts:                                     338258.
+PID    COMMAND          %CPU MEM  
+98644  naturallanguaged 0.0  2752K
+97427  com.apple.audio. 0.0  2912K
+97378  AudioComponentRe 0.0  2784K
+
+===== #04 2026-12-18T20:51:41Z =====
+21:51  up 10:07, 2 users, load averages: 1.85 1.50 1.52
+vm.loadavg: { 1.85 1.50 1.52 }
+kern.memorystatus_vm_pressure_level: 1
+kern.memorystatus_level: 43
+vm.swapusage: total = 3072.00M  used = 1823.44M  free = 1248.56M  (encrypted)
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                    16968.
+Pages active:                                 210298.
+Pages inactive:                               208012.
+Pages speculative:                              1247.
+Pages throttled:                                   0.
+Pages wired down:                             202312.
+Pages purgeable:                                7413.
+"Translation faults":                      196123571.
+Pages copy-on-write:                        11988176.
+Pages zero filled:                         116929746.
+Pages reactivated:                          18658132.
+Pages purged:                                3832265.
+File-backed pages:                            149822.
+Anonymous pages:                              269735.
+Pages stored in compressor:                   876022.
+Pages occupied by compressor:                 356824.
+Decompressions:                             16219091.
+Compressions:                               22907262.
+Pageins:                                     5764774.
+Pageouts:                                     246212.
+Swapins:                                      167402.
+Swapouts:                                     338258.
+PID    COMMAND          %CPU MEM  
+98644  naturallanguaged 0.0  2752K
+97427  com.apple.audio. 0.0  2912K
+97378  AudioComponentRe 0.0  2784K
+
+===== #05 2026-12-18T20:51:51Z =====
+21:51  up 10:07, 2 users, load averages: 1.67 1.48 1.51
+vm.loadavg: { 1.67 1.48 1.51 }
+kern.memorystatus_vm_pressure_level: 1
+kern.memorystatus_level: 44
+vm.swapusage: total = 3072.00M  used = 1823.44M  free = 1248.56M  (encrypted)
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                    25275.
+Pages active:                                 217785.
+Pages inactive:                               200653.
+Pages speculative:                              1056.
+Pages throttled:                                   0.
+Pages wired down:                             210184.
+Pages purgeable:                                8942.
+"Translation faults":                      196194037.
+Pages copy-on-write:                        11990529.
+Pages zero filled:                         116989487.
+Pages reactivated:                          18662323.
+Pages purged:                                3832289.
+File-backed pages:                            146693.
+Anonymous pages:                              272801.
+Pages stored in compressor:                   857625.
+Pages occupied by compressor:                 340924.
+Decompressions:                             16228199.
+Compressions:                               22914625.
+Pageins:                                     5766608.
+Pageouts:                                     246220.
+Swapins:                                      167402.
+Swapouts:                                     338258.
+PID    COMMAND          %CPU MEM  
+98644  naturallanguaged 0.0  2752K
+97427  com.apple.audio. 0.0  2912K
+97378  AudioComponentRe 0.0  2784K
+
+===== #06 2026-12-18T20:52:02Z =====
+21:52  up 10:08, 2 users, load averages: 1.65 1.48 1.51
+vm.loadavg: { 1.65 1.48 1.51 }
+kern.memorystatus_vm_pressure_level: 1
+kern.memorystatus_level: 45
+vm.swapusage: total = 3072.00M  used = 1823.44M  free = 1248.56M  (encrypted)
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                    13470.
+Pages active:                                 223724.
+Pages inactive:                               215021.
+Pages speculative:                              2108.
+Pages throttled:                                   0.
+Pages wired down:                             210883.
+Pages purgeable:                               10417.
+"Translation faults":                      196248760.
+Pages copy-on-write:                        11992126.
+Pages zero filled:                         117060287.
+Pages reactivated:                          18662414.
+Pages purged:                                3838711.
+File-backed pages:                            148015.
+Anonymous pages:                              292838.
+Pages stored in compressor:                   848497.
+Pages occupied by compressor:                 330637.
+Decompressions:                             16236355.
+Compressions:                               22914625.
+Pageins:                                     5767834.
+Pageouts:                                     246220.
+Swapins:                                      167406.
+Swapouts:                                     338258.
+PID    COMMAND          %CPU MEM  
+98644  naturallanguaged 0.0  2752K
+97427  com.apple.audio. 0.0  2912K
+97378  AudioComponentRe 0.0  2784K
+
+===== #07 2026-12-18T20:52:12Z =====
+21:52  up 10:08, 2 users, load averages: 1.63 1.48 1.51
+vm.loadavg: { 1.63 1.48 1.51 }
+kern.memorystatus_vm_pressure_level: 1
+kern.memorystatus_level: 46
+vm.swapusage: total = 3072.00M  used = 1823.44M  free = 1248.56M  (encrypted)
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                     8003.
+Pages active:                                 229737.
+Pages inactive:                               227916.
+Pages speculative:                               573.
+Pages throttled:                                   0.
+Pages wired down:                             205723.
+Pages purgeable:                               13290.
+"Translation faults":                      196296131.
+Pages copy-on-write:                        11993264.
+Pages zero filled:                         117106811.
+Pages reactivated:                          18662415.
+Pages purged:                                3839549.
+File-backed pages:                            152079.
+Anonymous pages:                              306147.
+Pages stored in compressor:                   836160.
+Pages occupied by compressor:                 323951.
+Decompressions:                             16244377.
+Compressions:                               22914625.
+Pageins:                                     5772114.
+Pageouts:                                     246231.
+Swapins:                                      167410.
+Swapouts:                                     338258.
+PID    COMMAND          %CPU MEM  
+98644  naturallanguaged 0.0  2752K
+97427  com.apple.audio. 0.0  2912K
+97378  AudioComponentRe 0.0  2784K
+
+===== #08 2026-12-18T20:52:23Z =====
+21:52  up 10:08, 2 users, load averages: 2.00 1.56 1.54
+vm.loadavg: { 2.00 1.56 1.54 }
+kern.memorystatus_vm_pressure_level: 1
+kern.memorystatus_level: 48
+vm.swapusage: total = 3072.00M  used = 1823.44M  free = 1248.56M  (encrypted)
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                     6213.
+Pages active:                                 240356.
+Pages inactive:                               237240.
+Pages speculative:                              1887.
+Pages throttled:                                   0.
+Pages wired down:                             200671.
+Pages purgeable:                                6160.
+"Translation faults":                      196370002.
+Pages copy-on-write:                        11995687.
+Pages zero filled:                         117202729.
+Pages reactivated:                          18702906.
+Pages purged:                                3857593.
+File-backed pages:                            149594.
+Anonymous pages:                              329889.
+Pages stored in compressor:                   791230.
+Pages occupied by compressor:                 309426.
+Decompressions:                             16287392.
+Compressions:                               22930941.
+Pageins:                                     5772753.
+Pageouts:                                     246336.
+Swapins:                                      167410.
+Swapouts:                                     338258.
+PID    COMMAND          %CPU MEM  
+98644  naturallanguaged 0.0  2752K
+97427  com.apple.audio. 0.0  2912K
+97378  AudioComponentRe 0.0  2784K
+
+===== #09 2026-12-18T20:52:34Z =====
+21:52  up 10:08, 2 users, load averages: 1.77 1.53 1.53
+vm.loadavg: { 1.77 1.53 1.53 }
+kern.memorystatus_vm_pressure_level: 1
+kern.memorystatus_level: 48
+vm.swapusage: total = 3072.00M  used = 1823.44M  free = 1248.56M  (encrypted)
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                     7676.
+Pages active:                                 236171.
+Pages inactive:                               235280.
+Pages speculative:                              1645.
+Pages throttled:                                   0.
+Pages wired down:                             207944.
+Pages purgeable:                                7639.
+"Translation faults":                      196427221.
+Pages copy-on-write:                        11998803.
+Pages zero filled:                         117249751.
+Pages reactivated:                          18707917.
+Pages purged:                                3858034.
+File-backed pages:                            144590.
+Anonymous pages:                              328506.
+Pages stored in compressor:                   788405.
+Pages occupied by compressor:                 307070.
+Decompressions:                             16297378.
+Compressions:                               22938396.
+Pageins:                                     5775061.
+Pageouts:                                     246345.
+Swapins:                                      167410.
+Swapouts:                                     338258.
+PID    COMMAND          %CPU MEM  
+98644  naturallanguaged 0.0  2752K
+97427  com.apple.audio. 0.0  2912K
+97378  AudioComponentRe 0.0  2784K
+
+===== #10 2026-12-18T20:52:44Z =====
+21:52  up 10:08, 2 users, load averages: 1.65 1.51 1.52
+vm.loadavg: { 1.65 1.51 1.52 }
+kern.memorystatus_vm_pressure_level: 1
+kern.memorystatus_level: 48
+vm.swapusage: total = 3072.00M  used = 1823.44M  free = 1248.56M  (encrypted)
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                     7239.
+Pages active:                                 240306.
+Pages inactive:                               237295.
+Pages speculative:                              1576.
+Pages throttled:                                   0.
+Pages wired down:                             202822.
+Pages purgeable:                               10854.
+"Translation faults":                      196473320.
+Pages copy-on-write:                        12001242.
+Pages zero filled:                         117319047.
+Pages reactivated:                          18707919.
+Pages purged:                                3858593.
+File-backed pages:                            147552.
+Anonymous pages:                              331625.
+Pages stored in compressor:                   790854.
+Pages occupied by compressor:                 306562.
+Decompressions:                             16298988.
+Compressions:                               22942492.
+Pageins:                                     5779443.
+Pageouts:                                     246352.
+Swapins:                                      167410.
+Swapouts:                                     338258.
+PID    COMMAND          %CPU MEM  
+98644  naturallanguaged 0.0  2752K
+97427  com.apple.audio. 0.0  2912K
+97378  AudioComponentRe 0.0  2784K
+
+===== #11 2026-12-18T20:52:55Z =====
+21:52  up 10:08, 2 users, load averages: 1.78 1.54 1.53
+vm.loadavg: { 1.78 1.54 1.53 }
+kern.memorystatus_vm_pressure_level: 1
+kern.memorystatus_level: 50
+vm.swapusage: total = 3072.00M  used = 1823.44M  free = 1248.56M  (encrypted)
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                    26741.
+Pages active:                                 240976.
+Pages inactive:                               234587.
+Pages speculative:                              1813.
+Pages throttled:                                   0.
+Pages wired down:                             186594.
+Pages purgeable:                               12852.
+"Translation faults":                      196512576.
+Pages copy-on-write:                        12004242.
+Pages zero filled:                         117352083.
+Pages reactivated:                          18708028.
+Pages purged:                                3858593.
+File-backed pages:                            147369.
+Anonymous pages:                              330007.
+Pages stored in compressor:                   786599.
+Pages occupied by compressor:                 305009.
+Decompressions:                             16301644.
+Compressions:                               22942492.
+Pageins:                                     5779641.
+Pageouts:                                     246352.
+Swapins:                                      167410.
+Swapouts:                                     338258.
+PID    COMMAND          %CPU MEM  
+98644  naturallanguaged 0.0  2752K
+97427  com.apple.audio. 0.0  2912K
+97378  AudioComponentRe 0.0  2784K
+
+===== #12 2026-12-18T20:53:05Z =====
+21:53  up 10:09, 2 users, load averages: 2.04 1.60 1.55
+vm.loadavg: { 2.04 1.60 1.55 }
+kern.memorystatus_vm_pressure_level: 1
+kern.memorystatus_level: 49
+vm.swapusage: total = 3072.00M  used = 1823.44M  free = 1248.56M  (encrypted)
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                    17489.
+Pages active:                                 243261.
+Pages inactive:                               233237.
+Pages speculative:                              2935.
+Pages throttled:                                   0.
+Pages wired down:                             196964.
+Pages purgeable:                               14186.
+"Translation faults":                      196559695.
+Pages copy-on-write:                        12005499.
+Pages zero filled:                         117392213.
+Pages reactivated:                          18708028.
+Pages purged:                                3858610.
+File-backed pages:                            148889.
+Anonymous pages:                              330544.
+Pages stored in compressor:                   769637.
+Pages occupied by compressor:                 301916.
+Decompressions:                             16308499.
+Compressions:                               22942492.
+Pageins:                                     5780286.
+Pageouts:                                     246352.
+Swapins:                                      167410.
+Swapouts:                                     338258.
+PID    COMMAND          %CPU MEM  
+98644  naturallanguaged 0.0  2752K
+97427  com.apple.audio. 0.0  2912K
+97378  AudioComponentRe 0.0  2784K
+
+===== #13 2026-12-18T20:53:16Z =====
+21:53  up 10:09, 2 users, load averages: 1.89 1.58 1.54
+vm.loadavg: { 1.89 1.58 1.54 }
+kern.memorystatus_vm_pressure_level: 1
+kern.memorystatus_level: 49
+vm.swapusage: total = 3072.00M  used = 1823.44M  free = 1248.56M  (encrypted)
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                    11277.
+Pages active:                                 243240.
+Pages inactive:                               240596.
+Pages speculative:                               264.
+Pages throttled:                                   0.
+Pages wired down:                             199365.
+Pages purgeable:                               14644.
+"Translation faults":                      196608219.
+Pages copy-on-write:                        12006835.
+Pages zero filled:                         117523085.
+Pages reactivated:                          18713362.
+Pages purged:                                3864469.
+File-backed pages:                            143483.
+Anonymous pages:                              340617.
+Pages stored in compressor:                   769283.
+Pages occupied by compressor:                 300994.
+Decompressions:                             16309588.
+Compressions:                               22945073.
+Pageins:                                     5780410.
+Pageouts:                                     246380.
+Swapins:                                      167410.
+Swapouts:                                     338258.
+PID    COMMAND          %CPU MEM  
+98644  naturallanguaged 0.0  2752K
+97427  com.apple.audio. 0.0  2912K
+97378  AudioComponentRe 0.0  2784K
+
+===== #14 2026-12-18T20:53:27Z =====
+21:53  up 10:09, 2 users, load averages: 1.76 1.57 1.54
+vm.loadavg: { 1.76 1.57 1.54 }
+kern.memorystatus_vm_pressure_level: 1
+kern.memorystatus_level: 48
+vm.swapusage: total = 3072.00M  used = 1823.44M  free = 1248.56M  (encrypted)
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                    20825.
+Pages active:                                 244894.
+Pages inactive:                               218922.
+Pages speculative:                              1784.
+Pages throttled:                                   0.
+Pages wired down:                             208719.
+Pages purgeable:                                7433.
+"Translation faults":                      196634008.
+Pages copy-on-write:                        12008048.
+Pages zero filled:                         117618214.
+Pages reactivated:                          18719032.
+Pages purged:                                3865390.
+File-backed pages:                            140871.
+Anonymous pages:                              324729.
+Pages stored in compressor:                   770933.
+Pages occupied by compressor:                 300541.
+Decompressions:                             16310877.
+Compressions:                               22950858.
+Pageins:                                     5782086.
+Pageouts:                                     246403.
+Swapins:                                      167410.
+Swapouts:                                     338258.
+PID    COMMAND          %CPU MEM  
+98644  naturallanguaged 0.0  2752K
+97427  com.apple.audio. 0.0  2912K
+97378  AudioComponentRe 0.0  2784K
+
+===== #15 2026-12-18T20:53:37Z =====
+21:53  up 10:09, 2 users, load averages: 1.81 1.59 1.55
+vm.loadavg: { 1.81 1.59 1.55 }
+kern.memorystatus_vm_pressure_level: 1
+kern.memorystatus_level: 50
+vm.swapusage: total = 3072.00M  used = 1823.44M  free = 1248.56M  (encrypted)
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                    19136.
+Pages active:                                 243514.
+Pages inactive:                               236724.
+Pages speculative:                              2379.
+Pages throttled:                                   0.
+Pages wired down:                             194629.
+Pages purgeable:                               12676.
+"Translation faults":                      196663658.
+Pages copy-on-write:                        12008943.
+Pages zero filled:                         117671362.
+Pages reactivated:                          18719041.
+Pages purged:                                3865392.
+File-backed pages:                            142552.
+Anonymous pages:                              340065.
+Pages stored in compressor:                   768013.
+Pages occupied by compressor:                 299519.
+Decompressions:                             16313101.
+Compressions:                               22950858.
+Pageins:                                     5782373.
+Pageouts:                                     246403.
+Swapins:                                      167410.
+Swapouts:                                     338258.
+PID    COMMAND          %CPU MEM  
+98644  naturallanguaged 0.0  2752K
+97427  com.apple.audio. 0.0  2912K
+97378  AudioComponentRe 0.0  2784K
+
+===== #16 2026-12-18T20:53:48Z =====
+21:53  up 10:09, 2 users, load averages: 1.92 1.62 1.56
+vm.loadavg: { 1.92 1.62 1.56 }
+kern.memorystatus_vm_pressure_level: 1
+kern.memorystatus_level: 49
+vm.swapusage: total = 3072.00M  used = 1823.44M  free = 1248.56M  (encrypted)
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                    10727.
+Pages active:                                 241985.
+Pages inactive:                               236067.
+Pages speculative:                              1130.
+Pages throttled:                                   0.
+Pages wired down:                             208063.
+Pages purgeable:                                1449.
+"Translation faults":                      196732738.
+Pages copy-on-write:                        12014024.
+Pages zero filled:                         117812821.
+Pages reactivated:                          18735368.
+Pages purged:                                3871741.
+File-backed pages:                            145718.
+Anonymous pages:                              333464.
+Pages stored in compressor:                   763541.
+Pages occupied by compressor:                 297834.
+Decompressions:                             16317174.
+Compressions:                               22952326.
+Pageins:                                     5786810.
+Pageouts:                                     246440.
+Swapins:                                      167410.
+Swapouts:                                     338258.
+PID    COMMAND          %CPU MEM  
+98644  naturallanguaged 0.0  2752K
+97427  com.apple.audio. 0.0  2912K
+97378  AudioComponentRe 0.0  2784K
+
+===== #17 2026-12-18T20:53:58Z =====
+21:53  up 10:10, 2 users, load averages: 1.70 1.58 1.54
+vm.loadavg: { 1.70 1.58 1.54 }
+kern.memorystatus_vm_pressure_level: 1
+kern.memorystatus_level: 49
+vm.swapusage: total = 3072.00M  used = 1823.44M  free = 1248.56M  (encrypted)
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                     4924.
+Pages active:                                 247860.
+Pages inactive:                               238377.
+Pages speculative:                               271.
+Pages throttled:                                   0.
+Pages wired down:                             209874.
+Pages purgeable:                                2911.
+"Translation faults":                      196767816.
+Pages copy-on-write:                        12016834.
+Pages zero filled:                         117874944.
+Pages reactivated:                          18735414.
+Pages purged:                                3871927.
+File-backed pages:                            144457.
+Anonymous pages:                              342051.
+Pages stored in compressor:                   758280.
+Pages occupied by compressor:                 294555.
+Decompressions:                             16322131.
+Compressions:                               22952326.
+Pageins:                                     5787160.
+Pageouts:                                     246443.
+Swapins:                                      167414.
+Swapouts:                                     338258.
+PID    COMMAND          %CPU MEM  
+98644  naturallanguaged 0.0  2752K
+97427  com.apple.audio. 0.0  2912K
+97378  AudioComponentRe 0.0  2784K
+
+===== #18 2026-12-18T20:54:09Z =====
+21:54  up 10:10, 2 users, load averages: 2.03 1.66 1.57
+vm.loadavg: { 2.03 1.66 1.57 }
+kern.memorystatus_vm_pressure_level: 1
+kern.memorystatus_level: 49
+vm.swapusage: total = 3072.00M  used = 1823.44M  free = 1248.56M  (encrypted)
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                    10951.
+Pages active:                                 244375.
+Pages inactive:                               237900.
+Pages speculative:                              1329.
+Pages throttled:                                   0.
+Pages wired down:                             206151.
+Pages purgeable:                                6647.
+"Translation faults":                      196812416.
+Pages copy-on-write:                        12019612.
+Pages zero filled:                         117955893.
+Pages reactivated:                          18742863.
+Pages purged:                                3872569.
+File-backed pages:                            142669.
+Anonymous pages:                              340935.
+Pages stored in compressor:                   760286.
+Pages occupied by compressor:                 295099.
+Decompressions:                             16323517.
+Compressions:                               22956273.
+Pageins:                                     5787288.
+Pageouts:                                     246454.
+Swapins:                                      167414.
+Swapouts:                                     338258.
+PID    COMMAND          %CPU MEM  
+98644  naturallanguaged 0.0  2752K
+97427  com.apple.audio. 0.0  2912K
+97378  AudioComponentRe 0.0  2784K
+
+===== #19 2026-12-18T20:54:20Z =====
+21:54  up 10:10, 2 users, load averages: 2.17 1.70 1.59
+vm.loadavg: { 2.17 1.70 1.59 }
+kern.memorystatus_vm_pressure_level: 1
+kern.memorystatus_level: 49
+vm.swapusage: total = 3072.00M  used = 1823.44M  free = 1248.56M  (encrypted)
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                    17478.
+Pages active:                                 239829.
+Pages inactive:                               237113.
+Pages speculative:                              1335.
+Pages throttled:                                   0.
+Pages wired down:                             213069.
+Pages purgeable:                               10463.
+"Translation faults":                      196931208.
+Pages copy-on-write:                        12022271.
+Pages zero filled:                         118096071.
+Pages reactivated:                          18759925.
+Pages purged:                                3873405.
+File-backed pages:                            146766.
+Anonymous pages:                              331511.
+Pages stored in compressor:                   752625.
+Pages occupied by compressor:                 287035.
+Decompressions:                             16342745.
+Compressions:                               22978724.
+Pageins:                                     5793177.
+Pageouts:                                     246486.
+Swapins:                                      167418.
+Swapouts:                                     338258.
+PID    COMMAND          %CPU MEM  
+98644  naturallanguaged 0.0  2752K
+97427  com.apple.audio. 0.0  2912K
+97378  AudioComponentRe 0.0  2784K
+
+===== #20 2026-12-18T20:54:30Z =====
+21:54  up 10:10, 2 users, load averages: 2.23 1.73 1.60
+vm.loadavg: { 2.23 1.73 1.60 }
+kern.memorystatus_vm_pressure_level: 1
+kern.memorystatus_level: 47
+vm.swapusage: total = 3072.00M  used = 1823.44M  free = 1248.56M  (encrypted)
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                     4000.
+Pages active:                                 237460.
+Pages inactive:                               230191.
+Pages speculative:                              6356.
+Pages throttled:                                   0.
+Pages wired down:                             213687.
+Pages purgeable:                                4785.
+"Translation faults":                      197196319.
+Pages copy-on-write:                        12024779.
+Pages zero filled:                         118291354.
+Pages reactivated:                          18821711.
+Pages purged:                                3879679.
+File-backed pages:                            154847.
+Anonymous pages:                              319160.
+Pages stored in compressor:                   832247.
+Pages occupied by compressor:                 304138.
+Decompressions:                             16373311.
+Compressions:                               23092030.
+Pageins:                                     5804123.
+Pageouts:                                     246542.
+Swapins:                                      167422.
+Swapouts:                                     338258.
+PID    COMMAND          %CPU MEM  
+98644  naturallanguaged 0.0  2752K
+97427  com.apple.audio. 0.0  2912K
+97378  AudioComponentRe 0.0  2784K
+
+===== #21 2026-12-18T20:54:41Z =====
+21:54  up 10:10, 2 users, load averages: 1.97 1.69 1.58
+vm.loadavg: { 1.97 1.69 1.58 }
+kern.memorystatus_vm_pressure_level: 1
+kern.memorystatus_level: 49
+vm.swapusage: total = 3072.00M  used = 1823.44M  free = 1248.56M  (encrypted)
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                     7000.
+Pages active:                                 245940.
+Pages inactive:                               235934.
+Pages speculative:                              4986.
+Pages throttled:                                   0.
+Pages wired down:                             201439.
+Pages purgeable:                               10261.
+"Translation faults":                      197250624.
+Pages copy-on-write:                        12026062.
+Pages zero filled:                         118312515.
+Pages reactivated:                          18821711.
+Pages purged:                                3879855.
+File-backed pages:                            153781.
+Anonymous pages:                              333079.
+Pages stored in compressor:                   812456.
+Pages occupied by compressor:                 300501.
+Decompressions:                             16382777.
+Compressions:                               23092030.
+Pageins:                                     5805504.
+Pageouts:                                     246562.
+Swapins:                                      167438.
+Swapouts:                                     338258.
+PID    COMMAND          %CPU MEM  
+98644  naturallanguaged 0.0  2752K
+97427  com.apple.audio. 0.0  2912K
+97378  AudioComponentRe 0.0  2784K
+
+===== #22 2026-12-18T20:54:52Z =====
+21:54  up 10:10, 2 users, load averages: 1.97 1.70 1.59
+vm.loadavg: { 1.97 1.70 1.59 }
+kern.memorystatus_vm_pressure_level: 1
+kern.memorystatus_level: 46
+vm.swapusage: total = 3072.00M  used = 1823.44M  free = 1248.56M  (encrypted)
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                    29638.
+Pages active:                                 219923.
+Pages inactive:                               217495.
+Pages speculative:                              1125.
+Pages throttled:                                   0.
+Pages wired down:                             218104.
+Pages purgeable:                               10167.
+"Translation faults":                      197325450.
+Pages copy-on-write:                        12027163.
+Pages zero filled:                         118425466.
+Pages reactivated:                          18858338.
+Pages purged:                                3884337.
+File-backed pages:                            152947.
+Anonymous pages:                              285596.
+Pages stored in compressor:                   808843.
+Pages occupied by compressor:                 309526.
+Decompressions:                             16416950.
+Compressions:                               23131192.
+Pageins:                                     5810738.
+Pageouts:                                     246641.
+Swapins:                                      167438.
+Swapouts:                                     338258.
+PID    COMMAND          %CPU MEM  
+98644  naturallanguaged 0.0  2752K
+97427  com.apple.audio. 0.0  2912K
+97378  AudioComponentRe 0.0  2784K
+
+===== #23 2026-12-18T20:55:02Z =====
+21:55  up 10:11, 2 users, load averages: 1.74 1.66 1.58
+vm.loadavg: { 1.74 1.66 1.58 }
+kern.memorystatus_vm_pressure_level: 1
+kern.memorystatus_level: 48
+vm.swapusage: total = 3072.00M  used = 1823.44M  free = 1248.56M  (encrypted)
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                    39994.
+Pages active:                                 222860.
+Pages inactive:                               220155.
+Pages speculative:                              1762.
+Pages throttled:                                   0.
+Pages wired down:                             211544.
+Pages purgeable:                               11536.
+"Translation faults":                      197391719.
+Pages copy-on-write:                        12032502.
+Pages zero filled:                         118513681.
+Pages reactivated:                          18858565.
+Pages purged:                                3884465.
+File-backed pages:                            153936.
+Anonymous pages:                              290841.
+Pages stored in compressor:                   779187.
+Pages occupied by compressor:                 299627.
+Decompressions:                             16430423.
+Compressions:                               23131192.
+Pageins:                                     5810940.
+Pageouts:                                     246641.
+Swapins:                                      167438.
+Swapouts:                                     338258.
+PID    COMMAND          %CPU MEM  
+98644  naturallanguaged 0.0  2752K
+97427  com.apple.audio. 0.0  2912K
+97378  AudioComponentRe 0.0  2784K
+
+===== #24 2026-12-18T20:55:13Z =====
+21:55  up 10:11, 2 users, load averages: 1.85 1.69 1.59
+vm.loadavg: { 1.85 1.69 1.59 }
+kern.memorystatus_vm_pressure_level: 1
+kern.memorystatus_level: 50
+vm.swapusage: total = 3072.00M  used = 1823.44M  free = 1248.56M  (encrypted)
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                    45724.
+Pages active:                                 229788.
+Pages inactive:                               225316.
+Pages speculative:                              2904.
+Pages throttled:                                   0.
+Pages wired down:                             198938.
+Pages purgeable:                               13905.
+"Translation faults":                      197428893.
+Pages copy-on-write:                        12034223.
+Pages zero filled:                         118538849.
+Pages reactivated:                          18858566.
+Pages purged:                                3885745.
+File-backed pages:                            155189.
+Anonymous pages:                              302819.
+Pages stored in compressor:                   767662.
+Pages occupied by compressor:                 293165.
+Decompressions:                             16439072.
+Compressions:                               23131192.
+Pageins:                                     5810953.
+Pageouts:                                     246641.
+Swapins:                                      167438.
+Swapouts:                                     338258.
+PID    COMMAND          %CPU MEM  
+98644  naturallanguaged 0.0  2752K
+97427  com.apple.audio. 0.0  2912K
+97378  AudioComponentRe 0.0  2784K
+
+===== #25 2026-12-18T20:55:23Z =====
+21:55  up 10:11, 2 users, load averages: 1.88 1.70 1.59
+vm.loadavg: { 1.88 1.70 1.59 }
+kern.memorystatus_vm_pressure_level: 1
+kern.memorystatus_level: 50
+vm.swapusage: total = 3072.00M  used = 1823.44M  free = 1248.56M  (encrypted)
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                    24325.
+Pages active:                                 240174.
+Pages inactive:                               232182.
+Pages speculative:                              3666.
+Pages throttled:                                   0.
+Pages wired down:                             205630.
+Pages purgeable:                               11554.
+"Translation faults":                      197508043.
+Pages copy-on-write:                        12036771.
+Pages zero filled:                         118625033.
+Pages reactivated:                          18858678.
+Pages purged:                                3885745.
+File-backed pages:                            156092.
+Anonymous pages:                              319930.
+Pages stored in compressor:                   756556.
+Pages occupied by compressor:                 289896.
+Decompressions:                             16449403.
+Compressions:                               23131192.
+Pageins:                                     5811283.
+Pageouts:                                     246641.
+Swapins:                                      167438.
+Swapouts:                                     338258.
+PID    COMMAND          %CPU MEM  
+98644  naturallanguaged 0.0  2752K
+97427  com.apple.audio. 0.0  2912K
+97378  AudioComponentRe 0.0  2784K
+
+===== #26 2026-12-18T20:55:34Z =====
+21:55  up 10:11, 2 users, load averages: 2.20 1.77 1.62
+vm.loadavg: { 2.20 1.77 1.62 }
+kern.memorystatus_vm_pressure_level: 1
+kern.memorystatus_level: 49
+vm.swapusage: total = 3072.00M  used = 1823.44M  free = 1248.56M  (encrypted)
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                    30454.
+Pages active:                                 236046.
+Pages inactive:                               228004.
+Pages speculative:                              3748.
+Pages throttled:                                   0.
+Pages wired down:                             208208.
+Pages purgeable:                               15736.
+"Translation faults":                      197564641.
+Pages copy-on-write:                        12037920.
+Pages zero filled:                         118666922.
+Pages reactivated:                          18858678.
+Pages purged:                                3886681.
+File-backed pages:                            156177.
+Anonymous pages:                              311621.
+Pages stored in compressor:                   754403.
+Pages occupied by compressor:                 289291.
+Decompressions:                             16450424.
+Compressions:                               23131192.
+Pageins:                                     5811298.
+Pageouts:                                     246641.
+Swapins:                                      167438.
+Swapouts:                                     338258.
+PID    COMMAND          %CPU MEM  
+98644  naturallanguaged 0.0  2752K
+97427  com.apple.audio. 0.0  2912K
+97378  AudioComponentRe 0.0  2784K
+
+===== #27 2026-12-18T20:55:45Z =====
+21:55  up 10:11, 2 users, load averages: 2.18 1.78 1.62
+vm.loadavg: { 2.18 1.78 1.62 }
+kern.memorystatus_vm_pressure_level: 1
+kern.memorystatus_level: 50
+vm.swapusage: total = 3072.00M  used = 1823.44M  free = 1248.56M  (encrypted)
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                    26194.
+Pages active:                                 236885.
+Pages inactive:                               233209.
+Pages speculative:                              3869.
+Pages throttled:                                   0.
+Pages wired down:                             206993.
+Pages purgeable:                               20245.
+"Translation faults":                      197602441.
+Pages copy-on-write:                        12039559.
+Pages zero filled:                         118715287.
+Pages reactivated:                          18858678.
+Pages purged:                                3886683.
+File-backed pages:                            156320.
+Anonymous pages:                              317643.
+Pages stored in compressor:                   752277.
+Pages occupied by compressor:                 288597.
+Decompressions:                             16452340.
+Compressions:                               23131192.
+Pageins:                                     5811329.
+Pageouts:                                     246641.
+Swapins:                                      167442.
+Swapouts:                                     338258.
+PID    COMMAND          %CPU MEM  
+98644  naturallanguaged 0.0  2752K
+97427  com.apple.audio. 0.0  2912K
+97378  AudioComponentRe 0.0  2784K
+
+===== #28 2026-12-18T20:55:55Z =====
+21:55  up 10:11, 2 users, load averages: 2.00 1.75 1.61
+vm.loadavg: { 2.00 1.75 1.61 }
+kern.memorystatus_vm_pressure_level: 1
+kern.memorystatus_level: 46
+vm.swapusage: total = 3072.00M  used = 1823.44M  free = 1248.56M  (encrypted)
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                     4146.
+Pages active:                                 230779.
+Pages inactive:                               227280.
+Pages speculative:                              1948.
+Pages throttled:                                   0.
+Pages wired down:                             223684.
+Pages purgeable:                                7772.
+"Translation faults":                      197811958.
+Pages copy-on-write:                        12042366.
+Pages zero filled:                         118940099.
+Pages reactivated:                          18938030.
+Pages purged:                                3899464.
+File-backed pages:                            154107.
+Anonymous pages:                              305900.
+Pages stored in compressor:                   815261.
+Pages occupied by compressor:                 308033.
+Decompressions:                             16461685.
+Compressions:                               23212134.
+Pageins:                                     5816146.
+Pageouts:                                     246716.
+Swapins:                                      167442.
+Swapouts:                                     338258.
+PID    COMMAND          %CPU MEM  
+98644  naturallanguaged 0.0  2752K
+97427  com.apple.audio. 0.0  2912K
+97378  AudioComponentRe 0.0  2784K
+
+===== #29 2026-12-18T20:56:06Z =====
+21:56  up 10:12, 2 users, load averages: 2.00 1.76 1.62
+vm.loadavg: { 2.00 1.76 1.62 }
+kern.memorystatus_vm_pressure_level: 1
+kern.memorystatus_level: 46
+vm.swapusage: total = 3072.00M  used = 1823.44M  free = 1248.56M  (encrypted)
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                    12427.
+Pages active:                                 226886.
+Pages inactive:                               223722.
+Pages speculative:                              2055.
+Pages throttled:                                   0.
+Pages wired down:                             218576.
+Pages purgeable:                                9505.
+"Translation faults":                      197880888.
+Pages copy-on-write:                        12043640.
+Pages zero filled:                         118982613.
+Pages reactivated:                          18949242.
+Pages purged:                                3904396.
+File-backed pages:                            150025.
+Anonymous pages:                              302638.
+Pages stored in compressor:                   813651.
+Pages occupied by compressor:                 312074.
+Decompressions:                             16478879.
+Compressions:                               23232102.
+Pageins:                                     5816767.
+Pageouts:                                     246732.
+Swapins:                                      167442.
+Swapouts:                                     338258.
+PID    COMMAND          %CPU MEM  
+98644  naturallanguaged 0.0  2752K
+97427  com.apple.audio. 0.0  2912K
+97378  AudioComponentRe 0.0  2784K
+
+===== #30 2026-12-18T20:56:16Z =====
+21:56  up 10:12, 2 users, load averages: 1.77 1.72 1.60
+vm.loadavg: { 1.77 1.72 1.60 }
+kern.memorystatus_vm_pressure_level: 1
+kern.memorystatus_level: 46
+vm.swapusage: total = 3072.00M  used = 1823.44M  free = 1248.56M  (encrypted)
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                     7991.
+Pages active:                                 226396.
+Pages inactive:                               224772.
+Pages speculative:                               869.
+Pages throttled:                                   0.
+Pages wired down:                             218103.
+Pages purgeable:                               10817.
+"Translation faults":                      197941921.
+Pages copy-on-write:                        12044759.
+Pages zero filled:                         119047019.
+Pages reactivated:                          18958290.
+Pages purged:                                3906799.
+File-backed pages:                            149122.
+Anonymous pages:                              302915.
+Pages stored in compressor:                   823494.
+Pages occupied by compressor:                 317628.
+Decompressions:                             16485716.
+Compressions:                               23249041.
+Pageins:                                     5817782.
+Pageouts:                                     246829.
+Swapins:                                      167442.
+Swapouts:                                     338258.
+PID    COMMAND          %CPU MEM  
+98644  naturallanguaged 0.0  2752K
+97427  com.apple.audio. 0.0  2912K
+97378  AudioComponentRe 0.0  2784K
+
+===== #31 2026-12-18T20:56:27Z =====
+21:56  up 10:12, 2 users, load averages: 1.81 1.73 1.61
+vm.loadavg: { 1.81 1.73 1.61 }
+kern.memorystatus_vm_pressure_level: 1
+kern.memorystatus_level: 45
+vm.swapusage: total = 3072.00M  used = 1823.44M  free = 1248.56M  (encrypted)
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                     4146.
+Pages active:                                 224245.
+Pages inactive:                               222002.
+Pages speculative:                               587.
+Pages throttled:                                   0.
+Pages wired down:                             228053.
+Pages purgeable:                               10550.
+"Translation faults":                      197995520.
+Pages copy-on-write:                        12045981.
+Pages zero filled:                         119102432.
+Pages reactivated:                          18970136.
+Pages purged:                                3911437.
+File-backed pages:                            152635.
+Anonymous pages:                              294199.
+Pages stored in compressor:                   828113.
+Pages occupied by compressor:                 316688.
+Decompressions:                             16499231.
+Compressions:                               23267555.
+Pageins:                                     5822677.
+Pageouts:                                     246872.
+Swapins:                                      167442.
+Swapouts:                                     338258.
+PID    COMMAND          %CPU MEM  
+98644  naturallanguaged 0.0  2752K
+97427  com.apple.audio. 0.0  2912K
+97378  AudioComponentRe 0.0  2784K
+
+===== #32 2026-12-18T20:56:38Z =====
+21:56  up 10:12, 2 users, load averages: 1.83 1.74 1.61
+vm.loadavg: { 1.83 1.74 1.61 }
+kern.memorystatus_vm_pressure_level: 1
+kern.memorystatus_level: 47
+vm.swapusage: total = 3072.00M  used = 1823.44M  free = 1248.56M  (encrypted)
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                     4228.
+Pages active:                                 234268.
+Pages inactive:                               231540.
+Pages speculative:                              1806.
+Pages throttled:                                   0.
+Pages wired down:                             210506.
+Pages purgeable:                               13750.
+"Translation faults":                      198060997.
+Pages copy-on-write:                        12047106.
+Pages zero filled:                         119170266.
+Pages reactivated:                          18970155.
+Pages purged:                                3919791.
+File-backed pages:                            154291.
+Anonymous pages:                              313323.
+Pages stored in compressor:                   817777.
+Pages occupied by compressor:                 313466.
+Decompressions:                             16507499.
+Compressions:                               23267555.
+Pageins:                                     5823638.
+Pageouts:                                     246901.
+Swapins:                                      167442.
+Swapouts:                                     338258.
+PID    COMMAND          %CPU MEM  
+98644  naturallanguaged 0.0  2752K
+97427  com.apple.audio. 0.0  2912K
+97378  AudioComponentRe 0.0  2784K
+
+===== #33 2026-12-18T20:56:48Z =====
+21:56  up 10:12, 2 users, load averages: 2.23 1.83 1.65
+vm.loadavg: { 2.23 1.83 1.65 }
+kern.memorystatus_vm_pressure_level: 1
+kern.memorystatus_level: 47
+vm.swapusage: total = 3072.00M  used = 1823.44M  free = 1248.56M  (encrypted)
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                     5994.
+Pages active:                                 237044.
+Pages inactive:                               234412.
+Pages speculative:                              1525.
+Pages throttled:                                   0.
+Pages wired down:                             204931.
+Pages purgeable:                               21289.
+"Translation faults":                      198150828.
+Pages copy-on-write:                        12048981.
+Pages zero filled:                         119221812.
+Pages reactivated:                          18973042.
+Pages purged:                                3920005.
+File-backed pages:                            151647.
+Anonymous pages:                              321334.
+Pages stored in compressor:                   823719.
+Pages occupied by compressor:                 311934.
+Decompressions:                             16512103.
+Compressions:                               23279882.
+Pageins:                                     5826450.
+Pageouts:                                     246929.
+Swapins:                                      167442.
+Swapouts:                                     338258.
+PID    COMMAND          %CPU MEM  
+98644  naturallanguaged 0.0  2752K
+97427  com.apple.audio. 0.0  2912K
+97378  AudioComponentRe 0.0  2784K
+
+===== #34 2026-12-18T20:56:59Z =====
+21:56  up 10:13, 2 users, load averages: 2.12 1.82 1.65
+vm.loadavg: { 2.12 1.82 1.65 }
+kern.memorystatus_vm_pressure_level: 1
+kern.memorystatus_level: 47
+vm.swapusage: total = 3072.00M  used = 1823.44M  free = 1248.56M  (encrypted)
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                     8196.
+Pages active:                                 236818.
+Pages inactive:                               232408.
+Pages speculative:                               657.
+Pages throttled:                                   0.
+Pages wired down:                             202999.
+Pages purgeable:                               18835.
+"Translation faults":                      198217068.
+Pages copy-on-write:                        12051443.
+Pages zero filled:                         119262091.
+Pages reactivated:                          18999111.
+Pages purged:                                3925030.
+File-backed pages:                            154536.
+Anonymous pages:                              315347.
+Pages stored in compressor:                   829535.
+Pages occupied by compressor:                 314801.
+Decompressions:                             16530870.
+Compressions:                               23304617.
+Pageins:                                     5831507.
+Pageouts:                                     246944.
+Swapins:                                      167442.
+Swapouts:                                     338258.
+PID    COMMAND          %CPU MEM  
+98644  naturallanguaged 0.0  2752K
+97427  com.apple.audio. 0.0  2912K
+97378  AudioComponentRe 0.0  2784K
+
+===== #35 2026-12-18T20:57:10Z =====
+21:57  up 10:13, 2 users, load averages: 1.87 1.78 1.63
+vm.loadavg: { 1.87 1.78 1.63 }
+kern.memorystatus_vm_pressure_level: 1
+kern.memorystatus_level: 47
+vm.swapusage: total = 3072.00M  used = 1823.44M  free = 1248.56M  (encrypted)
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                     6730.
+Pages active:                                 233196.
+Pages inactive:                               233929.
+Pages speculative:                              1624.
+Pages throttled:                                   0.
+Pages wired down:                             209543.
+Pages purgeable:                               10768.
+"Translation faults":                      198257909.
+Pages copy-on-write:                        12052673.
+Pages zero filled:                         119287042.
+Pages reactivated:                          18999111.
+Pages purged:                                3932382.
+File-backed pages:                            155544.
+Anonymous pages:                              313205.
+Pages stored in compressor:                   818844.
+Pages occupied by compressor:                 310708.
+Decompressions:                             16539403.
+Compressions:                               23304617.
+Pageins:                                     5831590.
+Pageouts:                                     246944.
+Swapins:                                      167442.
+Swapouts:                                     338258.
+PID    COMMAND          %CPU MEM  
+98644  naturallanguaged 0.0  2752K
+97427  com.apple.audio. 0.0  2912K
+97378  AudioComponentRe 0.0  2784K
+
+===== #36 2026-12-18T20:57:20Z =====
+21:57  up 10:13, 2 users, load averages: 1.81 1.77 1.63
+vm.loadavg: { 1.81 1.77 1.63 }
+kern.memorystatus_vm_pressure_level: 1
+kern.memorystatus_level: 46
+vm.swapusage: total = 3072.00M  used = 1823.44M  free = 1248.56M  (encrypted)
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                     5389.
+Pages active:                                 232967.
+Pages inactive:                               230722.
+Pages speculative:                               630.
+Pages throttled:                                   0.
+Pages wired down:                             215993.
+Pages purgeable:                                5428.
+"Translation faults":                      198331766.
+Pages copy-on-write:                        12054364.
+Pages zero filled:                         119339800.
+Pages reactivated:                          19001608.
+Pages purged:                                3940999.
+File-backed pages:                            150457.
+Anonymous pages:                              313862.
+Pages stored in compressor:                   816855.
+Pages occupied by compressor:                 310138.
+Decompressions:                             16540622.
+Compressions:                               23305491.
+Pageins:                                     5833035.
+Pageouts:                                     246995.
+Swapins:                                      167442.
+Swapouts:                                     338258.
+PID    COMMAND          %CPU MEM  
+98644  naturallanguaged 0.0  2752K
+97427  com.apple.audio. 0.0  2912K
+97378  AudioComponentRe 0.0  2784K
+
+===== #37 2026-12-18T20:57:31Z =====
+21:57  up 10:13, 2 users, load averages: 2.00 1.81 1.65
+vm.loadavg: { 2.00 1.81 1.65 }
+kern.memorystatus_vm_pressure_level: 1
+kern.memorystatus_level: 40
+vm.swapusage: total = 3072.00M  used = 1823.44M  free = 1248.56M  (encrypted)
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                     3641.
+Pages active:                                 202105.
+Pages inactive:                               198721.
+Pages speculative:                              1818.
+Pages throttled:                                   0.
+Pages wired down:                             228536.
+Pages purgeable:                                1128.
+"Translation faults":                      198585012.
+Pages copy-on-write:                        12057495.
+Pages zero filled:                         119533929.
+Pages reactivated:                          19121407.
+Pages purged:                                3946812.
+File-backed pages:                            151565.
+Anonymous pages:                              251079.
+Pages stored in compressor:                   923125.
+Pages occupied by compressor:                 360981.
+Decompressions:                             16583751.
+Compressions:                               23472716.
+Pageins:                                     5843399.
+Pageouts:                                     247037.
+Swapins:                                      167442.
+Swapouts:                                     338258.
+PID    COMMAND          %CPU MEM  
+98644  naturallanguaged 0.0  2752K
+97427  com.apple.audio. 0.0  2912K
+97378  AudioComponentRe 0.0  2784K
+
+===== #38 2026-12-18T20:57:42Z =====
+21:57  up 10:13, 2 users, load averages: 2.71 1.96 1.70
+vm.loadavg: { 2.71 1.96 1.70 }
+kern.memorystatus_vm_pressure_level: 1
+kern.memorystatus_level: 38
+vm.swapusage: total = 3072.00M  used = 1815.44M  free = 1256.56M  (encrypted)
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                     7312.
+Pages active:                                 188506.
+Pages inactive:                               180911.
+Pages speculative:                              6120.
+Pages throttled:                                   0.
+Pages wired down:                             236418.
+Pages purgeable:                                 178.
+"Translation faults":                      198752356.
+Pages copy-on-write:                        12061933.
+Pages zero filled:                         119633692.
+Pages reactivated:                          19169376.
+Pages purged:                                3948379.
+File-backed pages:                            142885.
+Anonymous pages:                              232652.
+Pages stored in compressor:                   949432.
+Pages occupied by compressor:                 376546.
+Decompressions:                             16626972.
+Compressions:                               23546564.
+Pageins:                                     5853174.
+Pageouts:                                     247088.
+Swapins:                                      167582.
+Swapouts:                                     338258.
+PID    COMMAND          %CPU MEM  
+98644  naturallanguaged 0.0  2752K
+97427  com.apple.audio. 0.0  2912K
+97378  AudioComponentRe 0.0  2784K
+
+===== #39 2026-12-18T20:57:53Z =====
+21:57  up 10:13, 2 users, load averages: 2.53 1.95 1.70
+vm.loadavg: { 2.53 1.95 1.70 }
+kern.memorystatus_vm_pressure_level: 1
+kern.memorystatus_level: 41
+vm.swapusage: total = 3072.00M  used = 1815.44M  free = 1256.56M  (encrypted)
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                     3896.
+Pages active:                                 205482.
+Pages inactive:                               204773.
+Pages speculative:                                56.
+Pages throttled:                                   0.
+Pages wired down:                             210688.
+Pages purgeable:                                9120.
+"Translation faults":                      198819605.
+Pages copy-on-write:                        12063284.
+Pages zero filled:                         119697379.
+Pages reactivated:                          19170051.
+Pages purged:                                3948385.
+File-backed pages:                            135064.
+Anonymous pages:                              275247.
+Pages stored in compressor:                   921855.
+Pages occupied by compressor:                 370830.
+Decompressions:                             16656705.
+Compressions:                               23551807.
+Pageins:                                     5853383.
+Pageouts:                                     247160.
+Swapins:                                      167582.
+Swapouts:                                     338258.
+PID    COMMAND          %CPU MEM  
+98644  naturallanguaged 0.0  2752K
+97427  com.apple.audio. 0.0  2912K
+97378  AudioComponentRe 0.0  2784K
+
+===== #40 2026-12-18T20:58:03Z =====
+21:58  up 10:14, 2 users, load averages: 2.46 1.95 1.70
+vm.loadavg: { 2.46 1.95 1.70 }
+kern.memorystatus_vm_pressure_level: 2
+kern.memorystatus_level: 37
+vm.swapusage: total = 3072.00M  used = 1815.44M  free = 1256.56M  (encrypted)
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                     3993.
+Pages active:                                 187340.
+Pages inactive:                               184524.
+Pages speculative:                              1766.
+Pages throttled:                                   0.
+Pages wired down:                             241093.
+Pages purgeable:                                   2.
+"Translation faults":                      198964008.
+Pages copy-on-write:                        12064826.
+Pages zero filled:                         119786316.
+Pages reactivated:                          19233205.
+Pages purged:                                3957154.
+File-backed pages:                            138949.
+Anonymous pages:                              234681.
+Pages stored in compressor:                   922171.
+Pages occupied by compressor:                 377073.
+Decompressions:                             16722758.
+Compressions:                               23629653.
+Pageins:                                     5858896.
+Pageouts:                                     247222.
+Swapins:                                      167586.
+Swapouts:                                     338258.
+PID    COMMAND          %CPU MEM  
+98644  naturallanguaged 0.0  2752K
+97427  com.apple.audio. 0.0  2912K
+97378  AudioComponentRe 0.0  2784K
+
+===== #41 2026-12-18T20:58:14Z =====
+21:58  up 10:14, 2 users, load averages: 2.23 1.92 1.70
+vm.loadavg: { 2.23 1.92 1.70 }
+kern.memorystatus_vm_pressure_level: 2
+kern.memorystatus_level: 40
+vm.swapusage: total = 3072.00M  used = 1815.44M  free = 1256.56M  (encrypted)
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                     4160.
+Pages active:                                 201533.
+Pages inactive:                               199185.
+Pages speculative:                              1296.
+Pages throttled:                                   0.
+Pages wired down:                             229696.
+Pages purgeable:                                1291.
+"Translation faults":                      199069811.
+Pages copy-on-write:                        12066391.
+Pages zero filled:                         119848405.
+Pages reactivated:                          19257093.
+Pages purged:                                3965710.
+File-backed pages:                            135253.
+Anonymous pages:                              266761.
+Pages stored in compressor:                   900707.
+Pages occupied by compressor:                 359892.
+Decompressions:                             16766194.
+Compressions:                               23666383.
+Pageins:                                     5860508.
+Pageouts:                                     247360.
+Swapins:                                      167590.
+Swapouts:                                     338258.
+PID    COMMAND          %CPU MEM  
+98644  naturallanguaged 0.0  2752K
+97427  com.apple.audio. 0.0  2912K
+97378  AudioComponentRe 0.0  2784K
+
+===== #42 2026-12-18T20:58:25Z =====
+21:58  up 10:14, 2 users, load averages: 1.97 1.87 1.68
+vm.loadavg: { 1.97 1.87 1.68 }
+kern.memorystatus_vm_pressure_level: 2
+kern.memorystatus_level: 40
+vm.swapusage: total = 3072.00M  used = 1815.44M  free = 1256.56M  (encrypted)
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                     4244.
+Pages active:                                 211439.
+Pages inactive:                               193471.
+Pages speculative:                               651.
+Pages throttled:                                   0.
+Pages wired down:                             229614.
+Pages purgeable:                                 834.
+"Translation faults":                      199145246.
+Pages copy-on-write:                        12068216.
+Pages zero filled:                         119906349.
+Pages reactivated:                          19277126.
+Pages purged:                                3969920.
+File-backed pages:                            130916.
+Anonymous pages:                              274645.
+Pages stored in compressor:                   897726.
+Pages occupied by compressor:                 356372.
+Decompressions:                             16784700.
+Compressions:                               23686763.
+Pageins:                                     5861395.
+Pageouts:                                     247466.
+Swapins:                                      167602.
+Swapouts:                                     338258.
+PID    COMMAND          %CPU MEM  
+98644  naturallanguaged 0.0  2752K
+97427  com.apple.audio. 0.0  2912K
+97378  AudioComponentRe 0.0  2784K
+
+===== #43 2026-12-18T20:58:35Z =====
+21:58  up 10:14, 2 users, load averages: 2.13 1.91 1.70
+vm.loadavg: { 2.13 1.91 1.70 }
+kern.memorystatus_vm_pressure_level: 2
+kern.memorystatus_level: 42
+vm.swapusage: total = 3072.00M  used = 1815.44M  free = 1256.56M  (encrypted)
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                    16827.
+Pages active:                                 203634.
+Pages inactive:                               201257.
+Pages speculative:                               880.
+Pages throttled:                                   0.
+Pages wired down:                             223219.
+Pages purgeable:                                  26.
+"Translation faults":                      199257465.
+Pages copy-on-write:                        12069948.
+Pages zero filled:                         119967348.
+Pages reactivated:                          19298672.
+Pages purged:                                3974644.
+File-backed pages:                            135554.
+Anonymous pages:                              270217.
+Pages stored in compressor:                   892234.
+Pages occupied by compressor:                 349987.
+Decompressions:                             16812149.
+Compressions:                               23713716.
+Pageins:                                     5866481.
+Pageouts:                                     247478.
+Swapins:                                      167618.
+Swapouts:                                     338258.
+PID    COMMAND          %CPU MEM  
+98644  naturallanguaged 0.0  2752K
+97427  com.apple.audio. 0.0  2912K
+97378  AudioComponentRe 0.0  2784K
+
+===== #44 2026-12-18T20:58:46Z =====
+21:58  up 10:14, 2 users, load averages: 2.11 1.91 1.70
+vm.loadavg: { 2.11 1.91 1.70 }
+kern.memorystatus_vm_pressure_level: 2
+kern.memorystatus_level: 42
+vm.swapusage: total = 3072.00M  used = 1815.44M  free = 1256.56M  (encrypted)
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                     9516.
+Pages active:                                 209924.
+Pages inactive:                               207264.
+Pages speculative:                              1363.
+Pages throttled:                                   0.
+Pages wired down:                             223344.
+Pages purgeable:                                5328.
+"Translation faults":                      199306762.
+Pages copy-on-write:                        12071640.
+Pages zero filled:                         119985905.
+Pages reactivated:                          19298678.
+Pages purged:                                3975478.
+File-backed pages:                            136236.
+Anonymous pages:                              282315.
+Pages stored in compressor:                   876330.
+Pages occupied by compressor:                 344355.
+Decompressions:                             16824425.
+Compressions:                               23713716.
+Pageins:                                     5866988.
+Pageouts:                                     247478.
+Swapins:                                      167634.
+Swapouts:                                     338258.
+PID    COMMAND          %CPU MEM  
+98644  naturallanguaged 0.0  2752K
+97427  com.apple.audio. 0.0  2912K
+97378  AudioComponentRe 0.0  2784K
+
+===== #45 2026-12-18T20:58:57Z =====
+21:58  up 10:15, 2 users, load averages: 2.02 1.90 1.70
+vm.loadavg: { 2.02 1.90 1.70 }
+kern.memorystatus_vm_pressure_level: 2
+kern.memorystatus_level: 42
+vm.swapusage: total = 3072.00M  used = 1815.44M  free = 1256.56M  (encrypted)
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                     7416.
+Pages active:                                 208273.
+Pages inactive:                               205392.
+Pages speculative:                              1611.
+Pages throttled:                                   0.
+Pages wired down:                             222439.
+Pages purgeable:                                  19.
+"Translation faults":                      199416053.
+Pages copy-on-write:                        12073355.
+Pages zero filled:                         120057183.
+Pages reactivated:                          19330469.
+Pages purged:                                3998526.
+File-backed pages:                            133647.
+Anonymous pages:                              281629.
+Pages stored in compressor:                   866044.
+Pages occupied by compressor:                 350567.
+Decompressions:                             16871191.
+Compressions:                               23752747.
+Pageins:                                     5869970.
+Pageouts:                                     247531.
+Swapins:                                      167634.
+Swapouts:                                     338258.
+PID    COMMAND  %CPU MEM  
+97377  bash     0.0  3872K
+97375  login    0.0  2800K
+97373  Terminal 0.0  62M  
+
+===== #46 2026-12-18T20:59:08Z =====
+21:59  up 10:15, 2 users, load averages: 1.86 1.87 1.69
+vm.loadavg: { 1.86 1.87 1.69 }
+kern.memorystatus_vm_pressure_level: 2
+kern.memorystatus_level: 43
+vm.swapusage: total = 3072.00M  used = 1807.44M  free = 1264.56M  (encrypted)
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                    13974.
+Pages active:                                 208821.
+Pages inactive:                               205093.
+Pages speculative:                              2681.
+Pages throttled:                                   0.
+Pages wired down:                             211611.
+Pages purgeable:                                   5.
+"Translation faults":                      199566913.
+Pages copy-on-write:                        12075690.
+Pages zero filled:                         120177914.
+Pages reactivated:                          19376726.
+Pages purged:                                4011511.
+File-backed pages:                            138845.
+Anonymous pages:                              277750.
+Pages stored in compressor:                   887232.
+Pages occupied by compressor:                 353551.
+Decompressions:                             16909672.
+Compressions:                               23822304.
+Pageins:                                     5877430.
+Pageouts:                                     247549.
+Swapins:                                      167642.
+Swapouts:                                     338258.
+PID    COMMAND  %CPU MEM  
+97377  bash     0.0  3872K
+97375  login    0.0  2800K
+97373  Terminal 0.0  62M  
+
+===== #47 2026-12-18T20:59:18Z =====
+21:59  up 10:15, 2 users, load averages: 2.69 2.05 1.76
+vm.loadavg: { 2.69 2.05 1.76 }
+kern.memorystatus_vm_pressure_level: 2
+kern.memorystatus_level: 45
+vm.swapusage: total = 3072.00M  used = 1807.44M  free = 1264.56M  (encrypted)
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                    11788.
+Pages active:                                 219275.
+Pages inactive:                               215218.
+Pages speculative:                              3183.
+Pages throttled:                                   0.
+Pages wired down:                             197411.
+Pages purgeable:                                6682.
+"Translation faults":                      199608773.
+Pages copy-on-write:                        12076836.
+Pages zero filled:                         120213900.
+Pages reactivated:                          19376753.
+Pages purged:                                4012296.
+File-backed pages:                            139390.
+Anonymous pages:                              298286.
+Pages stored in compressor:                   873783.
+Pages occupied by compressor:                 348930.
+Decompressions:                             16920017.
+Compressions:                               23822304.
+Pageins:                                     5878020.
+Pageouts:                                     247549.
+Swapins:                                      167721.
+Swapouts:                                     338258.
+PID    COMMAND  %CPU MEM  
+97377  bash     0.0  3872K
+97375  login    0.0  2800K
+97373  Terminal 0.0  62M  
+
+===== #48 2026-12-18T20:59:29Z =====
+21:59  up 10:15, 2 users, load averages: 2.36 2.00 1.74
+vm.loadavg: { 2.36 2.00 1.74 }
+kern.memorystatus_vm_pressure_level: 2
+kern.memorystatus_level: 43
+vm.swapusage: total = 3072.00M  used = 1807.44M  free = 1264.56M  (encrypted)
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                    11635.
+Pages active:                                 211987.
+Pages inactive:                               209719.
+Pages speculative:                              3534.
+Pages throttled:                                   0.
+Pages wired down:                             212066.
+Pages purgeable:                                5842.
+"Translation faults":                      199633848.
+Pages copy-on-write:                        12077898.
+Pages zero filled:                         120236192.
+Pages reactivated:                          19376910.
+Pages purged:                                4013107.
+File-backed pages:                            139854.
+Anonymous pages:                              285386.
+Pages stored in compressor:                   867512.
+Pages occupied by compressor:                 346866.
+Decompressions:                             16923657.
+Compressions:                               23822304.
+Pageins:                                     5878270.
+Pageouts:                                     247549.
+Swapins:                                      167778.
+Swapouts:                                     338258.
+PID    COMMAND  %CPU MEM  
+97377  bash     0.0  3872K
+97375  login    0.0  2800K
+97373  Terminal 0.0  62M  
+
+===== #49 2026-12-18T20:59:40Z =====
+21:59  up 10:15, 2 users, load averages: 2.07 1.95 1.73
+vm.loadavg: { 2.07 1.95 1.73 }
+kern.memorystatus_vm_pressure_level: 2
+kern.memorystatus_level: 45
+vm.swapusage: total = 3072.00M  used = 1807.44M  free = 1264.56M  (encrypted)
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                     7314.
+Pages active:                                 223158.
+Pages inactive:                               221306.
+Pages speculative:                              1192.
+Pages throttled:                                   0.
+Pages wired down:                             200823.
+Pages purgeable:                                1040.
+"Translation faults":                      199686684.
+Pages copy-on-write:                        12079042.
+Pages zero filled:                         120270899.
+Pages reactivated:                          19376935.
+Pages purged:                                4025104.
+File-backed pages:                            137887.
+Anonymous pages:                              307769.
+Pages stored in compressor:                   856876.
+Pages occupied by compressor:                 341941.
+Decompressions:                             16932715.
+Compressions:                               23822304.
+Pageins:                                     5878903.
+Pageouts:                                     247554.
+Swapins:                                      167778.
+Swapouts:                                     338258.
+PID    COMMAND  %CPU MEM  
+97377  bash     0.0  3872K
+97375  login    0.0  2800K
+97373  Terminal 0.0  62M  
+
+===== #50 2026-12-18T20:59:50Z =====
+21:59  up 10:15, 2 users, load averages: 1.75 1.89 1.71
+vm.loadavg: { 1.75 1.89 1.71 }
+kern.memorystatus_vm_pressure_level: 2
+kern.memorystatus_level: 44
+vm.swapusage: total = 3072.00M  used = 1807.44M  free = 1264.56M  (encrypted)
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                     4485.
+Pages active:                                 220670.
+Pages inactive:                               216704.
+Pages speculative:                               318.
+Pages throttled:                                   0.
+Pages wired down:                             221211.
+Pages purgeable:                                   2.
+"Translation faults":                      199744259.
+Pages copy-on-write:                        12080497.
+Pages zero filled:                         120297037.
+Pages reactivated:                          19398538.
+Pages purged:                                4026883.
+File-backed pages:                            132772.
+Anonymous pages:                              304920.
+Pages stored in compressor:                   831010.
+Pages occupied by compressor:                 332400.
+Decompressions:                             16966423.
+Compressions:                               23835250.
+Pageins:                                     5879547.
+Pageouts:                                     247604.
+Swapins:                                      167786.
+Swapouts:                                     338258.
+PID    COMMAND  %CPU MEM  
+97377  bash     0.0  3872K
+97375  login    0.0  2800K
+97373  Terminal 0.0  57M  
+
+===== #51 2026-12-18T21:00:01Z =====
+22:00  up 10:16, 2 users, load averages: 1.64 1.86 1.70
+vm.loadavg: { 1.64 1.86 1.70 }
+kern.memorystatus_vm_pressure_level: 2
+kern.memorystatus_level: 43
+vm.swapusage: total = 3072.00M  used = 1807.44M  free = 1264.56M  (encrypted)
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                     4411.
+Pages active:                                 216310.
+Pages inactive:                               214848.
+Pages speculative:                               302.
+Pages throttled:                                   0.
+Pages wired down:                             230575.
+Pages purgeable:                                 240.
+"Translation faults":                      199780962.
+Pages copy-on-write:                        12081643.
+Pages zero filled:                         120322932.
+Pages reactivated:                          19406332.
+Pages purged:                                4028883.
+File-backed pages:                            132886.
+Anonymous pages:                              298574.
+Pages stored in compressor:                   830144.
+Pages occupied by compressor:                 329381.
+Decompressions:                             16971727.
+Compressions:                               23843890.
+Pageins:                                     5880557.
+Pageouts:                                     247613.
+Swapins:                                      167786.
+Swapouts:                                     338258.
+PID    COMMAND  %CPU MEM  
+97377  bash     0.0  3872K
+97375  login    0.0  2800K
+97373  Terminal 0.0  57M  
+
+===== #52 2026-12-18T21:00:12Z =====
+22:00  up 10:16, 2 users, load averages: 1.46 1.81 1.68
+vm.loadavg: { 1.46 1.81 1.68 }
+kern.memorystatus_vm_pressure_level: 2
+kern.memorystatus_level: 46
+vm.swapusage: total = 3072.00M  used = 1807.44M  free = 1264.56M  (encrypted)
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                     3908.
+Pages active:                                 229574.
+Pages inactive:                               225598.
+Pages speculative:                              3108.
+Pages throttled:                                   0.
+Pages wired down:                             201609.
+Pages purgeable:                                   2.
+"Translation faults":                      199863187.
+Pages copy-on-write:                        12083346.
+Pages zero filled:                         120378159.
+Pages reactivated:                          19433864.
+Pages purged:                                4038447.
+File-backed pages:                            142415.
+Anonymous pages:                              315865.
+Pages stored in compressor:                   832073.
+Pages occupied by compressor:                 332065.
+Decompressions:                             16993768.
+Compressions:                               23874009.
+Pageins:                                     5889340.
+Pageouts:                                     247643.
+Swapins:                                      167802.
+Swapouts:                                     338258.
+PID    COMMAND  %CPU MEM  
+97377  bash     0.0  3872K
+97375  login    0.0  2800K
+97373  Terminal 0.0  57M  
+
+===== #53 2026-12-18T21:00:22Z =====
+22:00  up 10:16, 2 users, load averages: 1.20 1.74 1.66
+vm.loadavg: { 1.20 1.74 1.66 }
+kern.memorystatus_vm_pressure_level: 2
+kern.memorystatus_level: 46
+vm.swapusage: total = 3072.00M  used = 1807.44M  free = 1264.56M  (encrypted)
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                     3849.
+Pages active:                                 233175.
+Pages inactive:                               229406.
+Pages speculative:                              2264.
+Pages throttled:                                   0.
+Pages wired down:                             195371.
+Pages purgeable:                                 525.
+"Translation faults":                      199880955.
+Pages copy-on-write:                        12084359.
+Pages zero filled:                         120389240.
+Pages reactivated:                          19434261.
+Pages purged:                                4040145.
+File-backed pages:                            141676.
+Anonymous pages:                              323169.
+Pages stored in compressor:                   826911.
+Pages occupied by compressor:                 331674.
+Decompressions:                             16996913.
+Compressions:                               23875803.
+Pageins:                                     5889480.
+Pageouts:                                     247652.
+Swapins:                                      167802.
+Swapouts:                                     338258.
+PID    COMMAND  %CPU MEM  
+97377  bash     0.0  3872K
+97375  login    0.0  2800K
+97373  Terminal 0.0  57M  
+
+===== #54 2026-12-18T21:00:33Z =====
+22:00  up 10:16, 2 users, load averages: 1.09 1.69 1.64
+vm.loadavg: { 1.09 1.69 1.64 }
+kern.memorystatus_vm_pressure_level: 2
+kern.memorystatus_level: 45
+vm.swapusage: total = 3072.00M  used = 1807.44M  free = 1264.56M  (encrypted)
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                     3856.
+Pages active:                                 226020.
+Pages inactive:                               224643.
+Pages speculative:                               240.
+Pages throttled:                                   0.
+Pages wired down:                             209355.
+Pages purgeable:                                   2.
+"Translation faults":                      199900549.
+Pages copy-on-write:                        12085619.
+Pages zero filled:                         120408067.
+Pages reactivated:                          19437843.
+Pages purged:                                4041071.
+File-backed pages:                            135766.
+Anonymous pages:                              315137.
+Pages stored in compressor:                   828407.
+Pages occupied by compressor:                 331749.
+Decompressions:                             17002631.
+Compressions:                               23884781.
+Pageins:                                     5889753.
+Pageouts:                                     247672.
+Swapins:                                      167802.
+Swapouts:                                     338258.
+PID    COMMAND  %CPU MEM  
+97377  bash     0.0  3872K
+97375  login    0.0  2800K
+97373  Terminal 0.0  57M  
+
+===== #55 2026-12-18T21:00:44Z =====
+22:00  up 10:16, 2 users, load averages: 1.32 1.72 1.65
+vm.loadavg: { 1.32 1.72 1.65 }
+kern.memorystatus_vm_pressure_level: 2
+kern.memorystatus_level: 47
+vm.swapusage: total = 3072.00M  used = 1807.44M  free = 1264.56M  (encrypted)
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                     6901.
+Pages active:                                 234172.
+Pages inactive:                               228911.
+Pages speculative:                              3394.
+Pages throttled:                                   0.
+Pages wired down:                             195709.
+Pages purgeable:                                  76.
+"Translation faults":                      199970579.
+Pages copy-on-write:                        12088125.
+Pages zero filled:                         120441215.
+Pages reactivated:                          19444564.
+Pages purged:                                4049013.
+File-backed pages:                            146531.
+Anonymous pages:                              319946.
+Pages stored in compressor:                   830064.
+Pages occupied by compressor:                 326808.
+Decompressions:                             17022159.
+Compressions:                               23906705.
+Pageins:                                     5899851.
+Pageouts:                                     247820.
+Swapins:                                      168033.
+Swapouts:                                     338258.
+PID    COMMAND  %CPU MEM  
+97377  bash     0.0  3872K
+97375  login    0.0  2800K
+97373  Terminal 0.0  57M  
+
+===== #56 2026-12-18T21:00:54Z =====
+22:00  up 10:16, 2 users, load averages: 1.80 1.81 1.69
+vm.loadavg: { 1.80 1.81 1.69 }
+kern.memorystatus_vm_pressure_level: 2
+kern.memorystatus_level: 47
+vm.swapusage: total = 3072.00M  used = 1807.44M  free = 1264.56M  (encrypted)
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                     3828.
+Pages active:                                 236419.
+Pages inactive:                               232845.
+Pages speculative:                                86.
+Pages throttled:                                   0.
+Pages wired down:                             195676.
+Pages purgeable:                                 670.
+"Translation faults":                      199987056.
+Pages copy-on-write:                        12089129.
+Pages zero filled:                         120454981.
+Pages reactivated:                          19453889.
+Pages purged:                                4050743.
+File-backed pages:                            139026.
+Anonymous pages:                              330324.
+Pages stored in compressor:                   821125.
+Pages occupied by compressor:                 326855.
+Decompressions:                             17039278.
+Compressions:                               23914898.
+Pageins:                                     5900075.
+Pageouts:                                     247850.
+Swapins:                                      168033.
+Swapouts:                                     338258.
+PID    COMMAND  %CPU MEM  
+97377  bash     0.0  3872K
+97375  login    0.0  2800K
+97373  Terminal 0.0  57M  
+
+===== #57 2026-12-18T21:01:05Z =====
+22:01  up 10:17, 2 users, load averages: 1.83 1.82 1.69
+vm.loadavg: { 1.83 1.82 1.69 }
+kern.memorystatus_vm_pressure_level: 2
+kern.memorystatus_level: 45
+vm.swapusage: total = 3072.00M  used = 1807.44M  free = 1264.56M  (encrypted)
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                     4353.
+Pages active:                                 227728.
+Pages inactive:                               225976.
+Pages speculative:                               974.
+Pages throttled:                                   0.
+Pages wired down:                             209768.
+Pages purgeable:                                 754.
+"Translation faults":                      200006242.
+Pages copy-on-write:                        12090211.
+Pages zero filled:                         120472530.
+Pages reactivated:                          19467920.
+Pages purged:                                4052571.
+File-backed pages:                            139901.
+Anonymous pages:                              314777.
+Pages stored in compressor:                   824677.
+Pages occupied by compressor:                 327012.
+Decompressions:                             17043420.
+Compressions:                               23923244.
+Pageins:                                     5900129.
+Pageouts:                                     247860.
+Swapins:                                      168033.
+Swapouts:                                     338258.
+PID    COMMAND  %CPU MEM  
+97377  bash     0.0  3872K
+97375  login    0.0  2800K
+97373  Terminal 0.0  57M  
+
+===== #58 2026-12-18T21:01:16Z =====
+22:01  up 10:17, 2 users, load averages: 1.71 1.79 1.68
+vm.loadavg: { 1.71 1.79 1.68 }
+kern.memorystatus_vm_pressure_level: 2
+kern.memorystatus_level: 44
+vm.swapusage: total = 3072.00M  used = 1807.44M  free = 1264.56M  (encrypted)
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                     5906.
+Pages active:                                 217404.
+Pages inactive:                               202809.
+Pages speculative:                             13709.
+Pages throttled:                                   0.
+Pages wired down:                             206714.
+Pages purgeable:                                 487.
+"Translation faults":                      200132715.
+Pages copy-on-write:                        12092117.
+Pages zero filled:                         120539895.
+Pages reactivated:                          19549743.
+Pages purged:                                4059632.
+File-backed pages:                            168520.
+Anonymous pages:                              265402.
+Pages stored in compressor:                   881865.
+Pages occupied by compressor:                 349167.
+Decompressions:                             17073777.
+Compressions:                               24013367.
+Pageins:                                     5923413.
+Pageouts:                                     247882.
+Swapins:                                      168057.
+Swapouts:                                     338258.
+PID    COMMAND  %CPU MEM  
+97377  bash     0.0  3872K
+97375  login    0.0  2800K
+97373  Terminal 0.0  57M  
+
+===== #59 2026-12-18T21:01:26Z =====
+22:01  up 10:17, 2 users, load averages: 1.91 1.83 1.69
+vm.loadavg: { 1.91 1.83 1.69 }
+kern.memorystatus_vm_pressure_level: 2
+kern.memorystatus_level: 41
+vm.swapusage: total = 3072.00M  used = 1807.44M  free = 1264.56M  (encrypted)
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                     6430.
+Pages active:                                 205820.
+Pages inactive:                               203062.
+Pages speculative:                              1413.
+Pages throttled:                                   0.
+Pages wired down:                             225312.
+Pages purgeable:                                2916.
+"Translation faults":                      200257640.
+Pages copy-on-write:                        12093370.
+Pages zero filled:                         120643775.
+Pages reactivated:                          19589339.
+Pages purged:                                4068399.
+File-backed pages:                            141743.
+Anonymous pages:                              268552.
+Pages stored in compressor:                   870495.
+Pages occupied by compressor:                 353859.
+Decompressions:                             17126923.
+Compressions:                               24067008.
+Pageins:                                     5925421.
+Pageouts:                                     247912.
+Swapins:                                      168061.
+Swapouts:                                     338258.
+PID    COMMAND  %CPU MEM  
+97377  bash     0.0  3872K
+97375  login    0.0  2800K
+97373  Terminal 0.0  57M  
+
+===== #60 2026-12-18T21:01:37Z =====
+22:01  up 10:17, 2 users, load averages: 1.79 1.81 1.69
+vm.loadavg: { 1.79 1.81 1.69 }
+kern.memorystatus_vm_pressure_level: 2
+kern.memorystatus_level: 42
+vm.swapusage: total = 3072.00M  used = 1807.44M  free = 1264.56M  (encrypted)
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                     3911.
+Pages active:                                 207443.
+Pages inactive:                               210607.
+Pages speculative:                              1237.
+Pages throttled:                                   0.
+Pages wired down:                             223938.
+Pages purgeable:                                   2.
+"Translation faults":                      200356489.
+Pages copy-on-write:                        12094666.
+Pages zero filled:                         120728790.
+Pages reactivated:                          19589405.
+Pages purged:                                4088832.
+File-backed pages:                            141579.
+Anonymous pages:                              277708.
+Pages stored in compressor:                   857829.
+Pages occupied by compressor:                 348689.
+Decompressions:                             17138872.
+Compressions:                               24067008.
+Pageins:                                     5926872.
+Pageouts:                                     247939.
+Swapins:                                      168061.
+Swapouts:                                     338258.
+PID    COMMAND  %CPU MEM  
+97377  bash     0.0  3872K
+97375  login    0.0  2800K
+97373  Terminal 0.0  57M  
+

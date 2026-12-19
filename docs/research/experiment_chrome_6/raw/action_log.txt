@@ -1,0 +1,6 @@
+Action: graceful quit only
+2026-12-18T20:20:18Z start
+osascript_exit_code=0
+2026-12-18T20:20:18Z check
+2026-12-18T20:20:19Z check
+Chrome running=false

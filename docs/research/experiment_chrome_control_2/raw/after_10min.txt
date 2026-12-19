@@ -1,0 +1,2074 @@
+===== #00 2026-12-18T21:01:56Z =====
+22:01  up 10:17, 2 users, load averages: 1.93 1.83 1.70
+vm.loadavg: { 1.93 1.83 1.70 }
+kern.memorystatus_vm_pressure_level: 2
+kern.memorystatus_level: 43
+vm.swapusage: total = 3072.00M  used = 1807.44M  free = 1264.56M  (encrypted)
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                     7465.
+Pages active:                                 211881.
+Pages inactive:                               210868.
+Pages speculative:                               313.
+Pages throttled:                                   0.
+Pages wired down:                             203001.
+Pages purgeable:                                6437.
+"Translation faults":                      200571964.
+Pages copy-on-write:                        12098398.
+Pages zero filled:                         120862344.
+Pages reactivated:                          19652677.
+Pages purged:                                4103581.
+File-backed pages:                            146001.
+Anonymous pages:                              277061.
+Pages stored in compressor:                   897254.
+Pages occupied by compressor:                 362278.
+Decompressions:                             17183380.
+Compressions:                               24154665.
+Pageins:                                     5935254.
+Pageouts:                                     248027.
+Swapins:                                      168061.
+Swapouts:                                     338258.
+PID    COMMAND  %CPU MEM  
+97377  bash     0.0  3872K
+97375  login    0.0  2800K
+97373  Terminal 0.0  57M  
+
+===== #01 2026-12-18T21:02:07Z =====
+22:02  up 10:18, 2 users, load averages: 1.70 1.79 1.68
+vm.loadavg: { 1.70 1.79 1.68 }
+kern.memorystatus_vm_pressure_level: 2
+kern.memorystatus_level: 42
+vm.swapusage: total = 3072.00M  used = 1807.44M  free = 1264.56M  (encrypted)
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                     6740.
+Pages active:                                 210903.
+Pages inactive:                               208380.
+Pages speculative:                              1414.
+Pages throttled:                                   0.
+Pages wired down:                             210473.
+Pages purgeable:                                1077.
+"Translation faults":                      200646112.
+Pages copy-on-write:                        12099604.
+Pages zero filled:                         120910072.
+Pages reactivated:                          19674597.
+Pages purged:                                4112797.
+File-backed pages:                            146219.
+Anonymous pages:                              274478.
+Pages stored in compressor:                   885245.
+Pages occupied by compressor:                 357796.
+Decompressions:                             17200859.
+Compressions:                               24161626.
+Pageins:                                     5935824.
+Pageouts:                                     248032.
+Swapins:                                      168061.
+Swapouts:                                     338258.
+PID    COMMAND  %CPU MEM  
+97377  bash     0.0  3872K
+97375  login    0.0  2800K
+97373  Terminal 0.0  57M  
+
+===== #02 2026-12-18T21:02:17Z =====
+22:02  up 10:18, 2 users, load averages: 1.62 1.76 1.68
+vm.loadavg: { 1.62 1.76 1.68 }
+kern.memorystatus_vm_pressure_level: 2
+kern.memorystatus_level: 43
+vm.swapusage: total = 3072.00M  used = 1807.44M  free = 1264.56M  (encrypted)
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                    17188.
+Pages active:                                 209127.
+Pages inactive:                               204276.
+Pages speculative:                               637.
+Pages throttled:                                   0.
+Pages wired down:                             202948.
+Pages purgeable:                                9089.
+"Translation faults":                      200726034.
+Pages copy-on-write:                        12100622.
+Pages zero filled:                         120996457.
+Pages reactivated:                          19700315.
+Pages purged:                                4119103.
+File-backed pages:                            142924.
+Anonymous pages:                              271116.
+Pages stored in compressor:                   897841.
+Pages occupied by compressor:                 361595.
+Decompressions:                             17215072.
+Compressions:                               24189452.
+Pageins:                                     5937991.
+Pageouts:                                     248079.
+Swapins:                                      168065.
+Swapouts:                                     338258.
+PID    COMMAND  %CPU MEM  
+97377  bash     0.0  3872K
+97375  login    0.0  2800K
+97373  Terminal 0.0  57M  
+
+===== #03 2026-12-18T21:02:28Z =====
+22:02  up 10:18, 2 users, load averages: 1.75 1.79 1.68
+vm.loadavg: { 1.75 1.79 1.68 }
+kern.memorystatus_vm_pressure_level: 2
+kern.memorystatus_level: 38
+vm.swapusage: total = 3072.00M  used = 1807.44M  free = 1264.56M  (encrypted)
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                     4521.
+Pages active:                                 192438.
+Pages inactive:                               190253.
+Pages speculative:                               773.
+Pages throttled:                                   0.
+Pages wired down:                             237262.
+Pages purgeable:                                  18.
+"Translation faults":                      200820621.
+Pages copy-on-write:                        12101836.
+Pages zero filled:                         121079736.
+Pages reactivated:                          19733121.
+Pages purged:                                4131098.
+File-backed pages:                            138931.
+Anonymous pages:                              244533.
+Pages stored in compressor:                   918441.
+Pages occupied by compressor:                 370675.
+Decompressions:                             17252525.
+Compressions:                               24249120.
+Pageins:                                     5939600.
+Pageouts:                                     248079.
+Swapins:                                      168065.
+Swapouts:                                     338258.
+PID    COMMAND  %CPU MEM  
+97377  bash     0.0  3872K
+97375  login    0.0  2800K
+97373  Terminal 0.0  57M  
+
+===== #04 2026-12-18T21:02:39Z =====
+22:02  up 10:18, 2 users, load averages: 2.04 1.84 1.70
+vm.loadavg: { 2.04 1.84 1.70 }
+kern.memorystatus_vm_pressure_level: 2
+kern.memorystatus_level: 40
+vm.swapusage: total = 3072.00M  used = 1807.44M  free = 1264.56M  (encrypted)
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                     4003.
+Pages active:                                 203732.
+Pages inactive:                               199946.
+Pages speculative:                              1792.
+Pages throttled:                                   0.
+Pages wired down:                             222816.
+Pages purgeable:                                2035.
+"Translation faults":                      200915779.
+Pages copy-on-write:                        12103159.
+Pages zero filled:                         121119671.
+Pages reactivated:                          19752925.
+Pages purged:                                4134537.
+File-backed pages:                            142526.
+Anonymous pages:                              262944.
+Pages stored in compressor:                   903742.
+Pages occupied by compressor:                 363435.
+Decompressions:                             17292622.
+Compressions:                               24282741.
+Pageins:                                     5944395.
+Pageouts:                                     248091.
+Swapins:                                      168065.
+Swapouts:                                     338258.
+PID    COMMAND  %CPU MEM  
+97377  bash     0.0  3872K
+97375  login    0.0  2800K
+97373  Terminal 0.0  57M  
+
+===== #05 2026-12-18T21:02:49Z =====
+22:02  up 10:18, 2 users, load averages: 2.34 1.92 1.73
+vm.loadavg: { 2.34 1.92 1.73 }
+kern.memorystatus_vm_pressure_level: 2
+kern.memorystatus_level: 40
+vm.swapusage: total = 3072.00M  used = 1807.44M  free = 1264.56M  (encrypted)
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                     3930.
+Pages active:                                 200680.
+Pages inactive:                               199572.
+Pages speculative:                               254.
+Pages throttled:                                   0.
+Pages wired down:                             235557.
+Pages purgeable:                                1389.
+"Translation faults":                      200961999.
+Pages copy-on-write:                        12105032.
+Pages zero filled:                         121151433.
+Pages reactivated:                          19764458.
+Pages purged:                                4136929.
+File-backed pages:                            136042.
+Anonymous pages:                              264464.
+Pages stored in compressor:                   890655.
+Pages occupied by compressor:                 355828.
+Decompressions:                             17302522.
+Compressions:                               24283671.
+Pageins:                                     5944963.
+Pageouts:                                     248319.
+Swapins:                                      168065.
+Swapouts:                                     338258.
+PID    COMMAND  %CPU MEM  
+97377  bash     0.0  3872K
+97375  login    0.0  2800K
+97373  Terminal 0.0  57M  
+
+===== #06 2026-12-18T21:03:00Z =====
+22:03  up 10:19, 2 users, load averages: 2.20 1.90 1.73
+vm.loadavg: { 2.20 1.90 1.73 }
+kern.memorystatus_vm_pressure_level: 2
+kern.memorystatus_level: 37
+vm.swapusage: total = 3072.00M  used = 1807.44M  free = 1264.56M  (encrypted)
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                     5600.
+Pages active:                                 185349.
+Pages inactive:                               183763.
+Pages speculative:                               100.
+Pages throttled:                                   0.
+Pages wired down:                             255785.
+Pages purgeable:                                   4.
+"Translation faults":                      201022050.
+Pages copy-on-write:                        12106383.
+Pages zero filled:                         121192598.
+Pages reactivated:                          19785887.
+Pages purged:                                4143521.
+File-backed pages:                            135832.
+Anonymous pages:                              233380.
+Pages stored in compressor:                   894582.
+Pages occupied by compressor:                 365186.
+Decompressions:                             17331218.
+Compressions:                               24317676.
+Pageins:                                     5945285.
+Pageouts:                                     248366.
+Swapins:                                      168065.
+Swapouts:                                     338258.
+PID    COMMAND  %CPU MEM  
+97377  bash     0.0  3872K
+97375  login    0.0  2800K
+97373  Terminal 0.0  57M  
+
+===== #07 2026-12-18T21:03:11Z =====
+22:03  up 10:19, 2 users, load averages: 1.94 1.85 1.71
+vm.loadavg: { 1.94 1.85 1.71 }
+kern.memorystatus_vm_pressure_level: 2
+kern.memorystatus_level: 41
+vm.swapusage: total = 3072.00M  used = 1807.44M  free = 1264.56M  (encrypted)
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                     6127.
+Pages active:                                 205669.
+Pages inactive:                               202529.
+Pages speculative:                              2181.
+Pages throttled:                                   0.
+Pages wired down:                             209055.
+Pages purgeable:                                4469.
+"Translation faults":                      201119314.
+Pages copy-on-write:                        12107563.
+Pages zero filled:                         121269937.
+Pages reactivated:                          19828821.
+Pages purged:                                4152440.
+File-backed pages:                            135823.
+Anonymous pages:                              274556.
+Pages stored in compressor:                   900994.
+Pages occupied by compressor:                 370297.
+Decompressions:                             17369982.
+Compressions:                               24372887.
+Pageins:                                     5950178.
+Pageouts:                                     248376.
+Swapins:                                      168065.
+Swapouts:                                     338258.
+PID    COMMAND  %CPU MEM  
+97377  bash     0.0  3872K
+97375  login    0.0  2800K
+97373  Terminal 0.0  57M  
+
+===== #08 2026-12-18T21:03:22Z =====
+22:03  up 10:19, 2 users, load averages: 1.65 1.79 1.69
+vm.loadavg: { 1.65 1.79 1.69 }
+kern.memorystatus_vm_pressure_level: 2
+kern.memorystatus_level: 41
+vm.swapusage: total = 3072.00M  used = 1807.44M  free = 1264.56M  (encrypted)
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                     4730.
+Pages active:                                 205232.
+Pages inactive:                               204355.
+Pages speculative:                                66.
+Pages throttled:                                   0.
+Pages wired down:                             219209.
+Pages purgeable:                                   2.
+"Translation faults":                      201166776.
+Pages copy-on-write:                        12108554.
+Pages zero filled:                         121298257.
+Pages reactivated:                          19828821.
+Pages purged:                                4162282.
+File-backed pages:                            133546.
+Anonymous pages:                              276107.
+Pages stored in compressor:                   887630.
+Pages occupied by compressor:                 362196.
+Decompressions:                             17382049.
+Compressions:                               24372887.
+Pageins:                                     5950281.
+Pageouts:                                     248434.
+Swapins:                                      168065.
+Swapouts:                                     338258.
+PID    COMMAND  %CPU MEM  
+97377  bash     0.0  3872K
+97375  login    0.0  2800K
+97373  Terminal 0.0  57M  
+
+===== #09 2026-12-18T21:03:32Z =====
+22:03  up 10:19, 2 users, load averages: 1.72 1.80 1.70
+vm.loadavg: { 1.72 1.80 1.70 }
+kern.memorystatus_vm_pressure_level: 2
+kern.memorystatus_level: 45
+vm.swapusage: total = 3072.00M  used = 1807.44M  free = 1264.56M  (encrypted)
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                     3963.
+Pages active:                                 225911.
+Pages inactive:                               225158.
+Pages speculative:                               317.
+Pages throttled:                                   0.
+Pages wired down:                             192514.
+Pages purgeable:                                2728.
+"Translation faults":                      201257813.
+Pages copy-on-write:                        12109618.
+Pages zero filled:                         121341180.
+Pages reactivated:                          19847160.
+Pages purged:                                4164862.
+File-backed pages:                            133448.
+Anonymous pages:                              317938.
+Pages stored in compressor:                   869680.
+Pages occupied by compressor:                 347877.
+Decompressions:                             17409296.
+Compressions:                               24386848.
+Pageins:                                     5954658.
+Pageouts:                                     248438.
+Swapins:                                      168065.
+Swapouts:                                     338258.
+PID    COMMAND  %CPU MEM  
+97377  bash     0.0  3872K
+97375  login    0.0  2800K
+97373  Terminal 0.0  57M  
+
+===== #10 2026-12-18T21:03:43Z =====
+22:03  up 10:19, 2 users, load averages: 2.31 1.92 1.74
+vm.loadavg: { 2.31 1.92 1.74 }
+kern.memorystatus_vm_pressure_level: 2
+kern.memorystatus_level: 44
+vm.swapusage: total = 3072.00M  used = 1807.44M  free = 1264.56M  (encrypted)
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                    30204.
+Pages active:                                 206237.
+Pages inactive:                               204830.
+Pages speculative:                              1461.
+Pages throttled:                                   0.
+Pages wired down:                             232822.
+Pages purgeable:                                7394.
+"Translation faults":                      201369324.
+Pages copy-on-write:                        12111479.
+Pages zero filled:                         121463569.
+Pages reactivated:                          19852698.
+Pages purged:                                4179059.
+File-backed pages:                            133664.
+Anonymous pages:                              278864.
+Pages stored in compressor:                   812669.
+Pages occupied by compressor:                 320066.
+Decompressions:                             17440211.
+Compressions:                               24400909.
+Pageins:                                     5956575.
+Pageouts:                                     248453.
+Swapins:                                      168065.
+Swapouts:                                     338258.
+PID    COMMAND  %CPU MEM  
+97377  bash     0.0  3872K
+97375  login    0.0  2800K
+97373  Terminal 0.0  57M  
+
+===== #11 2026-12-18T21:03:54Z =====
+22:03  up 10:19, 2 users, load averages: 2.34 1.94 1.75
+vm.loadavg: { 2.34 1.94 1.75 }
+kern.memorystatus_vm_pressure_level: 1
+kern.memorystatus_level: 48
+vm.swapusage: total = 3072.00M  used = 1807.44M  free = 1264.56M  (encrypted)
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                     4352.
+Pages active:                                 242307.
+Pages inactive:                               225837.
+Pages speculative:                              8636.
+Pages throttled:                                   0.
+Pages wired down:                             206066.
+Pages purgeable:                                9553.
+"Translation faults":                      201497415.
+Pages copy-on-write:                        12113764.
+Pages zero filled:                         121555214.
+Pages reactivated:                          19852903.
+Pages purged:                                4194748.
+File-backed pages:                            144180.
+Anonymous pages:                              332600.
+Pages stored in compressor:                   778792.
+Pages occupied by compressor:                 308696.
+Decompressions:                             17473453.
+Compressions:                               24400909.
+Pageins:                                     5962557.
+Pageouts:                                     248453.
+Swapins:                                      168075.
+Swapouts:                                     338258.
+PID    COMMAND  %CPU MEM  
+97377  bash     0.0  3872K
+97375  login    0.0  2800K
+97373  Terminal 0.0  57M  
+
+===== #12 2026-12-18T21:04:04Z =====
+22:04  up 10:20, 2 users, load averages: 4.70 2.44 1.93
+vm.loadavg: { 4.70 2.44 1.93 }
+kern.memorystatus_vm_pressure_level: 1
+kern.memorystatus_level: 46
+vm.swapusage: total = 3072.00M  used = 1799.44M  free = 1272.56M  (encrypted)
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                     3870.
+Pages active:                                 231227.
+Pages inactive:                               221650.
+Pages speculative:                              8373.
+Pages throttled:                                   0.
+Pages wired down:                             222017.
+Pages purgeable:                                8942.
+"Translation faults":                      201597770.
+Pages copy-on-write:                        12118088.
+Pages zero filled:                         121640535.
+Pages reactivated:                          19896303.
+Pages purged:                                4195778.
+File-backed pages:                            149833.
+Anonymous pages:                              311417.
+Pages stored in compressor:                   789810.
+Pages occupied by compressor:                 308689.
+Decompressions:                             17488591.
+Compressions:                               24428167.
+Pageins:                                     5976211.
+Pageouts:                                     248496.
+Swapins:                                      168086.
+Swapouts:                                     338258.
+PID    COMMAND  %CPU MEM  
+97377  bash     0.0  3872K
+97375  login    0.0  2800K
+97373  Terminal 0.0  57M  
+
+===== #13 2026-12-18T21:04:15Z =====
+22:04  up 10:20, 2 users, load averages: 4.19 2.41 1.92
+vm.loadavg: { 4.19 2.41 1.92 }
+kern.memorystatus_vm_pressure_level: 1
+kern.memorystatus_level: 47
+vm.swapusage: total = 3072.00M  used = 1799.44M  free = 1272.56M  (encrypted)
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                     3761.
+Pages active:                                 238287.
+Pages inactive:                               226976.
+Pages speculative:                              8921.
+Pages throttled:                                   0.
+Pages wired down:                             211293.
+Pages purgeable:                               12123.
+"Translation faults":                      201635544.
+Pages copy-on-write:                        12119082.
+Pages zero filled:                         121688419.
+Pages reactivated:                          19896317.
+Pages purged:                                4197046.
+File-backed pages:                            150861.
+Anonymous pages:                              323323.
+Pages stored in compressor:                   784060.
+Pages occupied by compressor:                 306587.
+Decompressions:                             17493837.
+Compressions:                               24428841.
+Pageins:                                     5976784.
+Pageouts:                                     248496.
+Swapins:                                      168090.
+Swapouts:                                     338258.
+PID    COMMAND  %CPU MEM  
+97377  bash     0.0  3872K
+97375  login    0.0  2800K
+97373  Terminal 0.0  57M  
+
+===== #14 2026-12-18T21:04:26Z =====
+22:04  up 10:20, 2 users, load averages: 3.86 2.40 1.92
+vm.loadavg: { 3.86 2.40 1.92 }
+kern.memorystatus_vm_pressure_level: 1
+kern.memorystatus_level: 47
+vm.swapusage: total = 3072.00M  used = 1799.44M  free = 1272.56M  (encrypted)
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                     5994.
+Pages active:                                 239409.
+Pages inactive:                               225256.
+Pages speculative:                              8240.
+Pages throttled:                                   0.
+Pages wired down:                             211702.
+Pages purgeable:                                7034.
+"Translation faults":                      201703276.
+Pages copy-on-write:                        12127445.
+Pages zero filled:                         121774236.
+Pages reactivated:                          19896435.
+Pages purged:                                4201961.
+File-backed pages:                            150547.
+Anonymous pages:                              322358.
+Pages stored in compressor:                   778836.
+Pages occupied by compressor:                 305129.
+Decompressions:                             17497799.
+Compressions:                               24428841.
+Pageins:                                     5977287.
+Pageouts:                                     248508.
+Swapins:                                      168090.
+Swapouts:                                     338258.
+PID    COMMAND  %CPU MEM  
+97377  bash     0.0  3872K
+97375  login    0.0  2800K
+97373  Terminal 0.0  57M  
+
+===== #15 2026-12-18T21:04:36Z =====
+22:04  up 10:20, 2 users, load averages: 3.85 2.45 1.95
+vm.loadavg: { 3.85 2.45 1.95 }
+kern.memorystatus_vm_pressure_level: 1
+kern.memorystatus_level: 48
+vm.swapusage: total = 3072.00M  used = 1799.44M  free = 1272.56M  (encrypted)
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                     5489.
+Pages active:                                 241308.
+Pages inactive:                               232757.
+Pages speculative:                              7907.
+Pages throttled:                                   0.
+Pages wired down:                             204600.
+Pages purgeable:                                5851.
+"Translation faults":                      201751705.
+Pages copy-on-write:                        12131973.
+Pages zero filled:                         121821185.
+Pages reactivated:                          19896435.
+Pages purged:                                4203579.
+File-backed pages:                            152027.
+Anonymous pages:                              329945.
+Pages stored in compressor:                   775566.
+Pages occupied by compressor:                 303682.
+Decompressions:                             17500413.
+Compressions:                               24428841.
+Pageins:                                     5979049.
+Pageouts:                                     248508.
+Swapins:                                      168098.
+Swapouts:                                     338258.
+PID    COMMAND  %CPU MEM  
+97377  bash     0.0  3872K
+97375  login    0.0  2800K
+97373  Terminal 0.0  57M  
+
+===== #16 2026-12-18T21:04:47Z =====
+22:04  up 10:20, 2 users, load averages: 3.49 2.42 1.94
+vm.loadavg: { 3.49 2.42 1.94 }
+kern.memorystatus_vm_pressure_level: 1
+kern.memorystatus_level: 48
+vm.swapusage: total = 3072.00M  used = 1799.44M  free = 1272.56M  (encrypted)
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                     4477.
+Pages active:                                 242514.
+Pages inactive:                               237923.
+Pages speculative:                              2473.
+Pages throttled:                                   0.
+Pages wired down:                             205543.
+Pages purgeable:                                7327.
+"Translation faults":                      201786495.
+Pages copy-on-write:                        12134988.
+Pages zero filled:                         121853575.
+Pages reactivated:                          19896443.
+Pages purged:                                4203585.
+File-backed pages:                            146741.
+Anonymous pages:                              336169.
+Pages stored in compressor:                   772888.
+Pages occupied by compressor:                 302861.
+Decompressions:                             17502246.
+Compressions:                               24428841.
+Pageins:                                     5979138.
+Pageouts:                                     248514.
+Swapins:                                      168102.
+Swapouts:                                     338258.
+PID    COMMAND  %CPU MEM  
+97377  bash     0.0  3872K
+97375  login    0.0  2800K
+97373  Terminal 0.0  57M  
+
+===== #17 2026-12-18T21:04:57Z =====
+22:04  up 10:21, 2 users, load averages: 3.07 2.38 1.93
+vm.loadavg: { 3.07 2.38 1.93 }
+kern.memorystatus_vm_pressure_level: 1
+kern.memorystatus_level: 48
+vm.swapusage: total = 3072.00M  used = 1799.44M  free = 1272.56M  (encrypted)
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                     9151.
+Pages active:                                 240806.
+Pages inactive:                               235764.
+Pages speculative:                              1482.
+Pages throttled:                                   0.
+Pages wired down:                             206315.
+Pages purgeable:                                7960.
+"Translation faults":                      201826002.
+Pages copy-on-write:                        12136467.
+Pages zero filled:                         121881588.
+Pages reactivated:                          19896508.
+Pages purged:                                4204041.
+File-backed pages:                            145508.
+Anonymous pages:                              332544.
+Pages stored in compressor:                   771472.
+Pages occupied by compressor:                 302275.
+Decompressions:                             17503504.
+Compressions:                               24428841.
+Pageins:                                     5979502.
+Pageouts:                                     248571.
+Swapins:                                      168102.
+Swapouts:                                     338258.
+PID    COMMAND  %CPU MEM  
+97377  bash     0.0  3872K
+97375  login    0.0  2800K
+97373  Terminal 0.0  57M  
+
+===== #18 2026-12-18T21:05:08Z =====
+22:05  up 10:21, 2 users, load averages: 2.90 2.36 1.93
+vm.loadavg: { 2.90 2.36 1.93 }
+kern.memorystatus_vm_pressure_level: 1
+kern.memorystatus_level: 48
+vm.swapusage: total = 3072.00M  used = 1799.44M  free = 1272.56M  (encrypted)
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                     3774.
+Pages active:                                 242057.
+Pages inactive:                               239899.
+Pages speculative:                              1166.
+Pages throttled:                                   0.
+Pages wired down:                             210680.
+Pages purgeable:                                3934.
+"Translation faults":                      201855294.
+Pages copy-on-write:                        12137555.
+Pages zero filled:                         121902343.
+Pages reactivated:                          19896621.
+Pages purged:                                4204897.
+File-backed pages:                            144133.
+Anonymous pages:                              338989.
+Pages stored in compressor:                   766455.
+Pages occupied by compressor:                 298216.
+Decompressions:                             17508438.
+Compressions:                               24428849.
+Pageins:                                     5980010.
+Pageouts:                                     248604.
+Swapins:                                      168106.
+Swapouts:                                     338258.
+PID    COMMAND  %CPU MEM  
+97377  bash     0.0  3872K
+97375  login    0.0  2800K
+97373  Terminal 0.0  57M  
+
+===== #19 2026-12-18T21:05:19Z =====
+22:05  up 10:21, 2 users, load averages: 2.75 2.35 1.93
+vm.loadavg: { 2.75 2.35 1.93 }
+kern.memorystatus_vm_pressure_level: 1
+kern.memorystatus_level: 49
+vm.swapusage: total = 3072.00M  used = 1799.44M  free = 1272.56M  (encrypted)
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                     7915.
+Pages active:                                 243338.
+Pages inactive:                               239922.
+Pages speculative:                               881.
+Pages throttled:                                   0.
+Pages wired down:                             205738.
+Pages purgeable:                                9034.
+"Translation faults":                      201891485.
+Pages copy-on-write:                        12139429.
+Pages zero filled:                         121942165.
+Pages reactivated:                          19897318.
+Pages purged:                                4206805.
+File-backed pages:                            143914.
+Anonymous pages:                              340227.
+Pages stored in compressor:                   768738.
+Pages occupied by compressor:                 298127.
+Decompressions:                             17509599.
+Compressions:                               24432318.
+Pageins:                                     5980358.
+Pageouts:                                     248630.
+Swapins:                                      168106.
+Swapouts:                                     338258.
+PID    COMMAND  %CPU MEM  
+97377  bash     0.0  3872K
+97375  login    0.0  2800K
+97373  Terminal 0.0  57M  
+
+===== #20 2026-12-18T21:05:29Z =====
+22:05  up 10:21, 2 users, load averages: 2.73 2.36 1.94
+vm.loadavg: { 2.73 2.36 1.94 }
+kern.memorystatus_vm_pressure_level: 1
+kern.memorystatus_level: 48
+vm.swapusage: total = 3072.00M  used = 1799.44M  free = 1272.56M  (encrypted)
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                     7894.
+Pages active:                                 241680.
+Pages inactive:                               235609.
+Pages speculative:                               967.
+Pages throttled:                                   0.
+Pages wired down:                             211609.
+Pages purgeable:                                2908.
+"Translation faults":                      201908623.
+Pages copy-on-write:                        12140767.
+Pages zero filled:                         121960586.
+Pages reactivated:                          19897367.
+Pages purged:                                4206805.
+File-backed pages:                            144089.
+Anonymous pages:                              334167.
+Pages stored in compressor:                   768134.
+Pages occupied by compressor:                 297990.
+Decompressions:                             17510189.
+Compressions:                               24432318.
+Pageins:                                     5980431.
+Pageouts:                                     248630.
+Swapins:                                      168118.
+Swapouts:                                     338258.
+PID    COMMAND  %CPU MEM  
+97377  bash     0.0  3872K
+97375  login    0.0  2800K
+97373  Terminal 0.0  57M  
+
+===== #21 2026-12-18T21:05:40Z =====
+22:05  up 10:21, 2 users, load averages: 2.93 2.41 1.96
+vm.loadavg: { 2.93 2.41 1.96 }
+kern.memorystatus_vm_pressure_level: 1
+kern.memorystatus_level: 49
+vm.swapusage: total = 3072.00M  used = 1799.44M  free = 1272.56M  (encrypted)
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                     8907.
+Pages active:                                 242192.
+Pages inactive:                               238603.
+Pages speculative:                              1223.
+Pages throttled:                                   0.
+Pages wired down:                             207084.
+Pages purgeable:                                7638.
+"Translation faults":                      201958705.
+Pages copy-on-write:                        12145611.
+Pages zero filled:                         122018310.
+Pages reactivated:                          19897367.
+Pages purged:                                4206809.
+File-backed pages:                            142577.
+Anonymous pages:                              339441.
+Pages stored in compressor:                   767502.
+Pages occupied by compressor:                 297764.
+Decompressions:                             17510741.
+Compressions:                               24432318.
+Pageins:                                     5980693.
+Pageouts:                                     248633.
+Swapins:                                      168118.
+Swapouts:                                     338258.
+PID    COMMAND  %CPU MEM  
+97377  bash     0.0  3872K
+97375  login    0.0  2800K
+97373  Terminal 0.0  57M  
+
+===== #22 2026-12-18T21:05:51Z =====
+22:05  up 10:21, 2 users, load averages: 2.64 2.36 1.95
+vm.loadavg: { 2.64 2.36 1.95 }
+kern.memorystatus_vm_pressure_level: 1
+kern.memorystatus_level: 46
+vm.swapusage: total = 3072.00M  used = 1799.44M  free = 1272.56M  (encrypted)
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                    10410.
+Pages active:                                 224829.
+Pages inactive:                               223483.
+Pages speculative:                               585.
+Pages throttled:                                   0.
+Pages wired down:                             237856.
+Pages purgeable:                                1373.
+"Translation faults":                      202009791.
+Pages copy-on-write:                        12147041.
+Pages zero filled:                         122099999.
+Pages reactivated:                          19926320.
+Pages purged:                                4212577.
+File-backed pages:                            140604.
+Anonymous pages:                              308293.
+Pages stored in compressor:                   767463.
+Pages occupied by compressor:                 298652.
+Decompressions:                             17517163.
+Compressions:                               24439317.
+Pageins:                                     5983361.
+Pageouts:                                     248726.
+Swapins:                                      168118.
+Swapouts:                                     338258.
+PID    COMMAND  %CPU MEM  
+97377  bash     0.0  3872K
+97375  login    0.0  2800K
+97373  Terminal 0.0  57M  
+
+===== #23 2026-12-18T21:06:01Z =====
+22:06  up 10:22, 2 users, load averages: 2.47 2.33 1.95
+vm.loadavg: { 2.47 2.33 1.95 }
+kern.memorystatus_vm_pressure_level: 1
+kern.memorystatus_level: 46
+vm.swapusage: total = 3072.00M  used = 1799.44M  free = 1272.56M  (encrypted)
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                    38497.
+Pages active:                                 216359.
+Pages inactive:                               206566.
+Pages speculative:                              1525.
+Pages throttled:                                   0.
+Pages wired down:                             236454.
+Pages purgeable:                               11756.
+"Translation faults":                      202087443.
+Pages copy-on-write:                        12148443.
+Pages zero filled:                         122202885.
+Pages reactivated:                          19975557.
+Pages purged:                                4213873.
+File-backed pages:                            140876.
+Anonymous pages:                              283574.
+Pages stored in compressor:                   756030.
+Pages occupied by compressor:                 296446.
+Decompressions:                             17562791.
+Compressions:                               24485788.
+Pageins:                                     5984673.
+Pageouts:                                     248731.
+Swapins:                                      168130.
+Swapouts:                                     338258.
+PID    COMMAND  %CPU MEM  
+97377  bash     0.0  3872K
+97375  login    0.0  2800K
+97373  Terminal 0.0  57M  
+
+===== #24 2026-12-18T21:06:12Z =====
+22:06  up 10:22, 2 users, load averages: 2.17 2.27 1.93
+vm.loadavg: { 2.17 2.27 1.93 }
+kern.memorystatus_vm_pressure_level: 1
+kern.memorystatus_level: 48
+vm.swapusage: total = 3072.00M  used = 1799.44M  free = 1272.56M  (encrypted)
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                    45586.
+Pages active:                                 223663.
+Pages inactive:                               215761.
+Pages speculative:                              1917.
+Pages throttled:                                   0.
+Pages wired down:                             217001.
+Pages purgeable:                               17285.
+"Translation faults":                      202136022.
+Pages copy-on-write:                        12149446.
+Pages zero filled:                         122253388.
+Pages reactivated:                          19975578.
+Pages purged:                                4215546.
+File-backed pages:                            141163.
+Anonymous pages:                              300178.
+Pages stored in compressor:                   746892.
+Pages occupied by compressor:                 291821.
+Decompressions:                             17570022.
+Compressions:                               24485788.
+Pageins:                                     5984717.
+Pageouts:                                     248731.
+Swapins:                                      168130.
+Swapouts:                                     338258.
+PID    COMMAND  %CPU MEM  
+97377  bash     0.0  3872K
+97375  login    0.0  2800K
+97373  Terminal 0.0  57M  
+
+===== #25 2026-12-18T21:06:22Z =====
+22:06  up 10:22, 2 users, load averages: 2.64 2.37 1.97
+vm.loadavg: { 2.64 2.37 1.97 }
+kern.memorystatus_vm_pressure_level: 1
+kern.memorystatus_level: 48
+vm.swapusage: total = 3072.00M  used = 1799.44M  free = 1272.56M  (encrypted)
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                    27255.
+Pages active:                                 230556.
+Pages inactive:                               228025.
+Pages speculative:                              3568.
+Pages throttled:                                   0.
+Pages wired down:                             216753.
+Pages purgeable:                               19995.
+"Translation faults":                      202187643.
+Pages copy-on-write:                        12150672.
+Pages zero filled:                         122343474.
+Pages reactivated:                          19975602.
+Pages purged:                                4215623.
+File-backed pages:                            147511.
+Anonymous pages:                              314638.
+Pages stored in compressor:                   741000.
+Pages occupied by compressor:                 289683.
+Decompressions:                             17574959.
+Compressions:                               24485788.
+Pageins:                                     5989313.
+Pageouts:                                     248731.
+Swapins:                                      168146.
+Swapouts:                                     338258.
+PID    COMMAND  %CPU MEM  
+97377  bash     0.0  3872K
+97375  login    0.0  2800K
+97373  Terminal 0.0  57M  
+
+===== #26 2026-12-18T21:06:33Z =====
+22:06  up 10:22, 2 users, load averages: 2.60 2.38 1.98
+vm.loadavg: { 2.60 2.38 1.98 }
+kern.memorystatus_vm_pressure_level: 1
+kern.memorystatus_level: 49
+vm.swapusage: total = 3072.00M  used = 1799.44M  free = 1272.56M  (encrypted)
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                    22762.
+Pages active:                                 236334.
+Pages inactive:                               230825.
+Pages speculative:                              4921.
+Pages throttled:                                   0.
+Pages wired down:                             212161.
+Pages purgeable:                               20912.
+"Translation faults":                      202259907.
+Pages copy-on-write:                        12155140.
+Pages zero filled:                         122433497.
+Pages reactivated:                          19975768.
+Pages purged:                                4216455.
+File-backed pages:                            149335.
+Anonymous pages:                              322745.
+Pages stored in compressor:                   739094.
+Pages occupied by compressor:                 288800.
+Decompressions:                             17576458.
+Compressions:                               24485788.
+Pageins:                                     5989406.
+Pageouts:                                     248731.
+Swapins:                                      168146.
+Swapouts:                                     338258.
+PID    COMMAND  %CPU MEM  
+97377  bash     0.0  3872K
+97375  login    0.0  2800K
+97373  Terminal 0.0  57M  
+
+===== #27 2026-12-18T21:06:44Z =====
+22:06  up 10:22, 2 users, load averages: 2.97 2.46 2.01
+vm.loadavg: { 2.97 2.46 2.01 }
+kern.memorystatus_vm_pressure_level: 1
+kern.memorystatus_level: 49
+vm.swapusage: total = 3072.00M  used = 1799.44M  free = 1272.56M  (encrypted)
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                     9570.
+Pages active:                                 243048.
+Pages inactive:                               239925.
+Pages speculative:                              2273.
+Pages throttled:                                   0.
+Pages wired down:                             211716.
+Pages purgeable:                               22037.
+"Translation faults":                      202335785.
+Pages copy-on-write:                        12158049.
+Pages zero filled:                         122525934.
+Pages reactivated:                          20000118.
+Pages purged:                                4216461.
+File-backed pages:                            143818.
+Anonymous pages:                              341428.
+Pages stored in compressor:                   720315.
+Pages occupied by compressor:                 289245.
+Decompressions:                             17603296.
+Compressions:                               24495928.
+Pageins:                                     5992738.
+Pageouts:                                     248908.
+Swapins:                                      168146.
+Swapouts:                                     338258.
+PID    COMMAND  %CPU MEM  
+97377  bash     0.0  3872K
+97375  login    0.0  2800K
+97373  Terminal 0.0  57M  
+
+===== #28 2026-12-18T21:06:54Z =====
+22:06  up 10:22, 2 users, load averages: 3.05 2.50 2.03
+vm.loadavg: { 3.05 2.50 2.03 }
+kern.memorystatus_vm_pressure_level: 1
+kern.memorystatus_level: 50
+vm.swapusage: total = 3072.00M  used = 1799.44M  free = 1272.56M  (encrypted)
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                     5559.
+Pages active:                                 254121.
+Pages inactive:                               247094.
+Pages speculative:                               751.
+Pages throttled:                                   0.
+Pages wired down:                             201600.
+Pages purgeable:                               11640.
+"Translation faults":                      202388383.
+Pages copy-on-write:                        12159654.
+Pages zero filled:                         122650679.
+Pages reactivated:                          20022005.
+Pages purged:                                4232886.
+File-backed pages:                            146740.
+Anonymous pages:                              355226.
+Pages stored in compressor:                   723223.
+Pages occupied by compressor:                 286733.
+Decompressions:                             17624331.
+Compressions:                               24520564.
+Pageins:                                     5997769.
+Pageouts:                                     248965.
+Swapins:                                      168146.
+Swapouts:                                     338258.
+PID    COMMAND  %CPU MEM  
+97377  bash     0.0  3872K
+97375  login    0.0  2800K
+97373  Terminal 0.0  57M  
+
+===== #29 2026-12-18T21:07:05Z =====
+22:07  up 10:23, 2 users, load averages: 2.73 2.45 2.01
+vm.loadavg: { 2.73 2.45 2.01 }
+kern.memorystatus_vm_pressure_level: 1
+kern.memorystatus_level: 48
+vm.swapusage: total = 3072.00M  used = 1799.44M  free = 1272.56M  (encrypted)
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                    15695.
+Pages active:                                 235338.
+Pages inactive:                               230636.
+Pages speculative:                              3214.
+Pages throttled:                                   0.
+Pages wired down:                             221750.
+Pages purgeable:                                7404.
+"Translation faults":                      202454841.
+Pages copy-on-write:                        12162750.
+Pages zero filled:                         122818623.
+Pages reactivated:                          20025542.
+Pages purged:                                4234007.
+File-backed pages:                            145104.
+Anonymous pages:                              324084.
+Pages stored in compressor:                   729408.
+Pages occupied by compressor:                 289110.
+Decompressions:                             17627489.
+Compressions:                               24531764.
+Pageins:                                     5997885.
+Pageouts:                                     248995.
+Swapins:                                      168150.
+Swapouts:                                     338258.
+PID    COMMAND  %CPU MEM  
+97377  bash     0.0  3872K
+97375  login    0.0  2800K
+97373  Terminal 0.0  57M  
+
+===== #30 2026-12-18T21:07:15Z =====
+22:07  up 10:23, 2 users, load averages: 2.92 2.50 2.04
+vm.loadavg: { 2.92 2.50 2.04 }
+kern.memorystatus_vm_pressure_level: 1
+kern.memorystatus_level: 48
+vm.swapusage: total = 3072.00M  used = 1799.44M  free = 1272.56M  (encrypted)
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                    20249.
+Pages active:                                 234291.
+Pages inactive:                               226769.
+Pages speculative:                              3581.
+Pages throttled:                                   0.
+Pages wired down:                             222596.
+Pages purgeable:                                9481.
+"Translation faults":                      202496375.
+Pages copy-on-write:                        12164995.
+Pages zero filled:                         122912267.
+Pages reactivated:                          20025551.
+Pages purged:                                4236759.
+File-backed pages:                            146921.
+Anonymous pages:                              317720.
+Pages stored in compressor:                   724674.
+Pages occupied by compressor:                 288235.
+Decompressions:                             17628540.
+Compressions:                               24531764.
+Pageins:                                     5998080.
+Pageouts:                                     248995.
+Swapins:                                      168154.
+Swapouts:                                     338258.
+PID    COMMAND  %CPU MEM  
+97377  bash     0.0  3872K
+97375  login    0.0  2800K
+97373  Terminal 0.0  57M  
+
+===== #31 2026-12-18T21:07:26Z =====
+22:07  up 10:23, 2 users, load averages: 2.62 2.45 2.02
+vm.loadavg: { 2.62 2.45 2.02 }
+kern.memorystatus_vm_pressure_level: 1
+kern.memorystatus_level: 48
+vm.swapusage: total = 3072.00M  used = 1799.44M  free = 1272.56M  (encrypted)
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                     4078.
+Pages active:                                 241955.
+Pages inactive:                               239810.
+Pages speculative:                              1214.
+Pages throttled:                                   0.
+Pages wired down:                             221412.
+Pages purgeable:                                9442.
+"Translation faults":                      202542374.
+Pages copy-on-write:                        12166959.
+Pages zero filled:                         122995530.
+Pages reactivated:                          20025612.
+Pages purged:                                4236765.
+File-backed pages:                            149129.
+Anonymous pages:                              333850.
+Pages stored in compressor:                   722212.
+Pages occupied by compressor:                 287335.
+Decompressions:                             17629776.
+Compressions:                               24531764.
+Pageins:                                     6002941.
+Pageouts:                                     248998.
+Swapins:                                      168154.
+Swapouts:                                     338258.
+PID    COMMAND  %CPU MEM  
+97377  bash     0.0  3872K
+97375  login    0.0  2800K
+97373  Terminal 0.0  57M  
+
+===== #32 2026-12-18T21:07:37Z =====
+22:07  up 10:23, 2 users, load averages: 2.68 2.46 2.04
+vm.loadavg: { 2.68 2.46 2.04 }
+kern.memorystatus_vm_pressure_level: 1
+kern.memorystatus_level: 49
+vm.swapusage: total = 3072.00M  used = 1799.44M  free = 1272.56M  (encrypted)
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                     4434.
+Pages active:                                 243082.
+Pages inactive:                               239764.
+Pages speculative:                              2379.
+Pages throttled:                                   0.
+Pages wired down:                             220086.
+Pages purgeable:                                9318.
+"Translation faults":                      202594914.
+Pages copy-on-write:                        12171020.
+Pages zero filled:                         123104861.
+Pages reactivated:                          20027587.
+Pages purged:                                4236767.
+File-backed pages:                            150635.
+Anonymous pages:                              334590.
+Pages stored in compressor:                   717365.
+Pages occupied by compressor:                 286054.
+Decompressions:                             17637687.
+Compressions:                               24535168.
+Pageins:                                     6003847.
+Pageouts:                                     249001.
+Swapins:                                      168154.
+Swapouts:                                     338258.
+PID    COMMAND  %CPU MEM  
+97377  bash     0.0  3872K
+97375  login    0.0  2800K
+97373  Terminal 0.0  57M  
+
+===== #33 2026-12-18T21:07:47Z =====
+22:07  up 10:23, 2 users, load averages: 2.56 2.45 2.03
+vm.loadavg: { 2.56 2.45 2.03 }
+kern.memorystatus_vm_pressure_level: 1
+kern.memorystatus_level: 49
+vm.swapusage: total = 3072.00M  used = 1799.44M  free = 1272.56M  (encrypted)
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                    16976.
+Pages active:                                 239035.
+Pages inactive:                               236383.
+Pages speculative:                              1349.
+Pages throttled:                                   0.
+Pages wired down:                             217225.
+Pages purgeable:                                5700.
+"Translation faults":                      202650653.
+Pages copy-on-write:                        12174424.
+Pages zero filled:                         123192065.
+Pages reactivated:                          20027646.
+Pages purged:                                4240113.
+File-backed pages:                            144696.
+Anonymous pages:                              332071.
+Pages stored in compressor:                   714417.
+Pages occupied by compressor:                 284913.
+Decompressions:                             17638941.
+Compressions:                               24535212.
+Pageins:                                     6004263.
+Pageouts:                                     249032.
+Swapins:                                      168154.
+Swapouts:                                     338258.
+PID    COMMAND  %CPU MEM  
+97377  bash     0.0  3872K
+97375  login    0.0  2800K
+97373  Terminal 0.0  57M  
+
+===== #34 2026-12-18T21:07:58Z =====
+22:07  up 10:24, 2 users, load averages: 2.36 2.41 2.03
+vm.loadavg: { 2.36 2.41 2.03 }
+kern.memorystatus_vm_pressure_level: 1
+kern.memorystatus_level: 49
+vm.swapusage: total = 3072.00M  used = 1799.44M  free = 1272.56M  (encrypted)
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                     9740.
+Pages active:                                 242206.
+Pages inactive:                               239691.
+Pages speculative:                              1512.
+Pages throttled:                                   0.
+Pages wired down:                             218080.
+Pages purgeable:                                6651.
+"Translation faults":                      202692705.
+Pages copy-on-write:                        12177416.
+Pages zero filled:                         123273856.
+Pages reactivated:                          20027781.
+Pages purged:                                4240113.
+File-backed pages:                            149043.
+Anonymous pages:                              334366.
+Pages stored in compressor:                   713644.
+Pages occupied by compressor:                 284580.
+Decompressions:                             17639628.
+Compressions:                               24535212.
+Pageins:                                     6008434.
+Pageouts:                                     249032.
+Swapins:                                      168154.
+Swapouts:                                     338258.
+PID    COMMAND  %CPU MEM  
+97377  bash     0.0  3872K
+97375  login    0.0  2800K
+97373  Terminal 0.0  57M  
+
+===== #35 2026-12-18T21:08:08Z =====
+22:08  up 10:24, 2 users, load averages: 2.08 2.35 2.01
+vm.loadavg: { 2.08 2.35 2.01 }
+kern.memorystatus_vm_pressure_level: 1
+kern.memorystatus_level: 49
+vm.swapusage: total = 3072.00M  used = 1799.44M  free = 1272.56M  (encrypted)
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                     4280.
+Pages active:                                 243511.
+Pages inactive:                               241850.
+Pages speculative:                               312.
+Pages throttled:                                   0.
+Pages wired down:                             219075.
+Pages purgeable:                                8481.
+"Translation faults":                      202753105.
+Pages copy-on-write:                        12181447.
+Pages zero filled:                         123386989.
+Pages reactivated:                          20037090.
+Pages purged:                                4240816.
+File-backed pages:                            146632.
+Anonymous pages:                              339041.
+Pages stored in compressor:                   718437.
+Pages occupied by compressor:                 286778.
+Decompressions:                             17642773.
+Compressions:                               24543194.
+Pageins:                                     6011513.
+Pageouts:                                     249077.
+Swapins:                                      168158.
+Swapouts:                                     338258.
+PID    COMMAND  %CPU MEM  
+97377  bash     0.0  3872K
+97375  login    0.0  2800K
+97373  Terminal 0.0  57M  
+
+===== #36 2026-12-18T21:08:19Z =====
+22:08  up 10:24, 2 users, load averages: 2.21 2.37 2.02
+vm.loadavg: { 2.21 2.37 2.02 }
+kern.memorystatus_vm_pressure_level: 1
+kern.memorystatus_level: 48
+vm.swapusage: total = 3072.00M  used = 1799.44M  free = 1272.56M  (encrypted)
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                     3906.
+Pages active:                                 243355.
+Pages inactive:                               239805.
+Pages speculative:                              2022.
+Pages throttled:                                   0.
+Pages wired down:                             215299.
+Pages purgeable:                               14453.
+"Translation faults":                      202915479.
+Pages copy-on-write:                        12189139.
+Pages zero filled:                         123563164.
+Pages reactivated:                          20058992.
+Pages purged:                                4246300.
+File-backed pages:                            153388.
+Anonymous pages:                              331794.
+Pages stored in compressor:                   760771.
+Pages occupied by compressor:                 291261.
+Decompressions:                             17651276.
+Compressions:                               24594617.
+Pageins:                                     6018487.
+Pageouts:                                     249132.
+Swapins:                                      168162.
+Swapouts:                                     338258.
+PID    COMMAND  %CPU MEM  
+97377  bash     0.0  3872K
+97375  login    0.0  2800K
+97373  Terminal 0.0  57M  
+
+===== #37 2026-12-18T21:08:30Z =====
+22:08  up 10:24, 2 users, load averages: 2.11 2.34 2.01
+vm.loadavg: { 2.11 2.34 2.01 }
+kern.memorystatus_vm_pressure_level: 1
+kern.memorystatus_level: 49
+vm.swapusage: total = 3072.00M  used = 1799.44M  free = 1272.56M  (encrypted)
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                     4328.
+Pages active:                                 244594.
+Pages inactive:                               239293.
+Pages speculative:                              4285.
+Pages throttled:                                   0.
+Pages wired down:                             210495.
+Pages purgeable:                               12694.
+"Translation faults":                      202982714.
+Pages copy-on-write:                        12191618.
+Pages zero filled:                         123640671.
+Pages reactivated:                          20075185.
+Pages purged:                                4248520.
+File-backed pages:                            156196.
+Anonymous pages:                              331976.
+Pages stored in compressor:                   764151.
+Pages occupied by compressor:                 292765.
+Decompressions:                             17657687.
+Compressions:                               24605885.
+Pageins:                                     6029446.
+Pageouts:                                     249151.
+Swapins:                                      168162.
+Swapouts:                                     338258.
+PID    COMMAND  %CPU MEM  
+97377  bash     0.0  3872K
+97375  login    0.0  2800K
+97373  Terminal 0.0  57M  
+
+===== #38 2026-12-18T21:08:40Z =====
+22:08  up 10:24, 2 users, load averages: 2.24 2.36 2.02
+vm.loadavg: { 2.24 2.36 2.02 }
+kern.memorystatus_vm_pressure_level: 1
+kern.memorystatus_level: 49
+vm.swapusage: total = 3072.00M  used = 1799.44M  free = 1272.56M  (encrypted)
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                    13275.
+Pages active:                                 244604.
+Pages inactive:                               233891.
+Pages speculative:                              6938.
+Pages throttled:                                   0.
+Pages wired down:                             209251.
+Pages purgeable:                               12861.
+"Translation faults":                      203045438.
+Pages copy-on-write:                        12194342.
+Pages zero filled:                         123735047.
+Pages reactivated:                          20078982.
+Pages purged:                                4256138.
+File-backed pages:                            161918.
+Anonymous pages:                              323515.
+Pages stored in compressor:                   755242.
+Pages occupied by compressor:                 287786.
+Decompressions:                             17664157.
+Compressions:                               24606970.
+Pageins:                                     6034137.
+Pageouts:                                     249153.
+Swapins:                                      168162.
+Swapouts:                                     338258.
+PID    COMMAND  %CPU MEM  
+97377  bash     0.0  3872K
+97375  login    0.0  2800K
+97373  Terminal 0.0  57M  
+
+===== #39 2026-12-18T21:08:51Z =====
+22:08  up 10:24, 2 users, load averages: 1.90 2.28 2.00
+vm.loadavg: { 1.90 2.28 2.00 }
+kern.memorystatus_vm_pressure_level: 1
+kern.memorystatus_level: 49
+vm.swapusage: total = 3072.00M  used = 1799.44M  free = 1272.56M  (encrypted)
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                    11329.
+Pages active:                                 241647.
+Pages inactive:                               239324.
+Pages speculative:                                95.
+Pages throttled:                                   0.
+Pages wired down:                             217481.
+Pages purgeable:                               13316.
+"Translation faults":                      203087505.
+Pages copy-on-write:                        12195722.
+Pages zero filled:                         123790379.
+Pages reactivated:                          20079006.
+Pages purged:                                4256140.
+File-backed pages:                            151294.
+Anonymous pages:                              329772.
+Pages stored in compressor:                   739319.
+Pages occupied by compressor:                 285956.
+Decompressions:                             17678269.
+Compressions:                               24606970.
+Pageins:                                     6034233.
+Pageouts:                                     249293.
+Swapins:                                      168162.
+Swapouts:                                     338258.
+PID    COMMAND  %CPU MEM  
+97377  bash     0.0  3872K
+97375  login    0.0  2800K
+97373  Terminal 0.0  57M  
+
+===== #40 2026-12-18T21:09:01Z =====
+22:09  up 10:25, 2 users, load averages: 2.64 2.44 2.06
+vm.loadavg: { 2.64 2.44 2.06 }
+kern.memorystatus_vm_pressure_level: 1
+kern.memorystatus_level: 49
+vm.swapusage: total = 3072.00M  used = 1799.44M  free = 1272.56M  (encrypted)
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                    28481.
+Pages active:                                 235155.
+Pages inactive:                               233661.
+Pages speculative:                               378.
+Pages throttled:                                   0.
+Pages wired down:                             213524.
+Pages purgeable:                               13777.
+"Translation faults":                      203109588.
+Pages copy-on-write:                        12196841.
+Pages zero filled:                         123835381.
+Pages reactivated:                          20079131.
+Pages purged:                                4256140.
+File-backed pages:                            154839.
+Anonymous pages:                              314355.
+Pages stored in compressor:                   736205.
+Pages occupied by compressor:                 284670.
+Decompressions:                             17680776.
+Compressions:                               24606970.
+Pageins:                                     6038143.
+Pageouts:                                     249293.
+Swapins:                                      168162.
+Swapouts:                                     338258.
+PID    COMMAND  %CPU MEM  
+97377  bash     0.0  3872K
+97375  login    0.0  2800K
+97373  Terminal 0.0  57M  
+
+===== #41 2026-12-18T21:09:12Z =====
+22:09  up 10:25, 2 users, load averages: 2.24 2.35 2.03
+vm.loadavg: { 2.24 2.35 2.03 }
+kern.memorystatus_vm_pressure_level: 1
+kern.memorystatus_level: 50
+vm.swapusage: total = 3072.00M  used = 1799.44M  free = 1272.56M  (encrypted)
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                    26023.
+Pages active:                                 241948.
+Pages inactive:                               235363.
+Pages speculative:                              1584.
+Pages throttled:                                   0.
+Pages wired down:                             207166.
+Pages purgeable:                               13697.
+"Translation faults":                      203136996.
+Pages copy-on-write:                        12197921.
+Pages zero filled:                         123880224.
+Pages reactivated:                          20079131.
+Pages purged:                                4256972.
+File-backed pages:                            156081.
+Anonymous pages:                              322814.
+Pages stored in compressor:                   733975.
+Pages occupied by compressor:                 283582.
+Decompressions:                             17681881.
+Compressions:                               24606970.
+Pageins:                                     6038213.
+Pageouts:                                     249293.
+Swapins:                                      168162.
+Swapouts:                                     338258.
+PID    COMMAND  %CPU MEM  
+97377  bash     0.0  3872K
+97375  login    0.0  2800K
+97373  Terminal 0.0  57M  
+
+===== #42 2026-12-18T21:09:23Z =====
+22:09  up 10:25, 2 users, load averages: 2.04 2.30 2.02
+vm.loadavg: { 2.04 2.30 2.02 }
+kern.memorystatus_vm_pressure_level: 1
+kern.memorystatus_level: 50
+vm.swapusage: total = 3072.00M  used = 1799.44M  free = 1272.56M  (encrypted)
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                    25507.
+Pages active:                                 238773.
+Pages inactive:                               235541.
+Pages speculative:                              1652.
+Pages throttled:                                   0.
+Pages wired down:                             211027.
+Pages purgeable:                               13806.
+"Translation faults":                      203161214.
+Pages copy-on-write:                        12198939.
+Pages zero filled:                         123922993.
+Pages reactivated:                          20079147.
+Pages purged:                                4256972.
+File-backed pages:                            156277.
+Anonymous pages:                              319689.
+Pages stored in compressor:                   733480.
+Pages occupied by compressor:                 283380.
+Decompressions:                             17682274.
+Compressions:                               24606970.
+Pageins:                                     6038353.
+Pageouts:                                     249293.
+Swapins:                                      168162.
+Swapouts:                                     338258.
+PID    COMMAND  %CPU MEM  
+97377  bash     0.0  3872K
+97375  login    0.0  2800K
+97373  Terminal 0.0  57M  
+
+===== #43 2026-12-18T21:09:33Z =====
+22:09  up 10:25, 2 users, load averages: 1.95 2.28 2.01
+vm.loadavg: { 1.95 2.28 2.01 }
+kern.memorystatus_vm_pressure_level: 1
+kern.memorystatus_level: 49
+vm.swapusage: total = 3072.00M  used = 1799.44M  free = 1272.56M  (encrypted)
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                    12638.
+Pages active:                                 242062.
+Pages inactive:                               236160.
+Pages speculative:                              2474.
+Pages throttled:                                   0.
+Pages wired down:                             210577.
+Pages purgeable:                               10375.
+"Translation faults":                      203208129.
+Pages copy-on-write:                        12200568.
+Pages zero filled:                         124039583.
+Pages reactivated:                          20115423.
+Pages purged:                                4263341.
+File-backed pages:                            154246.
+Anonymous pages:                              326450.
+Pages stored in compressor:                   741056.
+Pages occupied by compressor:                 291833.
+Decompressions:                             17706589.
+Compressions:                               24641000.
+Pageins:                                     6046730.
+Pageouts:                                     249294.
+Swapins:                                      168162.
+Swapouts:                                     338258.
+PID    COMMAND  %CPU MEM  
+97377  bash     0.0  3872K
+97375  login    0.0  2800K
+97373  Terminal 0.0  57M  
+
+===== #44 2026-12-18T21:09:44Z =====
+22:09  up 10:25, 2 users, load averages: 1.80 2.23 2.00
+vm.loadavg: { 1.80 2.23 2.00 }
+kern.memorystatus_vm_pressure_level: 1
+kern.memorystatus_level: 49
+vm.swapusage: total = 3072.00M  used = 1799.44M  free = 1272.56M  (encrypted)
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                    12333.
+Pages active:                                 251813.
+Pages inactive:                               229726.
+Pages speculative:                              1861.
+Pages throttled:                                   0.
+Pages wired down:                             209527.
+Pages purgeable:                                6782.
+"Translation faults":                      203255182.
+Pages copy-on-write:                        12204035.
+Pages zero filled:                         124138334.
+Pages reactivated:                          20115429.
+Pages purged:                                4269787.
+File-backed pages:                            155183.
+Anonymous pages:                              328217.
+Pages stored in compressor:                   738260.
+Pages occupied by compressor:                 290551.
+Decompressions:                             17708899.
+Compressions:                               24641000.
+Pageins:                                     6049219.
+Pageouts:                                     249342.
+Swapins:                                      168162.
+Swapouts:                                     338258.
+PID    COMMAND  %CPU MEM  
+97377  bash     0.0  3872K
+97375  login    0.0  2800K
+97373  Terminal 0.0  57M  
+
+===== #45 2026-12-18T21:09:54Z =====
+22:09  up 10:25, 2 users, load averages: 1.91 2.24 2.01
+vm.loadavg: { 1.91 2.24 2.01 }
+kern.memorystatus_vm_pressure_level: 1
+kern.memorystatus_level: 49
+vm.swapusage: total = 3072.00M  used = 1799.44M  free = 1272.56M  (encrypted)
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                    10867.
+Pages active:                                 241613.
+Pages inactive:                               241108.
+Pages speculative:                               177.
+Pages throttled:                                   0.
+Pages wired down:                             211763.
+Pages purgeable:                                9095.
+"Translation faults":                      203289143.
+Pages copy-on-write:                        12205109.
+Pages zero filled:                         124195162.
+Pages reactivated:                          20116540.
+Pages purged:                                4270541.
+File-backed pages:                            149074.
+Anonymous pages:                              333824.
+Pages stored in compressor:                   728433.
+Pages occupied by compressor:                 290269.
+Decompressions:                             17719364.
+Compressions:                               24641709.
+Pageins:                                     6049258.
+Pageouts:                                     249363.
+Swapins:                                      168162.
+Swapouts:                                     338258.
+PID    COMMAND  %CPU MEM  
+97377  bash     0.0  3872K
+97375  login    0.0  2800K
+97373  Terminal 0.0  57M  
+
+===== #46 2026-12-18T21:10:05Z =====
+22:10  up 10:26, 2 users, load averages: 2.01 2.25 2.01
+vm.loadavg: { 2.01 2.25 2.01 }
+kern.memorystatus_vm_pressure_level: 1
+kern.memorystatus_level: 50
+vm.swapusage: total = 3072.00M  used = 1799.44M  free = 1272.56M  (encrypted)
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                     4668.
+Pages active:                                 250931.
+Pages inactive:                               246050.
+Pages speculative:                              1434.
+Pages throttled:                                   0.
+Pages wired down:                             206267.
+Pages purgeable:                               13087.
+"Translation faults":                      203338695.
+Pages copy-on-write:                        12206604.
+Pages zero filled:                         124249077.
+Pages reactivated:                          20132353.
+Pages purged:                                4270553.
+File-backed pages:                            154791.
+Anonymous pages:                              343624.
+Pages stored in compressor:                   727143.
+Pages occupied by compressor:                 286360.
+Decompressions:                             17727796.
+Compressions:                               24650234.
+Pageins:                                     6053549.
+Pageouts:                                     249376.
+Swapins:                                      168162.
+Swapouts:                                     338258.
+PID    COMMAND  %CPU MEM  
+97377  bash     0.0  3872K
+97375  login    0.0  2800K
+97373  Terminal 0.0  57M  
+
+===== #47 2026-12-18T21:10:16Z =====
+22:10  up 10:26, 2 users, load averages: 2.01 2.24 2.01
+vm.loadavg: { 2.01 2.24 2.01 }
+kern.memorystatus_vm_pressure_level: 1
+kern.memorystatus_level: 49
+vm.swapusage: total = 3072.00M  used = 1799.44M  free = 1272.56M  (encrypted)
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                     5081.
+Pages active:                                 246642.
+Pages inactive:                               243718.
+Pages speculative:                              1611.
+Pages throttled:                                   0.
+Pages wired down:                             214414.
+Pages purgeable:                               11249.
+"Translation faults":                      203364880.
+Pages copy-on-write:                        12207676.
+Pages zero filled:                         124293592.
+Pages reactivated:                          20132355.
+Pages purged:                                4271449.
+File-backed pages:                            154988.
+Anonymous pages:                              336983.
+Pages stored in compressor:                   722986.
+Pages occupied by compressor:                 284339.
+Decompressions:                             17730678.
+Compressions:                               24650234.
+Pageins:                                     6053675.
+Pageouts:                                     249376.
+Swapins:                                      168162.
+Swapouts:                                     338258.
+PID    COMMAND  %CPU MEM  
+97377  bash     0.0  3872K
+97375  login    0.0  2800K
+97373  Terminal 0.0  57M  
+
+===== #48 2026-12-18T21:10:26Z =====
+22:10  up 10:26, 2 users, load averages: 1.78 2.18 1.99
+vm.loadavg: { 1.78 2.18 1.99 }
+kern.memorystatus_vm_pressure_level: 1
+kern.memorystatus_level: 50
+vm.swapusage: total = 3072.00M  used = 1799.44M  free = 1272.56M  (encrypted)
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                    13940.
+Pages active:                                 244040.
+Pages inactive:                               241331.
+Pages speculative:                              1644.
+Pages throttled:                                   0.
+Pages wired down:                             210821.
+Pages purgeable:                                7691.
+"Translation faults":                      203390725.
+Pages copy-on-write:                        12208673.
+Pages zero filled:                         124337329.
+Pages reactivated:                          20132412.
+Pages purged:                                4271449.
+File-backed pages:                            155036.
+Anonymous pages:                              331979.
+Pages stored in compressor:                   722072.
+Pages occupied by compressor:                 283975.
+Decompressions:                             17731530.
+Compressions:                               24650234.
+Pageins:                                     6053688.
+Pageouts:                                     249376.
+Swapins:                                      168162.
+Swapouts:                                     338258.
+PID    COMMAND  %CPU MEM  
+97377  bash     0.0  3872K
+97375  login    0.0  2800K
+97373  Terminal 0.0  57M  
+
+===== #49 2026-12-18T21:10:37Z =====
+22:10  up 10:26, 2 users, load averages: 2.03 2.23 2.01
+vm.loadavg: { 2.03 2.23 2.01 }
+kern.memorystatus_vm_pressure_level: 1
+kern.memorystatus_level: 50
+vm.swapusage: total = 3072.00M  used = 1799.44M  free = 1272.56M  (encrypted)
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                    15569.
+Pages active:                                 264286.
+Pages inactive:                               221508.
+Pages speculative:                               412.
+Pages throttled:                                   0.
+Pages wired down:                             209080.
+Pages purgeable:                                2546.
+"Translation faults":                      203440296.
+Pages copy-on-write:                        12210420.
+Pages zero filled:                         124465094.
+Pages reactivated:                          20154069.
+Pages purged:                                4281881.
+File-backed pages:                            153531.
+Anonymous pages:                              332675.
+Pages stored in compressor:                   727569.
+Pages occupied by compressor:                 284855.
+Decompressions:                             17732664.
+Compressions:                               24661172.
+Pageins:                                     6054744.
+Pageouts:                                     249413.
+Swapins:                                      168162.
+Swapouts:                                     338258.
+PID    COMMAND  %CPU MEM  
+97377  bash     0.0  3872K
+97375  login    0.0  2800K
+97373  Terminal 0.0  57M  
+
+===== #50 2026-12-18T21:10:47Z =====
+22:10  up 10:26, 2 users, load averages: 1.88 2.19 2.00
+vm.loadavg: { 1.88 2.19 2.00 }
+kern.memorystatus_vm_pressure_level: 1
+kern.memorystatus_level: 50
+vm.swapusage: total = 3072.00M  used = 1799.44M  free = 1272.56M  (encrypted)
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                    12136.
+Pages active:                                 246321.
+Pages inactive:                               244366.
+Pages speculative:                               491.
+Pages throttled:                                   0.
+Pages wired down:                             207923.
+Pages purgeable:                               12503.
+"Translation faults":                      203468367.
+Pages copy-on-write:                        12211918.
+Pages zero filled:                         124521840.
+Pages reactivated:                          20154070.
+Pages purged:                                4282829.
+File-backed pages:                            150490.
+Anonymous pages:                              340688.
+Pages stored in compressor:                   727210.
+Pages occupied by compressor:                 284576.
+Decompressions:                             17733593.
+Compressions:                               24661783.
+Pageins:                                     6054925.
+Pageouts:                                     249436.
+Swapins:                                      168162.
+Swapouts:                                     338258.
+PID    COMMAND  %CPU MEM  
+97377  bash     0.0  3872K
+97375  login    0.0  2800K
+97373  Terminal 0.0  57M  
+
+===== #51 2026-12-18T21:10:58Z =====
+22:10  up 10:27, 2 users, load averages: 1.96 2.19 2.00
+vm.loadavg: { 1.96 2.19 2.00 }
+kern.memorystatus_vm_pressure_level: 1
+kern.memorystatus_level: 50
+vm.swapusage: total = 3072.00M  used = 1799.44M  free = 1272.56M  (encrypted)
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                     5707.
+Pages active:                                 251324.
+Pages inactive:                               246937.
+Pages speculative:                                29.
+Pages throttled:                                   0.
+Pages wired down:                             207343.
+Pages purgeable:                                9048.
+"Translation faults":                      203507728.
+Pages copy-on-write:                        12213000.
+Pages zero filled:                         124576268.
+Pages reactivated:                          20154157.
+Pages purged:                                4287365.
+File-backed pages:                            149910.
+Anonymous pages:                              348380.
+Pages stored in compressor:                   723414.
+Pages occupied by compressor:                 284371.
+Decompressions:                             17737493.
+Compressions:                               24661935.
+Pageins:                                     6054986.
+Pageouts:                                     249437.
+Swapins:                                      168162.
+Swapouts:                                     338258.
+PID    COMMAND  %CPU MEM  
+97377  bash     0.0  3872K
+97375  login    0.0  2800K
+97373  Terminal 0.0  57M  
+
+===== #52 2026-12-18T21:11:09Z =====
+22:11  up 10:27, 2 users, load averages: 1.82 2.15 1.99
+vm.loadavg: { 1.82 2.15 1.99 }
+kern.memorystatus_vm_pressure_level: 1
+kern.memorystatus_level: 49
+vm.swapusage: total = 3072.00M  used = 1799.44M  free = 1272.56M  (encrypted)
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                     4205.
+Pages active:                                 246944.
+Pages inactive:                               246417.
+Pages speculative:                              1171.
+Pages throttled:                                   0.
+Pages wired down:                             213622.
+Pages purgeable:                                7259.
+"Translation faults":                      203533630.
+Pages copy-on-write:                        12213954.
+Pages zero filled:                         124623358.
+Pages reactivated:                          20154159.
+Pages purged:                                4287365.
+File-backed pages:                            155143.
+Anonymous pages:                              339389.
+Pages stored in compressor:                   720014.
+Pages occupied by compressor:                 283405.
+Decompressions:                             17739876.
+Compressions:                               24661935.
+Pageins:                                     6059108.
+Pageouts:                                     249437.
+Swapins:                                      168162.
+Swapouts:                                     338258.
+PID    COMMAND  %CPU MEM  
+97377  bash     0.0  3872K
+97375  login    0.0  2800K
+97373  Terminal 0.0  57M  
+
+===== #53 2026-12-18T21:11:19Z =====
+22:11  up 10:27, 2 users, load averages: 2.01 2.18 2.00
+vm.loadavg: { 2.01 2.18 2.00 }
+kern.memorystatus_vm_pressure_level: 1
+kern.memorystatus_level: 50
+vm.swapusage: total = 3072.00M  used = 1799.44M  free = 1272.56M  (encrypted)
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                     4558.
+Pages active:                                 249151.
+Pages inactive:                               247800.
+Pages speculative:                               195.
+Pages throttled:                                   0.
+Pages wired down:                             211058.
+Pages purgeable:                                6924.
+"Translation faults":                      203563125.
+Pages copy-on-write:                        12215366.
+Pages zero filled:                         124671248.
+Pages reactivated:                          20154159.
+Pages purged:                                4288199.
+File-backed pages:                            153559.
+Anonymous pages:                              343587.
+Pages stored in compressor:                   718677.
+Pages occupied by compressor:                 283013.
+Decompressions:                             17740384.
+Compressions:                               24661935.
+Pageins:                                     6059374.
+Pageouts:                                     249473.
+Swapins:                                      168162.
+Swapouts:                                     338258.
+PID    COMMAND  %CPU MEM  
+97377  bash     0.0  3872K
+97375  login    0.0  2800K
+97373  Terminal 0.0  57M  
+
+===== #54 2026-12-18T21:11:30Z =====
+22:11  up 10:27, 2 users, load averages: 2.32 2.24 2.02
+vm.loadavg: { 2.32 2.24 2.02 }
+kern.memorystatus_vm_pressure_level: 1
+kern.memorystatus_level: 49
+vm.swapusage: total = 3072.00M  used = 1799.44M  free = 1272.56M  (encrypted)
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                     6947.
+Pages active:                                 245357.
+Pages inactive:                               243853.
+Pages speculative:                               338.
+Pages throttled:                                   0.
+Pages wired down:                             216575.
+Pages purgeable:                                5903.
+"Translation faults":                      203594789.
+Pages copy-on-write:                        12216874.
+Pages zero filled:                         124725593.
+Pages reactivated:                          20154207.
+Pages purged:                                4288263.
+File-backed pages:                            153885.
+Anonymous pages:                              335663.
+Pages stored in compressor:                   717762.
+Pages occupied by compressor:                 282771.
+Decompressions:                             17741189.
+Compressions:                               24661935.
+Pageins:                                     6059433.
+Pageouts:                                     249473.
+Swapins:                                      168162.
+Swapouts:                                     338258.
+PID    COMMAND  %CPU MEM  
+97377  bash     0.0  3872K
+97375  login    0.0  2800K
+97373  Terminal 0.0  57M  
+
+===== #55 2026-12-18T21:11:40Z =====
+22:11  up 10:27, 2 users, load averages: 3.00 2.39 2.08
+vm.loadavg: { 3.00 2.39 2.08 }
+kern.memorystatus_vm_pressure_level: 1
+kern.memorystatus_level: 50
+vm.swapusage: total = 3072.00M  used = 1799.44M  free = 1272.56M  (encrypted)
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                     8704.
+Pages active:                                 251497.
+Pages inactive:                               239721.
+Pages speculative:                               443.
+Pages throttled:                                   0.
+Pages wired down:                             211822.
+Pages purgeable:                                3831.
+"Translation faults":                      203662250.
+Pages copy-on-write:                        12220172.
+Pages zero filled:                         124839748.
+Pages reactivated:                          20189260.
+Pages purged:                                4288297.
+File-backed pages:                            155181.
+Anonymous pages:                              336480.
+Pages stored in compressor:                   723140.
+Pages occupied by compressor:                 283640.
+Decompressions:                             17749549.
+Compressions:                               24677522.
+Pageins:                                     6062640.
+Pageouts:                                     249644.
+Swapins:                                      168185.
+Swapouts:                                     338258.
+PID    COMMAND  %CPU MEM  
+97377  bash     0.0  3872K
+97375  login    0.0  2800K
+97373  Terminal 0.0  57M  
+
+===== #56 2026-12-18T21:11:51Z =====
+22:11  up 10:27, 2 users, load averages: 2.76 2.36 2.07
+vm.loadavg: { 2.76 2.36 2.07 }
+kern.memorystatus_vm_pressure_level: 1
+kern.memorystatus_level: 49
+vm.swapusage: total = 3072.00M  used = 1799.44M  free = 1272.56M  (encrypted)
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                    14900.
+Pages active:                                 245392.
+Pages inactive:                               232886.
+Pages speculative:                              1203.
+Pages throttled:                                   0.
+Pages wired down:                             218157.
+Pages purgeable:                                2767.
+"Translation faults":                      203741979.
+Pages copy-on-write:                        12222470.
+Pages zero filled:                         124933530.
+Pages reactivated:                          20189801.
+Pages purged:                                4290511.
+File-backed pages:                            152157.
+Anonymous pages:                              327324.
+Pages stored in compressor:                   720254.
+Pages occupied by compressor:                 283260.
+Decompressions:                             17756830.
+Compressions:                               24682475.
+Pageins:                                     6064383.
+Pageouts:                                     249701.
+Swapins:                                      168185.
+Swapouts:                                     338258.
+PID    COMMAND  %CPU MEM  
+97377  bash     0.0  3872K
+97375  login    0.0  2800K
+97373  Terminal 0.0  57M  
+
+===== #57 2026-12-18T21:12:02Z =====
+22:12  up 10:28, 2 users, load averages: 2.50 2.32 2.06
+vm.loadavg: { 2.50 2.32 2.06 }
+kern.memorystatus_vm_pressure_level: 1
+kern.memorystatus_level: 49
+vm.swapusage: total = 3072.00M  used = 1799.44M  free = 1272.56M  (encrypted)
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                     4826.
+Pages active:                                 247973.
+Pages inactive:                               242285.
+Pages speculative:                               650.
+Pages throttled:                                   0.
+Pages wired down:                             217660.
+Pages purgeable:                                7440.
+"Translation faults":                      203793296.
+Pages copy-on-write:                        12224405.
+Pages zero filled:                         125004571.
+Pages reactivated:                          20189935.
+Pages purged:                                4291004.
+File-backed pages:                            151640.
+Anonymous pages:                              339268.
+Pages stored in compressor:                   717139.
+Pages occupied by compressor:                 282483.
+Decompressions:                             17759781.
+Compressions:                               24682475.
+Pageins:                                     6064900.
+Pageouts:                                     249727.
+Swapins:                                      168185.
+Swapouts:                                     338258.
+PID    COMMAND  %CPU MEM  
+97377  bash     0.0  3872K
+97375  login    0.0  2800K
+97373  Terminal 0.0  57M  
+
+===== #58 2026-12-18T21:12:12Z =====
+22:12  up 10:28, 2 users, load averages: 2.18 2.26 2.04
+vm.loadavg: { 2.18 2.26 2.04 }
+kern.memorystatus_vm_pressure_level: 1
+kern.memorystatus_level: 51
+vm.swapusage: total = 3072.00M  used = 1799.44M  free = 1272.56M  (encrypted)
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                     9837.
+Pages active:                                 254233.
+Pages inactive:                               243450.
+Pages speculative:                              2130.
+Pages throttled:                                   0.
+Pages wired down:                             204307.
+Pages purgeable:                                7095.
+"Translation faults":                      203835624.
+Pages copy-on-write:                        12227157.
+Pages zero filled:                         125050881.
+Pages reactivated:                          20196453.
+Pages purged:                                4296038.
+File-backed pages:                            157163.
+Anonymous pages:                              342650.
+Pages stored in compressor:                   711888.
+Pages occupied by compressor:                 281778.
+Decompressions:                             17760712.
+Compressions:                               24685373.
+Pageins:                                     6069281.
+Pageouts:                                     249754.
+Swapins:                                      168189.
+Swapouts:                                     338258.
+PID    COMMAND  %CPU MEM  
+97377  bash     0.0  3872K
+97375  login    0.0  2800K
+97373  Terminal 0.0  57M  
+
+===== #59 2026-12-18T21:12:23Z =====
+22:12  up 10:28, 2 users, load averages: 2.06 2.23 2.03
+vm.loadavg: { 2.06 2.23 2.03 }
+kern.memorystatus_vm_pressure_level: 1
+kern.memorystatus_level: 50
+vm.swapusage: total = 3072.00M  used = 1799.44M  free = 1272.56M  (encrypted)
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                    10258.
+Pages active:                                 245817.
+Pages inactive:                               244056.
+Pages speculative:                               735.
+Pages throttled:                                   0.
+Pages wired down:                             213502.
+Pages purgeable:                                5444.
+"Translation faults":                      203883063.
+Pages copy-on-write:                        12228413.
+Pages zero filled:                         125145341.
+Pages reactivated:                          20197381.
+Pages purged:                                4296040.
+File-backed pages:                            150500.
+Anonymous pages:                              340108.
+Pages stored in compressor:                   710828.
+Pages occupied by compressor:                 281326.
+Decompressions:                             17761634.
+Compressions:                               24686835.
+Pageins:                                     6069566.
+Pageouts:                                     249798.
+Swapins:                                      168189.
+Swapouts:                                     338258.
+PID    COMMAND  %CPU MEM  
+97377  bash     0.0  3872K
+97375  login    0.0  2800K
+97373  Terminal 0.0  57M  
+
+===== #60 2026-12-18T21:12:33Z =====
+22:12  up 10:28, 2 users, load averages: 2.13 2.24 2.04
+vm.loadavg: { 2.13 2.24 2.04 }
+kern.memorystatus_vm_pressure_level: 1
+kern.memorystatus_level: 50
+vm.swapusage: total = 3072.00M  used = 1799.44M  free = 1272.56M  (encrypted)
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                    15294.
+Pages active:                                 242565.
+Pages inactive:                               241127.
+Pages speculative:                               354.
+Pages throttled:                                   0.
+Pages wired down:                             212384.
+Pages purgeable:                                2889.
+"Translation faults":                      203922955.
+Pages copy-on-write:                        12229856.
+Pages zero filled:                         125209971.
+Pages reactivated:                          20226696.
+Pages purged:                                4296814.
+File-backed pages:                            150220.
+Anonymous pages:                              333826.
+Pages stored in compressor:                   715173.
+Pages occupied by compressor:                 283919.
+Decompressions:                             17762720.
+Compressions:                               24692578.
+Pageins:                                     6069945.
+Pageouts:                                     249802.
+Swapins:                                      168189.
+Swapouts:                                     338258.
+PID    COMMAND  %CPU MEM  
+97377  bash     0.0  3872K
+97375  login    0.0  2800K
+97373  Terminal 0.0  57M  
+

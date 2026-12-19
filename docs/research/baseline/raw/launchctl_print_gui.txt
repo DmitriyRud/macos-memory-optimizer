@@ -1,0 +1,2025 @@
+TS=2026-12-18T12:37:07Z
+gui/501 = {
+	type = login
+	handle = 100023
+	active count = 427
+	service count = 426
+	active service count = 194
+	creator = loginwindow[413]
+	creator euid = 0
+	session = Aqua
+	endpoint destination = com.apple.xpc.launchd.domain.user.501
+	auxiliary bootstrapper = com.apple.xpc.otherbsd (complete)
+	security context = {
+		uid = 501
+		asid = 100023
+	}
+
+	bringup time = 70 ms
+	death port = 0x12603
+
+	environment = {
+		SSH_AUTH_SOCK => /var/run/com.apple.launchd.Ut9iAOgimp/Listeners
+	}
+
+	services = {
+		     710      - 	com.apple.syncdefaultsd
+		     861      - 	com.apple.assistantd
+		       0      - 	com.apple.DataDetectorsLocalSources
+		       0      - 	com.apple.unmountassistant.useragent
+		    2346      - 	com.apple.mlhostd
+		       0      - 	com.apple.mediacontinuityd
+		       0      - 	com.apple.SafariHistoryServiceAgent
+		       0      - 	com.apple.preference.displays.MirrorDisplays
+		       0      - 	com.apple.sidecar-display-agent
+		     725      - 	com.apple.chronod
+		       0      - 	com.apple.facetimemessagestored
+		       0      - 	com.apple.contacts.donation-agent
+		     734      - 	com.apple.accessibility.heard
+		     944      - 	com.apple.siriinferenced
+		     735      - 	com.apple.corespeechd
+		       0      - 	com.apple.AutoFillPanel
+		     965      - 	com.apple.peopled
+		       0      - 	com.apple.ServicesUIAgent
+		     934      - 	com.apple.progressd
+		       0      - 	com.apple.enhancedloggingd
+		       0      - 	com.apple.IOUIAgent
+		       0      - 	com.apple.remotecompositorclientd
+		       0      - 	com.apple.geoanalyticsd
+		       0      - 	com.apple.webkit.webpushd
+		     972      - 	com.apple.weatherd
+		    2289      - 	com.apple.synapse.contentlinkingd
+		    4159      - 	com.apple.managedcorespotlightd.<UUID>
+		     973      - 	com.apple.XprotectFramework.PluginService
+		     640      - 	com.apple.neagent.<UUID>
+		       0      - 	com.apple.PosterBoard
+		     928      - 	com.apple.cloudphotod
+		       0      - 	com.apple.ctkbind
+		     922      - 	com.apple.studentd
+		     772      - 	com.apple.replicatord
+		       0      - 	com.apple.mediastream.mstreamd
+		       0      - 	com.apple.AMPSystemPlayerAgent
+		       0      - 	com.apple.FollowUpUI
+		     814      - 	com.apple.videoconference.camera
+		     798      - 	com.apple.itunescloudd
+		       0      - 	com.apple.previewshellapp
+		       0      - 	com.apple.managedappdistributionagent
+		     989      - 	com.apple.keyboardservicesd
+		     707      - 	com.apple.cache_delete
+		       0      - 	com.apple.scrod
+		       0      - 	com.apple.MENotificationService
+		     703      - 	com.apple.accountsd
+		     804      - 	com.apple.cdpd
+		       0      - 	com.apple.corespotlightservice
+		     665      - 	com.apple.routined
+		       0      - 	com.apple.alf.useragent
+		     787      - 	com.apple.uikitsystemapp
+		     736      - 	com.apple.accessibility.axassetsd
+		     661      - 	com.apple.Finder
+		     677      - 	com.apple.quicklook.ThumbnailsAgent
+		       0      - 	com.apple.symptomsd-diag.agent
+		     791      - 	com.apple.homed
+		    2341      - 	com.apple.Safari.PasswordBreachAgent
+		     681      - 	com.apple.siriactionsd
+		       0      - 	com.apple.csuseragent
+		       0      - 	com.apple.SiriTTSTrainingAgent
+		       0      - 	com.apple.asktod
+		       0      - 	com.apple.controlstrip
+		     822      - 	com.apple.financed
+		     932      - 	com.apple.dataaccess.dataaccessd
+		       0      - 	com.apple.KeyboardAccessAgent
+		       0      - 	com.apple.quicklook
+		     639      - 	com.apple.WindowManager.agent
+		       0      - 	com.apple.ecosystemagent
+		       0      - 	com.apple.spindump_agent
+		     664      - 	com.apple.ContextStoreAgent
+		       0      - 	com.apple.AOSPushRelay
+		     796      - 	com.apple.frauddefensed
+		     689      - 	com.apple.AMPDeviceDiscoveryAgent
+		       0      - 	com.apple.accessibility.dfrhud
+		       0      - 	com.apple.CallHistorySyncHelper
+		       0      0 	com.apple.parentalcontrols.check
+		     763      - 	com.apple.findmy.findmylocateagent
+		     649      - 	com.apple.BiomeAgent
+		       0      - 	com.apple.AquaAppearanceHelper
+		    2262      - 	com.apple.AuthenticationServicesCore.AuthenticationServicesAgent
+		     813      - 	com.apple.mediaremoteagent
+		     930      - 	com.apple.mediaanalysisd
+		     837      - 	com.apple.colorsync.useragent
+		     799      - 	com.apple.triald
+		       0      - 	com.apple.cvmsCompAgent_arm64
+		     709      - 	com.apple.FontWorker
+		     985      - 	com.apple.analyticsagent
+		       0      - 	com.apple.DiskArbitrationAgent
+		     795      - 	com.apple.milod
+		       0      - 	com.apple.bookdatastored
+		     693      - 	com.apple.tccd
+		     802      - 	com.apple.appleaccountd
+		     789      - 	com.apple.parsecd
+		     911      - 	com.apple.security.keychain-circle-notification
+		       0      - 	com.apple.appstorecomponentsd
+		     676      - 	com.apple.bird
+		       0      - 	com.apple.storelegacy
+		       0      - 	com.apple.OSDUIHelper
+		     730      - 	com.apple.assessmentagent
+		   13208      - 	com.apple.mlruntimed
+		       0      0 	com.apple.accessibility.AXVisualSupportAgent
+		     653      - 	com.apple.Dock.agent
+		       0      0 	com.apple.amp.mediasharingd
+		       0      - 	com.apple.nexusd
+		     724      - 	com.apple.audio.AudioComponentRegistrar
+		     780      - 	com.apple.StatusKitAgent
+		       0   (jt) 	com.apple.knowledgeconstructiond
+		       0      - 	com.apple.icloud.findmydeviced.findmydevice-user-agent
+		     901      - 	com.apple.inputanalyticsd
+		       0      0 	com.apple.parsec-fbf
+		     675      - 	com.apple.dmd
+		       0      - 	com.apple.xpc.loginitemregisterd
+		       0      - 	com.apple.familycontrols.useragent
+		     851      - 	com.apple.AssetCacheLocatorService
+		       0      - 	com.apple.AssetCache.agent
+		       0      - 	com.apple.diagnosticspushd
+		       0      - 	com.apple.DiagnosticsReporter
+		     668      - 	com.apple.lockoutagent
+		       0      0 	com.apple.exchange.exchangesyncd
+		     723      - 	com.apple.replayd
+		       0      - 	com.apple.videosubscriptionsd
+		     958      - 	com.apple.GameController.gamecontrolleragentd
+		     731      - 	com.apple.transparencyd
+		     775      - 	com.apple.pbs
+		     662      - 	com.apple.usbnotificationagent
+		       0      - 	com.apple.webprivacyd
+		     642      - 	com.apple.coreservices.uiagent
+		       0      - 	com.apple.universalaccessAuthWarn
+		       0      - 	com.apple.testmanagerd
+		     839      - 	com.apple.icloud.searchpartyuseragent
+		       0      - 	com.apple.calendar.CalendarAgentBookmarkMigrationService
+		       0      - 	com.apple.dt.AutomationModeUI
+		       0      - 	com.apple.UserPictureSyncAgent
+		     659      - 	com.apple.nsurlsessiond
+		     786      - 	com.apple.AppSSOAgent
+		     740      - 	com.apple.notificationcenterui.agent
+		       0      - 	com.apple.devicecheckd
+		     842      - 	com.apple.protectedcloudstorage.protectedcloudkeysyncing
+		       0      - 	com.apple.mbuseragent
+		     986      - 	com.apple.applespell
+		     924      - 	com.apple.scopedbookmarksagent.xpc
+		       0      - 	com.apple.coreservices.UASharedPasteboardProgressUI
+		     914      - 	com.apple.security.cloudkeychainproxy3
+		     741      - 	com.apple.imklaunchagent
+		     669      - 	com.apple.AccessibilityVisualsAgent
+		     634      - 	com.apple.UserEventAgent-Aqua
+		     687      - 	com.apple.FileProvider
+		       0      0 	com.apple.XProtect.agent.scan.startup
+		       0      - 	com.apple.ensemble
+		     818      - 	com.apple.amsengagementd
+		     941      - 	com.apple.betaenrollmentagent
+		       0      - 	com.apple.installd.user
+		     781      - 	com.apple.followupd
+		       0      - 	com.apple.AirPortBaseStationAgent
+		       0      - 	com.apple.proactiveeventtrackerd
+		     966      - 	com.apple.proactived
+		     962      - 	com.apple.ModelCatalogAgent
+		       0      - 	com.apple.privatecloudcomputed
+		     946      - 	com.apple.ReportCrash
+		     643      - 	com.apple.universalaccessd
+		     651      - 	com.apple.linkd
+		       0      - 	com.apple.textunderstandingd
+		       0      0 	com.apple.imcore.imtransferagent
+		     773      - 	com.apple.liveactivitiesd
+		     784      - 	com.apple.akd
+		     721      - 	com.apple.mobiletimerd
+		       0      - 	com.apple.btsa
+		     705      - 	com.apple.identityservicesd
+		       0      - 	com.apple.CallHistoryPluginHelper
+		     940      - 	com.apple.jetpackassetd
+		       0      - 	com.apple.accessibility.MotionTrackingAgent
+		       0      0 	com.apple.biomesyncd
+		     743      - 	com.apple.icdd
+		     698      - 	com.apple.telephonyutilities.callservicesd
+		       0      - 	com.apple.DwellControl
+		       0      - 	com.apple.ckdiscretionaryd
+		     970      - 	com.apple.homeeventsd
+		       0      - 	com.apple.neagent
+		       0      - 	com.apple.syncservices.uihandler
+		     699      - 	com.apple.iconservices.iconservicesagent
+		    2272      - 	com.apple.SafariLaunchAgent
+		     646      - 	com.apple.generativeexperiencesd
+		     964      - 	com.apple.diagnosticextensionsd
+		   13182      - 	com.apple.intelligenceplatformd
+		     980      - 	com.apple.GamePolicyAgent
+		       0      - 	com.apple.ciphermld
+		       0      - 	com.apple.EscrowSecurityAlert
+		       0      - 	com.apple.ScreenTimeSettingsAgent
+		       0      - 	com.apple.idsfoundation.IDSRemoteURLConnectionAgent
+		    2328      - 	com.apple.SafariBookmarksSyncAgent
+		       0      - 	com.apple.textcomposerd
+		       0      - 	com.apple.mbproximityhelper
+		     856      - 	com.apple.recentsd
+		     785      - 	com.apple.spotlightknowledged.updater
+		   13342      - 	com.apple.XProtect.agent.scan
+		       0      - 	com.apple.uarppersonalizationd
+		       0      - 	com.apple.transparencyStaticKey
+		       0      - 	com.apple.MTLAssetUpgraderD
+		       0      - 	com.apple.cmio.LaunchCMIOUserExtensionsAgent
+		     806      - 	com.apple.sirittsd
+		    2360      - 	com.apple.storekitagent
+		       0      - 	com.apple.dprivacyd
+		     744      - 	com.apple.appplaceholdersyncd
+		       0      - 	com.apple.screensharing.menuextra
+		       0      - 	com.apple.storeaccountd
+		   13902      - 	com.apple.LinkedNotesUIService
+		     824      - 	com.apple.ndoagent
+		       0      - 	com.apple.ptpcamerad
+		     819      - 	com.apple.UsageTrackingAgent
+		     945      - 	com.apple.email.maild
+		       0      - 	com.apple.metadata.mdwrite
+		     679      - 	com.apple.wallpaper.agent
+		       0      - 	com.apple.bookassetd
+		       0      - 	com.apple.ManagedClientAgent.agent
+		     663      - 	com.apple.usernoted
+		     765      - 	com.apple.localizationswitcherd
+		       0      - 	com.apple.security.DiskUnmountWatcher
+		       0      - 	com.apple.screensharing.agent
+		     833      - 	com.apple.geodMachServiceBridge
+		       0      - 	com.apple.AddressBook.AssistantService
+		       0      - 	com.apple.warmd_agent
+		     810      - 	com.apple.commerce
+		     690      - 	com.apple.CoreLocationAgent
+		       0      - 	com.apple.loginwindow.LWWeeklyMessageTracer
+		       0      - 	com.apple.PIPAgent
+		     641      - 	com.apple.cmio.ContinuityCaptureAgent
+		       0      - 	com.apple.Safari.History
+		       0      - 	com.apple.translationd
+		       0      - 	com.apple.dt.previewsviewservice
+		       0      - 	com.apple.mbfloagent
+		       0      - 	com.apple.searchtoold
+		       0      0 	com.apple.spotlightknowledged
+		       0      0 	com.apple.AddressBook.abd
+		     708      - 	com.apple.donotdisturbd
+		       0      - 	com.apple.accessorysensormgrd
+		       0      - 	com.apple.StorageManagement.Service
+		       0      - 	com.apple.printtool.agent
+		       0      - 	com.apple.bluetoothaudiod
+		       0      - 	com.apple.callintelligenced
+		       0      0 	com.apple.AddressBook.SourceSync
+		       0      0 	com.apple.locationaccessstored
+		       0      - 	com.apple.securemessagingagent
+		     644      - 	com.apple.SecureBackupDaemon
+		     823      - 	com.apple.voicebankingd
+		     695      - 	com.apple.calaccessd
+		       0      - 	com.apple.gamesaved
+		       0      0 	com.apple.security.agent
+		       0      - 	com.apple.backgroundtaskmanagement.agent
+		   66998      - 	com.apple.installerauthagent
+		    2363      - 	application.com.t3tools.t3code.51238170.51238177
+		       0      - 	com.apple.intelligenceflowd
+		       0      - 	com.apple.icloudwebd
+		     746      - 	com.apple.askpermissiond
+		       0      - 	com.apple.universalaccesscontrol
+		       0      - 	com.apple.securityuploadd
+		       0      - 	com.apple.ScreenReaderUIServer
+		       0      - 	com.apple.menuextra.battery.helper
+		    2294      - 	com.apple.Safari.SafeBrowsing.Service
+		    2343      - 	com.apple.businessservicesd
+		       0      - 	com.apple.newsd
+		       0      - 	com.apple.notes.exchangenotesd
+		     943      - 	com.apple.lockdownmoded
+		       0      - 	com.apple.cfnetwork.AuthBrokerAgent
+		       0      - 	com.apple.companiond
+		       0      0 	com.apple.appleseed.seedusaged.postinstall
+		       0      - 	com.apple.appleaccounttransparencyd
+		       0      - 	com.apple.RapportUIAgent
+		     867      - 	com.apple.siriknowledged
+		       0      - 	com.apple.Maps.mapspushd
+		       0      - 	com.apple.findmymacmessenger
+		       0      - 	com.apple.powerchime
+		       0      - 	com.apple.languageassetd
+		       0      - 	com.apple.FilesystemUI
+		       0      - 	com.apple.coreidvd
+		       0      - 	com.apple.voicememod
+		       0      - 	com.apple.maps.destinationd
+		       0      0 	com.apple.systemsettingsagent
+		       0      - 	com.apple.gamed
+		     748      - 	com.apple.sharingd
+		       0      - 	com.apple.seserviced
+		       0      - 	com.apple.STMUIHelper
+		     694      - 	com.apple.ScreenTimeAgent
+		     749      - 	com.apple.mobilerepaird
+		       0      - 	com.apple.familynotificationd
+		       0      - 	com.apple.ssinvitationagent
+		       0      - 	com.apple.webinspectord
+		     702      - 	com.apple.ManagedSettingsAgent
+		       0      - 	com.apple.iCloudUserNotificationsd
+		       0      - 	com.apple.avatarsd
+		    2285      - 	com.apple.swcd
+		    4154      - 	com.apple.metrickitd
+		    2342      - 	com.apple.feedbackd
+		       0      - 	com.apple.symptomsd.distributed-agent
+		       0      - 	com.apple.storeassetd
+		       0      - 	com.apple.speech.synthesisserver
+		     923      - 	com.apple.intelligencecontextd
+		     921      - 	com.apple.photolibraryd
+		     779      - 	com.apple.familycircled
+		       0      - 	com.apple.filevaultd
+		     860      - 	com.apple.FeatureAccessAgent
+		       0      - 	com.apple.pluginkit.pkreporter
+		       0      - 	com.apple.arkitd
+		     750      - 	com.apple.AirPlayUIAgent
+		       0      - 	com.apple.FontRegistryUIAgent
+		   13824      - 	com.apple.backgroundassets.user
+		     645      - 	com.apple.knowledge-agent
+		       0      - 	com.apple.storeuid
+		       0      - 	com.apple.midiserver
+		       0      - 	com.apple.RemoteManagementAgent
+		       0      - 	com.apple.sportsd
+		     769      - 	com.apple.TextInputSwitcher
+		       0      - 	com.apple.systemprofiler
+		     715      - 	com.apple.intelligentroutingd
+		       0      - 	com.apple.cvmsCompAgent_arm64_1
+		       0      - 	com.apple.AMPArtworkAgent
+		     706      - 	com.apple.imagent
+		       0      - 	com.apple.storedownloadd
+		       0      - 	com.apple.mobiledeviceupdater
+		     672      - 	com.apple.AccessibilityUIServer
+		       0      0 	com.apple.xpc.otherbsd
+		       0      - 	com.apple.sidecar-relay
+		       0      - 	com.apple.cloudsettingssyncagent
+		     719      - 	com.apple.communicationtrustd
+		       0      - 	com.apple.rcd
+		       0      - 	com.apple.dt.previewsd
+		    4127      - 	com.apple.homeenergyd
+		     700      - 	com.apple.cloudd
+		       0      - 	com.apple.noticeboard.agent
+		       0      - 	com.apple.SpacesTouchBarAgent.app
+		       0      - 	com.apple.UserNotificationCenterAgent
+		       0      - 	com.apple.sysdiagnose_agent
+		     718      - 	com.apple.BTServer.cloudpairing
+		       0      - 	com.apple.printuitool.agent
+		       0      - 	com.apple.shazamd
+		     859      - 	com.apple.ThreadCommissionerService
+		   66853      0 	com.apple.helpd
+		     727      - 	com.apple.cmfsyncagent
+		       0      - 	com.apple.icloudmailagent
+		     868      - 	com.apple.assistant_cdmd
+		       0      - 	com.apple.dt.CommandLineTools.installondemand
+		    2334      - 	com.apple.tipsd
+		       0      - 	com.apple.NVMeAgent
+		       0      - 	com.apple.quicklook.ui.helper
+		       0      - 	com.apple.speech.speechdatainstallerd
+		       0      0 	com.apple.AOSHeartbeat
+		       0      - 	com.apple.GameOverlayUI
+		       0      - 	com.apple.managedcorespotlightd
+		       0      - 	com.apple.ATS.FontValidator
+		       0      - 	com.apple.stickersd
+		     931      - 	com.apple.photoanalysisd
+		     716      - 	com.apple.corespotlightd
+		     733      - 	com.apple.wifi.WiFiAgent
+		     782      - 	com.apple.CryptoTokenKit.ahp.agent
+		       0      - 	com.apple.screensharing.MessagesAgent
+		       0      - 	com.apple.toolkitd
+		       0      - 	com.apple.diskspaced
+		       0      - 	com.apple.syncservices.SyncServer
+		     753      - 	com.apple.diagnostics_agent
+		     685      - 	com.apple.coreservices.sharedfilelistd
+		     811      - 	com.apple.bluetoothuserd
+		     987      - 	com.apple.naturallanguaged
+		     647      - 	com.apple.pboard
+		       0      - 	com.apple.netauth.user.gui
+		       0      - 	com.apple.imautomatichistorydeletionagent
+		       0      - 	com.apple.timezoneupdates.tznotify
+		     656      - 	com.apple.SystemUIServer.agent
+		       0      0 	com.apple.appleseed.seedusaged
+		       0      - 	com.apple.PackageUIKit.InstallStatus
+		       0      - 	com.apple.watchlistd
+		     754      - 	com.apple.TextInputMenuAgent
+		       0      - 	com.apple.passd
+		     652      - 	com.apple.talagent
+		     704      - 	com.apple.xtyped
+		       0      - 	com.apple.SafariNotificationAgent
+		     692      - 	com.apple.suggestd
+		       0      - 	com.apple.coredatad
+		   13805      - 	com.apple.LocalAuthentication.UIAgent
+		       0      - 	com.apple.bluetoothUIServer
+		       0      - 	com.apple.navd
+		       0      - 	com.apple.nowplayingtouchui
+		     967      - 	com.apple.ap.adprivacyd
+		       0      - 	com.apple.callhistoryd
+		     878      - 	com.apple.ap.promotedcontentd
+		     755      - 	com.apple.remindd
+		       0      - 	com.apple.TMHelperAgent
+		    1220      - 	com.apple.MobileAccessoryUpdater.fudHelperAgent
+		       0      - 	com.apple.reversetemplated
+		       0      - 	com.apple.appsleep
+		     657      - 	com.apple.apfsuseragent
+		       0      - 	com.apple.appleidsetupd
+		       0      - 	com.apple.intelligencetasksd
+		       0      - 	com.apple.RemoteDesktop.agent
+		     797      - 	com.apple.networkserviceproxy
+		     654      - 	com.apple.controlcenter
+		       0      - 	com.apple.DictationIM
+		       0      - 	com.apple.accessibility.LiveTranscriptionAgent
+		     854      - 	com.apple.contacts.postersyncd
+		     845      - 	com.apple.iCloudNotificationAgent
+		     756      - 	com.apple.amsaccountsd
+		     809      - 	com.apple.duetexpertd
+		       0      - 	com.apple.AMPLibraryAgent
+		       0      - 	com.apple.BTServer.le.agent
+		       0      - 	com.apple.AskPermissionUI
+		       0      - 	com.apple.VoiceOver
+		       0      - 	com.apple.Maps.mapssyncd
+		       0      - 	com.apple.thermaltrap
+		       0      - 	com.openssh.ssh-agent
+		     691      - 	com.apple.sociallayerd
+		       0      - 	com.apple.assistant_service
+		     658      - 	com.apple.rapportd
+		       0      0 	com.apple.MRTa
+		     778      - 	com.apple.Spotlight
+		     767      - 	com.apple.coreservices.useractivityd
+		     761      - 	com.apple.SoftwareUpdateNotificationManager
+		       0      - 	com.apple.screencaptureui.agent
+		     858      - 	com.apple.swtransparencyd
+		     829      - 	com.apple.appstoreagent
+		       0      - 	com.apple.gputoolsserviced
+		     670      - 	com.apple.usernotificationsd
+		     792      - 	com.apple.FamilyControlsAgent
+		       0      - 	com.apple.spotlightknowledged.importer
+		       0      - 	com.apple.AssistiveControl
+		     655      - 	com.apple.CommCenter
+		    2338      - 	com.apple.amsondevicestoraged
+		       0      - 	com.apple.AMPDevicesAgent
+		       0      0 	com.apple.mdmclient.agent
+	}
+
+	unmanaged processes = {
+		com.apple.xpc.launchd.unmanaged.loginwindow.413 = {
+			active count = 6
+			dynamic endpoints = {
+				"com.apple.SchedulerUpdateNotificationPort" = {
+					port = 0x46413
+					active = 1
+					managed = 0
+					reset = 0
+					hide = 0
+					watching = 0
+				}
+				"com.apple.BezelServices" = {
+					port = 0x3275f
+					active = 1
+					managed = 0
+					reset = 0
+					hide = 0
+					watching = 0
+				}
+			}
+			pid-local endpoints = {
+				"com.apple.coredrag" = {
+					port = 0xa9207
+					active = 1
+					managed = 0
+					reset = 0
+					hide = 0
+					watching = 0
+				}
+				"com.apple.tsm.portname" = {
+					port = 0x31303
+					active = 1
+					managed = 0
+					reset = 0
+					hide = 0
+					watching = 0
+				}
+				"com.apple.axserver" = {
+					port = 0x39703
+					active = 1
+					managed = 0
+					reset = 0
+					hide = 0
+					watching = 0
+				}
+			}
+		}
+		com.apple.xpc.launchd.unmanaged.nsattributedstr.67013 = {
+			active count = 4
+			dynamic endpoints = {
+			}
+			pid-local endpoints = {
+				"com.apple.coredrag" = {
+					port = 0xf1803
+					active = 1
+					managed = 0
+					reset = 0
+					hide = 0
+					watching = 0
+				}
+				"com.apple.tsm.portname" = {
+					port = 0xe3f03
+					active = 1
+					managed = 0
+					reset = 0
+					hide = 0
+					watching = 0
+				}
+				"com.apple.axserver" = {
+					port = 0xe3e03
+					active = 1
+					managed = 0
+					reset = 0
+					hide = 0
+					watching = 0
+				}
+			}
+		}
+		com.apple.xpc.launchd.unmanaged.PAH_Extension.812 = {
+			active count = 4
+			dynamic endpoints = {
+				"com.apple.PressAndHold_Connection" = {
+					port = 0xa767b
+					active = 1
+					managed = 0
+					reset = 0
+					hide = 0
+					watching = 0
+				}
+			}
+			pid-local endpoints = {
+				"com.apple.tsm.portname" = {
+					port = 0xa130b
+					active = 1
+					managed = 0
+					reset = 0
+					hide = 0
+					watching = 0
+				}
+				"com.apple.axserver" = {
+					port = 0x89b57
+					active = 1
+					managed = 0
+					reset = 0
+					hide = 0
+					watching = 0
+				}
+			}
+		}
+		com.apple.xpc.launchd.unmanaged.com.apple.dock..768 = {
+			active count = 3
+			dynamic endpoints = {
+			}
+			pid-local endpoints = {
+				"com.apple.tsm.portname" = {
+					port = 0x6750f
+					active = 1
+					managed = 0
+					reset = 0
+					hide = 0
+					watching = 0
+				}
+				"com.apple.axserver" = {
+					port = 0x66bb3
+					active = 1
+					managed = 0
+					reset = 0
+					hide = 0
+					watching = 0
+				}
+			}
+		}
+		com.apple.xpc.launchd.unmanaged.QuickLookUIServ.678 = {
+			active count = 3
+			dynamic endpoints = {
+			}
+			pid-local endpoints = {
+				"com.apple.tsm.portname" = {
+					port = 0x5cc9b
+					active = 1
+					managed = 0
+					reset = 0
+					hide = 0
+					watching = 0
+				}
+				"com.apple.axserver" = {
+					port = 0x5cb13
+					active = 1
+					managed = 0
+					reset = 0
+					hide = 0
+					watching = 0
+				}
+			}
+		}
+		com.apple.xpc.launchd.unmanaged.DockHelper.5319 = {
+			active count = 4
+			dynamic endpoints = {
+			}
+			pid-local endpoints = {
+				"com.apple.coredrag" = {
+					port = 0xe017b
+					active = 1
+					managed = 0
+					reset = 0
+					hide = 0
+					watching = 0
+				}
+				"com.apple.tsm.portname" = {
+					port = 0xd920b
+					active = 1
+					managed = 0
+					reset = 0
+					hide = 0
+					watching = 0
+				}
+				"com.apple.axserver" = {
+					port = 0xf599f
+					active = 1
+					managed = 0
+					reset = 0
+					hide = 0
+					watching = 0
+				}
+			}
+		}
+	}
+
+	endpoints = {
+	}
+
+	externally-hosted endpoints = {
+		       0    M   D   com.apple.SpeechRecognitionCore.brokerd
+		 0x93e03    M   A   com.apple.siri.location
+		 0x93603    M   A   com.apple.assistant.flow_service
+		 0xa890b    M   A   com.apple.private.alloy.willow.stream-idswake
+		 0x86303    M   A   com.apple.aa.identity.xpc
+		 0x65b03    M   A   com.apple.coreservices.lsuseractivityadministration.xpc
+		 0xc7ed3    M   A   com.apple.jetpackassetd.xpc
+		 0x326d7    M   A   com.apple.bird.push
+		 0x4c81b    M   A   com.apple.usernotifications.delegate.com.apple.bird.usernotifications
+		 0xbe9f7    M   A   com.apple.homeenergyd.xpc
+		 0x493ff    M   A   com.apple.private.alloy.shortcuts-idswake
+		 0xc2f03    M   D   com.apple.private.alloy.contextsync.local-idswake
+		 0x3cc4f    M   A   com.apple.AuthenticationServices.AutoFill
+		 0xaa783    M   A   com.apple.corefollowup.agent
+		 0x5b103    M   A   com.apple.donotdisturb.availability.service
+		 0x74203    M   D   com.apple.usernotifications.delegate.com.apple.SoundDetectionNotifications
+		 0x71c03    M   A   com.apple.private.alloy.amsaccountsync-idswake
+		       0    M   D   com.apple.StorageManagement.Service
+		 0xa3603    M   D   com.apple.proactive.appPreference.intentStreamUpdate
+		 0xa3803    M   A   com.apple.personalization.notificationCategorization
+		       0    M   D   com.apple.bluetoothaudiodtest
+		 0x61003    M   A   com.apple.corespeech.corespeechd.xpc
+		 0x60e03    M   A   com.apple.siri.localspeechrecognitionbridge.xpc
+		 0xc3e33    M   A   com.apple.people.agent
+		 0x4fe03    M   A   com.apple.nsurlsessiond-launchondemand
+		 0x2359f    M   A   com.apple.universalaccessd.running
+		 0x84d43    M   A   com.apple.trial.status
+		 0x9fa3f    M   A   com.apple.voicebanking.services
+		 0x7e76f    M   D   com.apple.CalendarExtensionSupport
+		 0x6a003    M   D   com.apple.aps.familycircled.cloudkit.familycircle.private
+		 0x43003    M   A   com.apple.linkd.transcript
+		 0x8e993    M   D   com.apple.protectedcloudstorage.protectedcloudkeysyncing.pairedsync
+		 0xca803    M   D   com.apple.mdmclient.agent.unrestricted
+		 0x6857b    M   D   com.apple.aps.sessioncore.PushNotifications
+		 0x48103    M   A   com.apple.fonts
+		 0x56203    M   A   com.apple.suggestd.deliveries
+		 0x56103    M   A   com.apple.proactive.ProactiveHarvesting.Sysdiagnose
+		 0x9e85b    M   D   com.apple.CallHistorySyncHelper
+		 0x45103    M   D   com.apple.rapport.remote-text-input
+		 0x448cf    M   A   com.apple.rapport.RPPairing
+		 0x42603    M   D   com.apple.lsd.openurl
+		 0xbec03    U   A   cs (Apple)_OpenStep
+		 0xdcaab    M   A   com.apple.LocalAuthentication.Assertions
+		 0x96e03    M   D   com.apple.assistant.crossdevice.election.service
+		       0    M   D   com.apple.appleidsetupd.repair.xpc
+		 0x3af37    M   A   com.apple.proactive.SuggestionRequest.ps_unstructured_reminder_interaction_suggestions
+		 0xd184b    M   A   com.apple.AuthenticationServicesCore.AuthenticationServicesAgent
+		       0    M   D   com.apple.testmanagerd
+		 0x59503    M   A   com.apple.private.alloy.facetime.video-idswake
+		 0x59003    M   A   com.apple.callkit.callsourcehost
+		 0xd2b03    M   A   com.apple.ap.promotedcontent.identifiermanager
+		 0x40f03    M   A   com.apple.generativeexperiences.retriever
+		 0x54303    M   A   com.apple.generativeexperiences.FailureTracking
+		 0x9c003    M   A   com.apple.private.alloy.findmy.itemsharing-crossaccount-idswake
+		  0x1e4b    M   A   com.apple.dataaccess.dataaccessd.aps.demo
+		 0xa3003    M   D   com.apple.proactive.ContextualEngine.suggestions.xpc
+		 0x9df03    M   A   com.apple.ondemandd.odrctl
+		 0x61303    M   D   com.apple.corespeech.corespeechd.speechprofileadmin.service
+		 0x57b03    M   A   com.apple.usernotifications.delegate.com.apple.ScreenTimeNotifications
+		 0x57903    M   A   com.apple.ScreenTimeAgent.ask
+		 0x47103    M   A   com.apple.usernotifications.settings-vendor
+		       0    M   D   com.apple.aps.ScreenTimeSettingsAgent
+		       0    M   D   com.apple.ScreenTimeSettingsAgent.private
+		 0xb8643    M   A   com.apple.homekitevents.xpc
+		 0x8b823    M   A   com.apple.ndoagent
+		 0x4ae7f    M   A   com.apple.coreservices.sharedfilelistd.xpc
+		 0xa9603    M   A   com.apple.AppSSO.service-xpc
+		       0    M   D   com.apple.ecosystem.agent.notifications
+		       0    M   D   com.apple.corespotlight.receiver.textunderstandingd
+		       0    M   D   com.apple.mbuseragent
+		       0    M   D   com.apple.translationd
+		 0x5a033    M   A   com.apple.accountsd.oauthsigner
+		       0    M   D   com.apple.appsleep
+		 0xbb90f    M   A   com.apple.synapse.backlink-service
+		 0x7ee03    M   A   com.apple.suggestd.ipsos
+		 0x7ffb3    M   A   com.apple.proactive.PersonalizationPortrait.TemporalCluster
+		       0    M   D   com.apple.arkit.service.gazeTracking
+		 0x3275f    U   A   com.apple.BezelServices
+		       0    M   D   com.apple.mbbackgrounduseragent
+		 0x1d423    M   A   com.apple.distributed_notifications@Uv3
+		 0x5c803    M   A   com.apple.askto.client.com.apple.contacts.commlimits
+		 0x35953    M   A   com.apple.keychainsharingmessagingd
+		       0    M   D   com.apple.mdworker.shared
+		 0xbec03    U   A   Multilingual (Apple)_OpenStep
+		 0xbec03    U   A   vi (Apple)_OpenStep
+		 0xbec03    U   A   ko (Apple)_OpenStep
+		 0xa7843    U   A   com.apple.tiswitcher.fromuiserver
+		 0xb18f3    M   A   com.apple.CloudPhotosConfiguration
+		       0    M   D   com.apple.languageassetd
+		 0x93433    M   A   com.apple.assistant.security
+		       0    M   D   com.apple.rcd
+		 0x59d07    M   A   com.apple.cloudasset.cloudd
+		 0x86703    M   D   com.apple.asktod
+		       0    M   D   com.apple.midiserver.io
+		 0x75a03    M   A   com.apple.chronod.replicator
+		       0    M   D   com.apple.contacts.donation.agent
+		 0x79f03    M   A   com.apple.aps.donotdisturb.sync-engine
+		 0x6d603    M   A   com.apple.aps.contacts.postersyncd
+		 0x77603    M   A   com.apple.aps.cloudpaird
+		 0xf7073    M   A   com.apple.metrickit.xpc
+		 0x87a0f    M   A   com.apple.usernotifications.delegate.com.apple.Siri.ActionPredictionNotifications
+		 0x8c1e3    M   A   com.apple.appstoreagent.CacheDelete
+		       0    M   D   com.apple.bluetoothaudiod.cb
+		 0x60903    M   D   com.apple.siri.voiceprofilemanager.xpc
+		 0xb440b    M   A   com.apple.mediaanalysisd.videosession.public
+		 0xfcb3b    M   D   com.apple.usernotifications.delegate.com.apple.appleseed.FeedbackAssistant
+		       0    M   D   com.apple.seserviced
+		       0    M   D   com.apple.seserviced.sereservation.client
+		       0    M   D   com.apple.AssistiveControl.running
+		       0    M   D   com.apple.shazamd
+		 0x50e03    M   A   com.apple.commcenter.oswatchdog
+		 0x51703    M   A   com.apple.dock.ppt
+		 0x43703    M   A   com.apple.dock.notificationcenter
+		 0x51c03    M   D   com.apple.dock.launchpad
+		 0x5cdb3    M   A   com.apple.intelligentroutingd.xpc.media
+		 0x5b20b    M   A   com.apple.FontWorker
+		       0    M   D   com.apple.AOSPushRelay.push.demo
+		 0x4e717    M   D   com.apple.routined.store.cloud
+		       0    M   D   com.apple.ibooks.BLService
+		       0    M   D   com.apple.appleaccount.transparency
+		       0    M   D   com.apple.siri.encore_xpc_service
+		       0    M   D   com.apple.usernotifications.delegate.com.apple.ManagedClient.PasscodeUserNotification2
+		 0xba08b    M   A   com.apple.synapse.DocumentWorkflowsService
+		 0x7ea03    M   A   com.apple.ProactiveSummarization.server
+		 0x55f03    M   A   com.apple.proactive.input.suggester
+		       0    M   D   com.apple.Maps.xpc.MediaAPI
+		 0xf4a1f    M   D   com.apple.intelligenceplatform.KnowledgeConstruction
+		 0x45003    M   A   com.apple.rapport.private-discovery
+		 0x42253    M   A   com.apple.lsd.mapdb
+		       0    M   D   com.apple.mdworker.single.arm64
+		 0x5ed33    M   A   com.apple.ctkd.token-client
+		 0x34d03    M   A   com.apple.security.octagon
+		 0x34c03    M   A   com.apple.security.kcsharing
+		 0xbec03    U   A   ru (Apple)_OpenStep
+		 0xbec03    U   A   pt_BR (Apple)_OpenStep
+		 0xbec03    U   A   es (Apple)_OpenStep
+		 0xbec03    U   A   en_ZA (Apple)_OpenStep
+		 0xbec03    U   A   da (Apple)_OpenStep
+		       0    M   D   com.apple.omniSearch.answerSynthesis
+		       0    M   D   com.apple.navd
+		       0    M   D   com.apple.RemoteDesktop.agent
+		 0xa6a27    M   A   com.apple.networkserviceproxy
+		       0    M   D   com.apple.private.alloy.icloudweb-idswake
+		       0    M   D   com.apple.testmanagerd.control
+		 0x71903    M   A   com.apple.xpc.amsaccountsd
+		 0x71b03    M   A   com.apple.aps.amsaccountsd
+		 0x58903    M   A   com.apple.telephonyutilities.callservicesdaemon.voip
+		 0x8df23    M   A   com.apple.icloud.searchpartyd.securelocations
+		 0xa3c43    M   A   com.apple.duetexpertd.SettingsActions
+		 0xb6103    M   A   com.apple.siriinferenced.signals
+		       0    M   D   com.apple.aps.sportsd
+		 0x47403    M   A   com.apple.usernotifications.alert-coordination
+		       0    M   D   com.apple.passd.device-registration
+		       0    M   D   com.apple.speech.synthesis.TimeAnnouncementsPort
+		 0x84e3f    M   A   com.apple.triald.internal
+		       0    M   D   com.apple.familynotification.agent
+		 0xb34cf    M   A   com.apple.corespotlight.receiver.photos.search
+		       0    M   D   com.apple.Safari.History.Service
+		       0    M   D   com.apple.screensharing.ShareScreenInvitation
+		 0xaa003    M   A   com.apple.ak.authorizationservices.xpc
+		 0x97e27    M   A   com.apple.siri.uaf.service
+		 0x7f103    M   D   com.apple.private.alloy.suggestions.smartreplies-idswake
+		 0x7f603    M   A   com.apple.suggestd.fides
+		       0    M   D   com.apple.speech.speechsynthesisd.arm64
+		       0    M   D   com.apple.MessageUIMacHelperService
+		       0    M   D   com.apple.appkit.xpc.ColorSampler
+		 0xc1413    M   A   com.apple.XprotectFramework.PluginService
+		 0x5d23b    M   A   com.apple.SensitiveContentAnalysis.analysishistory
+		 0x86103    M   A   com.apple.aa.usernotifications.xpc
+		 0x70603    M   A   com.apple.private.alloy.fmd-idswake
+		 0x65f03    M   A   com.apple.coreservices.uasharedpasteboardmanager.xpc
+		       0    M   D   com.apple.private.alloy.keytransparency.accountkey.pinning-idswake
+		 0x4c307    M   D   com.apple.bird.cache-delete
+		 0x6e8cb    M   A   com.apple.aps.mlhostd
+		       0    M   D   com.apple.coreidvd.web-presentment.xpc
+		       0    M   D   com.apple.stickers.api
+		       0    M   D   com.apple.corespotlight.daemon.stickers
+		 0xb8d03    M   A   com.apple.ap.adprivacyd.attribution
+		       0    M   D   com.apple.intelligenceflow.querydecoration
+		       0    M   D   com.apple.avatar.support
+		 0x7a11f    M   A   com.apple.donotdisturb.appconfiguration.service
+		 0x60357    M   A   com.apple.accessibility.heard
+		 0x7cd03    M   A   com.apple.telephonyutilities.callservicesdaemon.conversationprovidermanager
+		 0x40c03    M   A   com.apple.generativeexperiences.classification
+		 0x70c73    M   A   com.apple.aps.searchpartyuseragent
+		 0xf3e03    M   A   com.apple.intelligenceplatform.InferenceSupport
+		 0x3820f    M   A   com.apple.mediaanalysisd.photos
+		 0x7e303    M   A   com.apple.legacyagent.usersettingsprovider
+		 0x66d33    M   A   com.apple.inputswitcher.startup
+		       0    M   D   com.apple.enhancedloggingd.xpc
+		 0x84a0b    M   A   com.apple.itunescloud.library-auth-token-provider
+		 0x84823    M   A   com.apple.itunescloud.remote-request-execution-service
+		 0x43603    M   D   com.apple.dock.downloads
+		 0x61503    M   D   com.apple.amp.mediasharingd
+		       0    M   D   com.apple.generativeexperiences.textcomposition
+		 0x91a23    M   A   com.apple.intelligenceflow.context
+		 0x5db07    M   A   com.apple.uiintelligencesupport.agent
+		 0x62b03    M   A   com.apple.osanalytics.user.cachedelete
+		 0x52303    M   D   com.apple.linkd.cliSupport
+		 0xa9503    M   A   com.apple.usernotifications.delegate.com.apple.PlatformSSO.notifications
+		       0    M   D   com.apple.ecosystem.agent.clear-notifications
+		 0x70213    M   A   com.apple.aps.UsageTrackingAgent
+		 0x8a633    M   A   com.apple.UsageTrackingAgent
+		 0xca933    M   D   com.apple.aps.mdmclient.agent.push.development
+		 0xcaf03    M   A   com.apple.scopedbookmarksagent.xpc
+		 0x6a703    M   A   com.apple.StatusKit.subscribe
+		 0x6a40b    M   A   com.apple.StatusKit.presence
+		 0x16e2b    M   A   com.apple.xpc.activity.control
+		 0xb40ef    M   D   com.apple.synapse.backlink-indicator-usage
+		 0x56903    M   A   com.apple.proactive.PersonalizationPortrait.QuickType
+		 0x56403    M   A   com.apple.suggestd.events
+		 0x557d3    M   A   com.apple.proactive.PersonalizationPortrait.Topic.readWrite
+		 0x6ed4f    M   D   com.apple.CallHistorySyncHelper.aps
+		 0x4ef03    M   A   com.apple.usernoted.notificationcenter
+		 0x4ab2b    M   A   com.apple.FileProvider.sim2host
+		       0    M   D   com.apple.aps.bookdatastored
+		       0    M   D   com.apple.security.XPCTimeStampingService
+		 0x639b3    M   D   com.apple.LocalAuthentication.ap2
+		 0xbec03    U   A   id (Apple)_OpenStep
+		       0    M   D   com.apple.ensemble.dragserver
+		       0    M   D   com.apple.appleidsetup.xpc
+		 0x82ec3    M   D   com.apple.corespotlight.daemon.homekit
+		 0x4433b    M   A   com.apple.dockling.server
+		 0x2fe63    M   A   com.apple.mlhostd.xpc
+		 0x404ab    M   A   com.apple.coreduetd.knowledge.user
+		       0    M   D   com.apple.voicememod.xpc
+		 0x51403    M   D   com.apple.controlcenter.ccutil
+		       0    M   D   com.apple.storeagent-xpc
+		       0    M   D   com.apple.usernotifications.delegate.com.apple.icloudwebd
+		       0    M   D   com.apple.AddressBook.abd
+		 0xac703    M   A   com.apple.ap.promotedcontent.mescalinterface
+		 0x6e383    M   A   com.apple.dataaccess.dataaccessd.aps
+		 0xbc4c3    M   D   com.apple.usernotifications.delegate.com.apple.GamePolicyNotifications
+		 0xa3503    M   D   com.apple.private.alloy.apppredictionsync-idswake
+		 0xa8b1f    M   A   com.apple.proactive.ActionPrediction.predictions
+		 0xcd83f    M   A   com.apple.storekitservice.sim2host
+		       0    M   D   com.apple.watchlistd.xpc
+		 0x8c503    M   A   com.apple.ondemandd.launchservices
+		 0x9e533    M   A   com.apple.appstoreagent.legacy
+		 0x62d03    M   A   com.apple.usernotifications.delegate.com.apple.reminders
+		 0xfcc73    M   A   com.apple.feedbackd.centralized-feedback
+		 0x57603    M   A   com.apple.ScreenTimeAgent.Contacts
+		       0    M   D   com.apple.gputools.service
+		 0xb4c3f    M   D   com.apple.progressd.aps
+		 0x84c03    M   A   com.apple.private.alloy.itunescloudd-idswake
+		 0x62503    M   A   com.apple.mobilerepaird
+		 0x92b93    M   A   com.apple.ThreadNetwork.xpc
+		       0    M   D   com.apple.preview-shell.shell-agent-pipe-services
+		       0    M   D   com.apple.preview-shell.host-agent-pipe-services
+		       0    M   D   com.apple.usernotifications.delegate.com.apple.familynotifications
+		 0xc4493    M   D   com.apple.reversetemplated
+		 0x42e77    M   A   com.apple.linkd.suggestions
+		       0    M   D   com.apple.TextUnderstanding.DocumentUpdateHandler
+		       0    M   D   com.apple.dt.CommandLineTools.installondemand
+		 0x40303    M   A   com.apple.cmio.ContinuityCaptureAgent
+		 0x48f03    M   A   com.apple.wallpaper.debug.service
+		       0    M   D   com.apple.companiond.xpc
+		 0x61a03    M   A   com.apple.inputmethodkit.setxpcendpoint
+		 0xa9e03    M   A   com.apple.ak.walrus.xpc
+		 0x6a503    M   A   com.apple.StatusKit.local
+		       0    M   D   com.apple.siri.execution_service
+		 0x4a20b    M   A   com.apple.amp.devicediscoveryd.devicesagentevents
+		 0xaea2b    M   A   com.apple.synapse.link-context-service
+		       0    M   D   com.apple.btsa
+		 0x5a733    M   A   com.apple.incoming-call-filter-server
+		       0    M   D   com.apple.iokit.IOServiceAuthorizeAgent
+		       0    M   D   com.apple.speech.speechsynthesisd.x86_64
+		 0xbec03    U   A   nb (Apple)_OpenStep
+		 0xbec03    U   A   ga (Apple)_OpenStep
+		 0xa7363    M   A   com.apple.TextInputUI.xpc.CursorUIViewService
+		 0x93703    M   A   com.apple.assistantd.managedstorage
+		 0x5f703    M   A   com.apple.aps.transparencyd-coredata
+		 0xa8003    M   A   com.apple.private.appintents.delegate.com.apple.homed
+		       0    M   D   com.apple.aquaappearancehelper
+		       0    M   D   com.apple.storeuid
+		       0    M   D   com.apple.facetimemessagestored.videomessaging
+		 0x59203    M   A   com.apple.callkit.service
+		 0x58d03    M   A   com.apple.telephonyutilities.callservicesdaemon.callprovidermanager
+		 0x7d003    M   A   com.apple.private.alloy.facetime.audio-idswake
+		 0xd2cc3    M   A   com.apple.ap.promotedcontent.supportinterface
+		 0x40e03    M   A   com.apple.generativeexperiences.ExternalPartnerCredentialStorage
+		 0x54403    M   A   com.apple.generativeexperiences.corefollowup
+		 0x8e103    M   A   com.apple.icloud.searchparty.delegatedlocationpublish.items
+		 0x8e003    M   A   com.apple.icloud.searchpartyuseragent.beaconmanager.simplebeacon
+		 0x60003    M   A   com.apple.usernotifications.delegate.com.apple.wifi.usernotifications.autohotspot
+		 0xf4203    M   A   com.apple.intelligenceplatform.EntityResolution
+		 0xe1f03    M   A   com.apple.intelligenceplatform.Lighthouse
+		 0x77303    M   A   com.apple.BluetoothServices
+		 0x8791b    M   A   com.apple.notifications.logging
+		 0x6ec8b    M   A   com.apple.aps.appstoreagent
+		       0    M   D   com.apple.bluetoothaudiod
+		 0x74103    M   A   com.apple.siri.attendingstates.xpc
+		 0xc9b03    M   D   com.apple.mediaanalysisd.homekitsession
+		       0    M   D   com.apple.rti-autofill
+		 0x7de03    M   A   com.apple.aps.ScreenTime
+		 0x57803    M   A   com.apple.ScreenTimeAgent.organization-status
+		 0x4ac33    M   A   com.apple.ScreenTimeAgent.private
+		       0    M   D   com.apple.ckdiscretionaryd
+		       0    M   D   com.apple.accessibility.AXVisualSupportAgent.startup
+		 0x44003    M   A   com.apple.aps.CommCenter
+		 0x51a03    M   D   com.apple.desktoppicture.cache-delete
+		 0x9f83f    M   A   com.apple.usernotifications.delegate.com.apple.voicebanking.usernotifications
+		 0x43203    M   A   com.apple.linkd.extension
+		 0x55327    M   D   com.apple.usernotifications.delegate.com.apple.cmio.ContinuityCamera.notifications
+		 0x9951b    M   A   mul-xpc (Apple)_OpenStep
+		       0    M   D   com.apple.webinspector
+		 0x81503    M   A   com.apple.ak.appleidpasskey.xpc
+		 0x81403    M   A   com.apple.ak.puffin.xpc
+		 0x4ee03    M   A   com.apple.corespotlight.daemon.notifications
+		       0    M   D   com.apple.iBooks.BookDataStoreService
+		 0x81a03    M   A   com.apple.spotlightknowledged
+		 0x52c03    M   A   com.apple.lsd.trustedsignatures
+		       0    M   D   com.apple.cvmsCompAgent3600_arm64_1
+		 0xbec03    U   A   pt (Apple)_OpenStep
+		       0    M   D   com.apple.gamecontroller.ConfigService
+		       0    M   D   com.apple.appleidsetupd.agemigration.xpc
+		       0    M   D   com.apple.transparencyd.ids
+		       0    M   D   com.apple.dt.previewsd.shellpipeservice.mac
+		       0    M   D   com.apple.dt.previewsd.agentpipeservice
+		 0x95bd3    M   D   com.apple.energykit.store
+		 0xb9503    M   D   com.apple.biome.ContextSync
+		       0    M   D   com.apple.SiriTTSTrainingAgent
+		 0x66f73    M   D   com.apple.aps.avatar.service
+		       0    M   D   com.apple.speech.CommandAndControl.utility
+		 0x4a727    M   A   com.apple.donotdisturb.service.non-launching
+		 0x72f03    M   A   com.apple.askpermissiond
+		       0    M   D   com.apple.universalaccesscontrol.running
+		 0x6ce1b    M   A   com.apple.ind.aps
+		 0x54103    M   A   com.apple.generativeexperiences.availabilityService
+		 0x8e203    M   A   com.apple.icloud.searchpartyuseragent.beaconmanager
+		 0x9c3e7    M   A   com.apple.icloud.searchpartyd.beaconsharingservice
+		 0xe1c03    M   A   com.apple.intelligenceplatform.Knosis
+		       0    M   D   com.apple.aps.watchlistd.dev
+		 0xc7307    M   A   com.apple.siriinferenced
+		 0x62203    M   D   com.apple.sharing.transfer-observer
+		       0    M   D   com.apple.callintelligenced.service
+		 0x47203    M   D   com.apple.private.alloy.bulletinboard-idswake
+		       0    M   D   com.apple.idsremoteurlconnectionagent.desktop.auth
+		       0    M   D   com.apple.xpc.loginitemregisterd
+		       0    M   D   com.apple.systemprofiler
+		       0    M   D   com.apple.Maps.MapsSync.cache
+		 0x5ac4b    M   A   com.apple.cache_delete.public
+		 0xcb403    M   A   com.apple.intelligenceflow.uiContext
+		 0xb322b    M   A   com.apple.photos.service
+		       0    M   D   com.apple.geoanalyticsd
+		 0x6ada3    M   D   com.apple.aps.familycircled.cloudkit.familycircle.shared
+		 0x52403    M   A   com.apple.linkd.registry
+		 0xa98b3    M   A   com.apple.PlatformSSO.settings.service-xpc
+		 0x61803    M   A   com.apple.notificationcenterui.pip
+		       0    M   D   com.apple.SafariCloudHistoryPushAgent
+		       0    M   D   com.apple.screensharing.ViewInvitation
+		 0x49003    M   D   com.apple.usernotifications.delegate.com.apple.wallpaper.notifications.sonoma-first-run
+		 0x4bb83    M   A   com.apple.wallpaper
+		 0x75e7b    M   A   com.apple.audio.AudioComponentPrefs
+		 0xcf907    M   A   com.apple.tipsd.assistant
+		 0x56303    M   A   com.apple.suggestd.mail
+		 0x7f703    M   A   com.apple.proactive.PersonalizationPortrait.Internal
+		       0    M   D   com.apple.private.alloy.maps.eta-idswake
+		 0x4a8c3    M   A   com.apple.FileProvider.cache-delete
+		       0    M   D   com.apple.DictionaryServiceHelper
+		 0x5303b    M   A   com.apple.lsd.modifydb
+		       0    M   D   com.apple.security.KeychainStasher
+		 0xcba33    U   A   ARK85ZXQ4Z.com.t3tools.t3code.MachPortRendezvousServer.2363
+		 0xbec03    U   A   ro (Apple)_OpenStep
+		 0x65403    U   A   com.apple.finder.ServiceProvider
+		       0    M   D   com.apple.tonelibraryd
+		 0xb80ab    M   A   com.apple.ctcategories.service
+		       0    M   D   com.apple.GameOverlayUI
+		 0x97403    M   A   com.apple.siri.orchestration.capabilities
+		 0x6b423    M   A   com.apple.private.spotlight.mdwrite
+		 0x68e2b    M   A   com.apple.Spotlight.Preferences
+		       0    M   D   com.apple.ensemble
+		       0    M   D   com.apple.VideoSubscriberAccount.videosubscriptionsd
+		 0x48a1b    M   A   com.apple.quicklook.ThumbnailsAgent.CacheDelete
+		 0x41d03    M   A   com.apple.intelligenceplatform.Coordination
+		 0xfcd27    M   A   com.apple.Safari.PasswordBreachHelper
+		 0x49603    M   A   com.apple.usernotifications.delegate.com.apple.shortcuts
+		 0x7bf0f    M   A   com.apple.cloudd.cache-delete
+		 0x78103    M   A   com.apple.spotlight.IndexAgent
+		 0x91e03    M   A   com.apple.contacts.poster.api
+		 0x71a03    M   A   com.apple.amsaccountsd.multiuser
+		 0x74503    M   A   com.apple.usernotifications.delegate.com.apple.wifi.usernotifications.recommend
+		 0x77503    M   A   com.apple.private.alloy.icloudpairing-idswake
+		 0x5d403    M   D   com.apple.usernotifications.delegate.com.apple.SleepDetectionUserNotification
+		 0x87d03    M   A   com.apple.proactive.sleepSchedule
+		 0x87c03    M   A   com.apple.proactive.client.predictions
+		 0xa390f    M   A   com.apple.proactive.app-client.donation
+		       0    M   D   com.apple.TMHelperAgent.DeliverNotification
+		 0x60f03    M   A   com.apple.corespeech.corespeechservices
+		 0xb4503    M   A   com.apple.mediaanalysisd.computeservice
+		 0x72603    M   A   com.apple.SharingServices
+		 0x7df03    M   D   com.apple.private.alloy.digitalhealth-idswake
+		 0x57503    M   A   com.apple.ScreenTimeAgent.reactor-tool
+		       0    M   D   com.apple.gputools.service.simulator
+		       0    M   D   com.apple.shazamd.events
+		 0x6e5c3    M   A   com.apple.inputswitcher.stop
+		       0    M   D   com.apple.familycontrols.useragent
+		 0x70447    M   A   com.apple.aps.triald
+		       0    M   D   com.apple.screensharing.menuextra
+		 0x17cb7    M   A   com.apple.windowmanager.server
+		 0x25d1b    M   A   com.apple.windowmanager.external
+		 0x3811b    M   A   com.apple.SafariBookmarksSyncAgent
+		       0    M   D   com.apple.notes.exchangenotesd
+		 0x69e03    M   D   com.apple.aps.familycircled.cloudkit.familycircleprivate.private
+		       0    M   D   com.apple.spinreporteragent
+		 0x8404f    M   A   com.apple.frauddefensed
+		 0xbfe43    M   A   com.apple.naturallanguaged
+		 0x929e3    M   A   com.apple.siri.inference.EntityMatcher.admin
+		 0xc2203    M   A   com.apple.usernotifications.delegate.com.apple.weather
+		       0    M   D   com.apple.Maps.mapspushd.icloud
+		       0    M   D   com.apple.speech.speechdatainstallerd
+		 0x7a803    M   D   com.apple.usernotifications.delegate.com.apple.iChat
+		       0    M   D   com.apple.ContainerMigrationService
+		 0x5c5ab    M   A   com.apple.contacts.account-caching
+		 0x5c7db    M   A   com.apple.contactsd.persistence
+		 0xbec03    U   A   te (Apple)_OpenStep
+		 0xbec03    U   A   pl (Apple)_OpenStep
+		 0xbec03    U   A   hu (Apple)_OpenStep
+		 0x9320f    M   A   com.apple.assistant.sync
+		       0    M   D   com.apple.SpatialConnect.host
+		 0x7b103    M   A   com.apple.identityservicesd.aps
+		 0x5f603    M   A   com.apple.transparencyd.accounts-support
+		 0x5f57f    M   A   com.apple.transparencyd.aet
+		 0x86003    M   A   com.apple.aa.custodian.xpc
+		       0    M   D   com.apple.dt.previewsd.processexit
+		 0x4c6a3    M   A   com.apple.energykit.localStore
+		       0    M   D   com.apple.stickers.recency
+		       0    M   D   com.apple.sidecar-display-agent
+		       0    M   D   com.apple.DictationIM.startup
+		 0x7552f    M   A   com.apple.aps.heard
+		       0    M   D   com.apple.usernotifications.delegate.com.apple.gamecenter
+		       0    M   D   com.apple.controlstrip
+		 0x63303    M   A   com.apple.aps.amsprivateidentifiers
+		 0x59403    M   A   com.apple.telephonyutilities.callservicesdaemon.voip.push.development
+		 0xf3f03    M   A   com.apple.private.appintents.delegate.com.apple.intelligenceplatformd
+		       0    M   D   com.apple.DwellControl.startup
+		 0xa2f03    M   A   com.apple.duet.appPrediction.inspection
+		 0x9de03    M   D   com.apple.ondemandd.CacheDelete
+		       0    M   D   com.apple.sportsd.session.xpc
+		       0    M   D   com.apple.securityuploadd
+		 0xd7e4b    M   D   com.apple.locationaccessstored.registration
+		 0x43f03    M   A   com.apple.commcenter.coretelephony.xpc
+		       0    M   D   com.apple.aps.newsd
+		 0x5260f    M   A   com.apple.linkd.constraints
+		 0x8e69f    M   A   com.apple.protectedcloudstorage.protectedcloudkeysyncing
+		 0xa0803    M   A   com.apple.private.alloy.usagetracking-idswake
+		 0x98fd3    M   D   com.apple.aps.mdmclient.agent.push.production
+		       0    M   D   com.apple.coreservices.uasharedpasteboardprogressui.xpc
+		 0x6d9e3    M   A   com.apple.ak.aps
+		       0    M   D   com.apple.preview-shell-mac.host-agent-pipe-services
+		 0x14343    M   D   com.apple.aps.weather
+		       0    M   D   com.apple.Maps.xpc.SharedTrip
+		 0x5a903    M   A   com.apple.imagent.desktop.auth
+		       0    M   D   com.apple.arkit.service.deviceConnection
+		 0x72303    M   A   com.apple.coremedia.virtualdisplaycg
+		 0x62803    M   A   com.apple.AirPlayAgent.xpc
+		 0x78613    M   A   com.apple.contactsd.support
+		 0x5c607    M   A   com.apple.AddressBook.ContactsAccountsService
+		 0xbec03    U   A   fr (Apple)_OpenStep
+		 0x93903    M   D   com.apple.siri.hearables
+		       0    M   D   com.apple.bluetoothUIServer
+		       0    M   D   com.apple.unmountassistant.useragent
+		       0    M   D   com.apple.dt.previewsd.previewservice.mac
+		 0x54d03    M   A   com.apple.proactive.SuggestionRequest.cd_calendar_interaction_suggestions
+		 0x3574b    M   A   com.apple.coreservices.quarantine-resolver
+		 0x3b563    M   A   com.apple.sirittsd
+		 0x60703    M   A   com.apple.private.alloy.hearing-idswake
+		       0    M   D   com.apple.gamed
+		       0    M   D   com.apple.sysdiagnose_agent
+		 0x6c66f    M   A   com.apple.private.alloy.widgets-idswake
+		 0x5d303    M   A   com.apple.HearingModeService
+		 0xba9c7    M   A   com.apple.GamePolicyAgent.daemon
+		 0x9e003    M   D   com.apple.storekitservice
+		 0x7e103    M   A   com.apple.ScreenTimeAgent.accessrequestor
+		 0xddceb    M   D   com.apple.AddressBook.PushSubscription
+		 0x4d103    M   D   com.apple.bulletinboard.settingspersistenceconnection
+		       0    M   D   com.apple.quicklook
+		 0x89693    M   D   com.apple.videoconference.avconference
+		       0    M   D   com.apple.usernotifications.delegate.com.apple.ShazamNotifications
+		 0x4c953    M   A   com.apple.dmd.policy
+		 0x43503    M   A   com.apple.dock.spotlight
+		       0    M   D   com.apple.preview-shell.host-shell-pipe-services
+		 0xbef03    M   A   com.apple.DataDeliveryServices.AssetService
+		       0    M   D   com.apple.scrod
+		 0x9900b    M   A   com.apple.intelligenceflow.contextTool
+		       0    M   D   com.apple.syncservices.SyncServer
+		       0    M   D   com.apple.ptpcamerad
+		 0x6ac03    M   A   com.apple.familycircled.testing
+		 0x83403    M   A   com.apple.UsageTrackingAgent.private
+		       0    M   D   com.apple.cvmsCompAgent_arm64_1
+		 0xc7993    M   D   com.apple.usernotifications.delegate.com.apple.LockdownMode
+		       0    M   D   com.apple.corespotlightservice
+		 0xb1c17    M   A   com.apple.security.cloudkeychainproxy3
+		 0x6a30f    M   A   com.apple.private.alloy.status.keysharing-idswake
+		 0x76b63    M   A   com.apple.MobileTimer.timerserver
+		 0x92813    M   A   com.apple.siriknowledged
+		       0    M   D   com.apple.quicklook.ui.helper.active
+		 0xc2303    M   A   com.apple.weatherd.predicted-locations
+		 0x817b3    M   A   com.apple.frontboard.systemappservices
+		 0x7f203    M   A   com.apple.private.psg.internal
+		 0x5aa03    M   D   com.apple.madrid.lite-idswake
+		 0x45203    M   A   com.apple.rapport.StatusUpdates
+		 0x4fc03    M   A   com.apple.rapport.people
+		       0    M   D   com.apple.storedownloadd
+		 0x40093    M   A   com.apple.TrustedPeersHelper
+		 0x370e3    M   A   com.apple.securityd.aps
+		 0xbec03    U   A   bg (Apple)_OpenStep
+		       0    M   D   com.apple.CoreDevice.remotepairingd
+		 0x76187    M   A   com.apple.replayd-cache-delete
+		 0x77a3f    M   A   com.apple.communicationtrustd.service
+		 0x63c33    M   A   com.apple.findmy.findmylocate.friendshipservice
+		 0x6f51b    M   A   com.apple.coreservices.lsbestappsuggestionmanager.xpc
+		 0xd0eeb    M   A   com.apple.energykit.sharedStore
+		       0    M   D   com.apple.screensharing.agent
+		       0    M   D   com.apple.maps.destinationd.donations
+		 0x63203    M   A   com.apple.amsprivateidentifiers
+		 0x58803    M   A   com.apple.telephonyutilities.callservicesdaemon.callcapabilities
+		 0x7cb03    M   A   com.apple.callkit.callcontrollerhost
+		 0x7cc03    M   A   com.apple.copresence.conversationmanagerhost
+		 0x9c103    M   A   com.apple.searchparty.btfindingsession
+		 0x7461b    M   A   com.apple.usernotifications.delegate.com.apple.wifi.usernotifications.join
+		 0x61103    M   A   com.apple.corespeech.corespeechd.attending.service
+		 0x47003    M   A   com.apple.usernotifications.listener
+		 0xc7c23    M   D   com.apple.speech.synthesis.SpeakingHotKeyPort
+		 0x4fa0b    M   A   com.apple.nsurlsessiond
+		 0x39a0f    M   A   com.apple.windowmanager.dragserver
+		 0xf25cb    M   A   com.apple.synapse.backlinkindicator
+		 0x6d8f3    M   A   com.apple.aps.applecare.push.handler
+		 0xfda87    M   A   com.apple.amsondevicestoraged.xpc
+		 0x6aa03    M   D   com.apple.aps.familycircled.cloudkit.familycircleprivate.shared
+		 0x52bab    M   A   com.apple.linkd.application-service
+		 0x816fb    M   A   com.apple.PlatformSSO.service-login-manager-xpc
+		 0x61903    M   A   com.apple.notificationcenterui.siri
+		 0x73503    M   A   com.apple.notificationcenterui.main
+		       0    M   D   com.apple.textunderstandingd
+		       0    M   D   com.apple.aps.webkit.webpushd.incoming-push
+		 0x4e843    M   A   com.apple.routined.event
+		 0x4fb03    M   A   com.apple.PairingManager
+		 0x44f03    M   A   com.apple.CompanionLink
+		 0x73b03    M   A   com.apple.accessibility.voices
+		 0x7891b    M   A   com.apple.geod
+		       0    M   D   com.apple.cvmsCompAgent_x86_64
+		 0x4630f    M   A   com.apple.pluginkit.pkd
+		 0xbec03    U   A   sl (Apple)_OpenStep
+		 0x93a03    M   A   com.apple.siri.contextcollector
+		 0x97603    M   A   com.apple.assistant.settings
+		       0    M   D   com.apple.omniSearch.echo
+		 0xa7e03    M   A   com.apple.private.alloy.home-idswake
+		 0xa8103    M   A   com.apple.private.alloy.willow-idswake
+		       0    M   D   com.apple.dt.previewsd.previewservice
+		 0xfb7c3    M   A   com.apple.energykit.privateStore
+		 0x54c03    M   A   com.apple.proactive.SuggestionRequest.ps_facetime_interaction_model
+		       0    M   D   com.apple.ATS.FontValidator
+		       0    M   D   com.apple.webprivacyd
+		 0x67f6b    M   D   com.apple.gamed.aps
+		 0x58b03    M   A   com.apple.private.alloy.phonecontinuity-idswake
+		 0xbdd37    M   A   com.apple.SharedWebCredentials
+		 0x82907    M   A   com.apple.proactive.appDirectory
+		 0x63003    M   A   com.apple.remindd.userInteractive
+		 0x60a03    M   A   com.apple.corespeech.corespeechd.activation.xpc
+		 0x57003    M   A   com.apple.ScreenTimeAgent.downtime
+		 0x6c757    M   D   com.apple.AddressBook.PushNotification
+		       0    M   D   com.apple.securemessagingagent.registration
+		       0    M   D   com.apple.VoiceOver.running
+		 0x91013    M   A   com.apple.AssetCacheLocatorService
+		       0    M   D   com.apple.newsd.analytics
+		       0    M   D   com.apple.storeaccountd
+		 0x69f03    M   A   com.apple.family.notifier
+		 0x43103    M   D   com.apple.linkd.suggestedentities
+		 0xd5063    M   A   com.apple.assistant.cdm
+		 0xcad13    M   D   com.apple.mdmclient.agent
+		 0x88707    M   A   com.apple.bluetoothuser.xpc
+		 0xcc20b    M   A   com.apple.tipsd
+		       0    M   D   com.apple.aps.bookassetd
+		 0x77083    M   D   com.apple.usernotifications.delegate.com.apple.mobiletimer
+		       0    M   D   com.apple.preview-shell-mac.system-services
+		 0x4130b    M   A   com.apple.pasteboard.1
+		 0x56603    M   A   com.apple.suggestd.internal
+		 0xbec03    U   A   sv (Apple)_OpenStep
+		 0xbec03    U   A   en_US (Apple)_OpenStep
+		 0xbec03    U   A   en_CA (Apple)_OpenStep
+		 0x9a993    M   A   com.apple.siri.context.service
+		 0x44c57    M   A   com.apple.aps.AccessibilityUIServer
+		 0x69007    M   A   com.apple.Spotlight
+		 0xb43bb    M   A   com.apple.cloudphotod.daemon
+		 0xa7f03    M   D   com.apple.homekit.coredata.xpc
+		 0x40603    M   A   com.apple.coreduetd.people.user
+		 0xbe523    M   A   com.apple.AuthenticationServices.AuthenticationServicesAgent.CredentialUpdate
+		 0xc3a0b    M   A   com.apple.ap.adprivacyd.opt-out
+		 0x36c0b    M   A   com.apple.coreservices.code-evaluation
+		 0x5e803    M   A   com.apple.chrono.controlcenter
+		 0x75dc3    M   A   com.apple.chronoservices
+		       0    M   D   com.apple.accessibility.LiveTranscriptionAgent
+		 0x5850f    M   D   com.apple.usernotifications.delegate.com.apple.facetime
+		 0x9fc23    M   A   com.apple.aps.financed
+		 0xf47cf    M   A   com.apple.intelligenceplatform.Internal
+		       0    M   D   com.apple.usernotifications.delegate.com.apple.tv
+		 0x8c363    M   A   com.apple.ondemandd.appreview
+		 0x72803    M   A   com.apple.sharing.handoff.scanning
+		 0x5f183    M   D   com.apple.assessmentagent.activeRestrictionUUIDFetching
+		       0    M   D   com.apple.passd.payment
+		       0    M   D   com.apple.privatecloudcompute
+		       0    M   D   com.apple.private.alloy.accessibility.switchcontrol-idswake
+		 0x88803    M   A   com.apple.commerce
+		 0xa6043    M   A   com.apple.triald.cache-delete
+		 0x7dc03    M   A   com.apple.calaccessd.xpc
+		       0    M   D   com.apple.preview-shell.system-services
+		 0x5270f    M   A   com.apple.linkd.mediator
+		 0x73403    M   A   com.apple.notificationcenterui.menu
+		       0    M   D   com.apple.preview-shell-mac.shell-agent-pipe-services
+		       0    M   D   com.apple.RapportUIAgent
+		 0xcdb7b    M   A   com.apple.synapse.notes-activation-service
+		 0x7f903    M   A   com.apple.proactive.PersonalizationPortrait.Location.readWrite
+		       0    M   D   com.apple.private.alloy.maps-idswake
+		 0x4580f    M   A   com.apple.usernoted.events
+		       0    M   D   com.apple.mdworker.single.x86_64
+		 0x34733    M   A   com.apple.cfprefsd.agent
+		 0xbec03    U   A   pa (Apple)_OpenStep
+		 0xa767b    U   A   com.apple.PressAndHold_Connection
+		 0x7620f    M   A   com.apple.replaykit.sharingsession
+		 0x97003    M   A   com.apple.assistant.dictation
+		 0x97703    M   A   com.apple.siri.tether
+		 0x7b2c3    M   A   com.apple.identityservicesd.pds
+		 0x6790f    M   A   com.apple.homed.aps
+		 0x53a27    M   A   com.apple.biome.compute.source.user
+		 0xc2e03    M   D   com.apple.private.alloy.contextsync-idswake
+		 0x51203    M   A   com.apple.SystemBanner
+		       0    M   D   com.apple.stickers.aps
+		       0    M   D   com.apple.syncservices.uihandler
+		 0x40d03    M   A   com.apple.generativeexperiences.generativeexperiencessession
+		 0xf4003    M   A   com.apple.intelligenceplatform.EventLog
+		 0x62f03    M   A   com.apple.aps.remindd.dataaccess.dev
+		 0xc9a03    M   A   com.apple.mediaanalysisd.embeddingstore
+		       0    M   D   com.apple.KeyboardAccessAgent.startup
+		 0x74ff3    M   A   com.apple.assessmentagent
+		 0x7e003    M   A   com.apple.ScreenTimeAgent.accessresponder
+		 0x57a03    M   A   com.apple.ScreenTimeAgent
+		 0xe022b    M   D   com.apple.AddressBook.SourceSync
+		       0    M   D   com.apple.BMEHelper
+		 0x47303    M   A   com.apple.private.alloy.continuity.notifications-idswake
+		 0x50d03    M   A   com.apple.private.alloy.thumper.keys-idswake
+		       0    M   D   com.apple.Maps.MapsSync.xpc
+		       0    M   D   com.apple.Maps.MapsSync.service
+		 0xd048b    M   A   com.apple.helpd
+		 0x5564b    M   A   com.apple.CoreLocation.agent
+		       0    M   D   com.apple.generativeexperiences.externaltextcomposition
+		 0x61703    M   A   com.apple.widget-observation
+		 0x7b90f    M   A   com.apple.accountsd.accountmanager
+		       0    M   D   com.apple.AOSPushRelay
+		       0    M   D   com.apple.backgroundtaskmanagementagent
+		       0    M   D   com.apple.backgroundtaskmanagement.notifications
+		 0x66c43    M   A   com.apple.aps.StatusKit
+		 0x76a03    M   A   com.apple.MobileTimer.stopwatchserver
+		 0x5e403    M   D   com.apple.MobileTimer.sessionserver
+		 0x5da53    M   D   com.apple.private.alloy.mobiletimersync-idswake
+		 0xd849f    M   D   com.apple.exchange.exchangesyncd
+		       0    M   D   com.apple.preview-shell-mac.host-shell-pipe-services
+		 0x7d483    M   A   com.apple.ManagedSettingsAgent
+		 0xa9303    M   D   com.apple.UIKit.statusbarserver
+		 0x7f003    M   A   com.apple.aps.suggestd
+		 0x55c03    M   A   com.apple.proactive.PersonalizationPortrait.Event
+		       0    M   D   com.apple.Maps.mapspushd.geoservices
+		       0    M   D   com.apple.coredatad.cloudkit
+		 0x73903    M   A   com.apple.accessibility.axassetsd.service
+		 0x73a03    M   D   com.apple.accessibility.voices.admin
+		       0    M   D   com.apple.cvmsCompAgent3600_x86_64_1
+		 0xa8a03    M   A   com.apple.imdpersistence.IMDPersistenceAgent
+		 0x4770b    M   A   com.apple.AccessibilityUIServer
+		 0xe2d63    M   A   com.apple.LocalAuthentication.UI
+		       0    M   D   com.apple.FontRegistry.FontRegistryUIAgent
+		 0xa8303    M   A   com.apple.usernotifications.delegate.com.apple.Home
+		 0xa8c0b    M   A   com.apple.parsecd
+		 0x71207    M   A   com.apple.findmy.findmylocate.settings
+		 0x65e03    M   A   com.apple.coreservices.uasharedpasteboardaux.xpc
+		       0    M   D   com.apple.csuseragent
+		 0xa6723    M   A   com.apple.networkserviceproxy.fetch-token
+		 0xc3903    M   A   com.apple.AdSheetPhone.push
+		       0    M   D   com.apple.intelligenceflow.snippet-streaming
+		       0    M   D   com.apple.maps.destinationd.sources
+		       0    M   D   com.apple.maps.destinationd.predictions
+		 0xb5a3b    M   A   com.apple.seeding.client
+		 0x58c03    M   A   com.apple.usernotifications.delegate.com.apple.mobilephone
+		 0x72d03    M   A   com.apple.sharingd.nsxpc
+		       0    M   D   com.apple.amp.library.framework
+		 0x57703    M   A   com.apple.ScreenTimeAgent.setup
+		 0x57403    M   D   com.apple.ScreenTimeAgent.diagnostics-service
+		 0x7e403    M   A   com.apple.private.alloy.screentime-idswake
+		 0x83237    M   A   com.apple.FamilyControlsAgent
+		       0    M   D   com.apple.passd.in-app-payment
+		 0x51b03    M   A   com.apple.dock.remotedesktoppicture
+		 0x7db03    M   A   com.apple.corespotlight.daemon.calendar
+		 0x7a503    M   A   com.apple.cache_delete
+		 0x6d49b    M   A   com.apple.familycircle.agent
+		 0x61603    M   A   com.apple.notificationcenterui.customalerts
+		 0x8fae3    M   A   com.apple.applespell
+		 0x4ff73    M   A   com.apple.usernotifications.delegate.com.apple.bluetoothuserd.UserNotification
+		       0    M   D   com.apple.usernotifications.delegate.com.apple.BTMNotificationAgent
+		 0x5df9f    M   A   com.apple.usernotifications.delegate.com.apple.clock
+		 0x4159f    M   A   com.apple.coreservices.uauseractivitypasteboardclient.xpc
+		 0x7be5f    M   A   com.apple.ManagedSettingsAgent.publisher
+		       0    M   D   com.apple.netauth.user.gui
+		 0x56503    M   A   com.apple.suggestd.reminders
+		 0x47d57    M   A   com.apple.fileprovider.pushkit
+		 0x52e03    M   D   com.apple.lsd.diagnostics
+		 0x4230f    M   D   com.apple.lsd.personaobserver
+		       0    M   D   com.apple.cvmsCompAgent3600_x86_64
+		       0    M   D   com.apple.installandsetup.migrationhelper
+		 0xbec03    U   A   it (Apple)_OpenStep
+		 0x92c03    U   A   com.apple.aps.routined
+		       0    M   D   com.apple.CharacterPicker.RemoteGenerationViewService
+		 0xc5863    M   A   com.apple.GameController.gamecontrolleragentd
+		 0x6f303    M   A   com.apple.coreservices.lsuseractivity.simulatorsupport
+		 0x65d03    M   A   com.apple.coreservices.uasharedpasteboardcontroll.xpc
+		 0x50703    M   D   com.apple.dockextra.server
+		       0    M   D   com.apple.dt.previewsd.installservice
+		 0x40503    M   A   com.apple.coreduet.knowledge.sync.push
+		       0    M   D   com.apple.noticeboard.agent
+		       0    M   D   com.apple.voicememod.datastore.Cloud
+		       0    M   D   com.apple.SpacesTouchBarService
+		       0    M   D   com.apple.AddressBook.AssistantService
+		       0    M   D   com.apple.AccessorySensorManager
+		 0xceb4b    M   D   com.apple.SafariLaunchAgent.push
+		 0x7ce03    M   D   com.apple.telephonyutilities.callservicesdaemon.neighborhood-activities
+		 0xc9303    M   A   com.apple.dataaccess.dataaccessd
+		 0x77703    M   D   com.apple.usernotifications.delegate.com.apple.MuteControlUserNotifications
+		 0xa3703    M   D   com.apple.proactive.ContextualEngine.internal.xpc
+		 0x807cf    M   A   com.apple.CryptoTokenKit.AuthenticationHintsProvider.agent.libxpc
+		       0    M   D   com.apple.quicklookd.xpc
+		       0    M   D   com.apple.enhancedloggingd.bug-session-status.xpc
+		 0x1f58b    M   A   com.apple.universalaccessd.startup
+		 0xc7a23    M   A   com.apple.lockdownmoded
+		 0x684d3    M   D   com.apple.aps.sessioncore.PushNotifications.dev
+		 0x81303    M   A   com.apple.ak.privateemail.xpc
+		 0xaa103    M   A   com.apple.ak.symmetrickey.xpc
+		 0x5e303    M   A   com.apple.MobileTimer.alarmserver
+		 0x82003    M   D   com.apple.UIKit.KeyboardManagement.hosted
+		 0x7f403    M   A   com.apple.proactive.experiments.responses
+		 0x7fb0f    M   A   com.apple.proactive.ProactiveHarvesting.Internal
+		       0    M   D   com.apple.cvmsCompAgent3425AMD_x86_64
+		       0    M   D   com.apple.mdworker.sizing
+		 0x49b53    M   A   com.apple.trustd.agent
+		 0x36003    M   A   com.apple.security.escrow-update
+		 0xbec03    U   A   en_IN (Apple)_OpenStep
+		       0    M   D   com.apple.DistributionKit.DistributionHelper
+		 0x47cbb    M   D   com.apple.usernotifications.delegate.com.apple.accessibility.NameRecognitionNotifications
+		 0x70a13    M   A   com.apple.aps.aa
+		       0    M   D   com.apple.accessibility.MotionTrackingAgent
+		 0xbe417    M   A   com.apple.AuthenticationServices.CredentialSharingGroups
+		       0    M   D   com.apple.aps.voicememod
+		       0    M   D   com.apple.intelligenceflow.transcript-entity-querying
+		       0    M   D   com.apple.usernotifications.delegate.com.apple.asktod
+		 0x59803    M   A   com.apple.iconservices
+		       0    M   D   com.apple.RemoteManagementAgent.store
+		 0x87b03    M   D   com.apple.duet.expertcenter
+		 0x62003    M   A   com.apple.sharing.collaborationuserdefaults
+		 0xd891b    M   D   com.apple.ciphermld
+		       0    M   D   com.apple.amp.library
+		 0x57303    M   D   com.apple.ScreenTimeAgent.settings
+		 0xf6fdb    M   D   com.apple.AddressBook.ScheduledSync
+		 0x47603    M   A   com.apple.usernotificationsvendor.listener
+		 0x6563f    M   D   com.apple.passd.aps
+		       0    M   D   com.apple.private.alloy.applepay-idswake
+		 0x80803    M   A   com.apple.CryptoTokenKit.AuthenticationHintsProvider
+		       0    M   D   com.apple.spotlightknowledged.importer
+		       0    M   D   com.apple.storeassetd
+		       0    M   D   com.apple.securemessagingagent.aps
+		 0xb4de7    M   A   com.apple.progressd
+		 0x8490f    M   A   com.apple.itunescloudd.playactivity
+		 0x43803    M   A   com.apple.dock.appstore
+		 0x66903    M   A   com.apple.keyboardServices.textReplacementServer.aps
+		 0x69ac3    M   D   com.apple.familycircled.sharing
+		 0x67303    M   D   com.apple.aps.diagnostics
+		 0xa4beb    M   A   com.apple.cdp.daemon
+		 0xb9e03    M   D   com.apple.weatherd.weatherkit
+		 0x97907    M   A   com.apple.ind.cloudfeatures
+		       0    M   D   com.apple.Maps.mapspushd
+		 0x4ed03    M   A   com.apple.usernoted.push
+		 0x7a703    M   A   com.apple.aps.imagent
+		 0x49c93    M   A   com.apple.hiservices-xpcservice
+		       0    M   D   com.apple.spotlight.ImportAgent
+		 0x52d03    M   D   com.apple.lsd.plugin
+		 0xbec03    U   A   fi (Apple)_OpenStep
+		 0xbec03    U   A   en (Apple)_OpenStep
+		 0x96f03    M   A   com.apple.assistant.client
+		 0x97503    M   A   com.apple.assistant.uibridge-service
+		 0x7093b    M   A   com.apple.aps.assistantd.fmip
+		 0x70703    M   A   com.apple.findmy.findmylocate.fenceservice
+		 0xf2a03    M   A   com.apple.backgroundassets.user
+		 0x53203    M   A   com.apple.intelligenceplatform.InternalBiome
+		 0x6ba03    M   A   com.apple.pbs.fetch_services
+		       0    M   D   com.apple.intelligenceflow.internal
+		 0xcc113    M   A   com.apple.SafariLaunchAgent
+		 0x7c503    M   A   com.apple.telephonyutilities.callservicesdaemon.usernotificationprovider
+		 0x54203    M   A   com.apple.generativeexperiences.sysdiagnose
+		 0x40ac3    M   A   com.apple.generativeexperiences.summarization
+		 0x74303    M   A   com.apple.usernotifications.delegate.com.apple.wifi.usernotifications.diagnostics
+		 0xe1d03    M   A   com.apple.intelligenceplatform.KGSimulation
+		       0    M   D   com.apple.mediastream.mstreamd.sharing.push-prod
+		 0xa3b13    M   D   com.apple.duet.appPreference.prediction
+		 0x6cb43    M   D   com.apple.aps.watchlistd
+		       0    M   D   com.apple.watchlistd.aps.demo
+		 0x8c49b    M   A   com.apple.ondemandd.client
+		 0xb5e0f    M   A   com.apple.siriinferenced.remembers
+		 0x62e03    M   A   com.apple.aps.remindd
+		 0x60c03    M   A   com.apple.corespeech.corespeechd.endpointer.service
+		 0xc4d1b    M   A   com.apple.corespotlight.daemon.people
+		       0    M   D   com.apple.AssistiveControl.startup
+		       0    M   D   com.apple.corefollowup.uihelper
+		       0    M   D   com.apple.BTServer.le.agent
+		       0    M   D   com.apple.screensharing.MessagesAgent
+		       0    M   D   com.apple.AskPermissionUI
+		 0x35d0b    M   A   com.apple.ReportCrash
+		 0x51f03    M   A   com.apple.window_proxies.startup
+		 0x3526f    M   A   com.apple.SecureBackupDaemon.concurrent
+		       0    M   D   com.apple.Maps.MapsSync.store
+		 0x43903    M   A   com.apple.dock.spaces
+		 0x69d03    M   D   com.apple.familycircled.settings
+		       0    M   D   com.apple.corespotlight.scheduled.receiver.textunderstandingd
+		       0    M   D   com.apple.AOSPushRelay.notifier
+		 0x67c03    M   D   com.apple.AOSPushRelay.push
+		       0    M   D   com.apple.DistributedTimers
+		 0x45f0f    M   A   com.apple.routined.registration
+		 0x61b03    M   A   com.apple.inputmethodkit.launcher
+		 0x80f63    M   A   com.apple.ak.custodian.xpc
+		 0x4a357    M   A   com.apple.amp.devicediscoveryd
+		 0x56003    M   A   com.apple.suggestd.PersonalizationPortrait.StringDonation
+		 0x55d03    M   A   com.apple.proactive.PersonalizationPortrait.Location.readOnly
+		 0x45a03    M   A   com.apple.usernotifications.remotenotificationservice
+		 0x44d03    M   A   com.apple.rapport
+		 0x35f03    M   A   com.apple.securityd.sos
+		 0xbec03    U   A   pt_PT (Apple)_OpenStep
+		 0xbec03    U   A   lt (Apple)_OpenStep
+		 0x56b1b    M   D   com.apple.usernotifications.delegate.com.apple.tccd
+		 0x93d03    M   A   com.apple.assistant.analytics-observation
+		 0x5a503    M   A   com.apple.identityservicesd.nsxpc.auth
+		  0x2817    M   A   com.apple.cloudphotod
+		 0xa8403    M   A   com.apple.matter.support.xpc
+		 0x86203    M   A   com.apple.usernotifications.delegate.com.apple.appleaccount.notifications
+		 0xa5303    M   A   com.apple.private.alloy.accounts.representative-idswake
+		 0x85e07    M   A   com.apple.aa.accountService.xpc
+		 0x5366b    M   A   com.apple.cascade.Maintenance
+		       0    M   D   com.apple.dt.previewsd.shellpipeservice
+		 0x4f42f    M   A   com.apple.usernotifications.delegate.com.apple.usbnotificationagent
+		       0    M   D   com.apple.ctkbind-notification
+		       0    M   D   com.apple.neagent.lsproxy
+		 0x8cd73    M   A   com.apple.geod.cachedelete
+		       0    M   D   com.apple.icloudwebd
+		 0x711c3    M   A   com.apple.usernotifications.delegate.com.apple.SoftwareUpdateNotification
+		 0x58e03    M   A   com.apple.private.alloy.facetime.multi-idswake
+		 0xd2a03    M   A   com.apple.ap.promotedcontent.metrics
+		 0x40bbb    M   A   com.apple.generativeexperiences.availability.internal
+		 0x8dd1b    M   A   com.apple.icloud.searchpartyuseragent.pairingmanager
+		 0xe18c3    M   A   com.apple.intelligenceplatform.Sysdiagnose
+		 0x77803    M   A   com.apple.usernotifications.delegate.com.apple.AudioAccessoryUserNotifications
+		 0xc9c03    M   A   com.apple.mediaanalysisd.realtime
+		 0x72a03    M   A   com.apple.coreservices.appleid.aps
+		 0x62103    M   A   com.apple.sharing.handoff.advertising
+		 0x57c03    M   A   com.apple.ScreenTimeAgent.communication
+		       0    M   D   com.apple.passd.trusted-device-enrollment-info-provider
+		 0x89703    M   A   com.apple.videoconference.camera
+		 0x5544b    M   A   com.apple.SecureBackupDaemon
+		 0x6e6e3    M   A   com.apple.inputswitcher.running
+		       0    M   D   com.apple.managedappdistributionagent.xpc.legacy
+		       0    M   D   com.apple.diskspaced
+		       0    M   D   com.apple.mbproximityhelper
+		 0x42d0f    M   A   com.apple.linkd.autoShortcut
+		       0    M   D   com.apple.amp.library.devicecontents
+		       0    M   D   com.apple.webkit.webpushd.service
+		       0    M   D   com.apple.metadata.mdwrite
+		 0x103db    M   A   com.apple.xpc.activity.unmanaged
+		       0    M   D   com.apple.usernotifications.delegate.com.apple.iBooksX
+		 0x97f0f    M   D   com.apple.siriknowledged.koa.donate
+		 0x55a33    M   A   com.apple.proactive.PersonalizationPortrait.TextUnderstanding
+		 0x4eb03    M   A   com.apple.usernoted.multi_client
+		 0xcc5c3    M   A   com.apple.installerauthagent
+		       0    M   D   com.apple.mdworker.application
+		 0xbec03    U   A   uk (Apple)_OpenStep
+		 0xbec03    U   A   hi (Apple)_OpenStep
+		       0    M   D   com.apple.Notes.datastore
+		 0x5e7c3    M   A   com.apple.replaykit.sharingsession.notification
+		 0x74b6f    M   A   com.apple.transparencyd.ids-support
+		 0x64503    M   A   com.apple.findmy.push.com.apple.findmy.container
+		 0x6440b    M   A   com.apple.private.alloy.fmf-idswake
+		 0x44603    M   A   com.apple.ipodserver
+		       0    M   D   com.apple.dt.previewsd.crashlistener
+		       0    M   D   com.apple.facetimemessagestored.service
+		 0x70b1b    M   D   com.apple.aps.gamed.CK
+		 0x8521f    M   D   com.apple.feedbacklogger
+		 0x7cf03    M   A   com.apple.group-activities.conversationmanagerhost
+		 0xac603    M   A   com.apple.ap.promotedcontent.attributionservice
+		 0x8b503    M   A   com.apple.financed.service.financestore
+		       0    M   D   com.apple.sportsd.xpc
+		 0x60d03    M   D   com.apple.siri.audiopowerupdate.xpc
+		 0x72c03    M   A   com.apple.sharing.classroom-transfer
+		       0    M   D   com.apple.Music.MPMusicPlayerControllerInternal
+		 0x7e203    M   A   com.apple.legacyagent.usersettingsstore
+		       0    M   D   com.apple.passd.bulletins
+		       0    M   D   com.apple.speech.synthesis.ScreenReaderPort
+		 0x68383    M   A   com.apple.sessionservices
+		 0x73303    M   A   com.apple.inputmethodkit.getxpcendpoint
+		 0x4deb3    M   A   com.apple.AccessibilityVisualsAgent
+		 0x5e203    M   D   com.apple.alarmkitservices
+		       0    M   D   com.apple.accessibility.dfrhud
+		 0x56803    M   A   com.apple.proactive.PersonalizationPortrait.NamedEntity.readWrite
+		 0x5596f    M   A   com.apple.proactive.PersonalizationPortrait.SocialHighlight
+		 0x72203    M   A   com.apple.coremedia.shaphelper.xpc
+		 0x44e03    M   A   com.apple.RemoteDisplay
+		 0x81b33    M   A   com.apple.spotlightknowledged.updater.cachedelete
+		 0xe4363    M   A   com.apple.accessibility.mediaaccessibilityd
+		       0    M   D   com.apple.usermanagerhelper
+		 0xbec03    U   A   en_JP (Apple)_OpenStep
+		 0xbec03    U   A   ar (Apple)_OpenStep
+		 0x7fc63    M   A   com.apple.tccd
+		 0x96c03    M   A   com.apple.siri.external_request
+		 0x93503    M   A   com.apple.assistant.audio-session-event
+		 0x5f803    M   A   com.apple.aps.transparencyd
+		 0xa7d03    M   A   com.apple.matter.native.xpc
+		 0x6fa53    M   A   com.apple.aps.homekit
+		 0x50603    M   A   com.apple.systemuiserver.ServiceProvider
+		 0x50803    M   A   com.apple.SUISMessaging
+		       0    M   D   com.apple.dt.previewsd.installservice.mac
+		 0x49503    M   A   com.apple.siri.VoiceShortcuts.xpc
+		 0xb9203    M   D   com.apple.biomesyncd.sync
+		 0x678e7    M   A   com.apple.aps.amsengagementd
+		 0xa0ba3    M   A   com.apple.xpc.amsengagementd
+		 0x77e03    M   A   com.apple.MobileAsset.SpotlightResources
+		 0x7a613    M   A   com.apple.donotdisturb.service
+		       0    M   D   com.apple.gamed.apsdev
+		 0x9b79b    M   A   com.apple.ind.xpc
+		 0xab673    M   A   com.apple.ap.adservicesd.statusconditionservice
+		 0xc404b    M   A   com.apple.diagnosticextensionsd.session
+		 0xc414b    M   A   com.apple.diagnosticextensionsd.sharing-wakeup
+		 0xe1e03    M   A   com.apple.intelligenceplatform.AssetRegistry
+		 0x993ff    M   A   com.apple.swtransparencyd
+		 0xa3403    M   D   com.apple.proactive.hero.AppPrediction.predictions
+		 0xa3dbb    M   D   com.apple.usernotifications.delegate.com.apple.ATXDebugNotifications
+		  0x21b3    M   D   com.apple.mediaanalysisd.homekit
+		 0x8fe03    M   A   com.apple.proactive.ProactiveSuggestionClientModel.xpc
+		       0    M   D   com.apple.printuitool.agent
+		       0    M   D   com.apple.ScreenReaderUIServer
+		       0    M   D   com.apple.amp.SystemPlayer
+		 0x61c03    M   D   com.apple.appplaceholdersync
+		       0    M   D   com.apple.accessibility.AXVisualSupportAgent.running
+		 0x52173    M   A   com.apple.appkit.restoration_storage
+		 0x53503    M   A   com.apple.commcenter.xpc
+		       0    M   D   com.apple.newsd.download
+		       0    M   D   com.apple.CompositorServices.RemoteClient
+		       0    M   D   com.apple.cvmsCompAgent_arm64
+		 0x9240b    M   A   com.apple.corerecents.recentsd
+		 0xaa3e7    M   A   com.apple.ak.auth.xpc
+		 0x6e7ab    M   A   com.apple.siriknowledged.aps
+		 0x7e903    M   A   com.apple.proactive.PersonalizationPortrait.Connections
+		 0x5a68f    M   A   com.apple.usernotifications.delegate.com.apple.MobileSMS
+		       0    M   D   com.apple.arkit.service.control
+		 0x4fd03    M   D   com.apple.private.alloy.coreduet.sync-idswake
+		 0x42503    M   A   com.apple.lsd.advertisingidentifiers
+		 0x47f13    M   A   com.apple.secinitd
+		  0x1923    M   A   com.apple.securityd.general
+		 0xbec03    U   A   is (Apple)_OpenStep
+		 0xbec03    U   A   en_SG (Apple)_OpenStep
+		       0    M   D   com.apple.CharacterPicker.FileService
+		 0x95f4b    M   D   com.apple.iCloudHelper
+		 0xf3b9f    M   A   com.apple.LocalAuthentication.DFR
+		 0x93803    M   A   com.apple.assistant.analytics
+		 0x4bcf3    M   A   com.apple.siri.vocabularyupdates
+		 0x7ae03    M   A   com.apple.identityservicesd.idquery.desktop.auth
+		 0x7af03    M   A   com.apple.identityservicesd.nsxpc
+		 0x7b533    M   A   com.apple.usernotifications.delegate.com.apple.identityservicesd.firewall
+		 0x74e33    M   A   com.apple.transparencyd
+		 0x85cb7    M   A   com.apple.aa.daemon.xpc
+		 0x74d0b    M   A   com.apple.findmy.findmylocate.locationservice
+		       0    M   D   com.apple.stickers.launch-state-manager
+		 0xb8e03    M   A   com.apple.ap.adprivacyd.idmanager
+		       0    M   D   com.apple.RemoteManagementAgent
+		       0    M   D   com.apple.aps.facetimemessagestored
+		 0xd34a3    M   D   com.apple.ap.promotedcontent.signing
+		       0    M   D   com.apple.mediastream.sharing
+		 0xa3103    M   D   com.apple.proactive.timeIntelligence
+		 0xa3303    M   A   com.apple.proactive.AppPrediction.predictions
+		 0x37b63    M   D   com.apple.mediaanalysisd.xpcstore.spl.vuindex
+		 0x72503    M   A   com.apple.sharingd.pairedcontactmanager
+		       0    M   D   com.apple.amp.library.sharing
+		 0x57203    M   A   com.apple.ScreenTimeAgent.command-line-tool
+		       0    M   D   com.apple.calendar.CalendarAgentBookmarkMigrationService
+		 0x9ca0b    M   A   com.apple.colorsync.useragent
+		 0xa6203    M   A   com.apple.itunescloud.in-app-message-service
+		 0xa611b    M   A   com.apple.triald.namespace-management
+		 0x43a03    M   A   com.apple.dock.fullscreen
+		 0x51903    M   A   com.apple.dock.server
+		 0x6d5bb    M   A   com.apple.SafariBookmarksSyncAgent.Push
+		       0    M   D   com.apple.newsd.today-feed
+		       0    M   D   com.apple.CompositorServices.CLI
+		       0    M   D   com.apple.ecosystem.unsupportedapplicationlist
+		       0    M   D   com.apple.devicecheckd
+		 0x66873    M   D   com.apple.aps.SafariCloudHistoryPushAgent
+		 0xc7403    M   D   com.apple.private.alloy.lockdownmode-idswake
+		       0    M   D   com.apple.AOSPushRelay.push.dev
+		 0x81203    M   A   com.apple.ak.anisette.xpc
+		       0    M   D   com.apple.quicklook.ui.helper
+		 0x56703    M   D   com.apple.suggestd.mail-intelligence
+		 0x55b03    M   A   com.apple.suggestd.messages
+		 0x4e903    M   A   com.apple.usernoted.client
+		       0    M   D   com.apple.fskit.fskit_agent
+		 0xbec03    U   A   tr (Apple)_OpenStep
+		 0xbec03    U   A   nl (Apple)_OpenStep
+		 0x46413    U   A   com.apple.SchedulerUpdateNotificationPort
+		 0x5b923    M   A   com.apple.ViewBridgeAuxiliary
+		 0x65543    M   A   com.apple.localizationswitcherd
+		 0x5a407    M   A   com.apple.identityservicesd.desktop.auth
+		 0x7b003    M   A   com.apple.identityservicesd.xpc
+		       0    M   D   com.apple.icloudusernotification.agent
+		 0x6500b    M   D   com.apple.aps.appleaccountd
+		 0x41c0b    M   A   com.apple.biome.access.user
+		       0    M   D   com.apple.managedcorespotlightd
+		 0xc9603    M   A   com.apple.photoanalysisd
+		 0x7a003    M   D   com.apple.private.alloy.donotdisturb-idswake
+		       0    M   D   com.apple.universalaccesscontrol.startup
+		 0xf4103    M   A   com.apple.intelligenceplatform.Feedback
+		 0xa3e0f    M   A   com.apple.duetexpertd.ControlCenter
+		 0x67b03    M   A   com.apple.aps.storekitservice
+		 0xd9107    M   A   com.apple.storekitagent
+		 0x9dc03    M   A   com.apple.appstoreagent.xpc
+		 0x9e103    M   D   com.apple.ondemandd.appinstall
+		 0x60803    M   A   com.apple.private.ssr.voiceprofileservice
+		 0x62c03    M   A   com.apple.tsm.uiserver
+		       0    M   D   com.apple.STMUIHelper
+		 0x47503    M   D   com.apple.usernotifications.coreservice
+		       0    M   D   com.apple.passd.library
+		       0    M   D   com.apple.passd.account
+		 0xf499b    M   A   com.apple.mlruntime.xpc
+		       0    M   D   com.apple.BTLEAudioController.xpc
+		       0    M   D   com.apple.shazamd.ui
+		       0    M   D   com.apple.securemessagingagent
+		 0xa6407    M   A   com.apple.itunescloud.music-subscription-status-service
+		 0xbbc33    M   A   com.apple.businessservicesd
+		 0x51803    M   A   com.apple.dock.sidecar
+		 0xcbd53    M   A   com.apple.corespotlight.receiver.photos
+		 0x6c3d3    M   A   com.apple.private.alloy.sessionkit-idswake
+		 0x6e113    M   A   com.apple.aps.bluetoothuserd
+		 0xc0257    M   A   com.apple.synapse.add-link-context-service
+		 0x7f503    M   D   com.apple.suggestd.portrait.internal
+		 0x4f0c3    M   A   com.apple.usernoted.dock
+		 0x41903    M   A   com.apple.containermanagerd
+		       0    M   D   com.apple.netauth.user.auth
+		 0x78f23    M   D   com.apple.CoreRoutine.helperservice
+		 0x9332b    M   D   com.apple.siri.intelligence-tool-helper-service
+		       0    M   D   com.apple.usernotifications.delegate.com.apple.TimeZoneUpdates.tznotify
+		 0x53303    M   A   com.apple.cascade.SetChangeRelayService
+		 0x48703    M   A   com.apple.bird
+		 0x40703    M   A   com.apple.proactive.SuggestionRequest.ps_facetime_fallback_interaction_model
+		 0xb3b03    M   A   com.apple.usernotifications.delegate.com.apple.studentd.notifications
+		 0x51103    M   A   com.apple.controlcenter.statusitems
+		       0    M   D   com.apple.DictationIM.feedback
+		       0    M   D   com.apple.aps.remotemanagementd.http.apns-dev
+		       0    M   D   com.apple.OSDUIHelper
+		 0x61e03    M   A   com.apple.aps.askpermission
+		 0x59303    M   D   com.apple.telephonyutilities.callservicesdaemon.simulatedconversationcontroller
+		 0xd3027    M   A   com.apple.ap.promotedcontent.pcinterface
+		 0x68103    M   A   com.apple.aps.financed.store
+		 0x8b2d3    M   D   com.apple.financed.service.store
+		 0x8e303    M   A   com.apple.icloud.searchpartyuseragent.ownersession
+		       0    M   D   com.apple.DwellControl.running
+		 0xa3203    M   A   com.apple.proactive.sports.xpc
+		 0x9e233    M   A   com.apple.ondemandd.devtools
+		 0xc9d03    M   A   com.apple.mediaanalysisd.service.public
+		 0x37c1b    M   A   com.apple.mediaanalysisd.analysis
+		 0x72903    M   A   com.apple.sharing.sharesheet
+		       0    M   D   com.apple.usernotifications.delegate.com.apple.Passbook
+		 0xa6303    M   A   com.apple.itunescloudd.xpc
+		 0x84b1b    M   A   com.apple.itunescloudd.tcchelper
+		 0x6c903    M   D   com.apple.aps.mapssyncd
+		 0x7da03    M   A   com.apple.usernotifications.delegate.com.apple.iCal
+		       0    M   D   com.apple.managedappdistributionagent.xpc
+		       0    M   D   com.apple.newsd.feed
+		 0x66387    M   A   com.apple.aps.family
+		 0xb8403    M   D   com.apple.imtransferservices.IMTransferAgent
+		 0x6dd1f    M   D   com.apple.aps.icloud.mcc
+		       0    M   D   com.apple.icloudmailagent.secret.xpc
+		 0xb5d33    M   D   com.apple.email.maild
+		       0    M   D   com.apple.translation.text
+		 0x79a03    M   A   com.apple.FontWorker.ATS
+		       0    M   D   com.apple.private.alloy.companion.auth-idswake
+		 0x5a39b    M   A   com.apple.fonts.atsbridge
+		 0x4470b    M   A   com.apple.usernotifications.delegate.com.apple.apfsuseragent
+		 0x4ea03    M   A   com.apple.usernoted.prefs
+		 0x4aadb    M   A   com.apple.fileprovider.extension.push.development
+		 0x83c87    M   A   com.apple.milod.xpc.service
+		 0x62903    M   A   com.apple.AirPlayUIAgent.xpc
+		 0x5013b    M   A   com.apple.private.alloy.nearby-idswake
+		 0xb0dff    M   D   com.apple.security.XPCKeychainSandboxCheck
+		 0x63e1b    M   A   com.apple.CoreAuthentication.agent
+		 0x42703    M   A   com.apple.lsd.open
+		  0x1a23    M   A   com.apple.securityd.xpc
+		 0xbec03    U   A   de (Apple)_OpenStep
+		       0    M   D   com.apple.package-script-service
+		       0    M   D   com.apple.accounts.dom
+		       0    M   D   com.apple.posterboardservices.services
+		 0x7630b    M   A   com.apple.replayd
+		 0x93c03    M   A   com.apple.siri.pommes_search_xpc_service
+		 0x6db1b    M   A   com.apple.photos.cloud.pushnotification
+		       0    M   D   com.apple.appleidsetupd.setup.xpc
+		 0xa5b13    M   A   com.apple.aa.inheritance.xpc
+		       0    M   D   com.apple.appstorecomponentsd.xpc
+		 0x4840f    M   A   com.apple.bird.token
+		 0x49703    M   A   com.apple.siriactionsd.xpc
+		 0x54b03    M   A   com.apple.proactive.SuggestionRequest.ps_unstructured_calendar_interaction_suggestions
+		 0x51503    M   A   com.apple.controlcenter.controlcentermodule
+		       0    M   D   com.apple.midiserver
+		       0    M   D   com.apple.conversation.history
+		 0x7a273    M   A   com.apple.private.alloy.status.personal-idswake
+		 0xa5c33    M   D   com.apple.parsec-fbf
+		 0x7c603    M   A   com.apple.private.alloy.facetime.sync-idswake
+		 0x7ca03    M   A   com.apple.private.alloy.phonecontinuity.ping-idswake
+		 0x58f03    M   A   com.apple.telephonyutilities.callservicesdaemon.callhistorymanager
+		 0x58a03    M   A   com.apple.telephonyutilities.callservicesdaemon.callhistorycontroller
+		 0x6c803    M   A   com.apple.icloud.searchpartyd.aps
+		 0x8c603    M   A   com.apple.appstored.xpc.storequeue
+		       0    M   D   com.apple.dprivacyd
+		 0x55823    M   A   com.apple.remindd
+		 0x73f03    M   D   com.apple.corespeech.audioinjection.xpc
+		 0xa7753    M   A   com.apple.FamilyControlsAgent.private
+		       0    M   D   com.apple.passd.usage
+		       0    M   D   com.apple.usernotifications.delegate.com.apple.SwitchControl.idc
+		 0xc7b13    M   D   com.apple.accessibility.AXVisualSupportAgent
+		 0x50c03    M   D   com.apple.commcenter.atcs.xpc
+		       0    M   D   com.apple.toolkitd.xpc
+		 0x6a103    M   D   com.apple.private.alloy.familycircle-idswake
+		       0    M   D   com.apple.gamesaved
+		 0x75f27    M   A   com.apple.audio.AudioComponentRegistrar
+		       0    M   D   com.apple.filevault.xpc
+		 0xa9f03    M   A   com.apple.ak.inheritance.xpc
+		 0x5e003    M   D   com.apple.mobiletimer.aps
+		 0x94f0b    M   D   com.apple.siri.reference_resolution_module
+		 0xc2403    M   D   com.apple.weatherd.summary-strings
+		 0x7f803    M   A   com.apple.suggestd.spotlightknowledged
+		 0x45b03    M   A   com.apple.usernoted.daemon_client
+		 0x7aa13    M   A   com.apple.corespotlight.daemon.messages
+		       0    M   D   com.apple.mdworker.mail
+		 0x5fd5b    M   A   com.apple.CoreAuthentication.agent.libxpc
+		 0x34b23    M   A   com.apple.securityd.ckks
+		 0xbec03    U   A   nn (Apple)_OpenStep
+		 0xbec03    U   A   en_NZ (Apple)_OpenStep
+		 0xbec03    U   A   en_GB (Apple)_OpenStep
+		 0xbec03    U   A   ars (Apple)_OpenStep
+		 0x7973f    M   A   com.apple.kvsd
+		       0    M   D   com.apple.omniSearch.search
+		 0xe32ab    M   A   com.apple.backgroundassets.system
+		 0x44503    M   A   com.apple.systemuiserver.screencapture
+		       0    M   D   com.apple.neagent
+		       0    M   D   com.apple.intelligenceflow.toolbox
+		       0    M   D   com.apple.intelligenceflow.orchestrator
+		 0x75b7b    M   D   com.apple.aps.chrono.PushNotifications
+		       0    M   D   com.apple.universalaccessAuthWarn
+		       0    M   D   com.apple.UNCUserNotificationAgent
+		       0    M   D   com.apple.dt.xctestd.target
+		 0x7c703    M   A   com.apple.telephonyutilities.callservicesdaemon.voip.push
+		 0x58753    M   A   com.apple.telephonyutilities.callservicesdaemon.conversationmanager
+		 0x12d03    M   A   com.apple.dataaccess.dataaccessd.aps.dev
+		 0x77203    M   A   com.apple.usernotifications.delegate.com.apple.AudioAccessoryInteractiveNotifications
+		 0x5d603    M   A   com.apple.BTServer.cloudpairing
+		 0x87f03    M   D   com.apple.proactive.infoSuggestion.xpc
+		 0x87e03    M   A   com.apple.ModeEntityScorer
+		 0x9dd03    M   A   com.apple.usernotifications.delegate.com.apple.AppStore
+		 0x57103    M   A   com.apple.ScreenTimeAgent.persistence
+		 0xa1c1f    M   A   com.apple.videoconference.speechtranslation
+		 0x7050b    M   D   com.apple.aps.shazamd
+		 0x8b703    M   D   com.apple.aps.voicebankingd
+		 0x9f917    M   A   com.apple.voicebanking.store
+		 0xcbf5f    M   A   com.apple.photolibraryd.cacheDelete
+		       0    M   D   com.apple.usernotifications.delegate.com.apple.ecosystem.notifications
+		 0x8e77b    M   D   com.apple.private.alloy.pcskey.sync-idswake
+		       0    M   D   com.apple.CompanionServices
+		 0x4e527    M   A   com.apple.routined.safetyMonitor
+		       0    M   D   com.apple.amp.artworkd
+		 0x667b3    M   A   com.apple.aps.StatusKit.CloudKitMirroring
+		 0xb9f03    M   A   com.apple.weatherd.notifications
+		 0x7eb03    M   A   com.apple.proactive.PersonalizationPortrait.Config
+		 0x7ec03    M   A   com.apple.proactive.PersonalizationPortrait.NamedEntity.readOnly
+		 0x7f303    M   A   com.apple.proactive.PersonalizationPortrait.Contact
+		 0x4af93    M   A   com.apple.corespotlight.daemon.fileprovider
+		 0x48e3b    M   A   com.apple.fileprovider.extension.push
+		       0    M   D   com.apple.arkit.service.streamingPrediction
+		 0xbec03    U   A   en_CN (Apple)_OpenStep
+		 0x7661b    M   A   com.apple.usernotifications.delegate.com.apple.ReplayKitNotifications
+		 0x97203    M   A   com.apple.private.alloy.siri.icloud-idswake
+		 0x64603    M   A   com.apple.icloud.fmfd.aps
+		       0    M   D   com.apple.rcd.media.key.events
+		       0    M   D   com.apple.dt.previewsd.agentpipeservice.mac
+		       0    M   D   com.apple.mediacontinuitykit.coex
+		 0x4b723    M   A   com.apple.aps.siriactionsd
+		 0x5165b    M   A   com.apple.controlcenter.show.toggles
+		 0xa0a03    M   A   com.apple.xpc.amsuniversallinks
+		 0x89f7b    M   A   com.apple.xpc.amsmediacatalogsync
+		 0xae8c7    M   A   com.apple.inputanalyticsd
+		       0    M   D   com.apple.private.alloy.askto-idswake
+		 0x6c503    M   A   com.apple.replicatorservices
+		 0x77403    M   A   com.apple.BluetoothCloudServices
+		 0x71e03    M   A   com.apple.aps.remindd.dataaccess.demo
+		 0x62303    M   A   com.apple.sharing.sharesheetrecipients
+		       0    M   D   com.apple.usernotifications.delegate.com.apple.battery-monitor
+		       0    M   D   com.apple.passd.assertions
+		 0x4c727    M   A   com.apple.dmd.emergency-mode
+		 0x5201f    M   A   com.apple.window_proxies
+		 0xbf0d3    M   A   com.apple.KeyboardServices.TextReplacementService
+		 0x81d03    M   A   com.apple.PlatformSSO.service-xpc
+		       0    M   D   com.apple.TextUnderstanding.DocumentUnderstandingHarvesting
+		       0    M   D   com.apple.cfnetwork.AuthBrokerAgent
+		 0x46003    M   D   com.apple.routined.store.cache
+		 0xdafeb    M   D   com.apple.security.agent
+		       0    M   D   com.apple.alf.useragent
+		 0x8101b    M   A   com.apple.ak.signinwithapple.xpc
+		       0    M   D   com.apple.mobile.cache_delete_ibooks
+		 0x7ef03    M   A   com.apple.suggestd.contacts
+		 0x45c03    M   A   com.apple.usernotifications.usernotificationservice
+		       0    M   D   com.apple.mbfloagent
+		 0x4790f    M   A   com.apple.carboncore.csnameddata
+		 0xbde33    M   A   com.apple.WorkflowKit.ShortcutsViewService
+		 0x93b03    M   A   com.apple.assistant.request-dispatcher.uibridge-service
+		 0x6ca4f    M   A   com.apple.assistantd.aps
+		 0x97303    M   A   com.apple.assistant.audio-session-assertion
+		 0x7b32b    M   D   com.apple.identityservicesd.desktop.sim2host
+		 0xa8503    M   A   com.apple.homed.xpc
+		 0x65c03    M   A   com.apple.coreservices.lsuseractivitymanager.xpc
+		       0    M   D   com.apple.storeagent.storekit
+		 0x760cb    M   A   com.apple.chrono.widgetcenterconnection
+		 0x78007    M   A   com.apple.spotlight.SearchAgent
+		       0    M   D   com.apple.contacts.donation.maintenance
+		 0x73103    M   A   com.apple.icdd
+		 0x7c403    M   A   com.apple.callkit.networkextension.voip
+		 0x7d103    M   A   com.apple.telephonyutilities.callservicesdaemon.callstatecontroller
+		 0xfc103    M   A   com.apple.storekit.configuration.xpc
+		 0xb6003    M   A   com.apple.sirisuggestions
+		 0x71d03    M   A   com.apple.aps.remindd.dataaccess
+		 0x62403    M   A   com.apple.sharing.airdrop.service
+		 0x7e60f    M   A   com.apple.ScreenTimeAgent.ask-for-time
+		       0    M   D   com.apple.passd.cloud-store
+		       0    M   D   com.apple.passd.payment-continuity
+		       0    M   D   com.apple.ServicesTouchBarService
+		 0x16acf    M   A   com.apple.dmd
+		 0x6d303    M   A   com.apple.aps.itunescloudd
+		       0    M   D   com.apple.VoiceOver.startup
+		 0x7e503    M   A   com.apple.CalendarAgent
+		  0x1813    M   D   com.apple.intelligenceflow.contextIntelligence
+		       0    M   D   com.apple.usernotifications.delegate.com.apple.mbproximityhelper
+		 0x42833    M   D   com.apple.linkd.observationStatusRegistry
+		       0    M   D   com.apple.nexus
+		       0    M   D   com.apple.PIPAgent
+		 0xcaa73    M   D   com.apple.usernotifications.delegate.com.apple.mdmclient.usernotifications.v2
+		       0    M   D   com.apple.SafariNotificationAgent
+		       0    M   D   com.apple.DiskArbitration.DiskArbitrationAgent
+		       0    M   D   com.apple.assistant_service
+		 0xaaa03    M   A   com.apple.siriknowledged.vocabulary.admin
+		 0x903e7    M   D   com.apple.siri.conversation_context_module
+		 0xc2103    M   A   com.apple.weatherd.decommissioning
+		 0x7fa03    M   A   com.apple.suggestd.urls
+		 0x4ec03    M   A   com.apple.usernoted.test
+		 0x7a913    M   A   com.apple.madrid-idswake
+		       0    M   D   com.apple.findmymacmessenger
+		       0    M   D   com.apple.icloud.findmydeviced.findmydevice-user-agent
+		 0x52f03    M   A   com.apple.security.translocation
+		       0    M   D   com.apple.cvmsCompAgent_x86_64_1
+		       0    M   D   com.apple.cvmsCompAgent3425AMD_x86_64_1
+		       0    M   D   com.apple.TrustEvaluationAgent
+		 0x7873b    M   D   com.apple.contactsd.contact-provider
+		       0    M   D   com.apple.cvmsCompAgent3600_arm64
+		 0x920b3    U   A   com.apple.DiscRecording:registrar
+		 0xbec03    U   A   he (Apple)_OpenStep
+		 0xbec03    U   A   en_AU (Apple)_OpenStep
+		 0x93f03    M   D   com.apple.siri.orchestration.sirix
+		 0x96d03    M   A   com.apple.siri.client_lite
+		 0x97103    M   A   com.apple.siri.orchestration.intelligencesession
+		       0    M   D   com.apple.sidecar-relay
+		 0x67d03    M   A   com.apple.aps.photos.cloud.datarepair
+		       0    M   D   com.apple.omniSearch.personalSearch
+		 0x4c023    M   A   com.apple.quicklook.ThumbnailsAgent
+		       0    M   D   com.apple.symptom_diagnostics_collection
+		 0x83003    M   D   com.apple.homekit.xpc
+		 0x82f03    M   A   com.apple.matter.framework.xpc
+		 0x41e03    M   A   com.apple.biome.compute.publisher.service.user
+		 0x418cf    M   A   com.apple.biome.PublicStreamAccessService
+		       0    M   D   com.apple.private.appintents.delegate.com.apple.appstorecomponentsd
+		 0x64a0b    M   A   com.apple.aps.jetpackassetd
+		 0x68003    M   A   com.apple.aps.homeenergyd
+		 0xc0d3f    M   A   com.apple.AuthenticationServices.AuthenticationServicesAgent.FileVaultRecoveryKeys
+		       0    M   D   com.apple.MTLAssetUpgraderD
+		 0x51303    M   D   com.apple.usernotifications.delegate.com.apple.controlcenter.notifications.airplay
+		 0x43b03    M   A   com.apple.SystemBannerService
+		 0xa0e77    M   A   com.apple.xpc.amsserverdatacacheservice
+		 0x75ca3    M   D   com.apple.aps.chrono.PushNotifications.dev
+		 0x78273    M   A   com.apple.corespotlightd.cachedelete
+		       0    M   D   com.apple.aps.remotemanagementd.http.apns-prod
+		       0    M   D   com.apple.private.alloy.facetime.messaging-idswake
+		 0x7c903    M   A   com.apple.callkit.notificationserviceextension.voip
+		 0x59103    M   A   com.apple.private.alloy.phone.auth-idswake
+		 0xb8203    M   A   com.apple.private.alloy.ded-idswake
+		 0x8b433    M   A   com.apple.financed.service.coredatastore
+		       0    M   D   com.apple.mediastream.mstreamd.sharing.push-dev
+		 0x5d503    M   A   com.apple.usernotifications.delegate.com.apple.BTUserNotifications
+		       0    M   D   com.apple.screencaptureui
+		 0xf6c3b    M   A   com.apple.metrickitsource.xpc
+		       0    M   D   com.apple.printtool.agent
+		 0x61203    M   D   com.apple.siri.ssrvtuitrainingservice.xpc
+		 0x74003    M   A   com.apple.corespeech.voicetriggerservice
+		       0    M   D   com.apple.KeyboardAccessAgent.running
+		       0    M   D   com.apple.passd.sharing-channel
+		 0x75123    M   A   com.apple.cmfsyncagent.auth
+		       0    M   D   com.apple.newsd.today
+		       0    M   D   com.apple.newsd.url-resolution
+		       0    M   D   com.apple.TextUnderstanding.process
+		 0x73203    M   A   com.apple.inputmethodkit.launchagent
+		       0    M   D   com.apple.webinspector.debugger
+		 0x6a803    M   A   com.apple.StatusKit.publish
+		 0x5e103    M   D   com.apple.corespotlight.daemon.mobiletimer
+		 0x7fe23    M   A   com.apple.sociallayerd
+		 0x7ed03    M   A   com.apple.corespotlight.receiver.suggestions
+		 0x49d03    M   A   com.apple.FileProvider
+		 0xc8ae7    M   A   com.apple.metadata.mdbulkimport
+		 0xbec03    U   A   el (Apple)_OpenStep
+		       0    M   D   com.apple.DeviceSupportUpdater
+		 0x79843    M   A   com.apple.aps.kvsd
+		 0x97ad3    M   A   com.apple.siri.analytics.assistant
+		 0xa8203    M   A   com.apple.private.alloy.home.invite-idswake
+		 0x53713    M   A   com.apple.intelligenceplatform.View
+		       0    M   D   com.apple.CallHistoryPluginHelper
+		 0x59703    M   A   com.apple.cloudd
+		 0xcdc93    M   A   com.apple.AuthenticationServicesCore.AuthenticationServicesAgent.CredentialExchange
+		 0xb3a03    M   A   com.apple.studentd
+		       0    M   D   com.apple.maps.destinationd.signalPipeline
+		       0    M   D   com.apple.avatar.service
+		       0    M   D   com.apple.installd.user
+		       0    M   D   com.apple.callhistoryd.service
+		 0x77f03    M   A   com.apple.spotlight.IndexDelegateAgent
+		 0x73003    M   A   com.apple.usernotifications.delegate.com.apple.askpermission.notifications
+		 0x70fab    M   A   com.apple.SoftwareUpdateNotificationManagerService
+		 0x7c803    M   A   com.apple.callkit.networkextension.messagecontrollerhost
+		 0x9c203    M   A   com.apple.icloud.searchparty.locationfetch.items
+		 0x74403    M   A   com.apple.wifi.WiFiAgent
+		 0x5d703    M   A   com.apple.AudioAccessoryServices
+		 0x60b03    M   A   com.apple.corespeech.corespeechd.rchandling.service
+		 0x72703    M   A   com.apple.AutoUnlock.AuthenticationHintsProvider
+		 0x72b03    M   A   com.apple.sharingd
+		 0xc4a6f    M   A   com.apple.modelcatalog.subscriptions
+		 0x4d203    M   D   com.apple.usernotifications.tool
+		 0xd5bd3    M   A   com.apple.Safari.SafeBrowsing.Service
+		 0x6ab03    M   A   com.apple.family.ageRange.xpc
+		 0x73603    M   A   com.apple.notificationcenterui.nctool
+		       0    M   D   com.apple.amp.devicesd
+		       0    M   D   com.apple.TextUnderstanding.SmartReplies.Inference
+		 0x48677    M   D   com.apple.wallpaper.CacheDelete
+		 0x45d13    M   D   com.apple.routined.internal
+		       0    M   D   com.apple.siri.shared_flow_plugin_service
+		 0xb97b7    M   A   com.apple.weatherd.database
+		 0x55e03    M   A   com.apple.proactive.PersonalizationPortrait.Topic.readOnly
+		 0x42403    M   D   com.apple.lsd.extensions
+		       0    M   D   com.apple.metadata.mdflagwriter
+	}
+
+	task-special ports = {
+			 0x1ef03 4       bootstrap  com.apple.xpc.launchd.user.domain.501.100023.Aqua
+			  0x3d03 9          access  (unknown)
+	}
+
+	disabled services = {
+		"com.google.keystone.user.xpcservice" => enabled
+		"com.apple.ManagedClientAgent.enrollagent" => disabled
+		"com.ollama.ollama" => enabled
+		"homebrew.mxcl.postgresql@15" => enabled
+		"com.apple.Siri.agent" => disabled
+		"com.spotify.client.startuphelper" => enabled
+		"com.apple.FolderActionsDispatcher" => disabled
+		"com.todesktop.230313mzl4w4u92.BackgroundActivityCheck" => enabled
+		"com.adobe.ARMDCHelper.cc24aef4a1b90ed56a725c38014c95072f92651fb65e1bf9c8e43c37a23d420d" => enabled
+		"com.apple.appleseed.seedusaged.postinstall" => disabled
+		"com.apple.ScriptMenuApp" => disabled
+		"com.google.keystone.user.agent" => enabled
+	}
+
+	properties = gui | gui login
+}

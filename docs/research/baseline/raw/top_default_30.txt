@@ -1,0 +1,43 @@
+TS=2026-12-18T12:37:07Z
+Processes: 615 total, 2 running, 613 sleeping, 2543 threads 
+2026/12/18 13:37:07
+Load Avg: 0.86, 1.24, 1.67 
+CPU usage: 1.25% user, 7.54% sys, 91.19% idle 
+SharedLibs: 810M resident, 187M data, 124M linkedit.
+MemRegions: 121186 total, 2896M resident, 259M private, 1260M shared.
+PhysMem: 10G used (1815M wired, 743M compressor), 5003M unused.
+VM: 255T vsize, 6144M framework vsize, 0(0) swapins, 0(0) swapouts.
+Networks: packets: 254857/124M in, 218992/71M out.
+Disks: 620867/15G read, 614490/18G written.
+
+PID    COMMAND          MEM   %CPU
+92541  PlugInLibrarySer 1952K 0.0 
+67817  top              3776K 0.0 
+67806  zsh              1552K 0.0 
+67805  sleep            880K  0.0 
+67794  zsh              1616K 0.0 
+67691  T3 Code (Beta)   24M   0.0 
+67669  node             333M  0.0 
+67650  node             44M   0.0 
+67640  antigravity      157M  0.0 
+67537  caffeinate       1760K 0.0 
+67061  node             243M  0.0 
+67047  node             43M   0.0 
+67046  node             68M   0.0 
+67042  bash             944K  0.0 
+67041  claude           57M   0.0 
+67017  com.apple.access 1888K 0.0 
+67013  nsattributedstri 9297K 0.0 
+67012  com.apple.access 1824K 0.0 
+67008  com.apple.hiserv 1872K 0.0 
+67004  nsattributedstri 6897K 0.0 
+67000  com.apple.NRD.Up 2608K 0.0 
+66999  NRDUpdated       3632K 0.0 
+66998  installerauthage 1840K 0.0 
+66853  helpd            6512K 0.0 
+63529  ReportSystemMemo 2128K 0.0 
+36929  XprotectService  3264K 0.0 
+35775  SubmitDiagInfo   2496K 0.0 
+35678  spindump         13M   0.0 
+27130  taskgated        1760K 0.0 
+13902  LinkedNotesUISer 10M   0.0 

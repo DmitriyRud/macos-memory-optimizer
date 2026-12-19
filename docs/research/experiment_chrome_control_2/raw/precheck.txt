@@ -1,0 +1,35 @@
+timestamp=2026-12-18T20:50:44Z
+21:50  up 10:06, 2 users, load averages: 2.21 1.47 1.51
+vm.loadavg: { 2.21 1.47 1.51 }
+kern.memorystatus_vm_pressure_level: 1
+kern.memorystatus_level: 50
+vm.swapusage: total = 3072.00M  used = 1823.44M  free = 1248.56M  (encrypted)
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                     3751.
+Pages active:                                 254165.
+Pages inactive:                               246817.
+Pages speculative:                              2180.
+Pages throttled:                                   0.
+Pages wired down:                             201733.
+Pages purgeable:                                6873.
+"Translation faults":                      195772495.
+Pages copy-on-write:                        11977043.
+Pages zero filled:                         116570727.
+Pages reactivated:                          18503686.
+Pages purged:                                3797901.
+File-backed pages:                            166884.
+Anonymous pages:                              336278.
+Pages stored in compressor:                   779032.
+Pages occupied by compressor:                 287030.
+Decompressions:                             16058315.
+Compressions:                               22631434.
+Pageins:                                     5754155.
+Pageouts:                                     246142.
+Swapins:                                      167394.
+Swapouts:                                     338258.
+--- required applications ---
+Google Chrome: running
+Code: not confirmed by process path
+Cursor: running
+OrbStack: running
+T3 Code: running

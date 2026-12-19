@@ -1,0 +1,80 @@
+Precheck protocol: one-minute pause; uptime at +30s and +60s; final metrics from +60s.
+2026-12-18T20:08:02Z initial
+2026-12-18T20:08:32Z uptime_30s
+21:08  up  9:24, 2 users, load averages: 2.25 1.67 1.41
+2026-12-18T20:09:02Z uptime_60s
+21:09  up  9:25, 2 users, load averages: 2.20 1.70 1.43
+
+--- FINAL SNAPSHOT ---
+2026-12-18T20:09:02Z
+kern.memorystatus_level: 45
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 3072.00M  used = 1831.44M  free = 1240.56M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 2.20 1.70 1.43 }
+
+--- TOP ---
+Processes: 609 total, 2 running, 607 sleeping, 4300 threads 
+2026/12/18 21:09:03
+Load Avg: 2.20, 1.70, 1.43 
+CPU usage: 2.71% user, 9.25% sys, 88.3% idle 
+SharedLibs: 472M resident, 110M data, 80M linkedit.
+MemRegions: 663994 total, 3095M resident, 99M private, 3237M shared.
+PhysMem: 15G used (3218M wired, 5041M compressor), 78M unused.
+VM: 304T vsize, 6144M framework vsize, 166680(0) swapins, 338258(0) swapouts.
+Networks: packets: 9408646/9724M in, 3918649/1127M out.
+Disks: 3275357/94G read, 2389725/64G written.
+
+PID    COMMAND          MEM   %CPU
+10032  OrbStack Helper  1150M 0.0 
+410    WindowServer     900M  0.0 
+96682  Google Chrome He 866M  0.0 
+2365   T3 Code (Beta) H 566M  0.0 
+11012  Cursor Helper (R 490M  0.0 
+10485  Code Helper      459M  0.0 
+11482  Cursor Helper (P 388M  0.0 
+10487  Code Helper (Ren 355M  0.0 
+2387   T3 Code (Beta) H 332M  0.0 
+2396   T3 Code (Beta)   313M  0.0 
+76536  jellyfin         284M  0.0 
+10733  Code Helper (Plu 273M  0.0 
+76983  gimp-3.2         269M  0.0 
+96954  Google Chrome He 265M  0.0 
+96957  Google Chrome He 263M  0.0 
+10995  Cursor Helper    249M  0.0 
+76795  Tor Browser GPU  233M  0.0 
+97756  codex            203M  0.0 
+10925  Cursor           198M  0.0 
+11962  node             192M  0.0 
+77801  AltTab           190M  0.0 
+96676  Google Chrome    182M  0.0 
+12749  Telegram         181M  0.0 
+10731  Code Helper      178M  0.0 
+11227  Cursor Helper    166M  0.0 
+96659  node             157M  0.0 
+98045  node             156M  0.0 
+80746  node             156M  0.0 
+10961  Code Helper (Plu 155M  0.0 
+80756  node             153M  0.0 
+80758  node             152M  0.0 
+80760  node             152M  0.0 
+80750  node             151M  0.0 
+80748  node             150M  0.0 
+80762  node             150M  0.0 
+80752  node             150M  0.0 
+80754  node             149M  0.0 
+80744  node             149M  0.0 
+10470  Code             147M  0.0 
+57109  node             145M  0.0 
+
+--- APP STATUS ---
+Google Chrome: running
+Cursor: running
+Code: running
+OrbStack: running
+T3 Code (Beta): not detected
+
+--- APP NAME VERIFICATION ---
+2026-12-18T20:09:18Z
+System Events visible application processes (foreground-capable names): Finder, T3 Code (Beta), OrbStack, Ollama, Code, Cursor, Commander One, VLC, Telegram, firefox, gimp-3.2, Google Chrome, Terminal
+Conclusion: all required applications were running. The earlier pgrep check did not match T3 Code (Beta), confirmed here via System Events and the top snapshot.

@@ -1,0 +1,549 @@
+Run mode: close
+Protocol: two-user session count is recorded by uptime; no usernames or home paths are written.
+2026-12-18T21:22:01Z initial
+
+===== 2026-12-18T21:22:01Z initial =====
+22:22  up 10:38, 2 users, load averages: 0.85 1.42 1.75
+kern.memorystatus_level: 52
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 3072.00M  used = 1799.44M  free = 1272.56M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 0.85 1.42 1.75 }
+
+--- APP STATUS 2026-12-18T21:22:02Z ---
+Finder, T3 Code (Beta), OrbStack, Ollama, Code, Cursor, Commander One, VLC, Telegram, firefox, gimp-3.2, Terminal, Google Chrome
+Google Chrome: true
+Cursor: true
+Code: true
+OrbStack: true
+T3 Code (Beta): true
+2026-12-18T21:22:32Z uptime_30s
+22:22  up 10:38, 2 users, load averages: 0.63 1.31 1.70
+2026-12-18T21:23:02Z uptime_60s
+
+===== 2026-12-18T21:23:02Z final_after_60s =====
+22:23  up 10:39, 2 users, load averages: 0.60 1.25 1.66
+kern.memorystatus_level: 52
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 3072.00M  used = 1799.44M  free = 1272.56M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 0.60 1.25 1.66 }
+
+--- APP STATUS 2026-12-18T21:23:03Z ---
+Finder, T3 Code (Beta), OrbStack, Ollama, Code, Cursor, Commander One, VLC, Telegram, firefox, gimp-3.2, Terminal, Google Chrome
+Google Chrome: true
+Cursor: true
+Code: true
+OrbStack: true
+T3 Code (Beta): true
+2026-12-18T21:23:03Z load_wait_01
+
+===== 2026-12-18T21:24:03Z after_wait_1m =====
+22:24  up 10:40, 2 users, load averages: 1.53 1.41 1.69
+kern.memorystatus_level: 51
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 3072.00M  used = 1799.44M  free = 1272.56M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 1.53 1.41 1.69 }
+
+--- APP STATUS 2026-12-18T21:24:04Z ---
+Finder, T3 Code (Beta), OrbStack, Ollama, Code, Cursor, Commander One, VLC, Telegram, firefox, gimp-3.2, Terminal, Google Chrome
+Google Chrome: true
+Cursor: true
+Code: true
+OrbStack: true
+T3 Code (Beta): true
+2026-12-18T21:24:04Z load_wait_02
+
+===== 2026-12-18T21:25:04Z after_wait_2m =====
+22:25  up 10:41, 2 users, load averages: 1.46 1.42 1.67
+kern.memorystatus_level: 52
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 3072.00M  used = 1799.44M  free = 1272.56M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 1.46 1.42 1.67 }
+
+--- APP STATUS 2026-12-18T21:25:05Z ---
+Finder, T3 Code (Beta), OrbStack, Ollama, Code, Cursor, Commander One, VLC, Telegram, firefox, gimp-3.2, Terminal, Google Chrome
+Google Chrome: true
+Cursor: true
+Code: true
+OrbStack: true
+T3 Code (Beta): true
+2026-12-18T21:25:05Z load_wait_03
+
+===== 2026-12-18T21:26:05Z after_wait_3m =====
+22:26  up 10:42, 2 users, load averages: 0.99 1.29 1.60
+kern.memorystatus_level: 52
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 3072.00M  used = 1799.44M  free = 1272.56M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 0.99 1.29 1.60 }
+
+--- APP STATUS 2026-12-18T21:26:06Z ---
+Finder, T3 Code (Beta), OrbStack, Ollama, Code, Cursor, Commander One, VLC, Telegram, firefox, gimp-3.2, Terminal, Google Chrome
+Google Chrome: true
+Cursor: true
+Code: true
+OrbStack: true
+T3 Code (Beta): true
+2026-12-18T21:26:06Z load_wait_04
+
+===== 2026-12-18T21:27:06Z after_wait_4m =====
+22:27  up 10:43, 2 users, load averages: 1.24 1.31 1.59
+kern.memorystatus_level: 52
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 3072.00M  used = 1799.44M  free = 1272.56M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 1.24 1.31 1.59 }
+
+--- APP STATUS 2026-12-18T21:27:06Z ---
+Finder, T3 Code (Beta), OrbStack, Ollama, Code, Cursor, Commander One, VLC, Telegram, firefox, gimp-3.2, Terminal, Google Chrome
+Google Chrome: true
+Cursor: true
+Code: true
+OrbStack: true
+T3 Code (Beta): true
+2026-12-18T21:27:07Z load_wait_05
+
+===== 2026-12-18T21:28:07Z after_wait_5m =====
+22:28  up 10:44, 2 users, load averages: 1.20 1.32 1.57
+kern.memorystatus_level: 52
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 3072.00M  used = 1799.44M  free = 1272.56M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 1.20 1.32 1.57 }
+
+--- APP STATUS 2026-12-18T21:28:07Z ---
+Finder, T3 Code (Beta), OrbStack, Ollama, Code, Cursor, Commander One, VLC, Telegram, firefox, gimp-3.2, Terminal, Google Chrome
+Google Chrome: true
+Cursor: true
+Code: true
+OrbStack: true
+T3 Code (Beta): true
+2026-12-18T21:28:08Z load_wait_06
+
+===== 2026-12-18T21:29:08Z after_wait_6m =====
+22:29  up 10:45, 2 users, load averages: 1.35 1.34 1.56
+kern.memorystatus_level: 52
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 3072.00M  used = 1799.44M  free = 1272.56M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 1.35 1.34 1.56 }
+
+--- APP STATUS 2026-12-18T21:29:08Z ---
+Finder, T3 Code (Beta), OrbStack, Ollama, Code, Cursor, Commander One, VLC, Telegram, firefox, gimp-3.2, Terminal, Google Chrome
+Google Chrome: true
+Cursor: true
+Code: true
+OrbStack: true
+T3 Code (Beta): true
+2026-12-18T21:29:09Z load_wait_07
+
+===== 2026-12-18T21:30:09Z after_wait_7m =====
+22:30  up 10:46, 2 users, load averages: 1.09 1.28 1.52
+kern.memorystatus_level: 51
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 3072.00M  used = 1799.44M  free = 1272.56M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 1.09 1.28 1.52 }
+
+--- APP STATUS 2026-12-18T21:30:09Z ---
+Finder, T3 Code (Beta), OrbStack, Ollama, Code, Cursor, Commander One, VLC, Telegram, firefox, gimp-3.2, Terminal, Google Chrome
+Google Chrome: true
+Cursor: true
+Code: true
+OrbStack: true
+T3 Code (Beta): true
+2026-12-18T21:30:10Z load_wait_08
+
+===== 2026-12-18T21:31:10Z after_wait_8m =====
+22:31  up 10:47, 2 users, load averages: 1.61 1.38 1.54
+kern.memorystatus_level: 53
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 3072.00M  used = 1799.44M  free = 1272.56M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 1.61 1.38 1.54 }
+
+--- APP STATUS 2026-12-18T21:31:10Z ---
+Finder, T3 Code (Beta), OrbStack, Ollama, Code, Cursor, Commander One, VLC, Telegram, firefox, gimp-3.2, Terminal, Google Chrome
+Google Chrome: true
+Cursor: true
+Code: true
+OrbStack: true
+T3 Code (Beta): true
+2026-12-18T21:31:11Z load_wait_09
+
+===== 2026-12-18T21:32:11Z after_wait_9m =====
+22:32  up 10:48, 2 users, load averages: 1.67 1.47 1.56
+kern.memorystatus_level: 53
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 3072.00M  used = 1799.44M  free = 1272.56M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 1.67 1.47 1.56 }
+
+--- APP STATUS 2026-12-18T21:32:11Z ---
+Finder, T3 Code (Beta), OrbStack, Ollama, Code, Cursor, Commander One, VLC, Telegram, firefox, gimp-3.2, Terminal, Google Chrome
+Google Chrome: true
+Cursor: true
+Code: true
+OrbStack: true
+T3 Code (Beta): true
+2026-12-18T21:32:12Z load_wait_10
+
+===== 2026-12-18T21:33:12Z after_wait_10m =====
+22:33  up 10:49, 2 users, load averages: 1.28 1.37 1.52
+kern.memorystatus_level: 52
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 3072.00M  used = 1799.44M  free = 1272.56M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 1.28 1.37 1.52 }
+
+--- APP STATUS 2026-12-18T21:33:12Z ---
+Finder, T3 Code (Beta), OrbStack, Ollama, Code, Cursor, Commander One, VLC, Telegram, firefox, gimp-3.2, Terminal, Google Chrome
+Google Chrome: true
+Cursor: true
+Code: true
+OrbStack: true
+T3 Code (Beta): true
+2026-12-18T21:33:13Z load_wait_11
+
+===== 2026-12-18T21:34:13Z after_wait_11m =====
+22:34  up 10:50, 2 users, load averages: 1.67 1.49 1.55
+kern.memorystatus_level: 52
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 3072.00M  used = 1799.44M  free = 1272.56M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 1.67 1.49 1.55 }
+
+--- APP STATUS 2026-12-18T21:34:13Z ---
+Finder, T3 Code (Beta), OrbStack, Ollama, Code, Cursor, Commander One, VLC, Telegram, firefox, gimp-3.2, Terminal, Google Chrome
+Google Chrome: true
+Cursor: true
+Code: true
+OrbStack: true
+T3 Code (Beta): true
+2026-12-18T21:34:14Z load_wait_12
+
+===== 2026-12-18T21:35:14Z after_wait_12m =====
+22:35  up 10:51, 2 users, load averages: 1.67 1.53 1.57
+kern.memorystatus_level: 51
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 3072.00M  used = 1799.44M  free = 1272.56M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 1.67 1.53 1.57 }
+
+--- APP STATUS 2026-12-18T21:35:14Z ---
+Finder, T3 Code (Beta), OrbStack, Ollama, Code, Cursor, Commander One, VLC, Telegram, firefox, gimp-3.2, Terminal, Google Chrome
+Google Chrome: true
+Cursor: true
+Code: true
+OrbStack: true
+T3 Code (Beta): true
+2026-12-18T21:35:15Z load_wait_13
+
+===== 2026-12-18T21:36:15Z after_wait_13m =====
+22:36  up 10:52, 2 users, load averages: 1.34 1.46 1.54
+kern.memorystatus_level: 52
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 3072.00M  used = 1791.44M  free = 1280.56M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 1.34 1.46 1.54 }
+
+--- APP STATUS 2026-12-18T21:36:15Z ---
+Finder, T3 Code (Beta), OrbStack, Ollama, Code, Cursor, Commander One, VLC, Telegram, firefox, gimp-3.2, Terminal, Google Chrome
+Google Chrome: true
+Cursor: true
+Code: true
+OrbStack: true
+T3 Code (Beta): true
+2026-12-18T21:36:16Z load_wait_14
+
+===== 2026-12-18T21:37:16Z after_wait_14m =====
+22:37  up 10:53, 2 users, load averages: 1.77 1.54 1.55
+kern.memorystatus_level: 51
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 3072.00M  used = 1791.44M  free = 1280.56M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 1.77 1.54 1.55 }
+
+--- APP STATUS 2026-12-18T21:37:16Z ---
+Finder, T3 Code (Beta), OrbStack, Ollama, Code, Cursor, Commander One, VLC, Telegram, firefox, gimp-3.2, Terminal, Google Chrome
+Google Chrome: true
+Cursor: true
+Code: true
+OrbStack: true
+T3 Code (Beta): true
+2026-12-18T21:37:17Z load_wait_15
+
+===== 2026-12-18T21:38:17Z after_wait_15m =====
+22:38  up 10:54, 2 users, load averages: 1.47 1.53 1.55
+kern.memorystatus_level: 51
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 3072.00M  used = 1791.44M  free = 1280.56M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 1.47 1.53 1.55 }
+
+--- APP STATUS 2026-12-18T21:38:17Z ---
+Finder, T3 Code (Beta), OrbStack, Ollama, Code, Cursor, Commander One, VLC, Telegram, firefox, gimp-3.2, Terminal, Google Chrome
+Google Chrome: true
+Cursor: true
+Code: true
+OrbStack: true
+T3 Code (Beta): true
+2026-12-18T21:38:18Z load_wait_16
+
+===== 2026-12-18T21:39:18Z after_wait_16m =====
+22:39  up 10:55, 2 users, load averages: 1.21 1.44 1.51
+kern.memorystatus_level: 52
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 3072.00M  used = 1791.44M  free = 1280.56M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 1.21 1.44 1.51 }
+
+--- APP STATUS 2026-12-18T21:39:18Z ---
+Finder, T3 Code (Beta), OrbStack, Ollama, Code, Cursor, Commander One, VLC, Telegram, firefox, gimp-3.2, Terminal, Google Chrome
+Google Chrome: true
+Cursor: true
+Code: true
+OrbStack: true
+T3 Code (Beta): true
+2026-12-18T21:39:18Z load_wait_17
+
+===== 2026-12-18T21:40:18Z after_wait_17m =====
+22:40  up 10:56, 2 users, load averages: 0.93 1.31 1.46
+kern.memorystatus_level: 52
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 3072.00M  used = 1791.44M  free = 1280.56M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 0.93 1.31 1.46 }
+
+--- APP STATUS 2026-12-18T21:40:19Z ---
+Finder, T3 Code (Beta), OrbStack, Ollama, Code, Cursor, Commander One, VLC, Telegram, firefox, gimp-3.2, Terminal, Google Chrome
+Google Chrome: true
+Cursor: true
+Code: true
+OrbStack: true
+T3 Code (Beta): true
+2026-12-18T21:40:19Z load_wait_18
+
+===== 2026-12-18T21:41:19Z after_wait_18m =====
+22:41  up 10:57, 2 users, load averages: 1.28 1.38 1.48
+kern.memorystatus_level: 51
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 3072.00M  used = 1791.44M  free = 1280.56M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 1.28 1.38 1.48 }
+
+--- APP STATUS 2026-12-18T21:41:20Z ---
+Finder, T3 Code (Beta), OrbStack, Ollama, Code, Cursor, Commander One, VLC, Telegram, firefox, gimp-3.2, Terminal, Google Chrome
+Google Chrome: true
+Cursor: true
+Code: true
+OrbStack: true
+T3 Code (Beta): true
+2026-12-18T21:41:20Z load_wait_19
+
+===== 2026-12-18T21:42:20Z after_wait_19m =====
+22:42  up 10:58, 2 users, load averages: 1.32 1.37 1.46
+kern.memorystatus_level: 51
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 3072.00M  used = 1791.44M  free = 1280.56M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 1.32 1.37 1.46 }
+
+--- APP STATUS 2026-12-18T21:42:21Z ---
+Finder, T3 Code (Beta), OrbStack, Ollama, Code, Cursor, Commander One, VLC, Telegram, firefox, gimp-3.2, Terminal, Google Chrome
+Google Chrome: true
+Cursor: true
+Code: true
+OrbStack: true
+T3 Code (Beta): true
+2026-12-18T21:42:21Z load_wait_20
+
+===== 2026-12-18T21:43:21Z after_wait_20m =====
+22:43  up 10:59, 2 users, load averages: 1.40 1.41 1.48
+kern.memorystatus_level: 53
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 3072.00M  used = 1791.44M  free = 1280.56M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 1.40 1.41 1.48 }
+
+--- APP STATUS 2026-12-18T21:43:22Z ---
+Finder, T3 Code (Beta), OrbStack, Ollama, Code, Cursor, Commander One, VLC, Telegram, firefox, gimp-3.2, Terminal, Google Chrome
+Google Chrome: true
+Cursor: true
+Code: true
+OrbStack: true
+T3 Code (Beta): true
+2026-12-18T21:43:22Z load_wait_21
+
+===== 2026-12-18T21:44:22Z after_wait_21m =====
+22:44  up 11 hrs, 2 users, load averages: 1.39 1.40 1.46
+kern.memorystatus_level: 51
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 3072.00M  used = 1791.44M  free = 1280.56M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 1.39 1.40 1.46 }
+
+--- APP STATUS 2026-12-18T21:44:23Z ---
+Finder, T3 Code (Beta), OrbStack, Ollama, Code, Cursor, Commander One, VLC, Telegram, firefox, gimp-3.2, Terminal, Google Chrome
+Google Chrome: true
+Cursor: true
+Code: true
+OrbStack: true
+T3 Code (Beta): true
+2026-12-18T21:44:23Z load_wait_22
+
+===== 2026-12-18T21:45:23Z after_wait_22m =====
+22:45  up 11:01, 2 users, load averages: 1.19 1.35 1.44
+kern.memorystatus_level: 51
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 3072.00M  used = 1791.44M  free = 1280.56M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 1.19 1.35 1.44 }
+
+--- APP STATUS 2026-12-18T21:45:24Z ---
+Finder, T3 Code (Beta), OrbStack, Ollama, Code, Cursor, Commander One, VLC, Telegram, firefox, gimp-3.2, Terminal, Google Chrome
+Google Chrome: true
+Cursor: true
+Code: true
+OrbStack: true
+T3 Code (Beta): true
+2026-12-18T21:45:24Z load_wait_23
+
+===== 2026-12-18T21:46:24Z after_wait_23m =====
+22:46  up 11:02, 2 users, load averages: 1.73 1.46 1.47
+kern.memorystatus_level: 51
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 3072.00M  used = 1791.44M  free = 1280.56M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 1.73 1.46 1.47 }
+
+--- APP STATUS 2026-12-18T21:46:24Z ---
+Finder, T3 Code (Beta), OrbStack, Ollama, Code, Cursor, Commander One, VLC, Telegram, firefox, gimp-3.2, Terminal, Google Chrome
+Google Chrome: true
+Cursor: true
+Code: true
+OrbStack: true
+T3 Code (Beta): true
+2026-12-18T21:46:25Z load_wait_24
+
+===== 2026-12-18T21:47:25Z after_wait_24m =====
+22:47  up 11:03, 2 users, load averages: 1.13 1.36 1.43
+kern.memorystatus_level: 52
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 3072.00M  used = 1791.44M  free = 1280.56M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 1.13 1.36 1.43 }
+
+--- APP STATUS 2026-12-18T21:47:25Z ---
+Finder, T3 Code (Beta), OrbStack, Ollama, Code, Cursor, Commander One, VLC, Telegram, firefox, gimp-3.2, Terminal, Google Chrome
+Google Chrome: true
+Cursor: true
+Code: true
+OrbStack: true
+T3 Code (Beta): true
+2026-12-18T21:47:26Z load_wait_25
+
+===== 2026-12-18T21:48:26Z after_wait_25m =====
+22:48  up 11:04, 2 users, load averages: 1.19 1.31 1.41
+kern.memorystatus_level: 51
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 3072.00M  used = 1791.44M  free = 1280.56M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 1.19 1.31 1.41 }
+
+--- APP STATUS 2026-12-18T21:48:26Z ---
+Finder, T3 Code (Beta), OrbStack, Ollama, Code, Cursor, Commander One, VLC, Telegram, firefox, gimp-3.2, Terminal, Google Chrome
+Google Chrome: true
+Cursor: true
+Code: true
+OrbStack: true
+T3 Code (Beta): true
+2026-12-18T21:48:27Z load_wait_26
+
+===== 2026-12-18T21:49:27Z after_wait_26m =====
+22:49  up 11:05, 2 users, load averages: 1.23 1.32 1.40
+kern.memorystatus_level: 50
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 3072.00M  used = 1791.44M  free = 1280.56M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 1.23 1.32 1.40 }
+
+--- APP STATUS 2026-12-18T21:49:27Z ---
+Finder, T3 Code (Beta), OrbStack, Ollama, Code, Cursor, Commander One, VLC, Telegram, firefox, gimp-3.2, Terminal, Google Chrome
+Google Chrome: true
+Cursor: true
+Code: true
+OrbStack: true
+T3 Code (Beta): true
+2026-12-18T21:49:28Z load_wait_27
+
+===== 2026-12-18T21:50:28Z after_wait_27m =====
+22:50  up 11:06, 2 users, load averages: 0.92 1.21 1.36
+kern.memorystatus_level: 51
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 3072.00M  used = 1791.44M  free = 1280.56M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 0.92 1.21 1.36 }
+
+--- APP STATUS 2026-12-18T21:50:28Z ---
+Finder, T3 Code (Beta), OrbStack, Ollama, Code, Cursor, Commander One, VLC, Telegram, firefox, gimp-3.2, Terminal, Google Chrome
+Google Chrome: true
+Cursor: true
+Code: true
+OrbStack: true
+T3 Code (Beta): true
+2026-12-18T21:50:29Z load_wait_28
+
+===== 2026-12-18T21:51:29Z after_wait_28m =====
+22:51  up 11:07, 2 users, load averages: 1.40 1.31 1.38
+kern.memorystatus_level: 53
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 3072.00M  used = 1791.44M  free = 1280.56M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 1.40 1.31 1.38 }
+
+--- APP STATUS 2026-12-18T21:51:29Z ---
+Finder, T3 Code (Beta), OrbStack, Ollama, Code, Cursor, Commander One, VLC, Telegram, firefox, gimp-3.2, Terminal, Google Chrome
+Google Chrome: true
+Cursor: true
+Code: true
+OrbStack: true
+T3 Code (Beta): true
+2026-12-18T21:51:30Z load_wait_29
+
+===== 2026-12-18T21:52:30Z after_wait_29m =====
+22:52  up 11:08, 2 users, load averages: 1.11 1.25 1.35
+kern.memorystatus_level: 52
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 3072.00M  used = 1791.44M  free = 1280.56M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 1.11 1.25 1.35 }
+
+--- APP STATUS 2026-12-18T21:52:30Z ---
+Finder, T3 Code (Beta), OrbStack, Ollama, Code, Cursor, Commander One, VLC, Telegram, firefox, gimp-3.2, Terminal, Google Chrome
+Google Chrome: true
+Cursor: true
+Code: true
+OrbStack: true
+T3 Code (Beta): true
+2026-12-18T21:52:31Z load_wait_30
+
+===== 2026-12-18T21:53:31Z after_wait_30m =====
+22:53  up 11:09, 2 users, load averages: 1.12 1.21 1.33
+kern.memorystatus_level: 52
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 3072.00M  used = 1791.44M  free = 1280.56M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 1.12 1.21 1.33 }
+
+--- APP STATUS 2026-12-18T21:53:31Z ---
+Finder, T3 Code (Beta), OrbStack, Ollama, Code, Cursor, Commander One, VLC, Telegram, firefox, gimp-3.2, Terminal, Google Chrome
+Google Chrome: true
+Cursor: true
+Code: true
+OrbStack: true
+T3 Code (Beta): true
+PRECHECK_STATUS=FAIL load gate did not reach load_1m >= 2 and >= 80% of load_5m within 30 minutes

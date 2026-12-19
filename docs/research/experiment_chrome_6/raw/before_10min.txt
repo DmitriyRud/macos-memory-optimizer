@@ -1,0 +1,4453 @@
+
+===== #00 2026-12-18T20:09:20Z =====
+21:09  up  9:25, 2 users, load averages: 2.08 1.70 1.43
+kern.memorystatus_level: 45
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 3072.00M  used = 1831.44M  free = 1240.56M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 2.08 1.70 1.43 }
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                     3913.
+Pages active:                                 226221.
+Pages inactive:                               223651.
+Pages speculative:                              1260.
+Pages throttled:                                   0.
+Pages wired down:                             217007.
+Pages purgeable:                                3452.
+"Translation faults":                      183266710.
+Pages copy-on-write:                        11081401.
+Pages zero filled:                         107017228.
+Pages reactivated:                          16966498.
+Pages purged:                                3494270.
+File-backed pages:                            155765.
+Anonymous pages:                              295367.
+Pages stored in compressor:                   834752.
+Pages occupied by compressor:                 323722.
+Decompressions:                             14967968.
+Compressions:                               21185099.
+Pageins:                                     5306968.
+Pageouts:                                     243124.
+Swapins:                                      166684.
+Swapouts:                                     338258.
+Processes: 612 total, 3 running, 1 stuck, 608 sleeping, 4378 threads 
+2026/12/18 21:09:21
+Load Avg: 2.08, 1.70, 1.43 
+CPU usage: 5.38% user, 10.15% sys, 84.46% idle 
+SharedLibs: 474M resident, 110M data, 81M linkedit.
+MemRegions: 665599 total, 3311M resident, 134M private, 3065M shared.
+PhysMem: 15G used (3425M wired, 5056M compressor), 92M unused.
+VM: 305T vsize, 6144M framework vsize, 166684(0) swapins, 338258(0) swapouts.
+Networks: packets: 9410661/9725M in, 3919827/1127M out.
+Disks: 3280124/94G read, 2392531/64G written.
+
+PID    COMMAND          MEM   %CPU
+10032  OrbStack Helper  1199M 0.0 
+410    WindowServer     925M  0.0 
+2365   T3 Code (Beta) H 763M  0.0 
+11012  Cursor Helper (R 494M  0.0 
+96682  Google Chrome He 474M  0.0 
+10485  Code Helper      449M  0.0 
+11482  Cursor Helper (P 388M  0.0 
+10487  Code Helper (Ren 359M  0.0 
+2387   T3 Code (Beta) H 338M  0.0 
+2396   T3 Code (Beta)   316M  0.0 
+96954  Google Chrome He 305M  0.0 
+76536  jellyfin         284M  0.0 
+10733  Code Helper (Plu 273M  0.0 
+76983  gimp-3.2         269M  0.0 
+97756  codex            267M  0.0 
+96957  Google Chrome He 263M  0.0 
+10995  Cursor Helper    249M  0.0 
+76795  Tor Browser GPU  233M  0.0 
+10925  Cursor           198M  0.0 
+11962  node             192M  0.0 
+77801  AltTab           190M  0.0 
+12749  Telegram         183M  0.0 
+96676  Google Chrome    182M  0.0 
+10731  Code Helper      178M  0.0 
+11227  Cursor Helper    165M  0.0 
+96659  node             157M  0.0 
+80746  node             156M  0.0 
+98045  node             156M  0.0 
+10961  Code Helper (Plu 155M  0.0 
+80756  node             153M  0.0 
+
+===== #01 2026-12-18T20:09:31Z =====
+21:09  up  9:25, 2 users, load averages: 1.98 1.69 1.43
+kern.memorystatus_level: 46
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 3072.00M  used = 1831.44M  free = 1240.56M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 1.98 1.69 1.43 }
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                    19208.
+Pages active:                                 224529.
+Pages inactive:                               223161.
+Pages speculative:                              1624.
+Pages throttled:                                   0.
+Pages wired down:                             205156.
+Pages purgeable:                                4419.
+"Translation faults":                      183319409.
+Pages copy-on-write:                        11082698.
+Pages zero filled:                         107055798.
+Pages reactivated:                          16966711.
+Pages purged:                                3495828.
+File-backed pages:                            157090.
+Anonymous pages:                              292224.
+Pages stored in compressor:                   833730.
+Pages occupied by compressor:                 322058.
+Decompressions:                             14971687.
+Compressions:                               21187915.
+Pageins:                                     5309824.
+Pageouts:                                     243156.
+Swapins:                                      166684.
+Swapouts:                                     338258.
+Processes: 612 total, 5 running, 607 sleeping, 4295 threads 
+2026/12/18 21:09:32
+Load Avg: 1.98, 1.70, 1.43 
+CPU usage: 3.26% user, 10.86% sys, 85.86% idle 
+SharedLibs: 474M resident, 110M data, 81M linkedit.
+MemRegions: 665348 total, 3346M resident, 136M private, 2868M shared.
+PhysMem: 15G used (3175M wired, 5025M compressor), 325M unused.
+VM: 305T vsize, 6144M framework vsize, 166684(0) swapins, 338258(0) swapouts.
+Networks: packets: 9410965/9725M in, 3920152/1127M out.
+Disks: 3280496/94G read, 2393137/64G written.
+
+PID    COMMAND          MEM   %CPU
+10032  OrbStack Helper  1128M 0.0 
+410    WindowServer     898M  0.0 
+2365   T3 Code (Beta) H 625M  0.0 
+11012  Cursor Helper (R 496M  0.0 
+10485  Code Helper      449M  0.0 
+11482  Cursor Helper (P 387M  0.0 
+10487  Code Helper (Ren 361M  0.0 
+96682  Google Chrome He 358M  0.0 
+2387   T3 Code (Beta) H 339M  0.0 
+2396   T3 Code (Beta)   317M  0.0 
+96954  Google Chrome He 306M  0.0 
+76536  jellyfin         284M  0.0 
+97756  codex            280M  0.0 
+10733  Code Helper (Plu 274M  0.0 
+76983  gimp-3.2         269M  0.0 
+96957  Google Chrome He 263M  0.0 
+10995  Cursor Helper    249M  0.0 
+76795  Tor Browser GPU  233M  0.0 
+10925  Cursor           198M  0.0 
+11962  node             192M  0.0 
+77801  AltTab           190M  0.0 
+12749  Telegram         183M  0.0 
+96676  Google Chrome    181M  0.0 
+10731  Code Helper      178M  0.0 
+11227  Cursor Helper    165M  0.0 
+96659  node             157M  0.0 
+80746  node             156M  0.0 
+98045  node             156M  0.0 
+10961  Code Helper (Plu 155M  0.0 
+80756  node             153M  0.0 
+
+===== #02 2026-12-18T20:09:42Z =====
+21:09  up  9:25, 2 users, load averages: 1.75 1.66 1.42
+kern.memorystatus_level: 46
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 3072.00M  used = 1831.44M  free = 1240.56M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 1.75 1.66 1.42 }
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                     5964.
+Pages active:                                 230884.
+Pages inactive:                               226027.
+Pages speculative:                              2154.
+Pages throttled:                                   0.
+Pages wired down:                             205246.
+Pages purgeable:                                3225.
+"Translation faults":                      183394753.
+Pages copy-on-write:                        11084602.
+Pages zero filled:                         107148082.
+Pages reactivated:                          16989829.
+Pages purged:                                3495836.
+File-backed pages:                            154550.
+Anonymous pages:                              304515.
+Pages stored in compressor:                   853918.
+Pages occupied by compressor:                 325523.
+Decompressions:                             14978334.
+Compressions:                               21218031.
+Pageins:                                     5311839.
+Pageouts:                                     243265.
+Swapins:                                      166684.
+Swapouts:                                     338258.
+Processes: 614 total, 4 running, 610 sleeping, 4354 threads 
+2026/12/18 21:09:42
+Load Avg: 1.75, 1.66, 1.42 
+CPU usage: 4.6% user, 10.37% sys, 85.56% idle 
+SharedLibs: 475M resident, 111M data, 81M linkedit.
+MemRegions: 678765 total, 3229M resident, 133M private, 3243M shared.
+PhysMem: 15G used (3153M wired, 5079M compressor), 115M unused.
+VM: 307T vsize, 6144M framework vsize, 166684(0) swapins, 338258(0) swapouts.
+Networks: packets: 9415291/9730M in, 3921529/1128M out.
+Disks: 3281934/94G read, 2395021/64G written.
+
+PID    COMMAND          MEM   %CPU
+10032  OrbStack Helper  1150M 0.0 
+410    WindowServer     922M  0.0 
+96682  Google Chrome He 811M  0.0 
+2365   T3 Code (Beta) H 598M  0.0 
+11012  Cursor Helper (R 498M  0.0 
+10485  Code Helper      449M  0.0 
+11482  Cursor Helper (P 388M  0.0 
+10487  Code Helper (Ren 363M  0.0 
+2387   T3 Code (Beta) H 339M  0.0 
+96954  Google Chrome He 334M  0.0 
+2396   T3 Code (Beta)   316M  0.0 
+76536  jellyfin         284M  0.0 
+10733  Code Helper (Plu 274M  0.0 
+76983  gimp-3.2         269M  0.0 
+96957  Google Chrome He 263M  0.0 
+10995  Cursor Helper    249M  0.0 
+97756  codex            238M  0.0 
+76795  Tor Browser GPU  233M  0.0 
+10925  Cursor           198M  0.0 
+11962  node             192M  0.0 
+77801  AltTab           190M  0.0 
+12749  Telegram         184M  0.0 
+96676  Google Chrome    183M  0.0 
+10731  Code Helper      178M  0.0 
+11227  Cursor Helper    165M  0.0 
+96659  node             157M  0.0 
+80746  node             156M  0.0 
+98045  node             156M  0.0 
+10961  Code Helper (Plu 155M  0.0 
+80756  node             153M  0.0 
+
+===== #03 2026-12-18T20:09:52Z =====
+21:09  up  9:25, 2 users, load averages: 1.72 1.65 1.42
+kern.memorystatus_level: 47
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 3072.00M  used = 1831.44M  free = 1240.56M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 1.72 1.65 1.42 }
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                    15456.
+Pages active:                                 233268.
+Pages inactive:                               222928.
+Pages speculative:                              4971.
+Pages throttled:                                   0.
+Pages wired down:                             214874.
+Pages purgeable:                                8509.
+"Translation faults":                      183465727.
+Pages copy-on-write:                        11086850.
+Pages zero filled:                         107183286.
+Pages reactivated:                          16990616.
+Pages purged:                                3497562.
+File-backed pages:                            157380.
+Anonymous pages:                              303787.
+Pages stored in compressor:                   808718.
+Pages occupied by compressor:                 304225.
+Decompressions:                             15008804.
+Compressions:                               21221193.
+Pageins:                                     5312392.
+Pageouts:                                     243268.
+Swapins:                                      166684.
+Swapouts:                                     338258.
+Processes: 608 total, 2 running, 606 sleeping, 4267 threads 
+2026/12/18 21:09:53
+Load Avg: 1.72, 1.65, 1.42 
+CPU usage: 2.75% user, 8.71% sys, 88.53% idle 
+SharedLibs: 475M resident, 111M data, 81M linkedit.
+MemRegions: 665080 total, 3327M resident, 132M private, 3125M shared.
+PhysMem: 15G used (3285M wired, 4753M compressor), 315M unused.
+VM: 303T vsize, 6144M framework vsize, 166684(0) swapins, 338258(0) swapouts.
+Networks: packets: 9415831/9730M in, 3921972/1128M out.
+Disks: 3285166/94G read, 2395935/64G written.
+
+PID    COMMAND          MEM   %CPU
+10032  OrbStack Helper  1136M 0.0 
+410    WindowServer     905M  0.0 
+2365   T3 Code (Beta) H 607M  0.0 
+96682  Google Chrome He 524M  0.0 
+11012  Cursor Helper (R 489M  0.0 
+10485  Code Helper      459M  0.0 
+11482  Cursor Helper (P 388M  0.0 
+10487  Code Helper (Ren 365M  0.0 
+2387   T3 Code (Beta) H 342M  0.0 
+2396   T3 Code (Beta)   315M  0.0 
+76536  jellyfin         284M  0.0 
+96954  Google Chrome He 277M  0.0 
+10733  Code Helper (Plu 274M  0.0 
+76983  gimp-3.2         269M  0.0 
+96957  Google Chrome He 263M  0.0 
+10995  Cursor Helper    249M  0.0 
+97756  codex            238M  0.0 
+76795  Tor Browser GPU  233M  0.0 
+10925  Cursor           202M  0.0 
+11962  node             192M  0.0 
+77801  AltTab           190M  0.0 
+96676  Google Chrome    185M  0.0 
+12749  Telegram         184M  0.0 
+10731  Code Helper      178M  0.0 
+11227  Cursor Helper    164M  0.0 
+80746  node             156M  0.0 
+98045  node             156M  0.0 
+10961  Code Helper (Plu 155M  0.0 
+80756  node             153M  0.0 
+80760  node             152M  0.0 
+
+===== #04 2026-12-18T20:10:03Z =====
+21:10  up  9:26, 2 users, load averages: 1.60 1.63 1.42
+kern.memorystatus_level: 48
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 3072.00M  used = 1831.44M  free = 1240.56M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 1.60 1.63 1.42 }
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                    10093.
+Pages active:                                 239384.
+Pages inactive:                               232559.
+Pages speculative:                              5332.
+Pages throttled:                                   0.
+Pages wired down:                             205552.
+Pages purgeable:                                8856.
+"Translation faults":                      183483958.
+Pages copy-on-write:                        11087848.
+Pages zero filled:                         107194539.
+Pages reactivated:                          16990741.
+Pages purged:                                3497754.
+File-backed pages:                            161831.
+Anonymous pages:                              315444.
+Pages stored in compressor:                   805104.
+Pages occupied by compressor:                 302956.
+Decompressions:                             15010241.
+Compressions:                               21221193.
+Pageins:                                     5316535.
+Pageouts:                                     243268.
+Swapins:                                      166684.
+Swapouts:                                     338258.
+Processes: 608 total, 2 running, 606 sleeping, 4247 threads 
+2026/12/18 21:10:03
+Load Avg: 1.60, 1.63, 1.42 
+CPU usage: 1.88% user, 8.49% sys, 89.62% idle 
+SharedLibs: 475M resident, 111M data, 81M linkedit.
+MemRegions: 665046 total, 3338M resident, 132M private, 3127M shared.
+PhysMem: 15G used (3105M wired, 4734M compressor), 235M unused.
+VM: 303T vsize, 6144M framework vsize, 166684(0) swapins, 338258(0) swapouts.
+Networks: packets: 9416008/9730M in, 3922160/1128M out.
+Disks: 3285577/94G read, 2396427/64G written.
+
+PID    COMMAND          MEM   %CPU
+10032  OrbStack Helper  1162M 0.0 
+410    WindowServer     900M  0.0 
+2365   T3 Code (Beta) H 598M  0.0 
+96682  Google Chrome He 510M  0.0 
+11012  Cursor Helper (R 491M  0.0 
+10485  Code Helper      459M  0.0 
+11482  Cursor Helper (P 387M  0.0 
+10487  Code Helper (Ren 368M  0.0 
+2387   T3 Code (Beta) H 341M  0.0 
+2396   T3 Code (Beta)   316M  0.0 
+76536  jellyfin         284M  0.0 
+10733  Code Helper (Plu 274M  0.0 
+96954  Google Chrome He 273M  0.0 
+76983  gimp-3.2         269M  0.0 
+96957  Google Chrome He 263M  0.0 
+10995  Cursor Helper    249M  0.0 
+76795  Tor Browser GPU  233M  0.0 
+97756  codex            212M  0.0 
+10925  Cursor           202M  0.0 
+11962  node             192M  0.0 
+77801  AltTab           190M  0.0 
+96676  Google Chrome    185M  0.0 
+12749  Telegram         184M  0.0 
+10731  Code Helper      178M  0.0 
+11227  Cursor Helper    163M  0.0 
+80746  node             156M  0.0 
+98045  node             156M  0.0 
+10961  Code Helper (Plu 155M  0.0 
+80756  node             152M  0.0 
+80760  node             152M  0.0 
+
+===== #05 2026-12-18T20:10:14Z =====
+21:10  up  9:26, 2 users, load averages: 1.68 1.64 1.42
+kern.memorystatus_level: 49
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 3072.00M  used = 1831.44M  free = 1240.56M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 1.68 1.64 1.42 }
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                     8160.
+Pages active:                                 243824.
+Pages inactive:                               237076.
+Pages speculative:                              5399.
+Pages throttled:                                   0.
+Pages wired down:                             200352.
+Pages purgeable:                                8262.
+"Translation faults":                      183513205.
+Pages copy-on-write:                        11088686.
+Pages zero filled:                         107213752.
+Pages reactivated:                          16990766.
+Pages purged:                                3498586.
+File-backed pages:                            161693.
+Anonymous pages:                              324606.
+Pages stored in compressor:                   799231.
+Pages occupied by compressor:                 300955.
+Decompressions:                             15015480.
+Compressions:                               21221193.
+Pageins:                                     5316568.
+Pageouts:                                     243268.
+Swapins:                                      166684.
+Swapouts:                                     338258.
+Processes: 607 total, 4 running, 603 sleeping, 4240 threads 
+2026/12/18 21:10:14
+Load Avg: 1.68, 1.64, 1.42 
+CPU usage: 3.46% user, 9.29% sys, 87.24% idle 
+SharedLibs: 475M resident, 111M data, 81M linkedit.
+MemRegions: 653075 total, 3385M resident, 132M private, 3131M shared.
+PhysMem: 15G used (3298M wired, 4702M compressor), 204M unused.
+VM: 301T vsize, 6144M framework vsize, 166684(0) swapins, 338258(0) swapouts.
+Networks: packets: 9416135/9730M in, 3922303/1128M out.
+Disks: 3285640/94G read, 2396660/64G written.
+
+PID    COMMAND          MEM   %CPU
+10032  OrbStack Helper  1155M 0.0 
+410    WindowServer     905M  0.0 
+2365   T3 Code (Beta) H 598M  0.0 
+96682  Google Chrome He 514M  0.0 
+11012  Cursor Helper (R 493M  0.0 
+10485  Code Helper      449M  0.0 
+11482  Cursor Helper (P 387M  0.0 
+10487  Code Helper (Ren 355M  0.0 
+2387   T3 Code (Beta) H 341M  0.0 
+2396   T3 Code (Beta)   316M  0.0 
+76536  jellyfin         284M  0.0 
+10733  Code Helper (Plu 274M  0.0 
+96954  Google Chrome He 273M  0.0 
+76983  gimp-3.2         269M  0.0 
+96957  Google Chrome He 263M  0.0 
+10995  Cursor Helper    249M  0.0 
+76795  Tor Browser GPU  233M  0.0 
+97756  codex            212M  0.0 
+10925  Cursor           202M  0.0 
+11962  node             192M  0.0 
+77801  AltTab           190M  0.0 
+96676  Google Chrome    184M  0.0 
+12749  Telegram         184M  0.0 
+10731  Code Helper      178M  0.0 
+11227  Cursor Helper    163M  0.0 
+80746  node             156M  0.0 
+98045  node             156M  0.0 
+10961  Code Helper (Plu 155M  0.0 
+80756  node             152M  0.0 
+80760  node             152M  0.0 
+
+===== #06 2026-12-18T20:10:24Z =====
+21:10  up  9:26, 2 users, load averages: 1.65 1.64 1.42
+kern.memorystatus_level: 47
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 3072.00M  used = 1831.44M  free = 1240.56M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 1.65 1.64 1.42 }
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                    29736.
+Pages active:                                 224989.
+Pages inactive:                               222091.
+Pages speculative:                              1504.
+Pages throttled:                                   0.
+Pages wired down:                             219756.
+Pages purgeable:                                2817.
+"Translation faults":                      183579819.
+Pages copy-on-write:                        11089926.
+Pages zero filled:                         107296910.
+Pages reactivated:                          17001649.
+Pages purged:                                3504746.
+File-backed pages:                            151238.
+Anonymous pages:                              297346.
+Pages stored in compressor:                   803044.
+Pages occupied by compressor:                 297715.
+Decompressions:                             15022412.
+Compressions:                               21236744.
+Pageins:                                     5322481.
+Pageouts:                                     243357.
+Swapins:                                      166684.
+Swapouts:                                     338258.
+Processes: 608 total, 3 running, 605 sleeping, 4262 threads 
+2026/12/18 21:10:25
+Load Avg: 1.65, 1.64, 1.42 
+CPU usage: 7.22% user, 10.39% sys, 82.37% idle 
+SharedLibs: 475M resident, 113M data, 81M linkedit.
+MemRegions: 665204 total, 3487M resident, 120M private, 3023M shared.
+PhysMem: 15G used (3384M wired, 4652M compressor), 432M unused.
+VM: 303T vsize, 6144M framework vsize, 166684(0) swapins, 338258(0) swapouts.
+Networks: packets: 9416715/9730M in, 3922789/1128M out.
+Disks: 3286751/94G read, 2397213/64G written.
+
+PID    COMMAND          MEM   %CPU
+10032  OrbStack Helper  1129M 0.0 
+410    WindowServer     920M  0.0 
+2365   T3 Code (Beta) H 598M  0.0 
+96682  Google Chrome He 516M  0.0 
+11012  Cursor Helper (R 495M  0.0 
+10485  Code Helper      449M  0.0 
+11482  Cursor Helper (P 388M  0.0 
+10487  Code Helper (Ren 357M  0.0 
+96954  Google Chrome He 338M  0.0 
+2387   T3 Code (Beta) H 335M  0.0 
+2396   T3 Code (Beta)   313M  0.0 
+76536  jellyfin         284M  0.0 
+10733  Code Helper (Plu 274M  0.0 
+76983  gimp-3.2         269M  0.0 
+10995  Cursor Helper    249M  0.0 
+96957  Google Chrome He 233M  0.0 
+76795  Tor Browser GPU  233M  0.0 
+97756  codex            219M  0.0 
+10925  Cursor           202M  0.0 
+11962  node             192M  0.0 
+77801  AltTab           190M  0.0 
+96676  Google Chrome    186M  0.0 
+12749  Telegram         184M  0.0 
+10731  Code Helper      178M  0.0 
+11227  Cursor Helper    164M  0.0 
+98045  node             156M  0.0 
+80746  node             156M  0.0 
+10961  Code Helper (Plu 155M  0.0 
+80756  node             152M  0.0 
+80760  node             152M  0.0 
+
+===== #07 2026-12-18T20:10:35Z =====
+21:10  up  9:26, 2 users, load averages: 1.77 1.66 1.43
+kern.memorystatus_level: 47
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 3072.00M  used = 1831.44M  free = 1240.56M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 1.77 1.66 1.43 }
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                    28926.
+Pages active:                                 224997.
+Pages inactive:                               221734.
+Pages speculative:                              1836.
+Pages throttled:                                   0.
+Pages wired down:                             208086.
+Pages purgeable:                               17528.
+"Translation faults":                      183657196.
+Pages copy-on-write:                        11090861.
+Pages zero filled:                         107393221.
+Pages reactivated:                          17039268.
+Pages purged:                                3504882.
+File-backed pages:                            151886.
+Anonymous pages:                              296681.
+Pages stored in compressor:                   840214.
+Pages occupied by compressor:                 310301.
+Decompressions:                             15036644.
+Compressions:                               21289839.
+Pageins:                                     5322812.
+Pageouts:                                     243388.
+Swapins:                                      166688.
+Swapouts:                                     338258.
+Processes: 608 total, 2 running, 606 sleeping, 4276 threads 
+2026/12/18 21:10:35
+Load Avg: 1.77, 1.66, 1.43 
+CPU usage: 2.88% user, 9.11% sys, 87.99% idle 
+SharedLibs: 475M resident, 113M data, 81M linkedit.
+MemRegions: 666779 total, 3400M resident, 124M private, 2936M shared.
+PhysMem: 15G used (3244M wired, 4846M compressor), 471M unused.
+VM: 303T vsize, 6144M framework vsize, 166688(0) swapins, 338258(0) swapouts.
+Networks: packets: 9419341/9733M in, 3923690/1128M out.
+Disks: 3294512/94G read, 2410574/64G written.
+
+PID    COMMAND          MEM   %CPU
+10032  OrbStack Helper  1139M 0.0 
+410    WindowServer     917M  0.0 
+2365   T3 Code (Beta) H 598M  0.0 
+96682  Google Chrome He 547M  0.0 
+96954  Google Chrome He 543M  0.0 
+11012  Cursor Helper (R 498M  0.0 
+10485  Code Helper      449M  0.0 
+11482  Cursor Helper (P 388M  0.0 
+10487  Code Helper (Ren 363M  0.0 
+2387   T3 Code (Beta) H 335M  0.0 
+2396   T3 Code (Beta)   314M  0.0 
+76536  jellyfin         284M  0.0 
+10733  Code Helper (Plu 274M  0.0 
+76983  gimp-3.2         269M  0.0 
+10995  Cursor Helper    249M  0.0 
+96957  Google Chrome He 234M  0.0 
+76795  Tor Browser GPU  233M  0.0 
+97756  codex            222M  0.0 
+10925  Cursor           202M  0.0 
+11962  node             192M  0.0 
+77801  AltTab           190M  0.0 
+96676  Google Chrome    185M  0.0 
+12749  Telegram         184M  0.0 
+10731  Code Helper      178M  0.0 
+11227  Cursor Helper    163M  0.0 
+98045  node             156M  0.0 
+80746  node             156M  0.0 
+10961  Code Helper (Plu 155M  0.0 
+80756  node             152M  0.0 
+80760  node             152M  0.0 
+
+===== #08 2026-12-18T20:10:45Z =====
+21:10  up  9:26, 2 users, load averages: 1.57 1.63 1.42
+kern.memorystatus_level: 43
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 3072.00M  used = 1831.44M  free = 1240.56M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 1.57 1.63 1.42 }
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                     4000.
+Pages active:                                 215958.
+Pages inactive:                               214317.
+Pages speculative:                               719.
+Pages throttled:                                   0.
+Pages wired down:                             252133.
+Pages purgeable:                                7706.
+"Translation faults":                      183699435.
+Pages copy-on-write:                        11092607.
+Pages zero filled:                         107445092.
+Pages reactivated:                          17043974.
+Pages purged:                                3513427.
+File-backed pages:                            146835.
+Anonymous pages:                              284159.
+Pages stored in compressor:                   833930.
+Pages occupied by compressor:                 308623.
+Decompressions:                             15045796.
+Compressions:                               21294858.
+Pageins:                                     5323989.
+Pageouts:                                     243457.
+Swapins:                                      166704.
+Swapouts:                                     338258.
+Processes: 609 total, 4 running, 605 sleeping, 4282 threads 
+2026/12/18 21:10:46
+Load Avg: 1.57, 1.63, 1.42 
+CPU usage: 3.11% user, 8.70% sys, 88.18% idle 
+SharedLibs: 476M resident, 113M data, 81M linkedit.
+MemRegions: 667011 total, 3409M resident, 128M private, 3264M shared.
+PhysMem: 15G used (3884M wired, 4825M compressor), 73M unused.
+VM: 304T vsize, 6144M framework vsize, 166704(0) swapins, 338258(0) swapouts.
+Networks: packets: 9419618/9733M in, 3923962/1128M out.
+Disks: 3295311/94G read, 2411145/64G written.
+
+PID    COMMAND          MEM   %CPU
+96682  Google Chrome He 1145M 0.0 
+10032  OrbStack Helper  1142M 0.0 
+410    WindowServer     923M  0.0 
+2365   T3 Code (Beta) H 598M  0.0 
+96954  Google Chrome He 519M  0.0 
+11012  Cursor Helper (R 498M  0.0 
+10485  Code Helper      449M  0.0 
+11482  Cursor Helper (P 388M  0.0 
+10487  Code Helper (Ren 366M  0.0 
+2387   T3 Code (Beta) H 335M  0.0 
+2396   T3 Code (Beta)   315M  0.0 
+76536  jellyfin         284M  0.0 
+10733  Code Helper (Plu 273M  0.0 
+76983  gimp-3.2         269M  0.0 
+10995  Cursor Helper    249M  0.0 
+76795  Tor Browser GPU  233M  0.0 
+96957  Google Chrome He 232M  0.0 
+10925  Cursor           202M  0.0 
+97756  codex            199M  0.0 
+11962  node             192M  0.0 
+77801  AltTab           190M  0.0 
+96676  Google Chrome    186M  0.0 
+12749  Telegram         183M  0.0 
+10731  Code Helper      178M  0.0 
+11227  Cursor Helper    164M  0.0 
+98045  node             156M  0.0 
+80746  node             156M  0.0 
+10961  Code Helper (Plu 155M  0.0 
+80756  node             152M  0.0 
+80760  node             152M  0.0 
+
+===== #09 2026-12-18T20:10:56Z =====
+21:10  up  9:26, 2 users, load averages: 1.49 1.60 1.42
+kern.memorystatus_level: 46
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 3072.00M  used = 1831.44M  free = 1240.56M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 1.49 1.60 1.42 }
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                    35435.
+Pages active:                                 217132.
+Pages inactive:                               213933.
+Pages speculative:                              1694.
+Pages throttled:                                   0.
+Pages wired down:                             217168.
+Pages purgeable:                                3922.
+"Translation faults":                      183767849.
+Pages copy-on-write:                        11093516.
+Pages zero filled:                         107539739.
+Pages reactivated:                          17090658.
+Pages purged:                                3520039.
+File-backed pages:                            146660.
+Anonymous pages:                              286099.
+Pages stored in compressor:                   825287.
+Pages occupied by compressor:                 310421.
+Decompressions:                             15079446.
+Compressions:                               21326156.
+Pageins:                                     5324466.
+Pageouts:                                     243472.
+Swapins:                                      166704.
+Swapouts:                                     338258.
+Processes: 608 total, 2 running, 606 sleeping, 4258 threads 
+2026/12/18 21:10:57
+Load Avg: 1.45, 1.59, 1.41 
+CPU usage: 6.84% user, 11.30% sys, 81.84% idle 
+SharedLibs: 475M resident, 113M data, 81M linkedit.
+MemRegions: 666898 total, 3352M resident, 125M private, 2980M shared.
+PhysMem: 15G used (3452M wired, 4841M compressor), 534M unused.
+VM: 303T vsize, 6144M framework vsize, 166704(0) swapins, 338258(0) swapouts.
+Networks: packets: 9420441/9734M in, 3924516/1128M out.
+Disks: 3295801/94G read, 2412330/64G written.
+
+PID    COMMAND          MEM   %CPU
+10032  OrbStack Helper  1184M 0.0 
+410    WindowServer     900M  0.0 
+2365   T3 Code (Beta) H 598M  0.0 
+96682  Google Chrome He 590M  0.0 
+11012  Cursor Helper (R 487M  0.0 
+10485  Code Helper      458M  0.0 
+96954  Google Chrome He 448M  0.0 
+11482  Cursor Helper (P 388M  0.0 
+10487  Code Helper (Ren 368M  0.0 
+2387   T3 Code (Beta) H 337M  0.0 
+2396   T3 Code (Beta)   315M  0.0 
+76536  jellyfin         284M  0.0 
+10733  Code Helper (Plu 273M  0.0 
+76983  gimp-3.2         269M  0.0 
+10995  Cursor Helper    249M  0.0 
+76795  Tor Browser GPU  233M  0.0 
+96957  Google Chrome He 233M  0.0 
+97756  codex            199M  0.0 
+10925  Cursor           198M  0.0 
+11962  node             192M  0.0 
+77801  AltTab           190M  0.0 
+96676  Google Chrome    186M  0.0 
+12749  Telegram         183M  0.0 
+10731  Code Helper      178M  0.0 
+11227  Cursor Helper    164M  0.0 
+98045  node             156M  0.0 
+80746  node             156M  0.0 
+10961  Code Helper (Plu 155M  0.0 
+80756  node             153M  0.0 
+80760  node             152M  0.0 
+
+===== #10 2026-12-18T20:11:07Z =====
+21:11  up  9:27, 2 users, load averages: 1.47 1.59 1.42
+kern.memorystatus_level: 47
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 3072.00M  used = 1831.44M  free = 1240.56M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 1.47 1.59 1.42 }
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                    26690.
+Pages active:                                 226957.
+Pages inactive:                               222678.
+Pages speculative:                              2988.
+Pages throttled:                                   0.
+Pages wired down:                             209794.
+Pages purgeable:                                5524.
+"Translation faults":                      183806896.
+Pages copy-on-write:                        11094434.
+Pages zero filled:                         107568756.
+Pages reactivated:                          17090697.
+Pages purged:                                3520039.
+File-backed pages:                            152270.
+Anonymous pages:                              300353.
+Pages stored in compressor:                   816300.
+Pages occupied by compressor:                 306646.
+Decompressions:                             15087040.
+Compressions:                               21326156.
+Pageins:                                     5328954.
+Pageouts:                                     243472.
+Swapins:                                      166704.
+Swapouts:                                     338258.
+Processes: 608 total, 2 running, 606 sleeping, 4289 threads 
+2026/12/18 21:11:07
+Load Avg: 1.47, 1.59, 1.42 
+CPU usage: 3.56% user, 9.6% sys, 87.36% idle 
+SharedLibs: 475M resident, 113M data, 81M linkedit.
+MemRegions: 666915 total, 3444M resident, 127M private, 2962M shared.
+PhysMem: 15G used (3304M wired, 4785M compressor), 457M unused.
+VM: 303T vsize, 6144M framework vsize, 166704(0) swapins, 338258(0) swapouts.
+Networks: packets: 9420669/9734M in, 3924759/1128M out.
+Disks: 3296944/95G read, 2412648/64G written.
+
+PID    COMMAND          MEM   %CPU
+10032  OrbStack Helper  1130M 0.0 
+410    WindowServer     906M  0.0 
+2365   T3 Code (Beta) H 600M  0.0 
+96682  Google Chrome He 504M  0.0 
+11012  Cursor Helper (R 489M  0.0 
+10485  Code Helper      458M  0.0 
+96954  Google Chrome He 449M  0.0 
+11482  Cursor Helper (P 388M  0.0 
+10487  Code Helper (Ren 368M  0.0 
+2387   T3 Code (Beta) H 332M  0.0 
+2396   T3 Code (Beta)   314M  0.0 
+76536  jellyfin         284M  0.0 
+10733  Code Helper (Plu 273M  0.0 
+76983  gimp-3.2         269M  0.0 
+10995  Cursor Helper    249M  0.0 
+76795  Tor Browser GPU  233M  0.0 
+96957  Google Chrome He 233M  0.0 
+97756  codex            212M  0.0 
+10925  Cursor           196M  0.0 
+11962  node             192M  0.0 
+77801  AltTab           190M  0.0 
+96676  Google Chrome    185M  0.0 
+12749  Telegram         183M  0.0 
+10731  Code Helper      178M  0.0 
+11227  Cursor Helper    164M  0.0 
+98045  node             156M  0.0 
+80746  node             156M  0.0 
+10961  Code Helper (Plu 155M  0.0 
+80756  node             153M  0.0 
+80760  node             152M  0.0 
+
+===== #11 2026-12-18T20:11:17Z =====
+21:11  up  9:27, 2 users, load averages: 1.85 1.67 1.44
+kern.memorystatus_level: 47
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 3072.00M  used = 1831.44M  free = 1240.56M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 1.85 1.67 1.44 }
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                    27246.
+Pages active:                                 223490.
+Pages inactive:                               222026.
+Pages speculative:                              3080.
+Pages throttled:                                   0.
+Pages wired down:                             214678.
+Pages purgeable:                                4924.
+"Translation faults":                      183825047.
+Pages copy-on-write:                        11095312.
+Pages zero filled:                         107576350.
+Pages reactivated:                          17090701.
+Pages purged:                                3521615.
+File-backed pages:                            152355.
+Anonymous pages:                              296241.
+Pages stored in compressor:                   813372.
+Pages occupied by compressor:                 305285.
+Decompressions:                             15089763.
+Compressions:                               21326156.
+Pageins:                                     5328996.
+Pageouts:                                     243472.
+Swapins:                                      166704.
+Swapouts:                                     338258.
+Processes: 608 total, 3 running, 605 sleeping, 4274 threads 
+2026/12/18 21:11:18
+Load Avg: 1.85, 1.67, 1.44 
+CPU usage: 5.38% user, 10.15% sys, 84.46% idle 
+SharedLibs: 475M resident, 113M data, 81M linkedit.
+MemRegions: 666879 total, 3455M resident, 128M private, 2984M shared.
+PhysMem: 15G used (3349M wired, 4769M compressor), 394M unused.
+VM: 303T vsize, 6144M framework vsize, 166704(0) swapins, 338258(0) swapouts.
+Networks: packets: 9420996/9734M in, 3924991/1128M out.
+Disks: 3297191/95G read, 2412833/64G written.
+
+PID    COMMAND          MEM   %CPU
+10032  OrbStack Helper  1134M 0.0 
+410    WindowServer     905M  0.0 
+2365   T3 Code (Beta) H 601M  0.0 
+96682  Google Chrome He 498M  0.0 
+11012  Cursor Helper (R 488M  0.0 
+10485  Code Helper      449M  0.0 
+96954  Google Chrome He 427M  0.0 
+11482  Cursor Helper (P 388M  0.0 
+10487  Code Helper (Ren 364M  0.0 
+2387   T3 Code (Beta) H 332M  0.0 
+2396   T3 Code (Beta)   314M  0.0 
+76536  jellyfin         284M  0.0 
+10733  Code Helper (Plu 273M  0.0 
+76983  gimp-3.2         269M  0.0 
+10995  Cursor Helper    249M  0.0 
+96957  Google Chrome He 233M  0.0 
+76795  Tor Browser GPU  233M  0.0 
+97756  codex            212M  0.0 
+10925  Cursor           196M  0.0 
+11962  node             192M  0.0 
+77801  AltTab           190M  0.0 
+96676  Google Chrome    186M  0.0 
+12749  Telegram         183M  0.0 
+10731  Code Helper      178M  0.0 
+11227  Cursor Helper    164M  0.0 
+98045  node             156M  0.0 
+80746  node             156M  0.0 
+10961  Code Helper (Plu 155M  0.0 
+80756  node             153M  0.0 
+80760  node             152M  0.0 
+
+===== #12 2026-12-18T20:11:28Z =====
+21:11  up  9:27, 2 users, load averages: 1.88 1.68 1.45
+kern.memorystatus_level: 49
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 3072.00M  used = 1831.44M  free = 1240.56M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 1.88 1.68 1.45 }
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                    20742.
+Pages active:                                 236311.
+Pages inactive:                               229756.
+Pages speculative:                              3713.
+Pages throttled:                                   0.
+Pages wired down:                             201171.
+Pages purgeable:                                6298.
+"Translation faults":                      183881518.
+Pages copy-on-write:                        11097919.
+Pages zero filled:                         107611992.
+Pages reactivated:                          17090805.
+Pages purged:                                3521615.
+File-backed pages:                            154337.
+Anonymous pages:                              315443.
+Pages stored in compressor:                   810172.
+Pages occupied by compressor:                 304146.
+Decompressions:                             15091670.
+Compressions:                               21326156.
+Pageins:                                     5331155.
+Pageouts:                                     243472.
+Swapins:                                      166704.
+Swapouts:                                     338258.
+Processes: 607 total, 2 running, 605 sleeping, 4223 threads 
+2026/12/18 21:11:28
+Load Avg: 1.88, 1.68, 1.45 
+CPU usage: 2.75% user, 9.2% sys, 88.22% idle 
+SharedLibs: 475M resident, 113M data, 81M linkedit.
+MemRegions: 654833 total, 3499M resident, 128M private, 3024M shared.
+PhysMem: 15G used (3144M wired, 4752M compressor), 379M unused.
+VM: 301T vsize, 6144M framework vsize, 166704(0) swapins, 338258(0) swapouts.
+Networks: packets: 9421312/9734M in, 3925299/1129M out.
+Disks: 3298104/95G read, 2413311/64G written.
+
+PID    COMMAND          MEM   %CPU
+10032  OrbStack Helper  1141M 0.0 
+410    WindowServer     900M  0.0 
+2365   T3 Code (Beta) H 598M  0.0 
+96682  Google Chrome He 513M  0.0 
+11012  Cursor Helper (R 489M  0.0 
+10485  Code Helper      449M  0.0 
+96954  Google Chrome He 445M  0.0 
+11482  Cursor Helper (P 388M  0.0 
+10487  Code Helper (Ren 365M  0.0 
+2387   T3 Code (Beta) H 333M  0.0 
+2396   T3 Code (Beta)   314M  0.0 
+76536  jellyfin         284M  0.0 
+10733  Code Helper (Plu 273M  0.0 
+76983  gimp-3.2         269M  0.0 
+10995  Cursor Helper    249M  0.0 
+96957  Google Chrome He 234M  0.0 
+76795  Tor Browser GPU  233M  0.0 
+97756  codex            208M  0.0 
+10925  Cursor           196M  0.0 
+11962  node             192M  0.0 
+77801  AltTab           190M  0.0 
+96676  Google Chrome    185M  0.0 
+12749  Telegram         183M  0.0 
+10731  Code Helper      178M  0.0 
+11227  Cursor Helper    164M  0.0 
+98045  node             156M  0.0 
+80746  node             156M  0.0 
+10961  Code Helper (Plu 155M  0.0 
+80756  node             153M  0.0 
+80760  node             152M  0.0 
+
+===== #13 2026-12-18T20:11:38Z =====
+21:11  up  9:27, 2 users, load averages: 1.59 1.62 1.43
+kern.memorystatus_level: 49
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 3072.00M  used = 1831.44M  free = 1240.56M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 1.59 1.62 1.43 }
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                    20846.
+Pages active:                                 236254.
+Pages inactive:                               229814.
+Pages speculative:                              4150.
+Pages throttled:                                   0.
+Pages wired down:                             201165.
+Pages purgeable:                                4257.
+"Translation faults":                      183917770.
+Pages copy-on-write:                        11099019.
+Pages zero filled:                         107626972.
+Pages reactivated:                          17090810.
+Pages purged:                                3523575.
+File-backed pages:                            155159.
+Anonymous pages:                              315059.
+Pages stored in compressor:                   808614.
+Pages occupied by compressor:                 303622.
+Decompressions:                             15092814.
+Compressions:                               21326156.
+Pageins:                                     5332114.
+Pageouts:                                     243472.
+Swapins:                                      166704.
+Swapouts:                                     338258.
+Processes: 608 total, 2 running, 606 sleeping, 4257 threads 
+2026/12/18 21:11:39
+Load Avg: 1.59, 1.62, 1.43 
+CPU usage: 12.93% user, 12.18% sys, 74.88% idle 
+SharedLibs: 475M resident, 113M data, 81M linkedit.
+MemRegions: 668043 total, 3616M resident, 130M private, 3012M shared.
+PhysMem: 15G used (3206M wired, 4743M compressor), 235M unused.
+VM: 303T vsize, 6144M framework vsize, 166708(0) swapins, 338258(0) swapouts.
+Networks: packets: 9422967/9736M in, 3925738/1129M out.
+Disks: 3298494/95G read, 2413515/64G written.
+
+PID    COMMAND          MEM   %CPU
+10032  OrbStack Helper  1183M 0.0 
+410    WindowServer     901M  0.0 
+2365   T3 Code (Beta) H 601M  0.0 
+11012  Cursor Helper (R 491M  0.0 
+96682  Google Chrome He 485M  0.0 
+10485  Code Helper      449M  0.0 
+96954  Google Chrome He 443M  0.0 
+11482  Cursor Helper (P 388M  0.0 
+10487  Code Helper (Ren 368M  0.0 
+2387   T3 Code (Beta) H 334M  0.0 
+2396   T3 Code (Beta)   315M  0.0 
+76536  jellyfin         284M  0.0 
+10733  Code Helper (Plu 273M  0.0 
+76983  gimp-3.2         269M  0.0 
+10995  Cursor Helper    249M  0.0 
+96957  Google Chrome He 234M  0.0 
+76795  Tor Browser GPU  233M  0.0 
+97756  codex            208M  0.0 
+10925  Cursor           197M  0.0 
+11962  node             192M  0.0 
+96676  Google Chrome    192M  0.0 
+77801  AltTab           190M  0.0 
+12749  Telegram         183M  0.0 
+10731  Code Helper      178M  0.0 
+11227  Cursor Helper    163M  0.0 
+98045  node             156M  0.0 
+80746  node             156M  0.0 
+10961  Code Helper (Plu 155M  0.0 
+80756  node             153M  0.0 
+80758  node             152M  0.0 
+
+===== #14 2026-12-18T20:11:49Z =====
+21:11  up  9:27, 2 users, load averages: 1.42 1.59 1.42
+kern.memorystatus_level: 49
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 3072.00M  used = 1831.44M  free = 1240.56M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 1.42 1.59 1.42 }
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                     6984.
+Pages active:                                 243865.
+Pages inactive:                               239345.
+Pages speculative:                              1321.
+Pages throttled:                                   0.
+Pages wired down:                             202972.
+Pages purgeable:                                4412.
+"Translation faults":                      183986814.
+Pages copy-on-write:                        11100880.
+Pages zero filled:                         107658744.
+Pages reactivated:                          17090822.
+Pages purged:                                3523667.
+File-backed pages:                            153967.
+Anonymous pages:                              330564.
+Pages stored in compressor:                   803549.
+Pages occupied by compressor:                 301348.
+Decompressions:                             15096500.
+Compressions:                               21326156.
+Pageins:                                     5334306.
+Pageouts:                                     243492.
+Swapins:                                      166708.
+Swapouts:                                     338258.
+Processes: 611 total, 2 running, 609 sleeping, 4302 threads 
+2026/12/18 21:11:50
+Load Avg: 1.42, 1.59, 1.42 
+CPU usage: 2.72% user, 9.2% sys, 88.25% idle 
+SharedLibs: 475M resident, 113M data, 81M linkedit.
+MemRegions: 704369 total, 3628M resident, 135M private, 3083M shared.
+PhysMem: 15G used (3203M wired, 4709M compressor), 123M unused.
+VM: 309T vsize, 6144M framework vsize, 166708(0) swapins, 338258(0) swapouts.
+Networks: packets: 9423290/9736M in, 3926037/1129M out.
+Disks: 3298813/95G read, 2413865/64G written.
+
+PID    COMMAND          MEM   %CPU
+10032  OrbStack Helper  1125M 0.0 
+410    WindowServer     905M  0.0 
+2365   T3 Code (Beta) H 611M  0.0 
+96682  Google Chrome He 509M  0.0 
+11012  Cursor Helper (R 497M  0.0 
+10485  Code Helper      449M  0.0 
+96954  Google Chrome He 447M  0.0 
+11482  Cursor Helper (P 388M  0.0 
+10487  Code Helper (Ren 369M  0.0 
+2387   T3 Code (Beta) H 333M  0.0 
+2396   T3 Code (Beta)   315M  0.0 
+76536  jellyfin         284M  0.0 
+10733  Code Helper (Plu 273M  0.0 
+76983  gimp-3.2         269M  0.0 
+10995  Cursor Helper    249M  0.0 
+96957  Google Chrome He 235M  0.0 
+76795  Tor Browser GPU  233M  0.0 
+10925  Cursor           203M  0.0 
+96676  Google Chrome    193M  0.0 
+11962  node             192M  0.0 
+77801  AltTab           190M  0.0 
+12749  Telegram         183M  0.0 
+10731  Code Helper      178M  0.0 
+11227  Cursor Helper    163M  0.0 
+80746  node             156M  0.0 
+98045  node             156M  0.0 
+10961  Code Helper (Plu 155M  0.0 
+80756  node             153M  0.0 
+80760  node             152M  0.0 
+80758  node             151M  0.0 
+
+===== #15 2026-12-18T20:12:00Z =====
+21:12  up  9:28, 2 users, load averages: 1.27 1.55 1.41
+kern.memorystatus_level: 47
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 3072.00M  used = 1831.44M  free = 1240.56M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 1.27 1.55 1.41 }
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                     4464.
+Pages active:                                 237190.
+Pages inactive:                               235856.
+Pages speculative:                               129.
+Pages throttled:                                   0.
+Pages wired down:                             218212.
+Pages purgeable:                                7383.
+"Translation faults":                      184002429.
+Pages copy-on-write:                        11101820.
+Pages zero filled:                         107688942.
+Pages reactivated:                          17103300.
+Pages purged:                                3525367.
+File-backed pages:                            146716.
+Anonymous pages:                              326459.
+Pages stored in compressor:                   802589.
+Pages occupied by compressor:                 299859.
+Decompressions:                             15098146.
+Compressions:                               21327399.
+Pageins:                                     5334397.
+Pageouts:                                     243532.
+Swapins:                                      166708.
+Swapouts:                                     338258.
+Processes: 611 total, 2 running, 609 sleeping, 4284 threads 
+2026/12/18 21:12:00
+Load Avg: 1.27, 1.55, 1.41 
+CPU usage: 3.42% user, 9.70% sys, 86.87% idle 
+SharedLibs: 475M resident, 113M data, 81M linkedit.
+MemRegions: 704322 total, 3624M resident, 135M private, 3059M shared.
+PhysMem: 15G used (3535M wired, 4698M compressor), 164M unused.
+VM: 309T vsize, 6144M framework vsize, 166708(0) swapins, 338258(0) swapouts.
+Networks: packets: 9423461/9736M in, 3926251/1129M out.
+Disks: 3299809/95G read, 2414103/64G written.
+
+PID    COMMAND          MEM   %CPU
+10032  OrbStack Helper  1162M 0.0 
+410    WindowServer     1017M 0.0 
+2365   T3 Code (Beta) H 611M  0.0 
+11012  Cursor Helper (R 490M  0.0 
+96682  Google Chrome He 490M  0.0 
+10485  Code Helper      449M  0.0 
+96954  Google Chrome He 446M  0.0 
+11482  Cursor Helper (P 387M  0.0 
+10487  Code Helper (Ren 371M  0.0 
+2387   T3 Code (Beta) H 335M  0.0 
+2396   T3 Code (Beta)   315M  0.0 
+76536  jellyfin         284M  0.0 
+10733  Code Helper (Plu 274M  0.0 
+76983  gimp-3.2         269M  0.0 
+10995  Cursor Helper    249M  0.0 
+96957  Google Chrome He 235M  0.0 
+76795  Tor Browser GPU  233M  0.0 
+10925  Cursor           199M  0.0 
+11962  node             192M  0.0 
+96676  Google Chrome    192M  0.0 
+77801  AltTab           190M  0.0 
+12749  Telegram         184M  0.0 
+10731  Code Helper      178M  0.0 
+11227  Cursor Helper    163M  0.0 
+97756  codex            157M  0.0 
+80746  node             156M  0.0 
+98045  node             156M  0.0 
+10961  Code Helper (Plu 155M  0.0 
+80756  node             153M  0.0 
+80760  node             152M  0.0 
+
+===== #16 2026-12-18T20:12:10Z =====
+21:12  up  9:28, 2 users, load averages: 1.16 1.52 1.40
+kern.memorystatus_level: 49
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 3072.00M  used = 1831.44M  free = 1240.56M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 1.16 1.52 1.40 }
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                     7506.
+Pages active:                                 242664.
+Pages inactive:                               240011.
+Pages speculative:                              1468.
+Pages throttled:                                   0.
+Pages wired down:                             203673.
+Pages purgeable:                                3495.
+"Translation faults":                      184020038.
+Pages copy-on-write:                        11102704.
+Pages zero filled:                         107702915.
+Pages reactivated:                          17110582.
+Pages purged:                                3530978.
+File-backed pages:                            152167.
+Anonymous pages:                              331976.
+Pages stored in compressor:                   803667.
+Pages occupied by compressor:                 300503.
+Decompressions:                             15098699.
+Compressions:                               21329077.
+Pageins:                                     5338585.
+Pageouts:                                     243533.
+Swapins:                                      166708.
+Swapouts:                                     338258.
+Processes: 611 total, 4 running, 607 sleeping, 4302 threads 
+2026/12/18 21:12:11
+Load Avg: 1.16, 1.52, 1.40 
+CPU usage: 3.43% user, 9.2% sys, 87.53% idle 
+SharedLibs: 475M resident, 113M data, 81M linkedit.
+MemRegions: 704357 total, 3678M resident, 134M private, 3032M shared.
+PhysMem: 15G used (3182M wired, 4695M compressor), 163M unused.
+VM: 309T vsize, 6144M framework vsize, 166708(0) swapins, 338258(0) swapouts.
+Networks: packets: 9423661/9736M in, 3926468/1129M out.
+Disks: 3300159/95G read, 2414471/64G written.
+
+PID    COMMAND          MEM   %CPU
+10032  OrbStack Helper  1141M 0.0 
+410    WindowServer     900M  0.0 
+2365   T3 Code (Beta) H 598M  0.0 
+11012  Cursor Helper (R 492M  0.0 
+96682  Google Chrome He 490M  0.0 
+10485  Code Helper      449M  0.0 
+96954  Google Chrome He 446M  0.0 
+11482  Cursor Helper (P 388M  0.0 
+10487  Code Helper (Ren 359M  0.0 
+2387   T3 Code (Beta) H 334M  0.0 
+2396   T3 Code (Beta)   314M  0.0 
+76536  jellyfin         284M  0.0 
+10733  Code Helper (Plu 274M  0.0 
+76983  gimp-3.2         269M  0.0 
+10995  Cursor Helper    248M  0.0 
+96957  Google Chrome He 235M  0.0 
+97756  codex            234M  0.0 
+76795  Tor Browser GPU  233M  0.0 
+10925  Cursor           199M  0.0 
+11962  node             192M  0.0 
+96676  Google Chrome    192M  0.0 
+77801  AltTab           190M  0.0 
+12749  Telegram         184M  0.0 
+10731  Code Helper      178M  0.0 
+11227  Cursor Helper    164M  0.0 
+80746  node             156M  0.0 
+98045  node             156M  0.0 
+10961  Code Helper (Plu 155M  0.0 
+80756  node             153M  0.0 
+80760  node             152M  0.0 
+
+===== #17 2026-12-18T20:12:21Z =====
+21:12  up  9:28, 2 users, load averages: 1.21 1.51 1.40
+kern.memorystatus_level: 48
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 3072.00M  used = 1831.44M  free = 1240.56M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 1.21 1.51 1.40 }
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                     3614.
+Pages active:                                 240925.
+Pages inactive:                               238084.
+Pages speculative:                              1535.
+Pages throttled:                                   0.
+Pages wired down:                             211516.
+Pages purgeable:                                1428.
+"Translation faults":                      184038382.
+Pages copy-on-write:                        11103610.
+Pages zero filled:                         107715598.
+Pages reactivated:                          17110585.
+Pages purged:                                3532770.
+File-backed pages:                            152230.
+Anonymous pages:                              328314.
+Pages stored in compressor:                   802811.
+Pages occupied by compressor:                 300161.
+Decompressions:                             15099554.
+Compressions:                               21329077.
+Pageins:                                     5338644.
+Pageouts:                                     243533.
+Swapins:                                      166708.
+Swapouts:                                     338258.
+Processes: 611 total, 3 running, 608 sleeping, 4311 threads 
+2026/12/18 21:12:22
+Load Avg: 1.20, 1.51, 1.40 
+CPU usage: 6.11% user, 10.24% sys, 83.64% idle 
+SharedLibs: 475M resident, 113M data, 81M linkedit.
+MemRegions: 704426 total, 3700M resident, 134M private, 3096M shared.
+PhysMem: 15G used (3289M wired, 4689M compressor), 72M unused.
+VM: 309T vsize, 6144M framework vsize, 166712(0) swapins, 338258(0) swapouts.
+Networks: packets: 9424122/9736M in, 3926794/1129M out.
+Disks: 3300199/95G read, 2414594/64G written.
+
+PID    COMMAND          MEM   %CPU
+10032  OrbStack Helper  1198M 0.0 
+410    WindowServer     907M  0.0 
+2365   T3 Code (Beta) H 598M  0.0 
+96682  Google Chrome He 559M  0.0 
+11012  Cursor Helper (R 494M  0.0 
+96954  Google Chrome He 451M  0.0 
+10485  Code Helper      449M  0.0 
+11482  Cursor Helper (P 388M  0.0 
+10487  Code Helper (Ren 358M  0.0 
+2387   T3 Code (Beta) H 334M  0.0 
+2396   T3 Code (Beta)   314M  0.0 
+76536  jellyfin         284M  0.0 
+10733  Code Helper (Plu 274M  0.0 
+76983  gimp-3.2         269M  0.0 
+10995  Cursor Helper    248M  0.0 
+97756  codex            235M  0.0 
+96957  Google Chrome He 235M  0.0 
+76795  Tor Browser GPU  233M  0.0 
+10925  Cursor           199M  0.0 
+11962  node             192M  0.0 
+96676  Google Chrome    191M  0.0 
+77801  AltTab           190M  0.0 
+12749  Telegram         184M  0.0 
+10731  Code Helper      178M  0.0 
+11227  Cursor Helper    163M  0.0 
+80746  node             156M  0.0 
+98045  node             156M  0.0 
+10961  Code Helper (Plu 155M  0.0 
+80756  node             153M  0.0 
+80760  node             152M  0.0 
+
+===== #18 2026-12-18T20:12:32Z =====
+21:12  up  9:28, 2 users, load averages: 1.08 1.47 1.39
+kern.memorystatus_level: 48
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 3072.00M  used = 1831.44M  free = 1240.56M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 1.08 1.47 1.39 }
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                    10005.
+Pages active:                                 238915.
+Pages inactive:                               236388.
+Pages speculative:                               279.
+Pages throttled:                                   0.
+Pages wired down:                             208454.
+Pages purgeable:                                6899.
+"Translation faults":                      184075025.
+Pages copy-on-write:                        11104695.
+Pages zero filled:                         107756805.
+Pages reactivated:                          17136128.
+Pages purged:                                3532782.
+File-backed pages:                            146984.
+Anonymous pages:                              328598.
+Pages stored in compressor:                   808048.
+Pages occupied by compressor:                 301772.
+Decompressions:                             15100410.
+Compressions:                               21335529.
+Pageins:                                     5338838.
+Pageouts:                                     243588.
+Swapins:                                      166712.
+Swapouts:                                     338258.
+Processes: 611 total, 2 running, 609 sleeping, 4312 threads 
+2026/12/18 21:12:32
+Load Avg: 1.08, 1.47, 1.39 
+CPU usage: 4.33% user, 9.26% sys, 86.39% idle 
+SharedLibs: 475M resident, 113M data, 81M linkedit.
+MemRegions: 704579 total, 3673M resident, 123M private, 3085M shared.
+PhysMem: 15G used (3303M wired, 4715M compressor), 144M unused.
+VM: 309T vsize, 6144M framework vsize, 166712(0) swapins, 338258(0) swapouts.
+Networks: packets: 9424416/9736M in, 3927085/1129M out.
+Disks: 3300500/95G read, 2414911/64G written.
+
+PID    COMMAND          MEM   %CPU
+10032  OrbStack Helper  1130M 0.0 
+410    WindowServer     920M  0.0 
+2365   T3 Code (Beta) H 598M  0.0 
+96682  Google Chrome He 528M  0.0 
+11012  Cursor Helper (R 496M  0.0 
+96954  Google Chrome He 477M  0.0 
+10485  Code Helper      449M  0.0 
+11482  Cursor Helper (P 388M  0.0 
+10487  Code Helper (Ren 361M  0.0 
+2387   T3 Code (Beta) H 334M  0.0 
+2396   T3 Code (Beta)   315M  0.0 
+76536  jellyfin         284M  0.0 
+10733  Code Helper (Plu 274M  0.0 
+76983  gimp-3.2         269M  0.0 
+10995  Cursor Helper    248M  0.0 
+97756  codex            246M  0.0 
+96957  Google Chrome He 235M  0.0 
+76795  Tor Browser GPU  233M  0.0 
+10925  Cursor           199M  0.0 
+11962  node             192M  0.0 
+96676  Google Chrome    192M  0.0 
+77801  AltTab           190M  0.0 
+12749  Telegram         184M  0.0 
+10731  Code Helper      178M  0.0 
+11227  Cursor Helper    163M  0.0 
+80746  node             156M  0.0 
+98045  node             156M  0.0 
+10961  Code Helper (Plu 155M  0.0 
+80756  node             153M  0.0 
+80760  node             152M  0.0 
+
+===== #19 2026-12-18T20:12:42Z =====
+21:12  up  9:28, 2 users, load averages: 0.92 1.42 1.37
+kern.memorystatus_level: 49
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 3072.00M  used = 1831.44M  free = 1240.56M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 0.92 1.42 1.37 }
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                     4662.
+Pages active:                                 244244.
+Pages inactive:                               242254.
+Pages speculative:                               331.
+Pages throttled:                                   0.
+Pages wired down:                             203951.
+Pages purgeable:                                7697.
+"Translation faults":                      184121027.
+Pages copy-on-write:                        11105974.
+Pages zero filled:                         107779015.
+Pages reactivated:                          17143116.
+Pages purged:                                3532805.
+File-backed pages:                            151384.
+Anonymous pages:                              335445.
+Pages stored in compressor:                   802691.
+Pages occupied by compressor:                 300376.
+Decompressions:                             15109389.
+Compressions:                               21339288.
+Pageins:                                     5343293.
+Pageouts:                                     243618.
+Swapins:                                      166712.
+Swapouts:                                     338258.
+Processes: 611 total, 2 running, 609 sleeping, 4337 threads 
+2026/12/18 21:12:43
+Load Avg: 0.92, 1.42, 1.37 
+CPU usage: 5.38% user, 12.32% sys, 82.29% idle 
+SharedLibs: 476M resident, 113M data, 81M linkedit.
+MemRegions: 704659 total, 3740M resident, 136M private, 3141M shared.
+PhysMem: 15G used (3306M wired, 4693M compressor), 65M unused.
+VM: 309T vsize, 6144M framework vsize, 166712(0) swapins, 338258(0) swapouts.
+Networks: packets: 9424730/9736M in, 3927383/1129M out.
+Disks: 3301847/95G read, 2415434/64G written.
+
+PID    COMMAND          MEM   %CPU
+10032  OrbStack Helper  1159M 0.0 
+410    WindowServer     900M  0.0 
+2365   T3 Code (Beta) H 602M  0.0 
+96682  Google Chrome He 577M  0.0 
+11012  Cursor Helper (R 499M  0.0 
+96954  Google Chrome He 478M  0.0 
+10485  Code Helper      449M  0.0 
+11482  Cursor Helper (P 388M  0.0 
+10487  Code Helper (Ren 363M  0.0 
+2387   T3 Code (Beta) H 334M  0.0 
+2396   T3 Code (Beta)   314M  0.0 
+76536  jellyfin         284M  0.0 
+10733  Code Helper (Plu 274M  0.0 
+76983  gimp-3.2         269M  0.0 
+97756  codex            258M  0.0 
+10995  Cursor Helper    248M  0.0 
+96957  Google Chrome He 235M  0.0 
+76795  Tor Browser GPU  233M  0.0 
+10925  Cursor           199M  0.0 
+11962  node             192M  0.0 
+96676  Google Chrome    192M  0.0 
+77801  AltTab           190M  0.0 
+12749  Telegram         184M  0.0 
+10731  Code Helper      178M  0.0 
+11227  Cursor Helper    164M  0.0 
+80746  node             156M  0.0 
+98045  node             156M  0.0 
+10961  Code Helper (Plu 155M  0.0 
+80756  node             153M  0.0 
+80760  node             152M  0.0 
+
+===== #20 2026-12-18T20:12:53Z =====
+21:12  up  9:28, 2 users, load averages: 1.00 1.42 1.37
+kern.memorystatus_level: 49
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 3072.00M  used = 1831.44M  free = 1240.56M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 1.00 1.42 1.37 }
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                    10673.
+Pages active:                                 240066.
+Pages inactive:                               236074.
+Pages speculative:                              3480.
+Pages throttled:                                   0.
+Pages wired down:                             194018.
+Pages purgeable:                               11162.
+"Translation faults":                      184309589.
+Pages copy-on-write:                        11132012.
+Pages zero filled:                         107882749.
+Pages reactivated:                          17189271.
+Pages purged:                                3538900.
+File-backed pages:                            156742.
+Anonymous pages:                              322878.
+Pages stored in compressor:                   834471.
+Pages occupied by compressor:                 311461.
+Decompressions:                             15136288.
+Compressions:                               21403242.
+Pageins:                                     5352819.
+Pageouts:                                     243652.
+Swapins:                                      166712.
+Swapouts:                                     338258.
+Processes: 609 total, 3 running, 606 sleeping, 4331 threads 
+2026/12/18 21:12:54
+Load Avg: 1.00, 1.42, 1.37 
+CPU usage: 2.32% user, 10.37% sys, 87.30% idle 
+SharedLibs: 476M resident, 113M data, 81M linkedit.
+MemRegions: 680455 total, 3455M resident, 137M private, 3072M shared.
+PhysMem: 15G used (2925M wired, 4866M compressor), 222M unused.
+VM: 305T vsize, 6144M framework vsize, 166712(0) swapins, 338258(0) swapouts.
+Networks: packets: 9425267/9737M in, 3927943/1129M out.
+Disks: 3309771/95G read, 2416489/64G written.
+
+PID    COMMAND          MEM   %CPU
+10032  OrbStack Helper  1160M 0.0 
+410    WindowServer     900M  0.0 
+2365   T3 Code (Beta) H 803M  0.0 
+96682  Google Chrome He 511M  0.0 
+11012  Cursor Helper (R 507M  0.0 
+96954  Google Chrome He 482M  0.0 
+10485  Code Helper      459M  0.0 
+11482  Cursor Helper (P 389M  0.0 
+2387   T3 Code (Beta) H 366M  0.0 
+10487  Code Helper (Ren 365M  0.0 
+2396   T3 Code (Beta)   320M  0.0 
+76536  jellyfin         284M  0.0 
+10733  Code Helper (Plu 274M  0.0 
+97756  codex            271M  0.0 
+76983  gimp-3.2         269M  0.0 
+10995  Cursor Helper    249M  0.0 
+96957  Google Chrome He 234M  0.0 
+76795  Tor Browser GPU  233M  0.0 
+10925  Cursor           196M  0.0 
+11962  node             192M  0.0 
+96676  Google Chrome    191M  0.0 
+77801  AltTab           190M  0.0 
+12749  Telegram         184M  0.0 
+10731  Code Helper      178M  0.0 
+11227  Cursor Helper    164M  0.0 
+80746  node             156M  0.0 
+98045  node             156M  0.0 
+10961  Code Helper (Plu 155M  0.0 
+80756  node             152M  0.0 
+80760  node             152M  0.0 
+
+===== #21 2026-12-18T20:13:04Z =====
+21:13  up  9:29, 2 users, load averages: 1.45 1.51 1.40
+kern.memorystatus_level: 48
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 3072.00M  used = 1831.44M  free = 1240.56M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 1.45 1.51 1.40 }
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                    16515.
+Pages active:                                 237024.
+Pages inactive:                               224065.
+Pages speculative:                              3867.
+Pages throttled:                                   0.
+Pages wired down:                             205135.
+Pages purgeable:                                7919.
+"Translation faults":                      184333974.
+Pages copy-on-write:                        11133252.
+Pages zero filled:                         107902161.
+Pages reactivated:                          17189406.
+Pages purged:                                3539348.
+File-backed pages:                            157307.
+Anonymous pages:                              307649.
+Pages stored in compressor:                   825957.
+Pages occupied by compressor:                 309280.
+Decompressions:                             15140389.
+Compressions:                               21403242.
+Pageins:                                     5353142.
+Pageouts:                                     243652.
+Swapins:                                      166716.
+Swapouts:                                     338258.
+Processes: 609 total, 5 running, 604 sleeping, 4296 threads 
+2026/12/18 21:13:04
+Load Avg: 1.45, 1.51, 1.40 
+CPU usage: 20.68% user, 16.9% sys, 63.21% idle 
+SharedLibs: 476M resident, 113M data, 81M linkedit.
+MemRegions: 680374 total, 3538M resident, 139M private, 2952M shared.
+PhysMem: 15G used (3325M wired, 4816M compressor), 96M unused.
+VM: 305T vsize, 6144M framework vsize, 166716(0) swapins, 338258(0) swapouts.
+Networks: packets: 9425600/9737M in, 3928269/1129M out.
+Disks: 3312710/95G read, 2416915/64G written.
+
+PID    COMMAND          MEM   %CPU
+10032  OrbStack Helper  1164M 0.0 
+410    WindowServer     916M  0.0 
+2365   T3 Code (Beta) H 661M  0.0 
+96682  Google Chrome He 511M  0.0 
+11012  Cursor Helper (R 486M  0.0 
+96954  Google Chrome He 482M  0.0 
+10485  Code Helper      458M  0.0 
+11482  Cursor Helper (P 389M  0.0 
+2387   T3 Code (Beta) H 368M  0.0 
+10487  Code Helper (Ren 367M  0.0 
+2396   T3 Code (Beta)   323M  0.0 
+76536  jellyfin         284M  0.0 
+10733  Code Helper (Plu 274M  0.0 
+97756  codex            271M  0.0 
+76983  gimp-3.2         269M  0.0 
+10995  Cursor Helper    248M  0.0 
+96957  Google Chrome He 234M  0.0 
+76795  Tor Browser GPU  233M  0.0 
+10925  Cursor           196M  0.0 
+11962  node             192M  0.0 
+96676  Google Chrome    191M  0.0 
+77801  AltTab           190M  0.0 
+12749  Telegram         184M  0.0 
+10731  Code Helper      178M  0.0 
+11227  Cursor Helper    164M  0.0 
+80746  node             156M  0.0 
+98045  node             156M  0.0 
+10961  Code Helper (Plu 155M  0.0 
+80756  node             152M  0.0 
+80760  node             152M  0.0 
+
+===== #22 2026-12-18T20:13:14Z =====
+21:13  up  9:29, 2 users, load averages: 1.77 1.57 1.43
+kern.memorystatus_level: 45
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 3072.00M  used = 1831.44M  free = 1240.56M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 1.77 1.57 1.43 }
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                     4053.
+Pages active:                                 224672.
+Pages inactive:                               217158.
+Pages speculative:                              6442.
+Pages throttled:                                   0.
+Pages wired down:                             214003.
+Pages purgeable:                                 888.
+"Translation faults":                      184630950.
+Pages copy-on-write:                        11154022.
+Pages zero filled:                         108038310.
+Pages reactivated:                          17249564.
+Pages purged:                                3545840.
+File-backed pages:                            167092.
+Anonymous pages:                              281180.
+Pages stored in compressor:                   877368.
+Pages occupied by compressor:                 329503.
+Decompressions:                             15168573.
+Compressions:                               21492248.
+Pageins:                                     5374286.
+Pageouts:                                     243698.
+Swapins:                                      166716.
+Swapouts:                                     338258.
+Processes: 614 total, 3 running, 1 stuck, 610 sleeping, 4366 threads 
+2026/12/18 21:13:15
+Load Avg: 1.77, 1.57, 1.43 
+CPU usage: 5.43% user, 12.68% sys, 81.87% idle 
+SharedLibs: 456M resident, 111M data, 80M linkedit.
+MemRegions: 682047 total, 3545M resident, 127M private, 2706M shared.
+PhysMem: 15G used (3275M wired, 5144M compressor), 173M unused.
+VM: 307T vsize, 6144M framework vsize, 166716(0) swapins, 338258(0) swapouts.
+Networks: packets: 9426858/9738M in, 3929516/1130M out.
+Disks: 3323419/95G read, 2419220/64G written.
+
+PID    COMMAND          MEM   %CPU
+10032  OrbStack Helper  1177M 0.0 
+410    WindowServer     899M  0.0 
+2365   T3 Code (Beta) H 743M  0.0 
+96682  Google Chrome He 511M  0.0 
+11012  Cursor Helper (R 490M  0.0 
+96954  Google Chrome He 488M  0.0 
+10485  Code Helper      449M  0.0 
+11482  Cursor Helper (P 389M  0.0 
+2387   T3 Code (Beta) H 377M  0.0 
+10487  Code Helper (Ren 371M  0.0 
+99552  node             350M  0.0 
+2396   T3 Code (Beta)   336M  0.0 
+76536  jellyfin         284M  0.0 
+10733  Code Helper (Plu 274M  0.0 
+76983  gimp-3.2         269M  0.0 
+10995  Cursor Helper    248M  0.0 
+97756  codex            243M  0.0 
+96957  Google Chrome He 235M  0.0 
+76795  Tor Browser GPU  233M  0.0 
+10925  Cursor           195M  0.0 
+11962  node             192M  0.0 
+77801  AltTab           190M  0.0 
+96676  Google Chrome    188M  0.0 
+12749  Telegram         184M  0.0 
+10731  Code Helper      178M  0.0 
+11227  Cursor Helper    164M  0.0 
+98045  node             156M  0.0 
+80746  node             156M  0.0 
+10961  Code Helper (Plu 155M  0.0 
+80756  node             152M  0.0 
+
+===== #23 2026-12-18T20:13:25Z =====
+21:13  up  9:29, 2 users, load averages: 1.88 1.60 1.44
+kern.memorystatus_level: 47
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 3072.00M  used = 1831.44M  free = 1240.56M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 1.88 1.60 1.44 }
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                    16012.
+Pages active:                                 228024.
+Pages inactive:                               220533.
+Pages speculative:                              6450.
+Pages throttled:                                   0.
+Pages wired down:                             199707.
+Pages purgeable:                                 986.
+"Translation faults":                      184696070.
+Pages copy-on-write:                        11157423.
+Pages zero filled:                         108072853.
+Pages reactivated:                          17249622.
+Pages purged:                                3546484.
+File-backed pages:                            167202.
+Anonymous pages:                              287805.
+Pages stored in compressor:                   871185.
+Pages occupied by compressor:                 325040.
+Decompressions:                             15174424.
+Compressions:                               21492248.
+Pageins:                                     5374809.
+Pageouts:                                     243708.
+Swapins:                                      166716.
+Swapouts:                                     338258.
+Processes: 614 total, 2 running, 612 sleeping, 4319 threads 
+2026/12/18 21:13:25
+Load Avg: 1.88, 1.60, 1.44 
+CPU usage: 4.60% user, 10.21% sys, 85.17% idle 
+SharedLibs: 456M resident, 111M data, 80M linkedit.
+MemRegions: 681772 total, 3609M resident, 128M private, 2638M shared.
+PhysMem: 15G used (3226M wired, 5079M compressor), 256M unused.
+VM: 307T vsize, 6144M framework vsize, 166716(0) swapins, 338258(0) swapouts.
+Networks: packets: 9427196/9738M in, 3929922/1130M out.
+Disks: 3323792/95G read, 2419651/64G written.
+
+PID    COMMAND          MEM   %CPU
+10032  OrbStack Helper  1132M 0.0 
+410    WindowServer     899M  0.0 
+2365   T3 Code (Beta) H 555M  0.0 
+96682  Google Chrome He 511M  0.0 
+11012  Cursor Helper (R 492M  0.0 
+96954  Google Chrome He 487M  0.0 
+10485  Code Helper      449M  0.0 
+11482  Cursor Helper (P 389M  0.0 
+2387   T3 Code (Beta) H 381M  0.0 
+10487  Code Helper (Ren 373M  0.0 
+2396   T3 Code (Beta)   342M  0.0 
+99552  node             332M  0.0 
+76536  jellyfin         284M  0.0 
+10733  Code Helper (Plu 274M  0.0 
+76983  gimp-3.2         269M  0.0 
+10995  Cursor Helper    248M  0.0 
+97756  codex            243M  0.0 
+96957  Google Chrome He 235M  0.0 
+76795  Tor Browser GPU  233M  0.0 
+10925  Cursor           195M  0.0 
+11962  node             192M  0.0 
+77801  AltTab           190M  0.0 
+96676  Google Chrome    188M  0.0 
+12749  Telegram         184M  0.0 
+10731  Code Helper      178M  0.0 
+11227  Cursor Helper    164M  0.0 
+98045  node             156M  0.0 
+80746  node             156M  0.0 
+10961  Code Helper (Plu 155M  0.0 
+80756  node             152M  0.0 
+
+===== #24 2026-12-18T20:13:35Z =====
+21:13  up  9:29, 2 users, load averages: 1.89 1.62 1.44
+kern.memorystatus_level: 47
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 3072.00M  used = 1831.44M  free = 1240.56M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 1.89 1.62 1.44 }
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                    10036.
+Pages active:                                 228572.
+Pages inactive:                               223519.
+Pages speculative:                              6749.
+Pages throttled:                                   0.
+Pages wired down:                             205021.
+Pages purgeable:                                1024.
+"Translation faults":                      184752824.
+Pages copy-on-write:                        11160862.
+Pages zero filled:                         108108221.
+Pages reactivated:                          17249627.
+Pages purged:                                3546484.
+File-backed pages:                            167576.
+Anonymous pages:                              291264.
+Pages stored in compressor:                   864522.
+Pages occupied by compressor:                 321870.
+Decompressions:                             15179676.
+Compressions:                               21492248.
+Pageins:                                     5375263.
+Pageouts:                                     243708.
+Swapins:                                      166716.
+Swapouts:                                     338258.
+Processes: 614 total, 2 running, 612 sleeping, 4317 threads 
+2026/12/18 21:13:36
+Load Avg: 1.89, 1.62, 1.44 
+CPU usage: 2.56% user, 8.91% sys, 88.51% idle 
+SharedLibs: 456M resident, 111M data, 80M linkedit.
+MemRegions: 681562 total, 3642M resident, 130M private, 2652M shared.
+PhysMem: 15G used (3187M wired, 5027M compressor), 253M unused.
+VM: 307T vsize, 6144M framework vsize, 166716(0) swapins, 338258(0) swapouts.
+Networks: packets: 9427632/9738M in, 3930387/1131M out.
+Disks: 3323935/95G read, 2420056/64G written.
+
+PID    COMMAND          MEM   %CPU
+10032  OrbStack Helper  1129M 0.0 
+410    WindowServer     976M  0.0 
+2365   T3 Code (Beta) H 546M  0.0 
+96682  Google Chrome He 511M  0.0 
+11012  Cursor Helper (R 493M  0.0 
+96954  Google Chrome He 486M  0.0 
+10485  Code Helper      449M  0.0 
+11482  Cursor Helper (P 388M  0.0 
+2387   T3 Code (Beta) H 383M  0.0 
+10487  Code Helper (Ren 375M  0.0 
+2396   T3 Code (Beta)   344M  0.0 
+99552  node             332M  0.0 
+76536  jellyfin         284M  0.0 
+10733  Code Helper (Plu 274M  0.0 
+76983  gimp-3.2         269M  0.0 
+10995  Cursor Helper    249M  0.0 
+96957  Google Chrome He 235M  0.0 
+76795  Tor Browser GPU  233M  0.0 
+97756  codex            232M  0.0 
+10925  Cursor           195M  0.0 
+11962  node             192M  0.0 
+77801  AltTab           190M  0.0 
+96676  Google Chrome    188M  0.0 
+12749  Telegram         184M  0.0 
+10731  Code Helper      178M  0.0 
+11227  Cursor Helper    163M  0.0 
+98045  node             156M  0.0 
+80746  node             156M  0.0 
+10961  Code Helper (Plu 155M  0.0 
+80756  node             153M  0.0 
+
+===== #25 2026-12-18T20:13:46Z =====
+21:13  up  9:29, 2 users, load averages: 2.23 1.69 1.47
+kern.memorystatus_level: 44
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 3072.00M  used = 1831.44M  free = 1240.56M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 2.23 1.69 1.47 }
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                     4005.
+Pages active:                                 222193.
+Pages inactive:                               219646.
+Pages speculative:                              1556.
+Pages throttled:                                   0.
+Pages wired down:                             215779.
+Pages purgeable:                                3687.
+"Translation faults":                      184916356.
+Pages copy-on-write:                        11174077.
+Pages zero filled:                         108203151.
+Pages reactivated:                          17311475.
+Pages purged:                                3551446.
+File-backed pages:                            151988.
+Anonymous pages:                              291407.
+Pages stored in compressor:                   881488.
+Pages occupied by compressor:                 332527.
+Decompressions:                             15209451.
+Compressions:                               21541630.
+Pageins:                                     5376511.
+Pageouts:                                     243741.
+Swapins:                                      166716.
+Swapouts:                                     338258.
+Processes: 618 total, 4 running, 614 sleeping, 4541 threads 
+2026/12/18 21:13:47
+Load Avg: 2.29, 1.72, 1.48 
+CPU usage: 24.62% user, 20.27% sys, 55.10% idle 
+SharedLibs: 456M resident, 111M data, 80M linkedit.
+MemRegions: 682945 total, 3488M resident, 127M private, 2907M shared.
+PhysMem: 15G used (3390M wired, 5209M compressor), 177M unused.
+VM: 309T vsize, 6144M framework vsize, 166716(0) swapins, 338258(0) swapouts.
+Networks: packets: 9428685/9739M in, 3931293/1131M out.
+Disks: 3328002/95G read, 2421765/64G written.
+
+PID    COMMAND          MEM   %CPU
+10032  OrbStack Helper  1139M 0.0 
+410    WindowServer     899M  0.0 
+96682  Google Chrome He 751M  0.0 
+2365   T3 Code (Beta) H 669M  0.0 
+11012  Cursor Helper (R 495M  0.0 
+96954  Google Chrome He 450M  0.0 
+10485  Code Helper      449M  0.0 
+2387   T3 Code (Beta) H 400M  0.0 
+11482  Cursor Helper (P 388M  0.0 
+10487  Code Helper (Ren 371M  0.0 
+2396   T3 Code (Beta)   336M  0.0 
+99552  node             332M  0.0 
+76536  jellyfin         284M  0.0 
+10733  Code Helper (Plu 274M  0.0 
+76983  gimp-3.2         269M  0.0 
+10995  Cursor Helper    248M  0.0 
+96957  Google Chrome He 235M  0.0 
+76795  Tor Browser GPU  233M  0.0 
+10925  Cursor           197M  0.0 
+11962  node             192M  0.0 
+77801  AltTab           190M  0.0 
+96676  Google Chrome    188M  0.0 
+12749  Telegram         184M  0.0 
+10731  Code Helper      178M  0.0 
+11227  Cursor Helper    163M  0.0 
+98045  node             156M  0.0 
+80746  node             156M  0.0 
+10961  Code Helper (Plu 155M  0.0 
+80756  node             153M  0.0 
+80760  node             152M  0.0 
+
+===== #26 2026-12-18T20:13:57Z =====
+21:13  up  9:30, 2 users, load averages: 2.09 1.69 1.48
+kern.memorystatus_level: 43
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 3072.00M  used = 1831.44M  free = 1240.56M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 2.09 1.69 1.48 }
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                     3677.
+Pages active:                                 218475.
+Pages inactive:                               207603.
+Pages speculative:                              6600.
+Pages throttled:                                   0.
+Pages wired down:                             200173.
+Pages purgeable:                                6383.
+"Translation faults":                      185185022.
+Pages copy-on-write:                        11193486.
+Pages zero filled:                         108294694.
+Pages reactivated:                          17410300.
+Pages purged:                                3557612.
+File-backed pages:                            149346.
+Anonymous pages:                              283332.
+Pages stored in compressor:                   915239.
+Pages occupied by compressor:                 359261.
+Decompressions:                             15278175.
+Compressions:                               21674480.
+Pageins:                                     5388869.
+Pageouts:                                     243836.
+Swapins:                                      166724.
+Swapouts:                                     338258.
+Processes: 619 total, 2 running, 617 sleeping, 4493 threads 
+2026/12/18 21:13:57
+Load Avg: 2.09, 1.69, 1.48 
+CPU usage: 2.82% user, 8.48% sys, 88.69% idle 
+SharedLibs: 402M resident, 104M data, 73M linkedit.
+MemRegions: 683282 total, 3335M resident, 101M private, 2641M shared.
+PhysMem: 15G used (3189M wired, 5612M compressor), 154M unused.
+VM: 309T vsize, 6144M framework vsize, 166724(0) swapins, 338258(0) swapouts.
+Networks: packets: 9430408/9740M in, 3932177/1131M out.
+Disks: 3331930/95G read, 2424275/64G written.
+
+PID    COMMAND          MEM   %CPU
+10032  OrbStack Helper  1134M 0.0 
+410    WindowServer     898M  0.0 
+2365   T3 Code (Beta) H 584M  0.0 
+96682  Google Chrome He 510M  0.0 
+11012  Cursor Helper (R 487M  0.0 
+10485  Code Helper      458M  0.0 
+96954  Google Chrome He 439M  0.0 
+2387   T3 Code (Beta) H 399M  0.0 
+11482  Cursor Helper (P 388M  0.0 
+10487  Code Helper (Ren 356M  0.0 
+1260   node             351M  0.0 
+2396   T3 Code (Beta)   347M  0.0 
+99552  node             332M  0.0 
+97756  codex            312M  0.0 
+76536  jellyfin         284M  0.0 
+10733  Code Helper (Plu 274M  0.0 
+76983  gimp-3.2         269M  0.0 
+10995  Cursor Helper    248M  0.0 
+96957  Google Chrome He 235M  0.0 
+76795  Tor Browser GPU  233M  0.0 
+10925  Cursor           200M  0.0 
+11962  node             192M  0.0 
+77801  AltTab           190M  0.0 
+96676  Google Chrome    188M  0.0 
+12749  Telegram         184M  0.0 
+10731  Code Helper      178M  0.0 
+11227  Cursor Helper    164M  0.0 
+98045  node             156M  0.0 
+80746  node             156M  0.0 
+10961  Code Helper (Plu 155M  0.0 
+
+===== #27 2026-12-18T20:14:07Z =====
+21:14  up  9:30, 2 users, load averages: 2.36 1.77 1.50
+kern.memorystatus_level: 42
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 3072.00M  used = 1831.44M  free = 1240.56M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 2.36 1.77 1.50 }
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                     3927.
+Pages active:                                 208906.
+Pages inactive:                               206589.
+Pages speculative:                              1485.
+Pages throttled:                                   0.
+Pages wired down:                             209587.
+Pages purgeable:                                1841.
+"Translation faults":                      185344249.
+Pages copy-on-write:                        11202580.
+Pages zero filled:                         108339569.
+Pages reactivated:                          17432218.
+Pages purged:                                3562313.
+File-backed pages:                            144396.
+Anonymous pages:                              272584.
+Pages stored in compressor:                   916985.
+Pages occupied by compressor:                 365333.
+Decompressions:                             15308276.
+Compressions:                               21708232.
+Pageins:                                     5391374.
+Pageouts:                                     243916.
+Swapins:                                      166724.
+Swapouts:                                     338258.
+Processes: 619 total, 2 running, 617 sleeping, 4469 threads 
+2026/12/18 21:14:08
+Load Avg: 2.36, 1.77, 1.50 
+CPU usage: 5.49% user, 10.13% sys, 84.37% idle 
+SharedLibs: 402M resident, 104M data, 74M linkedit.
+MemRegions: 683021 total, 3161M resident, 105M private, 2816M shared.
+PhysMem: 15G used (3197M wired, 5748M compressor), 87M unused.
+VM: 309T vsize, 6144M framework vsize, 166724(0) swapins, 338258(0) swapouts.
+Networks: packets: 9431195/9741M in, 3932959/1131M out.
+Disks: 3335112/96G read, 2426223/64G written.
+
+PID    COMMAND          MEM   %CPU
+10032  OrbStack Helper  1150M 0.0 
+410    WindowServer     914M  0.0 
+2365   T3 Code (Beta) H 636M  0.0 
+96682  Google Chrome He 526M  0.0 
+11012  Cursor Helper (R 487M  0.0 
+10485  Code Helper      458M  0.0 
+96954  Google Chrome He 446M  0.0 
+2387   T3 Code (Beta) H 402M  0.0 
+11482  Cursor Helper (P 388M  0.0 
+10487  Code Helper (Ren 357M  0.0 
+2396   T3 Code (Beta)   347M  0.0 
+97756  codex            342M  0.0 
+99552  node             335M  0.0 
+1260   node             334M  0.0 
+76536  jellyfin         284M  0.0 
+10733  Code Helper (Plu 274M  0.0 
+76983  gimp-3.2         269M  0.0 
+10995  Cursor Helper    248M  0.0 
+96957  Google Chrome He 235M  0.0 
+76795  Tor Browser GPU  233M  0.0 
+10925  Cursor           200M  0.0 
+11962  node             193M  0.0 
+77801  AltTab           190M  0.0 
+96676  Google Chrome    188M  0.0 
+12749  Telegram         184M  0.0 
+10731  Code Helper      179M  0.0 
+11227  Cursor Helper    163M  0.0 
+98045  node             156M  0.0 
+80746  node             156M  0.0 
+10961  Code Helper (Plu 155M  0.0 
+
+===== #28 2026-12-18T20:14:18Z =====
+21:14  up  9:30, 2 users, load averages: 2.23 1.76 1.50
+kern.memorystatus_level: 40
+kern.memorystatus_vm_pressure_level: 2
+vm.swapusage: total = 3072.00M  used = 1831.44M  free = 1240.56M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 2.23 1.76 1.50 }
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                    12742.
+Pages active:                                 197231.
+Pages inactive:                               191856.
+Pages speculative:                              3994.
+Pages throttled:                                   0.
+Pages wired down:                             212962.
+Pages purgeable:                                 645.
+"Translation faults":                      185604711.
+Pages copy-on-write:                        11229455.
+Pages zero filled:                         108420658.
+Pages reactivated:                          17523584.
+Pages purged:                                3564383.
+File-backed pages:                            146011.
+Anonymous pages:                              247070.
+Pages stored in compressor:                   952354.
+Pages occupied by compressor:                 377028.
+Decompressions:                             15355220.
+Compressions:                               21809523.
+Pageins:                                     5399137.
+Pageouts:                                     243956.
+Swapins:                                      166732.
+Swapouts:                                     338258.
+Processes: 618 total, 3 running, 1 stuck, 614 sleeping, 4577 threads 
+2026/12/18 21:14:19
+Load Avg: 2.23, 1.76, 1.50 
+CPU usage: 11.56% user, 15.46% sys, 72.97% idle 
+SharedLibs: 353M resident, 97M data, 70M linkedit.
+MemRegions: 684110 total, 3266M resident, 92M private, 2487M shared.
+PhysMem: 15G used (3353M wired, 5864M compressor), 205M unused.
+VM: 309T vsize, 6144M framework vsize, 166740(0) swapins, 338258(0) swapouts.
+Networks: packets: 9432437/9741M in, 3934149/1132M out.
+Disks: 3340108/96G read, 2428800/64G written.
+
+PID    COMMAND          MEM   %CPU
+10032  OrbStack Helper  1162M 0.0 
+410    WindowServer     898M  0.0 
+2365   T3 Code (Beta) H 662M  0.0 
+96682  Google Chrome He 511M  0.0 
+11012  Cursor Helper (R 489M  0.0 
+10485  Code Helper      449M  0.0 
+96954  Google Chrome He 436M  0.0 
+2387   T3 Code (Beta) H 404M  0.0 
+11482  Cursor Helper (P 388M  0.0 
+2396   T3 Code (Beta)   374M  0.0 
+10487  Code Helper (Ren 363M  0.0 
+97756  codex            359M  0.0 
+2758   node             348M  0.0 
+76536  jellyfin         284M  0.0 
+10733  Code Helper (Plu 274M  0.0 
+76983  gimp-3.2         269M  0.0 
+10995  Cursor Helper    249M  0.0 
+99552  node             248M  0.0 
+96957  Google Chrome He 235M  0.0 
+76795  Tor Browser GPU  233M  0.0 
+1260   node             223M  0.0 
+10925  Cursor           200M  0.0 
+11962  node             193M  0.0 
+77801  AltTab           190M  0.0 
+96676  Google Chrome    188M  0.0 
+12749  Telegram         184M  0.0 
+10731  Code Helper      179M  0.0 
+11227  Cursor Helper    163M  0.0 
+98045  node             156M  0.0 
+80746  node             156M  0.0 
+
+===== #29 2026-12-18T20:14:29Z =====
+21:14  up  9:30, 2 users, load averages: 2.28 1.78 1.51
+kern.memorystatus_level: 44
+kern.memorystatus_vm_pressure_level: 2
+vm.swapusage: total = 3072.00M  used = 1831.44M  free = 1240.56M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 2.28 1.78 1.51 }
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                     3968.
+Pages active:                                 217778.
+Pages inactive:                               210025.
+Pages speculative:                              8420.
+Pages throttled:                                   0.
+Pages wired down:                             201143.
+Pages purgeable:                                1258.
+"Translation faults":                      185780327.
+Pages copy-on-write:                        11236381.
+Pages zero filled:                         108521618.
+Pages reactivated:                          17538366.
+Pages purged:                                3567458.
+File-backed pages:                            145702.
+Anonymous pages:                              290521.
+Pages stored in compressor:                   902435.
+Pages occupied by compressor:                 354485.
+Decompressions:                             15388050.
+Compressions:                               21819311.
+Pageins:                                     5401386.
+Pageouts:                                     244036.
+Swapins:                                      166760.
+Swapouts:                                     338258.
+Processes: 609 total, 4 running, 605 sleeping, 4480 threads 
+2026/12/18 21:14:29
+Load Avg: 2.28, 1.78, 1.51 
+CPU usage: 6.11% user, 9.53% sys, 84.35% idle 
+SharedLibs: 357M resident, 97M data, 71M linkedit.
+MemRegions: 683159 total, 3279M resident, 98M private, 2686M shared.
+PhysMem: 15G used (3215M wired, 5537M compressor), 241M unused.
+VM: 305T vsize, 6144M framework vsize, 166760(0) swapins, 338258(0) swapouts.
+Networks: packets: 9433365/9742M in, 3934960/1132M out.
+Disks: 3342619/96G read, 2430465/64G written.
+
+PID    COMMAND          MEM   %CPU
+10032  OrbStack Helper  1160M 0.0 
+410    WindowServer     903M  0.0 
+96682  Google Chrome He 598M  0.0 
+2365   T3 Code (Beta) H 572M  0.0 
+11012  Cursor Helper (R 491M  0.0 
+96954  Google Chrome He 489M  0.0 
+10485  Code Helper      449M  0.0 
+2387   T3 Code (Beta) H 399M  0.0 
+11482  Cursor Helper (P 388M  0.0 
+2396   T3 Code (Beta)   380M  0.0 
+10487  Code Helper (Ren 365M  0.0 
+76536  jellyfin         284M  0.0 
+10733  Code Helper (Plu 274M  0.0 
+76983  gimp-3.2         269M  0.0 
+10995  Cursor Helper    248M  0.0 
+2758   node             239M  0.0 
+96957  Google Chrome He 235M  0.0 
+76795  Tor Browser GPU  233M  0.0 
+97756  codex            223M  0.0 
+10925  Cursor           200M  0.0 
+96676  Google Chrome    195M  0.0 
+11962  node             193M  0.0 
+77801  AltTab           185M  0.0 
+12749  Telegram         184M  0.0 
+10731  Code Helper      179M  0.0 
+11227  Cursor Helper    163M  0.0 
+80746  node             156M  0.0 
+98045  node             156M  0.0 
+10961  Code Helper (Plu 155M  0.0 
+80756  node             153M  0.0 
+
+===== #30 2026-12-18T20:14:39Z =====
+21:14  up  9:30, 2 users, load averages: 2.07 1.75 1.51
+kern.memorystatus_level: 44
+kern.memorystatus_vm_pressure_level: 2
+vm.swapusage: total = 3072.00M  used = 1831.44M  free = 1240.56M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 2.07 1.75 1.51 }
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                     8248.
+Pages active:                                 216977.
+Pages inactive:                               206402.
+Pages speculative:                              9684.
+Pages throttled:                                   0.
+Pages wired down:                             208490.
+Pages purgeable:                                1522.
+"Translation faults":                      185836429.
+Pages copy-on-write:                        11237795.
+Pages zero filled:                         108544806.
+Pages reactivated:                          17538366.
+Pages purged:                                3567722.
+File-backed pages:                            147602.
+Anonymous pages:                              285461.
+Pages stored in compressor:                   885803.
+Pages occupied by compressor:                 345952.
+Decompressions:                             15401750.
+Compressions:                               21819311.
+Pageins:                                     5402761.
+Pageouts:                                     244036.
+Swapins:                                      166768.
+Swapouts:                                     338258.
+Processes: 599 total, 2 running, 597 sleeping, 4432 threads 
+2026/12/18 21:14:40
+Load Avg: 2.07, 1.75, 1.51 
+CPU usage: 2.33% user, 9.17% sys, 88.49% idle 
+SharedLibs: 362M resident, 99M data, 72M linkedit.
+MemRegions: 682576 total, 3366M resident, 104M private, 2669M shared.
+PhysMem: 15G used (3176M wired, 5403M compressor), 276M unused.
+VM: 301T vsize, 6144M framework vsize, 166768(0) swapins, 338258(0) swapouts.
+Networks: packets: 9434013/9742M in, 3935541/1132M out.
+Disks: 3343231/96G read, 2431116/64G written.
+
+PID    COMMAND          MEM   %CPU
+10032  OrbStack Helper  1206M 0.0 
+410    WindowServer     903M  0.0 
+2365   T3 Code (Beta) H 561M  0.0 
+96682  Google Chrome He 526M  0.0 
+11012  Cursor Helper (R 493M  0.0 
+96954  Google Chrome He 475M  0.0 
+10485  Code Helper      449M  0.0 
+2387   T3 Code (Beta) H 399M  0.0 
+11482  Cursor Helper (P 387M  0.0 
+2396   T3 Code (Beta)   382M  0.0 
+10487  Code Helper (Ren 358M  0.0 
+76536  jellyfin         284M  0.0 
+10733  Code Helper (Plu 274M  0.0 
+76983  gimp-3.2         269M  0.0 
+10995  Cursor Helper    248M  0.0 
+2758   node             237M  0.0 
+96957  Google Chrome He 235M  0.0 
+76795  Tor Browser GPU  233M  0.0 
+10925  Cursor           200M  0.0 
+11962  node             193M  0.0 
+96676  Google Chrome    191M  0.0 
+77801  AltTab           185M  0.0 
+12749  Telegram         184M  0.0 
+10731  Code Helper      179M  0.0 
+11227  Cursor Helper    164M  0.0 
+97756  codex            159M  0.0 
+80746  node             156M  0.0 
+98045  node             156M  0.0 
+10961  Code Helper (Plu 155M  0.0 
+80756  node             153M  0.0 
+
+===== #31 2026-12-18T20:14:50Z =====
+21:14  up  9:30, 2 users, load averages: 2.06 1.76 1.51
+kern.memorystatus_level: 46
+kern.memorystatus_vm_pressure_level: 2
+vm.swapusage: total = 3072.00M  used = 1831.44M  free = 1240.56M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 2.06 1.76 1.51 }
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                     4241.
+Pages active:                                 230862.
+Pages inactive:                               217566.
+Pages speculative:                             11160.
+Pages throttled:                                   0.
+Pages wired down:                             197331.
+Pages purgeable:                                   4.
+"Translation faults":                      185905601.
+Pages copy-on-write:                        11240868.
+Pages zero filled:                         108562180.
+Pages reactivated:                          17538375.
+Pages purged:                                3569566.
+File-backed pages:                            151035.
+Anonymous pages:                              308553.
+Pages stored in compressor:                   865732.
+Pages occupied by compressor:                 334689.
+Decompressions:                             15415359.
+Compressions:                               21819311.
+Pageins:                                     5404070.
+Pageouts:                                     244037.
+Swapins:                                      166872.
+Swapouts:                                     338258.
+Processes: 592 total, 3 running, 589 sleeping, 4441 threads 
+2026/12/18 21:14:50
+Load Avg: 2.06, 1.76, 1.51 
+CPU usage: 2.51% user, 9.10% sys, 88.38% idle 
+SharedLibs: 359M resident, 99M data, 71M linkedit.
+MemRegions: 680305 total, 3538M resident, 108M private, 2674M shared.
+PhysMem: 15G used (3385M wired, 5224M compressor), 89M unused.
+VM: 298T vsize, 6144M framework vsize, 166872(0) swapins, 338258(0) swapouts.
+Networks: packets: 9434996/9742M in, 3936321/1132M out.
+Disks: 3347294/96G read, 2432002/64G written.
+
+PID    COMMAND          MEM   %CPU
+10032  OrbStack Helper  1163M 0.0 
+410    WindowServer     902M  0.0 
+2365   T3 Code (Beta) H 564M  0.0 
+96682  Google Chrome He 513M  0.0 
+11012  Cursor Helper (R 499M  0.0 
+96954  Google Chrome He 474M  0.0 
+10485  Code Helper      449M  0.0 
+2387   T3 Code (Beta) H 403M  0.0 
+11482  Cursor Helper (P 388M  0.0 
+2396   T3 Code (Beta)   377M  0.0 
+10487  Code Helper (Ren 356M  0.0 
+76536  jellyfin         284M  0.0 
+10733  Code Helper (Plu 274M  0.0 
+76983  gimp-3.2         269M  0.0 
+10995  Cursor Helper    248M  0.0 
+2758   node             237M  0.0 
+96957  Google Chrome He 235M  0.0 
+76795  Tor Browser GPU  233M  0.0 
+10925  Cursor           203M  0.0 
+11962  node             193M  0.0 
+96676  Google Chrome    190M  0.0 
+77801  AltTab           185M  0.0 
+12749  Telegram         184M  0.0 
+10731  Code Helper      179M  0.0 
+11227  Cursor Helper    163M  0.0 
+80746  node             156M  0.0 
+98045  node             156M  0.0 
+10961  Code Helper (Plu 155M  0.0 
+80756  node             153M  0.0 
+80760  node             152M  0.0 
+
+===== #32 2026-12-18T20:15:00Z =====
+21:15  up  9:31, 2 users, load averages: 2.22 1.80 1.53
+kern.memorystatus_level: 43
+kern.memorystatus_vm_pressure_level: 2
+vm.swapusage: total = 3072.00M  used = 1831.44M  free = 1240.56M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 2.22 1.80 1.53 }
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                    11083.
+Pages active:                                 212129.
+Pages inactive:                               208220.
+Pages speculative:                              2694.
+Pages throttled:                                   0.
+Pages wired down:                             231826.
+Pages purgeable:                                1028.
+"Translation faults":                      186081548.
+Pages copy-on-write:                        11250018.
+Pages zero filled:                         108650792.
+Pages reactivated:                          17580562.
+Pages purged:                                3573376.
+File-backed pages:                            136771.
+Anonymous pages:                              286272.
+Pages stored in compressor:                   843016.
+Pages occupied by compressor:                 329954.
+Decompressions:                             15447230.
+Compressions:                               21842970.
+Pageins:                                     5406952.
+Pageouts:                                     244116.
+Swapins:                                      166892.
+Swapouts:                                     338258.
+Processes: 574 total, 2 running, 572 sleeping, 4427 threads 
+2026/12/18 21:15:01
+Load Avg: 2.22, 1.80, 1.53 
+CPU usage: 10.4% user, 15.67% sys, 74.27% idle 
+SharedLibs: 360M resident, 99M data, 71M linkedit.
+MemRegions: 678872 total, 3354M resident, 112M private, 2945M shared.
+PhysMem: 15G used (3550M wired, 5154M compressor), 237M unused.
+VM: 291T vsize, 6144M framework vsize, 166892(0) swapins, 338258(0) swapouts.
+Networks: packets: 9435925/9742M in, 3937198/1133M out.
+Disks: 3351543/96G read, 2434036/64G written.
+
+PID    COMMAND          MEM   %CPU
+10032  OrbStack Helper  1139M 0.0 
+410    WindowServer     935M  0.0 
+96682  Google Chrome He 656M  0.0 
+2365   T3 Code (Beta) H 617M  0.0 
+11012  Cursor Helper (R 492M  0.0 
+10485  Code Helper      472M  0.0 
+96954  Google Chrome He 470M  0.0 
+2387   T3 Code (Beta) H 417M  0.0 
+11482  Cursor Helper (P 388M  0.0 
+2396   T3 Code (Beta)   383M  0.0 
+10487  Code Helper (Ren 358M  0.0 
+76536  jellyfin         284M  0.0 
+10733  Code Helper (Plu 274M  0.0 
+76983  gimp-3.2         269M  0.0 
+10995  Cursor Helper    249M  0.0 
+96957  Google Chrome He 235M  0.0 
+76795  Tor Browser GPU  233M  0.0 
+10925  Cursor           199M  0.0 
+96676  Google Chrome    193M  0.0 
+11962  node             193M  0.0 
+77801  AltTab           185M  0.0 
+12749  Telegram         184M  0.0 
+10731  Code Helper      179M  0.0 
+11227  Cursor Helper    163M  0.0 
+80746  node             156M  0.0 
+10961  Code Helper (Plu 155M  0.0 
+80756  node             153M  0.0 
+80760  node             152M  0.0 
+80758  node             151M  0.0 
+80750  node             151M  0.0 
+
+===== #33 2026-12-18T20:15:11Z =====
+21:15  up  9:31, 2 users, load averages: 2.02 1.78 1.52
+kern.memorystatus_level: 48
+kern.memorystatus_vm_pressure_level: 2
+vm.swapusage: total = 3072.00M  used = 1831.44M  free = 1240.56M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 2.02 1.78 1.52 }
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                     6603.
+Pages active:                                 241207.
+Pages inactive:                               235814.
+Pages speculative:                              3632.
+Pages throttled:                                   0.
+Pages wired down:                             183516.
+Pages purgeable:                                5959.
+"Translation faults":                      186228615.
+Pages copy-on-write:                        11258369.
+Pages zero filled:                         108727186.
+Pages reactivated:                          17580562.
+Pages purged:                                3574762.
+File-backed pages:                            142839.
+Anonymous pages:                              337814.
+Pages stored in compressor:                   831870.
+Pages occupied by compressor:                 324992.
+Decompressions:                             15455917.
+Compressions:                               21842970.
+Pageins:                                     5412866.
+Pageouts:                                     244116.
+Swapins:                                      166892.
+Swapouts:                                     338258.
+Processes: 563 total, 2 running, 561 sleeping, 4337 threads 
+2026/12/18 21:15:12
+Load Avg: 2.02, 1.78, 1.52 
+CPU usage: 3.6% user, 9.35% sys, 87.57% idle 
+SharedLibs: 363M resident, 99M data, 72M linkedit.
+MemRegions: 678085 total, 3513M resident, 119M private, 2896M shared.
+PhysMem: 15G used (3124M wired, 5076M compressor), 152M unused.
+VM: 287T vsize, 6144M framework vsize, 166892(0) swapins, 338258(0) swapouts.
+Networks: packets: 9436492/9743M in, 3937843/1133M out.
+Disks: 3352437/96G read, 2435422/64G written.
+
+PID    COMMAND          MEM   %CPU
+10032  OrbStack Helper  1149M 0.0 
+410    WindowServer     896M  0.0 
+2365   T3 Code (Beta) H 587M  0.0 
+11012  Cursor Helper (R 494M  0.0 
+96682  Google Chrome He 493M  0.0 
+96954  Google Chrome He 469M  0.0 
+10485  Code Helper      449M  0.0 
+2387   T3 Code (Beta) H 400M  0.0 
+11482  Cursor Helper (P 388M  0.0 
+2396   T3 Code (Beta)   379M  0.0 
+10487  Code Helper (Ren 361M  0.0 
+76536  jellyfin         284M  0.0 
+10733  Code Helper (Plu 274M  0.0 
+76983  gimp-3.2         269M  0.0 
+10995  Cursor Helper    249M  0.0 
+96957  Google Chrome He 235M  0.0 
+76795  Tor Browser GPU  233M  0.0 
+97756  codex            231M  0.0 
+10925  Cursor           198M  0.0 
+11962  node             193M  0.0 
+96676  Google Chrome    190M  0.0 
+77801  AltTab           185M  0.0 
+12749  Telegram         184M  0.0 
+10731  Code Helper      179M  0.0 
+11227  Cursor Helper    164M  0.0 
+80746  node             156M  0.0 
+10961  Code Helper (Plu 155M  0.0 
+80756  node             153M  0.0 
+80760  node             152M  0.0 
+80758  node             151M  0.0 
+
+===== #34 2026-12-18T20:15:22Z =====
+21:15  up  9:31, 2 users, load averages: 2.39 1.86 1.56
+kern.memorystatus_level: 47
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 3072.00M  used = 1831.44M  free = 1240.56M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 2.39 1.86 1.56 }
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                     8422.
+Pages active:                                 237010.
+Pages inactive:                               229072.
+Pages speculative:                              4160.
+Pages throttled:                                   0.
+Pages wired down:                             193080.
+Pages purgeable:                                8529.
+"Translation faults":                      186260442.
+Pages copy-on-write:                        11259363.
+Pages zero filled:                         108748304.
+Pages reactivated:                          17580567.
+Pages purged:                                3575722.
+File-backed pages:                            143452.
+Anonymous pages:                              326790.
+Pages stored in compressor:                   827990.
+Pages occupied by compressor:                 323971.
+Decompressions:                             15458353.
+Compressions:                               21842970.
+Pageins:                                     5413102.
+Pageouts:                                     244116.
+Swapins:                                      166892.
+Swapouts:                                     338258.
+Processes: 557 total, 2 running, 555 sleeping, 4299 threads 
+2026/12/18 21:15:22
+Load Avg: 2.28, 1.85, 1.55 
+CPU usage: 2.41% user, 8.89% sys, 88.68% idle 
+SharedLibs: 364M resident, 99M data, 72M linkedit.
+MemRegions: 677728 total, 3481M resident, 121M private, 2899M shared.
+PhysMem: 15G used (3024M wired, 5062M compressor), 194M unused.
+VM: 284T vsize, 6144M framework vsize, 166892(0) swapins, 338258(0) swapouts.
+Networks: packets: 9436782/9743M in, 3938163/1133M out.
+Disks: 3352636/96G read, 2435638/64G written.
+
+PID    COMMAND          MEM   %CPU
+10032  OrbStack Helper  1181M 0.0 
+410    WindowServer     896M  0.0 
+2365   T3 Code (Beta) H 602M  0.0 
+11012  Cursor Helper (R 496M  0.0 
+96682  Google Chrome He 493M  0.0 
+96954  Google Chrome He 469M  0.0 
+10485  Code Helper      449M  0.0 
+11482  Cursor Helper (P 388M  0.0 
+2396   T3 Code (Beta)   374M  0.0 
+2387   T3 Code (Beta) H 373M  0.0 
+10487  Code Helper (Ren 363M  0.0 
+76536  jellyfin         284M  0.0 
+10733  Code Helper (Plu 273M  0.0 
+76983  gimp-3.2         269M  0.0 
+10995  Cursor Helper    248M  0.0 
+96957  Google Chrome He 235M  0.0 
+76795  Tor Browser GPU  233M  0.0 
+10925  Cursor           198M  0.0 
+11962  node             193M  0.0 
+96676  Google Chrome    190M  0.0 
+77801  AltTab           185M  0.0 
+12749  Telegram         184M  0.0 
+10731  Code Helper      179M  0.0 
+97756  codex            164M  0.0 
+11227  Cursor Helper    164M  0.0 
+80746  node             156M  0.0 
+10961  Code Helper (Plu 155M  0.0 
+80756  node             152M  0.0 
+80760  node             152M  0.0 
+80758  node             151M  0.0 
+
+===== #35 2026-12-18T20:15:32Z =====
+21:15  up  9:31, 2 users, load averages: 2.33 1.87 1.56
+kern.memorystatus_level: 47
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 3072.00M  used = 1831.44M  free = 1240.56M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 2.33 1.87 1.56 }
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                    10204.
+Pages active:                                 233786.
+Pages inactive:                               231088.
+Pages speculative:                              1958.
+Pages throttled:                                   0.
+Pages wired down:                             196299.
+Pages purgeable:                                8343.
+"Translation faults":                      186317539.
+Pages copy-on-write:                        11262699.
+Pages zero filled:                         108786198.
+Pages reactivated:                          17580694.
+Pages purged:                                3575732.
+File-backed pages:                            139076.
+Anonymous pages:                              327756.
+Pages stored in compressor:                   826155.
+Pages occupied by compressor:                 322488.
+Decompressions:                             15460109.
+Compressions:                               21842970.
+Pageins:                                     5413742.
+Pageouts:                                     244134.
+Swapins:                                      166895.
+Swapouts:                                     338258.
+Processes: 557 total, 2 running, 555 sleeping, 4289 threads 
+2026/12/18 21:15:33
+Load Avg: 2.33, 1.87, 1.56 
+CPU usage: 7.34% user, 11.84% sys, 80.80% idle 
+SharedLibs: 362M resident, 99M data, 71M linkedit.
+MemRegions: 677757 total, 3493M resident, 122M private, 2920M shared.
+PhysMem: 15G used (3245M wired, 5037M compressor), 146M unused.
+VM: 284T vsize, 6144M framework vsize, 166895(0) swapins, 338258(0) swapouts.
+Networks: packets: 9437314/9743M in, 3938719/1133M out.
+Disks: 3354569/96G read, 2437424/64G written.
+
+PID    COMMAND          MEM   %CPU
+10032  OrbStack Helper  1133M 0.0 
+410    WindowServer     897M  0.0 
+2365   T3 Code (Beta) H 627M  0.0 
+11012  Cursor Helper (R 499M  0.0 
+96682  Google Chrome He 493M  0.0 
+96954  Google Chrome He 470M  0.0 
+10485  Code Helper      449M  0.0 
+11482  Cursor Helper (P 388M  0.0 
+2396   T3 Code (Beta)   375M  0.0 
+10487  Code Helper (Ren 366M  0.0 
+2387   T3 Code (Beta) H 362M  0.0 
+76536  jellyfin         284M  0.0 
+10733  Code Helper (Plu 273M  0.0 
+76983  gimp-3.2         269M  0.0 
+10995  Cursor Helper    248M  0.0 
+96957  Google Chrome He 235M  0.0 
+76795  Tor Browser GPU  233M  0.0 
+10925  Cursor           198M  0.0 
+11962  node             193M  0.0 
+96676  Google Chrome    191M  0.0 
+77801  AltTab           185M  0.0 
+12749  Telegram         184M  0.0 
+10731  Code Helper      179M  0.0 
+11227  Cursor Helper    164M  0.0 
+80746  node             156M  0.0 
+10961  Code Helper (Plu 155M  0.0 
+80756  node             152M  0.0 
+80760  node             152M  0.0 
+80758  node             151M  0.0 
+80750  node             151M  0.0 
+
+===== #36 2026-12-18T20:15:43Z =====
+21:15  up  9:31, 2 users, load averages: 2.19 1.86 1.56
+kern.memorystatus_level: 47
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 3072.00M  used = 1831.44M  free = 1240.56M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 2.19 1.86 1.56 }
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                     6319.
+Pages active:                                 235423.
+Pages inactive:                               231165.
+Pages speculative:                              1544.
+Pages throttled:                                   0.
+Pages wired down:                             198343.
+Pages purgeable:                                5446.
+"Translation faults":                      186460106.
+Pages copy-on-write:                        11272610.
+Pages zero filled:                         108848058.
+Pages reactivated:                          17611344.
+Pages purged:                                3577837.
+File-backed pages:                            139204.
+Anonymous pages:                              328928.
+Pages stored in compressor:                   827639.
+Pages occupied by compressor:                 322977.
+Decompressions:                             15464977.
+Compressions:                               21850083.
+Pageins:                                     5416279.
+Pageouts:                                     244150.
+Swapins:                                      166895.
+Swapouts:                                     338258.
+Processes: 556 total, 2 running, 1 stuck, 553 sleeping, 4277 threads 
+2026/12/18 21:15:43
+Load Avg: 2.19, 1.86, 1.56 
+CPU usage: 5.0% user, 12.37% sys, 82.62% idle 
+SharedLibs: 362M resident, 99M data, 71M linkedit.
+MemRegions: 676963 total, 3565M resident, 122M private, 2943M shared.
+PhysMem: 15G used (3152M wired, 5046M compressor), 119M unused.
+VM: 284T vsize, 6144M framework vsize, 166895(0) swapins, 338258(0) swapouts.
+Networks: packets: 9438214/9743M in, 3939578/1134M out.
+Disks: 3356136/96G read, 2439333/64G written.
+
+PID    COMMAND          MEM   %CPU
+10032  OrbStack Helper  1147M 0.0 
+410    WindowServer     897M  0.0 
+2365   T3 Code (Beta) H 703M  0.0 
+11012  Cursor Helper (R 501M  0.0 
+96682  Google Chrome He 493M  0.0 
+96954  Google Chrome He 470M  0.0 
+10485  Code Helper      449M  0.0 
+11482  Cursor Helper (P 388M  0.0 
+2387   T3 Code (Beta) H 378M  0.0 
+2396   T3 Code (Beta)   374M  0.0 
+10487  Code Helper (Ren 368M  0.0 
+76536  jellyfin         284M  0.0 
+10733  Code Helper (Plu 273M  0.0 
+76983  gimp-3.2         269M  0.0 
+10995  Cursor Helper    248M  0.0 
+96957  Google Chrome He 235M  0.0 
+76795  Tor Browser GPU  233M  0.0 
+97756  codex            228M  0.0 
+10925  Cursor           198M  0.0 
+11962  node             193M  0.0 
+96676  Google Chrome    190M  0.0 
+77801  AltTab           185M  0.0 
+12749  Telegram         184M  0.0 
+10731  Code Helper      179M  0.0 
+11227  Cursor Helper    164M  0.0 
+80746  node             156M  0.0 
+10961  Code Helper (Plu 155M  0.0 
+80756  node             152M  0.0 
+80760  node             152M  0.0 
+80758  node             151M  0.0 
+
+===== #37 2026-12-18T20:15:54Z =====
+21:15  up  9:31, 2 users, load averages: 2.22 1.88 1.57
+kern.memorystatus_level: 46
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 3072.00M  used = 1831.44M  free = 1240.56M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 2.22 1.88 1.57 }
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                     3967.
+Pages active:                                 227735.
+Pages inactive:                               218371.
+Pages speculative:                              9972.
+Pages throttled:                                   0.
+Pages wired down:                             207247.
+Pages purgeable:                                1586.
+"Translation faults":                      186729773.
+Pages copy-on-write:                        11302243.
+Pages zero filled:                         108958124.
+Pages reactivated:                          17665384.
+Pages purged:                                3582799.
+File-backed pages:                            149236.
+Anonymous pages:                              306842.
+Pages stored in compressor:                   853217.
+Pages occupied by compressor:                 328468.
+Decompressions:                             15487889.
+Compressions:                               21902677.
+Pageins:                                     5424452.
+Pageouts:                                     244184.
+Swapins:                                      166907.
+Swapouts:                                     338258.
+Processes: 556 total, 2 running, 554 sleeping, 4303 threads 
+2026/12/18 21:15:54
+Load Avg: 2.22, 1.88, 1.57 
+CPU usage: 1.74% user, 8.25% sys, 90.0% idle 
+SharedLibs: 363M resident, 99M data, 71M linkedit.
+MemRegions: 677426 total, 3775M resident, 122M private, 2697M shared.
+PhysMem: 15G used (3104M wired, 5132M compressor), 212M unused.
+VM: 284T vsize, 6144M framework vsize, 166907(0) swapins, 338258(0) swapouts.
+Networks: packets: 9439576/9744M in, 3940831/1134M out.
+Disks: 3362788/96G read, 2441826/65G written.
+
+PID    COMMAND          MEM   %CPU
+10032  OrbStack Helper  1144M 0.0 
+410    WindowServer     896M  0.0 
+2365   T3 Code (Beta) H 672M  0.0 
+11012  Cursor Helper (R 507M  0.0 
+96682  Google Chrome He 493M  0.0 
+96954  Google Chrome He 470M  0.0 
+10485  Code Helper      458M  0.0 
+11482  Cursor Helper (P 387M  0.0 
+2387   T3 Code (Beta) H 382M  0.0 
+2396   T3 Code (Beta)   375M  0.0 
+10487  Code Helper (Ren 366M  0.0 
+5519   node             351M  0.0 
+97756  codex            298M  0.0 
+76536  jellyfin         284M  0.0 
+10733  Code Helper (Plu 274M  0.0 
+76983  gimp-3.2         269M  0.0 
+10995  Cursor Helper    249M  0.0 
+96957  Google Chrome He 235M  0.0 
+76795  Tor Browser GPU  233M  0.0 
+10925  Cursor           201M  0.0 
+11962  node             193M  0.0 
+96676  Google Chrome    190M  0.0 
+77801  AltTab           185M  0.0 
+12749  Telegram         184M  0.0 
+10731  Code Helper      179M  0.0 
+11227  Cursor Helper    164M  0.0 
+80746  node             156M  0.0 
+10961  Code Helper (Plu 155M  0.0 
+80756  node             152M  0.0 
+80760  node             152M  0.0 
+
+===== #38 2026-12-18T20:16:04Z =====
+21:16  up  9:32, 2 users, load averages: 1.96 1.83 1.56
+kern.memorystatus_level: 44
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 3072.00M  used = 1831.44M  free = 1240.56M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 1.96 1.83 1.56 }
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                     6347.
+Pages active:                                 220465.
+Pages inactive:                               210896.
+Pages speculative:                              2013.
+Pages throttled:                                   0.
+Pages wired down:                             210916.
+Pages purgeable:                                7341.
+"Translation faults":                      186819858.
+Pages copy-on-write:                        11307203.
+Pages zero filled:                         109022244.
+Pages reactivated:                          17719059.
+Pages purged:                                3587668.
+File-backed pages:                            140521.
+Anonymous pages:                              292853.
+Pages stored in compressor:                   879111.
+Pages occupied by compressor:                 345011.
+Decompressions:                             15503190.
+Compressions:                               21948394.
+Pageins:                                     5425394.
+Pageouts:                                     244191.
+Swapins:                                      166927.
+Swapouts:                                     338258.
+Processes: 557 total, 2 running, 555 sleeping, 4354 threads 
+2026/12/18 21:16:05
+Load Avg: 1.96, 1.83, 1.56 
+CPU usage: 3.47% user, 9.81% sys, 86.70% idle 
+SharedLibs: 364M resident, 100M data, 72M linkedit.
+MemRegions: 677358 total, 3403M resident, 113M private, 2879M shared.
+PhysMem: 15G used (3278M wired, 5388M compressor), 126M unused.
+VM: 284T vsize, 6144M framework vsize, 166927(0) swapins, 338258(0) swapouts.
+Networks: packets: 9440588/9745M in, 3941765/1134M out.
+Disks: 3366419/96G read, 2443306/65G written.
+
+PID    COMMAND          MEM   %CPU
+10032  OrbStack Helper  1182M 0.0 
+410    WindowServer     897M  0.0 
+2365   T3 Code (Beta) H 825M  0.0 
+96682  Google Chrome He 493M  0.0 
+11012  Cursor Helper (R 485M  0.0 
+96954  Google Chrome He 471M  0.0 
+10485  Code Helper      458M  0.0 
+2387   T3 Code (Beta) H 399M  0.0 
+11482  Cursor Helper (P 387M  0.0 
+2396   T3 Code (Beta)   376M  0.0 
+97756  codex            369M  0.0 
+10487  Code Helper (Ren 356M  0.0 
+5519   node             335M  0.0 
+76536  jellyfin         284M  0.0 
+10733  Code Helper (Plu 274M  0.0 
+76983  gimp-3.2         269M  0.0 
+10995  Cursor Helper    249M  0.0 
+96957  Google Chrome He 235M  0.0 
+76795  Tor Browser GPU  233M  0.0 
+10925  Cursor           201M  0.0 
+11962  node             193M  0.0 
+96676  Google Chrome    190M  0.0 
+77801  AltTab           185M  0.0 
+12749  Telegram         184M  0.0 
+10731  Code Helper      179M  0.0 
+11227  Cursor Helper    163M  0.0 
+80746  node             156M  0.0 
+10961  Code Helper (Plu 155M  0.0 
+80756  node             152M  0.0 
+80760  node             152M  0.0 
+
+===== #39 2026-12-18T20:16:15Z =====
+21:16  up  9:32, 2 users, load averages: 2.28 1.90 1.59
+kern.memorystatus_level: 45
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 3072.00M  used = 1831.44M  free = 1240.56M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 2.28 1.90 1.59 }
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                     4516.
+Pages active:                                 226821.
+Pages inactive:                               220018.
+Pages speculative:                              4106.
+Pages throttled:                                   0.
+Pages wired down:                             201832.
+Pages purgeable:                                6116.
+"Translation faults":                      186976595.
+Pages copy-on-write:                        11316922.
+Pages zero filled:                         109069864.
+Pages reactivated:                          17719059.
+Pages purged:                                3589163.
+File-backed pages:                            144202.
+Anonymous pages:                              306743.
+Pages stored in compressor:                   862550.
+Pages occupied by compressor:                 338499.
+Decompressions:                             15516480.
+Compressions:                               21948394.
+Pageins:                                     5429533.
+Pageouts:                                     244225.
+Swapins:                                      166935.
+Swapouts:                                     338258.
+Processes: 559 total, 2 running, 557 sleeping, 4308 threads 
+2026/12/18 21:16:15
+Load Avg: 2.28, 1.90, 1.59 
+CPU usage: 3.55% user, 10.51% sys, 85.93% idle 
+SharedLibs: 374M resident, 101M data, 72M linkedit.
+MemRegions: 677358 total, 3615M resident, 124M private, 2830M shared.
+PhysMem: 15G used (3161M wired, 5263M compressor), 84M unused.
+VM: 285T vsize, 6144M framework vsize, 166935(0) swapins, 338258(0) swapouts.
+Networks: packets: 9441279/9745M in, 3942545/1135M out.
+Disks: 3369216/96G read, 2445597/65G written.
+
+PID    COMMAND          MEM   %CPU
+10032  OrbStack Helper  1136M 0.0 
+410    WindowServer     897M  0.0 
+2365   T3 Code (Beta) H 637M  0.0 
+96682  Google Chrome He 493M  0.0 
+11012  Cursor Helper (R 485M  0.0 
+96954  Google Chrome He 471M  0.0 
+10485  Code Helper      449M  0.0 
+2387   T3 Code (Beta) H 404M  0.0 
+11482  Cursor Helper (P 388M  0.0 
+2396   T3 Code (Beta)   387M  0.0 
+97756  codex            381M  0.0 
+10487  Code Helper (Ren 359M  0.0 
+5519   node             334M  0.0 
+76536  jellyfin         284M  0.0 
+10733  Code Helper (Plu 274M  0.0 
+76983  gimp-3.2         269M  0.0 
+10995  Cursor Helper    248M  0.0 
+96957  Google Chrome He 235M  0.0 
+76795  Tor Browser GPU  233M  0.0 
+10925  Cursor           201M  0.0 
+11962  node             193M  0.0 
+96676  Google Chrome    191M  0.0 
+77801  AltTab           185M  0.0 
+12749  Telegram         184M  0.0 
+10731  Code Helper      179M  0.0 
+11227  Cursor Helper    163M  0.0 
+80746  node             156M  0.0 
+10961  Code Helper (Plu 155M  0.0 
+80756  node             153M  0.0 
+80760  node             152M  0.0 
+
+===== #40 2026-12-18T20:16:25Z =====
+21:16  up  9:32, 2 users, load averages: 2.00 1.86 1.58
+kern.memorystatus_level: 46
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 3072.00M  used = 1831.44M  free = 1240.56M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 2.00 1.86 1.58 }
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                    23510.
+Pages active:                                 220766.
+Pages inactive:                               217932.
+Pages speculative:                              2288.
+Pages throttled:                                   0.
+Pages wired down:                             186991.
+Pages purgeable:                                7893.
+"Translation faults":                      187138738.
+Pages copy-on-write:                        11340645.
+Pages zero filled:                         109135182.
+Pages reactivated:                          17730272.
+Pages purged:                                3589229.
+File-backed pages:                            144469.
+Anonymous pages:                              296517.
+Pages stored in compressor:                   882656.
+Pages occupied by compressor:                 344289.
+Decompressions:                             15528661.
+Compressions:                               21980720.
+Pageins:                                     5433221.
+Pageouts:                                     244245.
+Swapins:                                      166939.
+Swapouts:                                     338258.
+Processes: 559 total, 2 running, 557 sleeping, 4325 threads 
+2026/12/18 21:16:26
+Load Avg: 2.00, 1.86, 1.58 
+CPU usage: 5.76% user, 10.92% sys, 83.30% idle 
+SharedLibs: 388M resident, 102M data, 73M linkedit.
+MemRegions: 677356 total, 3391M resident, 124M private, 2612M shared.
+PhysMem: 15G used (2871M wired, 5373M compressor), 378M unused.
+VM: 285T vsize, 6144M framework vsize, 166939(0) swapins, 338258(0) swapouts.
+Networks: packets: 9441735/9745M in, 3943029/1135M out.
+Disks: 3372383/96G read, 2446166/65G written.
+
+PID    COMMAND          MEM   %CPU
+10032  OrbStack Helper  1126M 0.0 
+410    WindowServer     896M  0.0 
+2365   T3 Code (Beta) H 521M  0.0 
+96682  Google Chrome He 493M  0.0 
+11012  Cursor Helper (R 487M  0.0 
+96954  Google Chrome He 471M  0.0 
+10485  Code Helper      449M  0.0 
+2387   T3 Code (Beta) H 406M  0.0 
+11482  Cursor Helper (P 388M  0.0 
+2396   T3 Code (Beta)   387M  0.0 
+97756  codex            384M  0.0 
+10487  Code Helper (Ren 361M  0.0 
+5519   node             334M  0.0 
+76536  jellyfin         284M  0.0 
+10733  Code Helper (Plu 274M  0.0 
+76983  gimp-3.2         269M  0.0 
+10995  Cursor Helper    248M  0.0 
+96957  Google Chrome He 235M  0.0 
+76795  Tor Browser GPU  233M  0.0 
+10925  Cursor           201M  0.0 
+11962  node             193M  0.0 
+96676  Google Chrome    191M  0.0 
+77801  AltTab           185M  0.0 
+12749  Telegram         184M  0.0 
+10731  Code Helper      179M  0.0 
+11227  Cursor Helper    164M  0.0 
+80746  node             156M  0.0 
+10961  Code Helper (Plu 155M  0.0 
+80756  node             153M  0.0 
+80760  node             152M  0.0 
+
+===== #41 2026-12-18T20:16:36Z =====
+21:16  up  9:32, 2 users, load averages: 1.91 1.84 1.57
+kern.memorystatus_level: 46
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 3072.00M  used = 1831.44M  free = 1240.56M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 1.91 1.84 1.57 }
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                    14121.
+Pages active:                                 228378.
+Pages inactive:                               215085.
+Pages speculative:                              2819.
+Pages throttled:                                   0.
+Pages wired down:                             197277.
+Pages purgeable:                                5078.
+"Translation faults":                      187192397.
+Pages copy-on-write:                        11342503.
+Pages zero filled:                         109160878.
+Pages reactivated:                          17730285.
+Pages purged:                                3589229.
+File-backed pages:                            144828.
+Anonymous pages:                              301454.
+Pages stored in compressor:                   863090.
+Pages occupied by compressor:                 338121.
+Decompressions:                             15541214.
+Compressions:                               21980720.
+Pageins:                                     5433611.
+Pageouts:                                     244245.
+Swapins:                                      166939.
+Swapouts:                                     338258.
+Processes: 557 total, 2 running, 555 sleeping, 4238 threads 
+2026/12/18 21:16:37
+Load Avg: 1.91, 1.84, 1.57 
+CPU usage: 2.70% user, 8.91% sys, 88.37% idle 
+SharedLibs: 388M resident, 102M data, 73M linkedit.
+MemRegions: 664555 total, 3523M resident, 126M private, 2659M shared.
+PhysMem: 15G used (3067M wired, 5283M compressor), 257M unused.
+VM: 283T vsize, 6144M framework vsize, 166939(0) swapins, 338258(0) swapouts.
+Networks: packets: 9442066/9745M in, 3943383/1135M out.
+Disks: 3372958/96G read, 2446908/65G written.
+
+PID    COMMAND          MEM   %CPU
+10032  OrbStack Helper  1133M 0.0 
+410    WindowServer     897M  0.0 
+2365   T3 Code (Beta) H 578M  0.0 
+11012  Cursor Helper (R 490M  0.0 
+96954  Google Chrome He 469M  0.0 
+10485  Code Helper      449M  0.0 
+96682  Google Chrome He 441M  0.0 
+2387   T3 Code (Beta) H 406M  0.0 
+2396   T3 Code (Beta)   389M  0.0 
+11482  Cursor Helper (P 387M  0.0 
+97756  codex            384M  0.0 
+10487  Code Helper (Ren 363M  0.0 
+5519   node             334M  0.0 
+76536  jellyfin         284M  0.0 
+10733  Code Helper (Plu 274M  0.0 
+76983  gimp-3.2         269M  0.0 
+10995  Cursor Helper    249M  0.0 
+96957  Google Chrome He 235M  0.0 
+76795  Tor Browser GPU  233M  0.0 
+10925  Cursor           201M  0.0 
+11962  node             193M  0.0 
+96676  Google Chrome    191M  0.0 
+77801  AltTab           185M  0.0 
+12749  Telegram         184M  0.0 
+10731  Code Helper      179M  0.0 
+11227  Cursor Helper    164M  0.0 
+80746  node             156M  0.0 
+10961  Code Helper (Plu 155M  0.0 
+80756  node             153M  0.0 
+80760  node             152M  0.0 
+
+===== #42 2026-12-18T20:16:47Z =====
+21:16  up  9:32, 2 users, load averages: 2.49 1.97 1.62
+kern.memorystatus_level: 43
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 3072.00M  used = 1831.44M  free = 1240.56M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 2.49 1.97 1.62 }
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                     4538.
+Pages active:                                 213330.
+Pages inactive:                               206570.
+Pages speculative:                              5450.
+Pages throttled:                                   0.
+Pages wired down:                             211005.
+Pages purgeable:                                1563.
+"Translation faults":                      187553821.
+Pages copy-on-write:                        11379683.
+Pages zero filled:                         109294061.
+Pages reactivated:                          17786384.
+Pages purged:                                3594384.
+File-backed pages:                            153327.
+Anonymous pages:                              272023.
+Pages stored in compressor:                   897174.
+Pages occupied by compressor:                 354918.
+Decompressions:                             15553316.
+Compressions:                               22042669.
+Pageins:                                     5448131.
+Pageouts:                                     244285.
+Swapins:                                      166947.
+Swapouts:                                     338258.
+Processes: 564 total, 2 running, 562 sleeping, 4412 threads 
+2026/12/18 21:16:47
+Load Avg: 2.37, 1.95, 1.62 
+CPU usage: 6.44% user, 11.27% sys, 82.28% idle 
+SharedLibs: 384M resident, 102M data, 72M linkedit.
+MemRegions: 690755 total, 3533M resident, 106M private, 2566M shared.
+PhysMem: 15G used (3229M wired, 5567M compressor), 140M unused.
+VM: 288T vsize, 6144M framework vsize, 166947(0) swapins, 338258(0) swapouts.
+Networks: packets: 9443760/9746M in, 3944961/1136M out.
+Disks: 3380714/97G read, 2450638/65G written.
+
+PID    COMMAND          MEM   %CPU
+10032  OrbStack Helper  1182M 0.0 
+410    WindowServer     897M  0.0 
+2365   T3 Code (Beta) H 634M  0.0 
+11012  Cursor Helper (R 493M  0.0 
+96954  Google Chrome He 476M  0.0 
+10485  Code Helper      449M  0.0 
+2387   T3 Code (Beta) H 408M  0.0 
+11482  Cursor Helper (P 388M  0.0 
+2396   T3 Code (Beta)   384M  0.0 
+10487  Code Helper (Ren 367M  0.0 
+97756  codex            353M  0.0 
+7298   node             345M  0.0 
+76536  jellyfin         284M  0.0 
+10733  Code Helper (Plu 274M  0.0 
+76983  gimp-3.2         269M  0.0 
+96682  Google Chrome He 256M  0.0 
+10995  Cursor Helper    248M  0.0 
+5519   node             241M  0.0 
+96957  Google Chrome He 235M  0.0 
+76795  Tor Browser GPU  233M  0.0 
+10925  Cursor           201M  0.0 
+96676  Google Chrome    197M  0.0 
+11962  node             193M  0.0 
+77801  AltTab           185M  0.0 
+12749  Telegram         184M  0.0 
+10731  Code Helper      179M  0.0 
+11227  Cursor Helper    164M  0.0 
+80746  node             156M  0.0 
+10961  Code Helper (Plu 155M  0.0 
+80756  node             153M  0.0 
+
+===== #43 2026-12-18T20:16:57Z =====
+21:16  up  9:33, 2 users, load averages: 2.64 2.02 1.64
+kern.memorystatus_level: 42
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 3072.00M  used = 1831.44M  free = 1240.56M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 2.64 2.02 1.64 }
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                     8581.
+Pages active:                                 208528.
+Pages inactive:                               201493.
+Pages speculative:                              6185.
+Pages throttled:                                   0.
+Pages wired down:                             206104.
+Pages purgeable:                                1242.
+"Translation faults":                      187658304.
+Pages copy-on-write:                        11384891.
+Pages zero filled:                         109348519.
+Pages reactivated:                          17829445.
+Pages purged:                                3598557.
+File-backed pages:                            147531.
+Anonymous pages:                              268675.
+Pages stored in compressor:                   899839.
+Pages occupied by compressor:                 364899.
+Decompressions:                             15583195.
+Compressions:                               22079148.
+Pageins:                                     5449668.
+Pageouts:                                     244304.
+Swapins:                                      166947.
+Swapouts:                                     338258.
+Processes: 564 total, 4 running, 560 sleeping, 4326 threads 
+2026/12/18 21:16:58
+Load Avg: 2.64, 2.02, 1.64 
+CPU usage: 3.89% user, 10.17% sys, 85.92% idle 
+SharedLibs: 384M resident, 102M data, 72M linkedit.
+MemRegions: 690374 total, 3250M resident, 96M private, 2657M shared.
+PhysMem: 15G used (3223M wired, 5698M compressor), 230M unused.
+VM: 288T vsize, 6144M framework vsize, 166947(0) swapins, 338258(0) swapouts.
+Networks: packets: 9444596/9746M in, 3945857/1136M out.
+Disks: 3381275/97G read, 2452431/65G written.
+
+PID    COMMAND          MEM   %CPU
+10032  OrbStack Helper  1122M 0.0 
+410    WindowServer     912M  0.0 
+2365   T3 Code (Beta) H 560M  0.0 
+11012  Cursor Helper (R 504M  0.0 
+96954  Google Chrome He 476M  0.0 
+10485  Code Helper      458M  0.0 
+2387   T3 Code (Beta) H 412M  0.0 
+11482  Cursor Helper (P 388M  0.0 
+2396   T3 Code (Beta)   381M  0.0 
+10487  Code Helper (Ren 369M  0.0 
+97756  codex            365M  0.0 
+7298   node             349M  0.0 
+76536  jellyfin         284M  0.0 
+10733  Code Helper (Plu 274M  0.0 
+76983  gimp-3.2         269M  0.0 
+96682  Google Chrome He 256M  0.0 
+10995  Cursor Helper    249M  0.0 
+5519   node             244M  0.0 
+96957  Google Chrome He 235M  0.0 
+76795  Tor Browser GPU  233M  0.0 
+10925  Cursor           198M  0.0 
+11962  node             193M  0.0 
+96676  Google Chrome    192M  0.0 
+77801  AltTab           185M  0.0 
+12749  Telegram         184M  0.0 
+10731  Code Helper      179M  0.0 
+11227  Cursor Helper    164M  0.0 
+80746  node             156M  0.0 
+10961  Code Helper (Plu 155M  0.0 
+80756  node             153M  0.0 
+
+===== #44 2026-12-18T20:17:08Z =====
+21:17  up  9:33, 2 users, load averages: 2.30 1.97 1.63
+kern.memorystatus_level: 45
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 3072.00M  used = 1831.44M  free = 1240.56M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 2.30 1.97 1.63 }
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                     6748.
+Pages active:                                 224704.
+Pages inactive:                               216520.
+Pages speculative:                              2706.
+Pages throttled:                                   0.
+Pages wired down:                             204668.
+Pages purgeable:                                8341.
+"Translation faults":                      187786350.
+Pages copy-on-write:                        11388437.
+Pages zero filled:                         109416680.
+Pages reactivated:                          17845260.
+Pages purged:                                3598569.
+File-backed pages:                            140039.
+Anonymous pages:                              303891.
+Pages stored in compressor:                   846579.
+Pages occupied by compressor:                 340465.
+Decompressions:                             15634206.
+Compressions:                               22099815.
+Pageins:                                     5451894.
+Pageouts:                                     244311.
+Swapins:                                      166951.
+Swapouts:                                     338258.
+Processes: 559 total, 2 running, 557 sleeping, 4300 threads 
+2026/12/18 21:17:08
+Load Avg: 2.30, 1.97, 1.63 
+CPU usage: 5.70% user, 10.96% sys, 83.33% idle 
+SharedLibs: 384M resident, 102M data, 72M linkedit.
+MemRegions: 689184 total, 3403M resident, 113M private, 2856M shared.
+PhysMem: 15G used (3215M wired, 5314M compressor), 139M unused.
+VM: 286T vsize, 6144M framework vsize, 166951(0) swapins, 338258(0) swapouts.
+Networks: packets: 9445538/9747M in, 3946821/1137M out.
+Disks: 3385062/97G read, 2454995/65G written.
+
+PID    COMMAND          MEM   %CPU
+10032  OrbStack Helper  1148M 0.0 
+410    WindowServer     958M  0.0 
+2365   T3 Code (Beta) H 556M  0.0 
+11012  Cursor Helper (R 486M  0.0 
+10485  Code Helper      458M  0.0 
+2387   T3 Code (Beta) H 412M  0.0 
+11482  Cursor Helper (P 388M  0.0 
+2396   T3 Code (Beta)   383M  0.0 
+10487  Code Helper (Ren 371M  0.0 
+97756  codex            367M  0.0 
+96954  Google Chrome He 333M  0.0 
+7298   node             332M  0.0 
+76536  jellyfin         284M  0.0 
+10733  Code Helper (Plu 274M  0.0 
+76983  gimp-3.2         269M  0.0 
+96682  Google Chrome He 256M  0.0 
+10995  Cursor Helper    248M  0.0 
+96957  Google Chrome He 235M  0.0 
+76795  Tor Browser GPU  233M  0.0 
+10925  Cursor           198M  0.0 
+11962  node             193M  0.0 
+96676  Google Chrome    191M  0.0 
+12749  Telegram         186M  0.0 
+77801  AltTab           185M  0.0 
+10731  Code Helper      179M  0.0 
+11227  Cursor Helper    164M  0.0 
+80746  node             156M  0.0 
+10961  Code Helper (Plu 155M  0.0 
+80756  node             153M  0.0 
+80760  node             152M  0.0 
+
+===== #45 2026-12-18T20:17:18Z =====
+21:17  up  9:33, 2 users, load averages: 2.11 1.94 1.62
+kern.memorystatus_level: 45
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 3072.00M  used = 1831.44M  free = 1240.56M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 2.11 1.94 1.62 }
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                    11760.
+Pages active:                                 222338.
+Pages inactive:                               218669.
+Pages speculative:                              2879.
+Pages throttled:                                   0.
+Pages wired down:                             206122.
+Pages purgeable:                                7003.
+"Translation faults":                      187854875.
+Pages copy-on-write:                        11393284.
+Pages zero filled:                         109453545.
+Pages reactivated:                          17845293.
+Pages purged:                                3599430.
+File-backed pages:                            142041.
+Anonymous pages:                              301845.
+Pages stored in compressor:                   837422.
+Pages occupied by compressor:                 334069.
+Decompressions:                             15640075.
+Compressions:                               22099815.
+Pageins:                                     5453640.
+Pageouts:                                     244412.
+Swapins:                                      166955.
+Swapouts:                                     338258.
+Processes: 559 total, 3 running, 556 sleeping, 4285 threads 
+2026/12/18 21:17:19
+Load Avg: 2.11, 1.94, 1.62 
+CPU usage: 4.49% user, 10.49% sys, 85.0% idle 
+SharedLibs: 384M resident, 102M data, 72M linkedit.
+MemRegions: 689112 total, 3372M resident, 116M private, 2878M shared.
+PhysMem: 15G used (3218M wired, 5219M compressor), 220M unused.
+VM: 286T vsize, 6144M framework vsize, 166955(0) swapins, 338258(0) swapouts.
+Networks: packets: 9446298/9747M in, 3947624/1137M out.
+Disks: 3387399/97G read, 2456135/65G written.
+
+PID    COMMAND          MEM   %CPU
+10032  OrbStack Helper  1133M 0.0 
+410    WindowServer     961M  0.0 
+2365   T3 Code (Beta) H 556M  0.0 
+11012  Cursor Helper (R 488M  0.0 
+10485  Code Helper      449M  0.0 
+2387   T3 Code (Beta) H 412M  0.0 
+11482  Cursor Helper (P 388M  0.0 
+2396   T3 Code (Beta)   384M  0.0 
+10487  Code Helper (Ren 374M  0.0 
+96954  Google Chrome He 332M  0.0 
+97756  codex            305M  0.0 
+76536  jellyfin         284M  0.0 
+10733  Code Helper (Plu 274M  0.0 
+76983  gimp-3.2         269M  0.0 
+96682  Google Chrome He 256M  0.0 
+10995  Cursor Helper    249M  0.0 
+7298   node             237M  0.0 
+96957  Google Chrome He 235M  0.0 
+76795  Tor Browser GPU  233M  0.0 
+10925  Cursor           198M  0.0 
+11962  node             193M  0.0 
+96676  Google Chrome    190M  0.0 
+12749  Telegram         185M  0.0 
+77801  AltTab           185M  0.0 
+10731  Code Helper      179M  0.0 
+11227  Cursor Helper    163M  0.0 
+80746  node             156M  0.0 
+10961  Code Helper (Plu 155M  0.0 
+80756  node             153M  0.0 
+80760  node             152M  0.0 
+
+===== #46 2026-12-18T20:17:29Z =====
+21:17  up  9:33, 2 users, load averages: 1.78 1.87 1.60
+kern.memorystatus_level: 45
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 3072.00M  used = 1831.44M  free = 1240.56M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 1.78 1.87 1.60 }
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                     4771.
+Pages active:                                 229240.
+Pages inactive:                               224142.
+Pages speculative:                              1124.
+Pages throttled:                                   0.
+Pages wired down:                             210853.
+Pages purgeable:                                3194.
+"Translation faults":                      187914522.
+Pages copy-on-write:                        11394487.
+Pages zero filled:                         109493834.
+Pages reactivated:                          17849608.
+Pages purged:                                3599434.
+File-backed pages:                            143379.
+Anonymous pages:                              311127.
+Pages stored in compressor:                   826629.
+Pages occupied by compressor:                 325753.
+Decompressions:                             15651769.
+Compressions:                               22102130.
+Pageins:                                     5458746.
+Pageouts:                                     244432.
+Swapins:                                      166955.
+Swapouts:                                     338258.
+Processes: 559 total, 2 running, 557 sleeping, 4282 threads 
+2026/12/18 21:17:30
+Load Avg: 1.78, 1.87, 1.60 
+CPU usage: 5.3% user, 10.21% sys, 84.75% idle 
+SharedLibs: 384M resident, 102M data, 72M linkedit.
+MemRegions: 689108 total, 3541M resident, 117M private, 2897M shared.
+PhysMem: 15G used (3387M wired, 5089M compressor), 84M unused.
+VM: 286T vsize, 6144M framework vsize, 166955(0) swapins, 338258(0) swapouts.
+Networks: packets: 9449747/9751M in, 3948854/1137M out.
+Disks: 3388456/97G read, 2457653/65G written.
+
+PID    COMMAND          MEM   %CPU
+10032  OrbStack Helper  1155M 0.0 
+410    WindowServer     1023M 0.0 
+2365   T3 Code (Beta) H 554M  0.0 
+11012  Cursor Helper (R 490M  0.0 
+10485  Code Helper      449M  0.0 
+2387   T3 Code (Beta) H 412M  0.0 
+11482  Cursor Helper (P 388M  0.0 
+2396   T3 Code (Beta)   382M  0.0 
+10487  Code Helper (Ren 354M  0.0 
+96954  Google Chrome He 331M  0.0 
+97756  codex            319M  0.0 
+76536  jellyfin         284M  0.0 
+10733  Code Helper (Plu 273M  0.0 
+76983  gimp-3.2         269M  0.0 
+96682  Google Chrome He 268M  0.0 
+10995  Cursor Helper    249M  0.0 
+7298   node             237M  0.0 
+96957  Google Chrome He 235M  0.0 
+76795  Tor Browser GPU  233M  0.0 
+10925  Cursor           198M  0.0 
+11962  node             193M  0.0 
+96676  Google Chrome    191M  0.0 
+12749  Telegram         189M  0.0 
+77801  AltTab           185M  0.0 
+10731  Code Helper      179M  0.0 
+11227  Cursor Helper    164M  0.0 
+80746  node             156M  0.0 
+10961  Code Helper (Plu 155M  0.0 
+80756  node             153M  0.0 
+80760  node             152M  0.0 
+
+===== #47 2026-12-18T20:17:40Z =====
+21:17  up  9:33, 2 users, load averages: 1.67 1.84 1.59
+kern.memorystatus_level: 46
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 3072.00M  used = 1831.44M  free = 1240.56M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 1.67 1.84 1.59 }
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                     4065.
+Pages active:                                 234419.
+Pages inactive:                               226350.
+Pages speculative:                               318.
+Pages throttled:                                   0.
+Pages wired down:                             208404.
+Pages purgeable:                                6443.
+"Translation faults":                      187943987.
+Pages copy-on-write:                        11396300.
+Pages zero filled:                         109521778.
+Pages reactivated:                          17849615.
+Pages purged:                                3601857.
+File-backed pages:                            139536.
+Anonymous pages:                              321551.
+Pages stored in compressor:                   821225.
+Pages occupied by compressor:                 322333.
+Decompressions:                             15657010.
+Compressions:                               22102130.
+Pageins:                                     5458995.
+Pageouts:                                     244492.
+Swapins:                                      166955.
+Swapouts:                                     338258.
+Processes: 559 total, 3 running, 556 sleeping, 4270 threads 
+2026/12/18 21:17:40
+Load Avg: 1.67, 1.84, 1.59 
+CPU usage: 4.75% user, 10.54% sys, 84.69% idle 
+SharedLibs: 384M resident, 102M data, 72M linkedit.
+MemRegions: 689156 total, 3599M resident, 120M private, 2923M shared.
+PhysMem: 15G used (3274M wired, 5036M compressor), 61M unused.
+VM: 286T vsize, 6144M framework vsize, 166955(0) swapins, 338258(0) swapouts.
+Networks: packets: 9450819/9751M in, 3949753/1137M out.
+Disks: 3389008/97G read, 2459107/65G written.
+
+PID    COMMAND          MEM   %CPU
+10032  OrbStack Helper  1129M 0.0 
+410    WindowServer     961M  0.0 
+2365   T3 Code (Beta) H 556M  0.0 
+11012  Cursor Helper (R 493M  0.0 
+10485  Code Helper      449M  0.0 
+2387   T3 Code (Beta) H 413M  0.0 
+11482  Cursor Helper (P 388M  0.0 
+2396   T3 Code (Beta)   383M  0.0 
+10487  Code Helper (Ren 351M  0.0 
+96954  Google Chrome He 332M  0.0 
+97756  codex            319M  0.0 
+76536  jellyfin         284M  0.0 
+10733  Code Helper (Plu 273M  0.0 
+76983  gimp-3.2         269M  0.0 
+96682  Google Chrome He 256M  0.0 
+10995  Cursor Helper    248M  0.0 
+7298   node             237M  0.0 
+96957  Google Chrome He 235M  0.0 
+76795  Tor Browser GPU  233M  0.0 
+10925  Cursor           198M  0.0 
+11962  node             193M  0.0 
+96676  Google Chrome    190M  0.0 
+12749  Telegram         187M  0.0 
+77801  AltTab           185M  0.0 
+10731  Code Helper      179M  0.0 
+11227  Cursor Helper    164M  0.0 
+80746  node             156M  0.0 
+10961  Code Helper (Plu 155M  0.0 
+80756  node             153M  0.0 
+80760  node             152M  0.0 
+
+===== #48 2026-12-18T20:17:50Z =====
+21:17  up  9:33, 2 users, load averages: 1.79 1.86 1.60
+kern.memorystatus_level: 47
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 3072.00M  used = 1831.44M  free = 1240.56M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 1.79 1.86 1.60 }
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                    23482.
+Pages active:                                 218873.
+Pages inactive:                               224772.
+Pages speculative:                              2396.
+Pages throttled:                                   0.
+Pages wired down:                             209905.
+Pages purgeable:                                4719.
+"Translation faults":                      188146233.
+Pages copy-on-write:                        11411160.
+Pages zero filled:                         109601922.
+Pages reactivated:                          17873030.
+Pages purged:                                3601904.
+File-backed pages:                            143363.
+Anonymous pages:                              302678.
+Pages stored in compressor:                   812487.
+Pages occupied by compressor:                 316288.
+Decompressions:                             15669489.
+Compressions:                               22113384.
+Pageins:                                     5466007.
+Pageouts:                                     244538.
+Swapins:                                      166955.
+Swapouts:                                     338258.
+Processes: 552 total, 2 running, 550 sleeping, 4170 threads 
+2026/12/18 21:17:51
+Load Avg: 1.79, 1.86, 1.60 
+CPU usage: 3.77% user, 9.51% sys, 86.70% idle 
+SharedLibs: 384M resident, 102M data, 72M linkedit.
+MemRegions: 663419 total, 3368M resident, 113M private, 2922M shared.
+PhysMem: 15G used (3498M wired, 4931M compressor), 381M unused.
+VM: 281T vsize, 6144M framework vsize, 166955(0) swapins, 338258(0) swapouts.
+Networks: packets: 9451739/9752M in, 3950748/1137M out.
+Disks: 3391864/97G read, 2461841/65G written.
+
+PID    COMMAND          MEM   %CPU
+10032  OrbStack Helper  1131M 0.0 
+410    WindowServer     1023M 0.0 
+2365   T3 Code (Beta) H 612M  0.0 
+11012  Cursor Helper (R 505M  0.0 
+10485  Code Helper      449M  0.0 
+2387   T3 Code (Beta) H 411M  0.0 
+11482  Cursor Helper (P 388M  0.0 
+2396   T3 Code (Beta)   385M  0.0 
+10487  Code Helper (Ren 354M  0.0 
+97756  codex            343M  0.0 
+96954  Google Chrome He 333M  0.0 
+76536  jellyfin         284M  0.0 
+10733  Code Helper (Plu 273M  0.0 
+76983  gimp-3.2         269M  0.0 
+96682  Google Chrome He 256M  0.0 
+10995  Cursor Helper    248M  0.0 
+96957  Google Chrome He 235M  0.0 
+76795  Tor Browser GPU  233M  0.0 
+10925  Cursor           204M  0.0 
+11962  node             193M  0.0 
+96676  Google Chrome    190M  0.0 
+12749  Telegram         187M  0.0 
+77801  AltTab           185M  0.0 
+10731  Code Helper      179M  0.0 
+11227  Cursor Helper    164M  0.0 
+80746  node             156M  0.0 
+10961  Code Helper (Plu 155M  0.0 
+80756  node             153M  0.0 
+80760  node             152M  0.0 
+80758  node             151M  0.0 
+
+===== #49 2026-12-18T20:18:01Z =====
+21:18  up  9:34, 2 users, load averages: 1.60 1.82 1.59
+kern.memorystatus_level: 48
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 3072.00M  used = 1831.44M  free = 1240.56M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 1.60 1.82 1.59 }
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                    21997.
+Pages active:                                 230904.
+Pages inactive:                               228202.
+Pages speculative:                              2823.
+Pages throttled:                                   0.
+Pages wired down:                             196758.
+Pages purgeable:                                6187.
+"Translation faults":                      188165376.
+Pages copy-on-write:                        11412042.
+Pages zero filled:                         109622017.
+Pages reactivated:                          17873147.
+Pages purged:                                3603568.
+File-backed pages:                            143848.
+Anonymous pages:                              318081.
+Pages stored in compressor:                   810500.
+Pages occupied by compressor:                 315174.
+Decompressions:                             15671399.
+Compressions:                               22113384.
+Pageins:                                     5466125.
+Pageouts:                                     244538.
+Swapins:                                      166955.
+Swapouts:                                     338258.
+Processes: 552 total, 2 running, 550 sleeping, 4175 threads 
+2026/12/18 21:18:01
+Load Avg: 1.60, 1.82, 1.59 
+CPU usage: 3.30% user, 8.97% sys, 87.71% idle 
+SharedLibs: 384M resident, 102M data, 72M linkedit.
+MemRegions: 663375 total, 3379M resident, 114M private, 2885M shared.
+PhysMem: 15G used (3036M wired, 4925M compressor), 383M unused.
+VM: 281T vsize, 6144M framework vsize, 166955(0) swapins, 338258(0) swapouts.
+Networks: packets: 9452045/9752M in, 3951080/1137M out.
+Disks: 3392100/97G read, 2462375/65G written.
+
+PID    COMMAND          MEM   %CPU
+10032  OrbStack Helper  1208M 0.0 
+410    WindowServer     1081M 0.0 
+11012  Cursor Helper (R 504M  0.0 
+10485  Code Helper      475M  0.0 
+2365   T3 Code (Beta) H 457M  0.0 
+2387   T3 Code (Beta) H 411M  0.0 
+11482  Cursor Helper (P 388M  0.0 
+2396   T3 Code (Beta)   385M  0.0 
+10487  Code Helper (Ren 357M  0.0 
+97756  codex            343M  0.0 
+96954  Google Chrome He 333M  0.0 
+76536  jellyfin         284M  0.0 
+10733  Code Helper (Plu 273M  0.0 
+76983  gimp-3.2         269M  0.0 
+96682  Google Chrome He 256M  0.0 
+10995  Cursor Helper    248M  0.0 
+96957  Google Chrome He 235M  0.0 
+76795  Tor Browser GPU  233M  0.0 
+10925  Cursor           200M  0.0 
+11962  node             193M  0.0 
+96676  Google Chrome    190M  0.0 
+12749  Telegram         187M  0.0 
+77801  AltTab           185M  0.0 
+10731  Code Helper      179M  0.0 
+11227  Cursor Helper    164M  0.0 
+80746  node             156M  0.0 
+10961  Code Helper (Plu 155M  0.0 
+80756  node             153M  0.0 
+80760  node             152M  0.0 
+80758  node             151M  0.0 
+
+===== #50 2026-12-18T20:18:11Z =====
+21:18  up  9:34, 2 users, load averages: 1.50 1.79 1.58
+kern.memorystatus_level: 50
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 3072.00M  used = 1831.44M  free = 1240.56M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 1.50 1.79 1.58 }
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                    22039.
+Pages active:                                 240851.
+Pages inactive:                               236414.
+Pages speculative:                              3370.
+Pages throttled:                                   0.
+Pages wired down:                             178321.
+Pages purgeable:                               10579.
+"Translation faults":                      188183537.
+Pages copy-on-write:                        11413080.
+Pages zero filled:                         109633677.
+Pages reactivated:                          17873153.
+Pages purged:                                3604415.
+File-backed pages:                            144509.
+Anonymous pages:                              336126.
+Pages stored in compressor:                   809663.
+Pages occupied by compressor:                 314814.
+Decompressions:                             15672217.
+Compressions:                               22113384.
+Pageins:                                     5466951.
+Pageouts:                                     244538.
+Swapins:                                      166955.
+Swapouts:                                     338258.
+Processes: 552 total, 2 running, 550 sleeping, 4160 threads 
+2026/12/18 21:18:12
+Load Avg: 1.50, 1.79, 1.58 
+CPU usage: 3.23% user, 8.88% sys, 87.88% idle 
+SharedLibs: 384M resident, 102M data, 72M linkedit.
+MemRegions: 663287 total, 3378M resident, 114M private, 2898M shared.
+PhysMem: 15G used (2773M wired, 4919M compressor), 393M unused.
+VM: 281T vsize, 6144M framework vsize, 166955(0) swapins, 338258(0) swapouts.
+Networks: packets: 9452284/9752M in, 3951356/1138M out.
+Disks: 3392393/97G read, 2462680/65G written.
+
+PID    COMMAND          MEM   %CPU
+10032  OrbStack Helper  1168M 0.0 
+410    WindowServer     1018M 0.0 
+11012  Cursor Helper (R 486M  0.0 
+2365   T3 Code (Beta) H 457M  0.0 
+10485  Code Helper      449M  0.0 
+2387   T3 Code (Beta) H 414M  0.0 
+11482  Cursor Helper (P 388M  0.0 
+2396   T3 Code (Beta)   385M  0.0 
+10487  Code Helper (Ren 359M  0.0 
+97756  codex            343M  0.0 
+96954  Google Chrome He 330M  0.0 
+76536  jellyfin         284M  0.0 
+10733  Code Helper (Plu 273M  0.0 
+76983  gimp-3.2         269M  0.0 
+96682  Google Chrome He 257M  0.0 
+10995  Cursor Helper    249M  0.0 
+96957  Google Chrome He 235M  0.0 
+76795  Tor Browser GPU  233M  0.0 
+10925  Cursor           200M  0.0 
+11962  node             193M  0.0 
+96676  Google Chrome    190M  0.0 
+12749  Telegram         187M  0.0 
+77801  AltTab           185M  0.0 
+10731  Code Helper      179M  0.0 
+11227  Cursor Helper    164M  0.0 
+80746  node             156M  0.0 
+10961  Code Helper (Plu 155M  0.0 
+80756  node             152M  0.0 
+80760  node             152M  0.0 
+80758  node             151M  0.0 
+
+===== #51 2026-12-18T20:18:22Z =====
+21:18  up  9:34, 2 users, load averages: 1.82 1.85 1.61
+kern.memorystatus_level: 49
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 3072.00M  used = 1831.44M  free = 1240.56M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 1.82 1.85 1.61 }
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                    15751.
+Pages active:                                 241044.
+Pages inactive:                               234142.
+Pages speculative:                              3821.
+Pages throttled:                                   0.
+Pages wired down:                             186783.
+Pages purgeable:                                9854.
+"Translation faults":                      188238416.
+Pages copy-on-write:                        11416976.
+Pages zero filled:                         109662510.
+Pages reactivated:                          17873154.
+Pages purged:                                3604543.
+File-backed pages:                            146593.
+Anonymous pages:                              332414.
+Pages stored in compressor:                   808361.
+Pages occupied by compressor:                 314243.
+Decompressions:                             15673434.
+Compressions:                               22113384.
+Pageins:                                     5468102.
+Pageouts:                                     244538.
+Swapins:                                      166955.
+Swapouts:                                     338258.
+Processes: 552 total, 4 running, 548 sleeping, 4189 threads 
+2026/12/18 21:18:23
+Load Avg: 1.92, 1.87, 1.61 
+CPU usage: 6.42% user, 10.11% sys, 83.46% idle 
+SharedLibs: 384M resident, 102M data, 72M linkedit.
+MemRegions: 663488 total, 3407M resident, 114M private, 2930M shared.
+PhysMem: 15G used (2931M wired, 4910M compressor), 299M unused.
+VM: 281T vsize, 6144M framework vsize, 166955(0) swapins, 338258(0) swapouts.
+Networks: packets: 9456254/9757M in, 3951911/1138M out.
+Disks: 3394105/97G read, 2462926/65G written.
+
+PID    COMMAND          MEM   %CPU
+10032  OrbStack Helper  1228M 0.0 
+410    WindowServer     1024M 0.0 
+11012  Cursor Helper (R 485M  0.0 
+2365   T3 Code (Beta) H 457M  0.0 
+10485  Code Helper      449M  0.0 
+2387   T3 Code (Beta) H 416M  0.0 
+11482  Cursor Helper (P 388M  0.0 
+2396   T3 Code (Beta)   384M  0.0 
+10487  Code Helper (Ren 361M  0.0 
+97756  codex            343M  0.0 
+96954  Google Chrome He 328M  0.0 
+76536  jellyfin         284M  0.0 
+10733  Code Helper (Plu 274M  0.0 
+76983  gimp-3.2         269M  0.0 
+96682  Google Chrome He 256M  0.0 
+10995  Cursor Helper    248M  0.0 
+96957  Google Chrome He 235M  0.0 
+76795  Tor Browser GPU  233M  0.0 
+10925  Cursor           200M  0.0 
+11962  node             193M  0.0 
+96676  Google Chrome    190M  0.0 
+12749  Telegram         186M  0.0 
+77801  AltTab           185M  0.0 
+10731  Code Helper      179M  0.0 
+11227  Cursor Helper    164M  0.0 
+80746  node             157M  0.0 
+10961  Code Helper (Plu 155M  0.0 
+80756  node             152M  0.0 
+80760  node             152M  0.0 
+80758  node             151M  0.0 
+
+===== #52 2026-12-18T20:18:33Z =====
+21:18  up  9:34, 2 users, load averages: 1.62 1.80 1.59
+kern.memorystatus_level: 49
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 3072.00M  used = 1831.44M  free = 1240.56M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 1.62 1.80 1.59 }
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                    15628.
+Pages active:                                 240954.
+Pages inactive:                               236431.
+Pages speculative:                              3785.
+Pages throttled:                                   0.
+Pages wired down:                             186384.
+Pages purgeable:                               10141.
+"Translation faults":                      188259297.
+Pages copy-on-write:                        11420761.
+Pages zero filled:                         109684063.
+Pages reactivated:                          17873242.
+Pages purged:                                3604543.
+File-backed pages:                            146787.
+Anonymous pages:                              334383.
+Pages stored in compressor:                   803889.
+Pages occupied by compressor:                 312535.
+Decompressions:                             15674850.
+Compressions:                               22113384.
+Pageins:                                     5468302.
+Pageouts:                                     244538.
+Swapins:                                      166955.
+Swapouts:                                     338258.
+Processes: 552 total, 3 running, 549 sleeping, 4176 threads 
+2026/12/18 21:18:33
+Load Avg: 1.62, 1.80, 1.59 
+CPU usage: 3.96% user, 9.84% sys, 86.19% idle 
+SharedLibs: 384M resident, 102M data, 72M linkedit.
+MemRegions: 663464 total, 3429M resident, 114M private, 2929M shared.
+PhysMem: 15G used (2906M wired, 4883M compressor), 299M unused.
+VM: 281T vsize, 6144M framework vsize, 166955(0) swapins, 338258(0) swapouts.
+Networks: packets: 9456544/9757M in, 3952212/1138M out.
+Disks: 3394234/97G read, 2463530/65G written.
+
+PID    COMMAND          MEM   %CPU
+10032  OrbStack Helper  1134M 0.0 
+410    WindowServer     1019M 0.0 
+11012  Cursor Helper (R 488M  0.0 
+2365   T3 Code (Beta) H 457M  0.0 
+10485  Code Helper      449M  0.0 
+2387   T3 Code (Beta) H 390M  0.0 
+11482  Cursor Helper (P 387M  0.0 
+2396   T3 Code (Beta)   385M  0.0 
+10487  Code Helper (Ren 363M  0.0 
+96954  Google Chrome He 328M  0.0 
+97756  codex            290M  0.0 
+76536  jellyfin         284M  0.0 
+10733  Code Helper (Plu 274M  0.0 
+76983  gimp-3.2         269M  0.0 
+96682  Google Chrome He 256M  0.0 
+10995  Cursor Helper    248M  0.0 
+96957  Google Chrome He 235M  0.0 
+76795  Tor Browser GPU  233M  0.0 
+10925  Cursor           201M  0.0 
+11962  node             193M  0.0 
+96676  Google Chrome    190M  0.0 
+12749  Telegram         186M  0.0 
+77801  AltTab           185M  0.0 
+10731  Code Helper      179M  0.0 
+11227  Cursor Helper    164M  0.0 
+80746  node             156M  0.0 
+10961  Code Helper (Plu 155M  0.0 
+80756  node             152M  0.0 
+80760  node             152M  0.0 
+80758  node             151M  0.0 
+
+===== #53 2026-12-18T20:18:43Z =====
+21:18  up  9:34, 2 users, load averages: 1.69 1.81 1.60
+kern.memorystatus_level: 50
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 3072.00M  used = 1831.44M  free = 1240.56M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 1.69 1.81 1.60 }
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                    14357.
+Pages active:                                 243595.
+Pages inactive:                               238422.
+Pages speculative:                              3883.
+Pages throttled:                                   0.
+Pages wired down:                             185799.
+Pages purgeable:                               10243.
+"Translation faults":                      188283791.
+Pages copy-on-write:                        11424167.
+Pages zero filled:                         109705592.
+Pages reactivated:                          17873244.
+Pages purged:                                3604543.
+File-backed pages:                            147005.
+Anonymous pages:                              338895.
+Pages stored in compressor:                   798800.
+Pages occupied by compressor:                 309720.
+Decompressions:                             15678110.
+Compressions:                               22113384.
+Pageins:                                     5468430.
+Pageouts:                                     244538.
+Swapins:                                      166955.
+Swapouts:                                     338258.
+Processes: 552 total, 2 running, 1 stuck, 549 sleeping, 4187 threads 
+2026/12/18 21:18:44
+Load Avg: 1.69, 1.81, 1.60 
+CPU usage: 5.33% user, 9.85% sys, 84.81% idle 
+SharedLibs: 384M resident, 102M data, 72M linkedit.
+MemRegions: 663455 total, 3447M resident, 114M private, 2936M shared.
+PhysMem: 15G used (2900M wired, 4838M compressor), 279M unused.
+VM: 281T vsize, 6144M framework vsize, 166955(0) swapins, 338258(0) swapouts.
+Networks: packets: 9456832/9757M in, 3952494/1138M out.
+Disks: 3394336/97G read, 2463714/65G written.
+
+PID    COMMAND          MEM   %CPU
+10032  OrbStack Helper  1129M 0.0 
+410    WindowServer     1018M 0.0 
+11012  Cursor Helper (R 491M  0.0 
+2365   T3 Code (Beta) H 457M  0.0 
+10485  Code Helper      449M  0.0 
+2387   T3 Code (Beta) H 390M  0.0 
+11482  Cursor Helper (P 388M  0.0 
+2396   T3 Code (Beta)   383M  0.0 
+10487  Code Helper (Ren 366M  0.0 
+96954  Google Chrome He 329M  0.0 
+76536  jellyfin         284M  0.0 
+10733  Code Helper (Plu 274M  0.0 
+76983  gimp-3.2         269M  0.0 
+96682  Google Chrome He 255M  0.0 
+10995  Cursor Helper    249M  0.0 
+97756  codex            238M  0.0 
+96957  Google Chrome He 235M  0.0 
+76795  Tor Browser GPU  233M  0.0 
+10925  Cursor           200M  0.0 
+11962  node             193M  0.0 
+96676  Google Chrome    190M  0.0 
+12749  Telegram         185M  0.0 
+77801  AltTab           185M  0.0 
+10731  Code Helper      179M  0.0 
+11227  Cursor Helper    171M  0.0 
+80746  node             156M  0.0 
+10961  Code Helper (Plu 155M  0.0 
+80756  node             152M  0.0 
+80760  node             152M  0.0 
+80758  node             151M  0.0 
+
+===== #54 2026-12-18T20:18:54Z =====
+21:18  up  9:34, 2 users, load averages: 1.43 1.75 1.58
+kern.memorystatus_level: 50
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 3072.00M  used = 1831.44M  free = 1240.56M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 1.43 1.75 1.58 }
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                    10506.
+Pages active:                                 248632.
+Pages inactive:                               238048.
+Pages speculative:                              4086.
+Pages throttled:                                   0.
+Pages wired down:                             187217.
+Pages purgeable:                               10151.
+"Translation faults":                      188315470.
+Pages copy-on-write:                        11427417.
+Pages zero filled:                         109734467.
+Pages reactivated:                          17873306.
+Pages purged:                                3604543.
+File-backed pages:                            147269.
+Anonymous pages:                              343497.
+Pages stored in compressor:                   794769.
+Pages occupied by compressor:                 307383.
+Decompressions:                             15682020.
+Compressions:                               22113384.
+Pageins:                                     5468530.
+Pageouts:                                     244538.
+Swapins:                                      166955.
+Swapouts:                                     338258.
+Processes: 552 total, 2 running, 550 sleeping, 4171 threads 
+2026/12/18 21:18:54
+Load Avg: 1.43, 1.75, 1.58 
+CPU usage: 4.27% user, 9.81% sys, 85.91% idle 
+SharedLibs: 384M resident, 102M data, 72M linkedit.
+MemRegions: 663448 total, 3476M resident, 115M private, 2944M shared.
+PhysMem: 15G used (2928M wired, 4798M compressor), 220M unused.
+VM: 281T vsize, 6144M framework vsize, 166955(0) swapins, 338258(0) swapouts.
+Networks: packets: 9457596/9758M in, 3952838/1138M out.
+Disks: 3394557/97G read, 2464189/65G written.
+
+PID    COMMAND          MEM   %CPU
+10032  OrbStack Helper  1166M 0.0 
+410    WindowServer     1025M 0.0 
+11012  Cursor Helper (R 501M  0.0 
+10485  Code Helper      458M  0.0 
+2365   T3 Code (Beta) H 457M  0.0 
+2387   T3 Code (Beta) H 390M  0.0 
+11482  Cursor Helper (P 387M  0.0 
+2396   T3 Code (Beta)   384M  0.0 
+10487  Code Helper (Ren 363M  0.0 
+96954  Google Chrome He 330M  0.0 
+76536  jellyfin         283M  0.0 
+10733  Code Helper (Plu 274M  0.0 
+76983  gimp-3.2         269M  0.0 
+96682  Google Chrome He 255M  0.0 
+10995  Cursor Helper    248M  0.0 
+96957  Google Chrome He 235M  0.0 
+76795  Tor Browser GPU  233M  0.0 
+97756  codex            223M  0.0 
+10925  Cursor           197M  0.0 
+11962  node             193M  0.0 
+96676  Google Chrome    190M  0.0 
+12749  Telegram         185M  0.0 
+77801  AltTab           185M  0.0 
+10731  Code Helper      179M  0.0 
+11227  Cursor Helper    172M  0.0 
+80746  node             156M  0.0 
+10961  Code Helper (Plu 155M  0.0 
+80756  node             153M  0.0 
+80760  node             152M  0.0 
+80758  node             151M  0.0 
+
+===== #55 2026-12-18T20:19:04Z =====
+21:19  up  9:35, 2 users, load averages: 1.29 1.71 1.57
+kern.memorystatus_level: 50
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 3072.00M  used = 1831.44M  free = 1240.56M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 1.29 1.71 1.57 }
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                     7879.
+Pages active:                                 248263.
+Pages inactive:                               242198.
+Pages speculative:                              4629.
+Pages throttled:                                   0.
+Pages wired down:                             186406.
+Pages purgeable:                               10141.
+"Translation faults":                      188344262.
+Pages copy-on-write:                        11430084.
+Pages zero filled:                         109761089.
+Pages reactivated:                          17873315.
+Pages purged:                                3604543.
+File-backed pages:                            148463.
+Anonymous pages:                              346627.
+Pages stored in compressor:                   793308.
+Pages occupied by compressor:                 306452.
+Decompressions:                             15683466.
+Compressions:                               22113384.
+Pageins:                                     5469436.
+Pageouts:                                     244538.
+Swapins:                                      166955.
+Swapouts:                                     338258.
+Processes: 552 total, 4 running, 548 sleeping, 4204 threads 
+2026/12/18 21:19:05
+Load Avg: 1.29, 1.71, 1.57 
+CPU usage: 5.10% user, 10.99% sys, 83.90% idle 
+SharedLibs: 384M resident, 102M data, 72M linkedit.
+MemRegions: 663596 total, 3489M resident, 115M private, 2955M shared.
+PhysMem: 15G used (2889M wired, 4788M compressor), 195M unused.
+VM: 281T vsize, 6144M framework vsize, 166955(0) swapins, 338258(0) swapouts.
+Networks: packets: 9458161/9758M in, 3953350/1138M out.
+Disks: 3395226/97G read, 2464423/65G written.
+
+PID    COMMAND          MEM   %CPU
+10032  OrbStack Helper  1178M 0.0 
+410    WindowServer     1018M 0.0 
+11012  Cursor Helper (R 503M  0.0 
+10485  Code Helper      458M  0.0 
+2365   T3 Code (Beta) H 457M  0.0 
+11482  Cursor Helper (P 387M  0.0 
+2396   T3 Code (Beta)   384M  0.0 
+2387   T3 Code (Beta) H 373M  0.0 
+10487  Code Helper (Ren 354M  0.0 
+96954  Google Chrome He 330M  0.0 
+76536  jellyfin         283M  0.0 
+10733  Code Helper (Plu 274M  0.0 
+76983  gimp-3.2         269M  0.0 
+96682  Google Chrome He 255M  0.0 
+10995  Cursor Helper    249M  0.0 
+97756  codex            239M  0.0 
+96957  Google Chrome He 236M  0.0 
+76795  Tor Browser GPU  233M  0.0 
+10925  Cursor           195M  0.0 
+11962  node             193M  0.0 
+96676  Google Chrome    190M  0.0 
+77801  AltTab           185M  0.0 
+12749  Telegram         184M  0.0 
+10731  Code Helper      179M  0.0 
+11227  Cursor Helper    171M  0.0 
+80746  node             156M  0.0 
+10961  Code Helper (Plu 155M  0.0 
+80756  node             153M  0.0 
+80760  node             152M  0.0 
+80758  node             152M  0.0 
+
+===== #56 2026-12-18T20:19:15Z =====
+21:19  up  9:35, 2 users, load averages: 1.48 1.73 1.58
+kern.memorystatus_level: 50
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 3072.00M  used = 1831.44M  free = 1240.56M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 1.48 1.73 1.58 }
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                    17621.
+Pages active:                                 243907.
+Pages inactive:                               235254.
+Pages speculative:                              5113.
+Pages throttled:                                   0.
+Pages wired down:                             188111.
+Pages purgeable:                                5221.
+"Translation faults":                      188417866.
+Pages copy-on-write:                        11433606.
+Pages zero filled:                         109813964.
+Pages reactivated:                          17873315.
+Pages purged:                                3612299.
+File-backed pages:                            149081.
+Anonymous pages:                              335193.
+Pages stored in compressor:                   791190.
+Pages occupied by compressor:                 305794.
+Decompressions:                             15685392.
+Compressions:                               22113384.
+Pageins:                                     5470020.
+Pageouts:                                     244538.
+Swapins:                                      166959.
+Swapouts:                                     338258.
+Processes: 552 total, 3 running, 549 sleeping, 4209 threads 
+2026/12/18 21:19:16
+Load Avg: 1.48, 1.73, 1.58 
+CPU usage: 2.23% user, 8.46% sys, 89.29% idle 
+SharedLibs: 386M resident, 102M data, 72M linkedit.
+MemRegions: 663586 total, 3462M resident, 118M private, 2939M shared.
+PhysMem: 15G used (2940M wired, 4778M compressor), 351M unused.
+VM: 281T vsize, 6144M framework vsize, 166959(0) swapins, 338258(0) swapouts.
+Networks: packets: 9458492/9758M in, 3953698/1138M out.
+Disks: 3395731/97G read, 2465005/65G written.
+
+PID    COMMAND          MEM   %CPU
+10032  OrbStack Helper  1180M 0.0 
+410    WindowServer     898M  0.0 
+2365   T3 Code (Beta) H 491M  0.0 
+11012  Cursor Helper (R 484M  0.0 
+10485  Code Helper      449M  0.0 
+11482  Cursor Helper (P 387M  0.0 
+2396   T3 Code (Beta)   378M  0.0 
+2387   T3 Code (Beta) H 368M  0.0 
+10487  Code Helper (Ren 356M  0.0 
+96954  Google Chrome He 330M  0.0 
+76536  jellyfin         283M  0.0 
+10733  Code Helper (Plu 274M  0.0 
+76983  gimp-3.2         269M  0.0 
+96682  Google Chrome He 255M  0.0 
+10995  Cursor Helper    249M  0.0 
+97756  codex            239M  0.0 
+96957  Google Chrome He 236M  0.0 
+76795  Tor Browser GPU  233M  0.0 
+10925  Cursor           195M  0.0 
+11962  node             193M  0.0 
+96676  Google Chrome    190M  0.0 
+77801  AltTab           185M  0.0 
+12749  Telegram         183M  0.0 
+10731  Code Helper      179M  0.0 
+11227  Cursor Helper    171M  0.0 
+80746  node             156M  0.0 
+10961  Code Helper (Plu 155M  0.0 
+80756  node             153M  0.0 
+80760  node             152M  0.0 
+80758  node             152M  0.0 
+
+===== #57 2026-12-18T20:19:26Z =====
+21:19  up  9:35, 2 users, load averages: 1.48 1.73 1.58
+kern.memorystatus_level: 51
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 3072.00M  used = 1823.44M  free = 1248.56M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 1.48 1.73 1.58 }
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                    13139.
+Pages active:                                 251427.
+Pages inactive:                               245583.
+Pages speculative:                              5160.
+Pages throttled:                                   0.
+Pages wired down:                             174798.
+Pages purgeable:                                6673.
+"Translation faults":                      188462215.
+Pages copy-on-write:                        11434897.
+Pages zero filled:                         109845210.
+Pages reactivated:                          17873383.
+Pages purged:                                3613363.
+File-backed pages:                            149150.
+Anonymous pages:                              353020.
+Pages stored in compressor:                   790913.
+Pages occupied by compressor:                 305686.
+Decompressions:                             15685662.
+Compressions:                               22113384.
+Pageins:                                     5470129.
+Pageouts:                                     244538.
+Swapins:                                      166963.
+Swapouts:                                     338258.
+Processes: 552 total, 2 running, 550 sleeping, 4167 threads 
+2026/12/18 21:19:26
+Load Avg: 1.48, 1.73, 1.58 
+CPU usage: 2.54% user, 9.6% sys, 88.39% idle 
+SharedLibs: 386M resident, 102M data, 72M linkedit.
+MemRegions: 663499 total, 3467M resident, 119M private, 2939M shared.
+PhysMem: 15G used (2721M wired, 4776M compressor), 283M unused.
+VM: 281T vsize, 6144M framework vsize, 166963(0) swapins, 338258(0) swapouts.
+Networks: packets: 9458688/9758M in, 3953905/1138M out.
+Disks: 3395792/97G read, 2465397/65G written.
+
+PID    COMMAND          MEM   %CPU
+10032  OrbStack Helper  1138M 0.0 
+410    WindowServer     959M  0.0 
+11012  Cursor Helper (R 484M  0.0 
+2365   T3 Code (Beta) H 475M  0.0 
+10485  Code Helper      449M  0.0 
+11482  Cursor Helper (P 388M  0.0 
+2387   T3 Code (Beta) H 368M  0.0 
+10487  Code Helper (Ren 358M  0.0 
+2396   T3 Code (Beta)   334M  0.0 
+96954  Google Chrome He 330M  0.0 
+76536  jellyfin         283M  0.0 
+10733  Code Helper (Plu 274M  0.0 
+76983  gimp-3.2         269M  0.0 
+96682  Google Chrome He 255M  0.0 
+10995  Cursor Helper    248M  0.0 
+97756  codex            239M  0.0 
+96957  Google Chrome He 236M  0.0 
+76795  Tor Browser GPU  233M  0.0 
+10925  Cursor           195M  0.0 
+11962  node             193M  0.0 
+96676  Google Chrome    190M  0.0 
+77801  AltTab           185M  0.0 
+12749  Telegram         183M  0.0 
+10731  Code Helper      179M  0.0 
+11227  Cursor Helper    171M  0.0 
+80746  node             156M  0.0 
+10961  Code Helper (Plu 155M  0.0 
+80756  node             153M  0.0 
+80760  node             152M  0.0 
+80750  node             152M  0.0 
+
+===== #58 2026-12-18T20:19:36Z =====
+21:19  up  9:35, 2 users, load averages: 1.49 1.72 1.57
+kern.memorystatus_level: 50
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 3072.00M  used = 1823.44M  free = 1248.56M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 1.49 1.72 1.57 }
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                    11532.
+Pages active:                                 245040.
+Pages inactive:                               241036.
+Pages speculative:                              2705.
+Pages throttled:                                   0.
+Pages wired down:                             188898.
+Pages purgeable:                                9730.
+"Translation faults":                      188615884.
+Pages copy-on-write:                        11463086.
+Pages zero filled:                         109905002.
+Pages reactivated:                          17890422.
+Pages purged:                                3613381.
+File-backed pages:                            149361.
+Anonymous pages:                              339420.
+Pages stored in compressor:                   795850.
+Pages occupied by compressor:                 306631.
+Decompressions:                             15687249.
+Compressions:                               22120315.
+Pageins:                                     5477460.
+Pageouts:                                     244578.
+Swapins:                                      166999.
+Swapouts:                                     338258.
+Processes: 553 total, 3 running, 550 sleeping, 4232 threads 
+2026/12/18 21:19:37
+Load Avg: 1.49, 1.72, 1.57 
+CPU usage: 12.63% user, 17.59% sys, 69.77% idle 
+SharedLibs: 386M resident, 102M data, 76M linkedit.
+MemRegions: 663826 total, 3545M resident, 115M private, 3009M shared.
+PhysMem: 15G used (2958M wired, 4838M compressor), 134M unused.
+VM: 281T vsize, 6144M framework vsize, 166999(0) swapins, 338258(0) swapouts.
+Networks: packets: 9460294/9760M in, 3954773/1138M out.
+Disks: 3404562/97G read, 2466537/65G written.
+
+PID    COMMAND          MEM   %CPU
+10032  OrbStack Helper  1125M 0.0 
+410    WindowServer     897M  0.0 
+2365   T3 Code (Beta) H 530M  0.0 
+11012  Cursor Helper (R 489M  0.0 
+10485  Code Helper      449M  0.0 
+11482  Cursor Helper (P 388M  0.0 
+2387   T3 Code (Beta) H 368M  0.0 
+10487  Code Helper (Ren 360M  0.0 
+2396   T3 Code (Beta)   344M  0.0 
+96954  Google Chrome He 330M  0.0 
+76536  jellyfin         283M  0.0 
+10733  Code Helper (Plu 274M  0.0 
+76983  gimp-3.2         269M  0.0 
+96682  Google Chrome He 255M  0.0 
+10995  Cursor Helper    249M  0.0 
+96957  Google Chrome He 236M  0.0 
+97756  codex            236M  0.0 
+76795  Tor Browser GPU  233M  0.0 
+10925  Cursor           195M  0.0 
+11962  node             193M  0.0 
+96676  Google Chrome    190M  0.0 
+77801  AltTab           185M  0.0 
+12749  Telegram         184M  0.0 
+10731  Code Helper      179M  0.0 
+11227  Cursor Helper    172M  0.0 
+80746  node             156M  0.0 
+10961  Code Helper (Plu 155M  0.0 
+80756  node             153M  0.0 
+80758  node             152M  0.0 
+80760  node             152M  0.0 
+
+===== #59 2026-12-18T20:19:47Z =====
+21:19  up  9:35, 2 users, load averages: 1.81 1.78 1.60
+kern.memorystatus_level: 48
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 3072.00M  used = 1823.44M  free = 1248.56M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 1.81 1.78 1.60 }
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                     5275.
+Pages active:                                 240801.
+Pages inactive:                               227598.
+Pages speculative:                              7178.
+Pages throttled:                                   0.
+Pages wired down:                             206066.
+Pages purgeable:                                7513.
+"Translation faults":                      188754874.
+Pages copy-on-write:                        11470302.
+Pages zero filled:                         110008320.
+Pages reactivated:                          17922811.
+Pages purged:                                3620005.
+File-backed pages:                            159732.
+Anonymous pages:                              315845.
+Pages stored in compressor:                   805206.
+Pages occupied by compressor:                 308789.
+Decompressions:                             15700470.
+Compressions:                               22145440.
+Pageins:                                     5485543.
+Pageouts:                                     244578.
+Swapins:                                      167019.
+Swapouts:                                     338258.
+Processes: 553 total, 3 running, 550 sleeping, 4253 threads 
+2026/12/18 21:19:47
+Load Avg: 1.74, 1.76, 1.59 
+CPU usage: 3.13% user, 9.24% sys, 87.61% idle 
+SharedLibs: 386M resident, 102M data, 76M linkedit.
+MemRegions: 664050 total, 3507M resident, 120M private, 2960M shared.
+PhysMem: 15G used (3227M wired, 4825M compressor), 196M unused.
+VM: 281T vsize, 6144M framework vsize, 167019(0) swapins, 338258(0) swapouts.
+Networks: packets: 9461179/9760M in, 3955519/1138M out.
+Disks: 3408684/97G read, 2467420/65G written.
+
+PID    COMMAND          MEM   %CPU
+10032  OrbStack Helper  1148M 0.0 
+410    WindowServer     897M  0.0 
+2365   T3 Code (Beta) H 783M  0.0 
+11012  Cursor Helper (R 491M  0.0 
+10485  Code Helper      449M  0.0 
+2387   T3 Code (Beta) H 426M  0.0 
+11482  Cursor Helper (P 388M  0.0 
+10487  Code Helper (Ren 363M  0.0 
+2396   T3 Code (Beta)   344M  0.0 
+96954  Google Chrome He 331M  0.0 
+76536  jellyfin         283M  0.0 
+10733  Code Helper (Plu 274M  0.0 
+76983  gimp-3.2         269M  0.0 
+96682  Google Chrome He 256M  0.0 
+10995  Cursor Helper    248M  0.0 
+96957  Google Chrome He 236M  0.0 
+97756  codex            236M  0.0 
+76795  Tor Browser GPU  233M  0.0 
+10925  Cursor           195M  0.0 
+11962  node             193M  0.0 
+96676  Google Chrome    190M  0.0 
+77801  AltTab           185M  0.0 
+12749  Telegram         184M  0.0 
+10731  Code Helper      179M  0.0 
+11227  Cursor Helper    172M  0.0 
+80746  node             156M  0.0 
+10961  Code Helper (Plu 155M  0.0 
+80756  node             153M  0.0 
+80760  node             152M  0.0 
+80758  node             151M  0.0 
+
+===== #60 2026-12-18T20:19:57Z =====
+21:19  up  9:36, 2 users, load averages: 2.01 1.82 1.61
+kern.memorystatus_level: 49
+kern.memorystatus_vm_pressure_level: 1
+vm.swapusage: total = 3072.00M  used = 1823.44M  free = 1248.56M  (encrypted)
+hw.memsize_usable: 16321478656
+vm.loadavg: { 2.01 1.82 1.61 }
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                    14100.
+Pages active:                                 240042.
+Pages inactive:                               230014.
+Pages speculative:                              7594.
+Pages throttled:                                   0.
+Pages wired down:                             207622.
+Pages purgeable:                               12062.
+"Translation faults":                      188826228.
+Pages copy-on-write:                        11472583.
+Pages zero filled:                         110078727.
+Pages reactivated:                          17922877.
+Pages purged:                                3621093.
+File-backed pages:                            163153.
+Anonymous pages:                              314497.
+Pages stored in compressor:                   780456.
+Pages occupied by compressor:                 296365.
+Decompressions:                             15710131.
+Compressions:                               22145440.
+Pageins:                                     5488648.
+Pageouts:                                     244578.
+Swapins:                                      167019.
+Swapouts:                                     338258.
+Processes: 547 total, 3 running, 544 sleeping, 4184 threads 
+2026/12/18 21:19:58
+Load Avg: 2.01, 1.82, 1.61 
+CPU usage: 3.78% user, 9.62% sys, 86.59% idle 
+SharedLibs: 386M resident, 102M data, 76M linkedit.
+MemRegions: 662400 total, 3367M resident, 118M private, 2922M shared.
+PhysMem: 15G used (3235M wired, 4631M compressor), 301M unused.
+VM: 279T vsize, 6144M framework vsize, 167019(0) swapins, 338258(0) swapouts.
+Networks: packets: 9461437/9760M in, 3955806/1138M out.
+Disks: 3409443/97G read, 2468247/65G written.
+
+PID    COMMAND          MEM   %CPU
+10032  OrbStack Helper  1122M 0.0 
+410    WindowServer     958M  0.0 
+2365   T3 Code (Beta) H 614M  0.0 
+11012  Cursor Helper (R 504M  0.0 
+10485  Code Helper      458M  0.0 
+11482  Cursor Helper (P 387M  0.0 
+10487  Code Helper (Ren 365M  0.0 
+2396   T3 Code (Beta)   343M  0.0 
+2387   T3 Code (Beta) H 342M  0.0 
+96954  Google Chrome He 329M  0.0 
+76536  jellyfin         283M  0.0 
+10733  Code Helper (Plu 273M  0.0 
+76983  gimp-3.2         269M  0.0 
+96682  Google Chrome He 256M  0.0 
+97756  codex            251M  0.0 
+10995  Cursor Helper    248M  0.0 
+96957  Google Chrome He 236M  0.0 
+76795  Tor Browser GPU  233M  0.0 
+10925  Cursor           199M  0.0 
+11962  node             193M  0.0 
+96676  Google Chrome    189M  0.0 
+77801  AltTab           185M  0.0 
+12749  Telegram         184M  0.0 
+10731  Code Helper      179M  0.0 
+11227  Cursor Helper    172M  0.0 
+80746  node             156M  0.0 
+10961  Code Helper (Plu 155M  0.0 
+80756  node             153M  0.0 
+80760  node             152M  0.0 
+80758  node             151M  0.0 

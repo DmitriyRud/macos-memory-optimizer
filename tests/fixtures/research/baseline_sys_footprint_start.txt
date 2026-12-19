@@ -1,0 +1,5 @@
+TS=2026-12-18T12:37:07Z
+    boot_carveout:              819 MB
+    sys_wired:                 1815 MB
+    sys_unwired:               5796 MB
+    sys_footprint:             8429 MB

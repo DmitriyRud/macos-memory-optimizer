@@ -1,0 +1,4 @@
+Finder: Finder [661]: 64-bit    Footprint: 71 MB (16384 bytes per page)
+T3 Code (Beta): T3 Code (Beta) [2396]: 64-bit    Footprint: 356 MB (16384 bytes per page)
+TextEdit: TextEdit [71689]: 64-bit    Footprint: 60 MB (16384 bytes per page)
+Terminal: footprint недоступен (процесс завершился до запроса)
