@@ -36,7 +36,7 @@ published a measurement that proved such savings.
 Requirements: macOS, Python 3.11 or newer, **standard library only** (no third-party packages).
 
 ```sh
-git clone <repository-url> && cd macos-memory-optimizer
+git clone https://github.com/DmitriyRud/macos-memory-optimizer.git && cd macos-memory-optimizer
 
 PYTHONPATH=src python3 -m mmo profile
 PYTHONPATH=src python3 -m mmo memory --json
