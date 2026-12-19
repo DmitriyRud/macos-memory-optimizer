@@ -34,3 +34,8 @@ tmp/
 *.bak
 *.orig
 *.scratch
+
+# Local history logs (never commit)
+logs/
+*.jsonl
+mmo-*.jsonl

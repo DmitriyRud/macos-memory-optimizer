@@ -16,10 +16,11 @@ import time
 import traceback
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
+from pathlib import Path
 from typing import Any, TextIO
 
 from mmo import admission as adm
-from mmo import procinfo
+from mmo import history, procinfo
 from mmo.collect import FOOTPRINT_INDICES, Collector
 from mmo.envelope import (
     EXIT_ERROR,
@@ -59,7 +60,7 @@ from mmo.services import (
 )
 
 COMMANDS = ("profile", "memory", "processes", "services", "explain", "measure", "admission",
-            "plan")
+            "plan", "collect")
 LABEL_RE = re.compile(r"^[A-Za-z0-9._@\-]+$")
 MAX_INPUT_BYTES = 8 * 1024 * 1024
 DEFAULT_MAX_AGE_S = 300
@@ -130,6 +131,17 @@ def _build_parser() -> _Parser:
     pl.add_argument("--apply", action="store_true", help="refused: no apply path in this MVP")
     pl.add_argument("--keep", action="append", default=[], metavar="LABEL",
                     help="keep this job enabled (opt-out of S1); repeatable")
+    c = sub.add_parser("collect", help="foreground JSONL history collector (read-only)")
+    c.add_argument("--log-dir", required=True,
+                   help="directory for mmo-YYYYMMDD.jsonl files (must be outside repo)")
+    c.add_argument("--interval", type=float, default=history.DEFAULT_INTERVAL_S,
+                   help="seconds between samples (default 60)")
+    c.add_argument("--count", type=int, default=None, help="stop after N records")
+    c.add_argument("--duration", type=float, default=None, help="stop after SEC seconds")
+    c.add_argument("--top", type=int, default=history.DEFAULT_TOP_PROCESSES,
+                   help="top N processes by footprint (default 15)")
+    c.add_argument("--keep-days", type=int, default=history.DEFAULT_KEEP_DAYS,
+                   help="keep at most N daily mmo-*.jsonl files (default 14)")
     return parser
 
 
@@ -599,6 +611,108 @@ def cmd_plan(ctx: Context, args: argparse.Namespace) -> Outcome:
                    warnings=warnings)
 
 
+def cmd_collect(ctx: Context, args: argparse.Namespace) -> Outcome:
+    if args.interval <= 0:
+        raise ArgError("--interval must be greater than 0")
+    if args.count is not None and args.count < 1:
+        raise ArgError("--count must be at least 1")
+    if args.duration is not None and args.duration <= 0:
+        raise ArgError("--duration must be greater than 0")
+    if args.top < 0:
+        raise ArgError("--top must be at least 0")
+    if args.keep_days < 1:
+        raise ArgError("--keep-days must be at least 1")
+    log_dir = Path(args.log_dir)
+    if history.is_inside_repo(log_dir):
+        raise ArgError("--log-dir must not be inside the repository directory")
+
+    writer = history.LogWriter(log_dir, keep_days=args.keep_days, redactor=ctx.redactor)
+    try:
+        writer.ensure_dir()
+    except history.LogWriteError as exc:
+        return Outcome(EXIT_ERROR, None,
+                       errors=[issue("log_write_failed", "--log-dir", str(exc))])
+
+    col = Collector(ctx.runner, ctx.clock, ctx.sleep)
+    info = col.build_info()
+    profile = history.build_profile_block(col, info)
+    base_warnings = list(col.warnings)
+    read_procs = _processes_fn(ctx)
+    domains = [_gui_domain(ctx), "system"]
+
+    def take_and_write(seq: int) -> None:
+        step_col = Collector(ctx.runner, ctx.clock, ctx.sleep)
+        point = step_col.snapshot(info.build, with_footprint=True)
+        epoch = ctx.clock()
+        step_warnings = list(base_warnings) + list(step_col.warnings)
+
+        before = read_procs()
+        after = read_procs() if before is not None else None
+        procs = history.build_top_processes(
+            before, after, ctx.footprint_fn, ctx.self_pid, args.top)
+
+        domain_records: dict[str, list[dict[str, Any]]] = {}
+        for dom in domains:
+            recs, warns, _, _ = _collect_domain(ctx, dom, info.build)
+            domain_records[dom] = recs
+            step_warnings.extend(warns)
+        svc_summary = history.summarize_services(domain_records)
+        self_usage = history.self_resource_usage(ctx.self_pid, ctx.footprint_fn)
+
+        record = history.build_history_record(
+            epoch=epoch,
+            sequence=seq,
+            profile=profile,
+            point=point,
+            processes=procs,
+            services_summary=svc_summary,
+            collector_self=self_usage,
+            warnings=_dedupe(step_warnings),
+        )
+        writer.write_record(record, epoch)
+
+    start = ctx.clock()
+    seq = 0
+    interrupted = False
+    try:
+        while True:
+            seq += 1
+            try:
+                take_and_write(seq)
+            except KeyboardInterrupt:
+                interrupted = True
+                take_and_write(seq)
+                break
+            if args.count is not None and seq >= args.count:
+                break
+            if args.duration is not None and (ctx.clock() - start) >= args.duration:
+                break
+            target = start + seq * args.interval
+            delay = target - ctx.clock()
+            if delay > 0:
+                try:
+                    ctx.sleep(delay)
+                except KeyboardInterrupt:
+                    interrupted = True
+                    seq += 1
+                    take_and_write(seq)
+                    break
+    except history.LogWriteError as exc:
+        return Outcome(EXIT_ERROR, None, build=info.build, samples=seq,
+                       window_s=round(max(0.0, ctx.clock() - start), 3),
+                       errors=[issue("log_write_failed", "--log-dir", str(exc))])
+
+    data = {
+        "log_dir": str(writer.log_dir),
+        "records_written": seq,
+        "files": sorted(str(p) for p in writer.written_files),
+        "interrupted": interrupted,
+        "keep_days": args.keep_days,
+    }
+    return Outcome(EXIT_OK, data, build=info.build, samples=seq,
+                   window_s=round(max(0.0, ctx.clock() - start), 3))
+
+
 HANDLERS: dict[str, Callable[[Context, argparse.Namespace], Outcome]] = {
     "profile": cmd_profile,
     "memory": cmd_memory,
@@ -608,6 +722,7 @@ HANDLERS: dict[str, Callable[[Context, argparse.Namespace], Outcome]] = {
     "measure": cmd_measure,
     "admission": cmd_admission,
     "plan": cmd_plan,
+    "collect": cmd_collect,
 }
 
 
@@ -645,6 +760,10 @@ def _text(env: dict[str, Any]) -> str:
             lines.append(f"{svc['domain']} {svc['label']}: protection "
                          f"{svc['protection']['class']}, override {svc['override']}, "
                          f"loaded {svc['loaded']}, running {svc['running']['state']}")
+        elif cmd == "collect":
+            lines.append(f"records written: {data['records_written']} "
+                         f"(interrupted={data['interrupted']})")
+            lines.append(f"log dir: {data['log_dir']}")
         else:
             lines.append("use --json for full details")
     for w in env["warnings"]:

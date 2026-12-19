@@ -62,10 +62,126 @@ Contract: [`docs/spec/CLI-Specification.md`](docs/spec/CLI-Specification.md).
 | `measure [--samples N] [--interval S]` | VM series (default 61 x 10 s, **blocks for about 600 s**), median and R-7 quartiles, `sys_footprint` at points 0/20/40/60. |
 | `admission [--input FILE] [--max-age S]` | Decision M2: a fresh window (about 600 s) or a fresh `measure` JSON, checked for `collected_at`, `boot_time` and build. |
 | `plan [--dry-run] [--keep LABEL]...` | Disable plan under rule S1, **preview only**. |
+| `collect --log-dir DIR [--interval S] [--count N] [--duration S]` | Foreground JSONL history collector (daily files, rotation, read-only). |
 
 Exit codes: `0` ok, `2` invalid_request, `3` partial, `4` refused, `5` error.
 A consumer must open an admission result only when `schema_version=1`, the exit code is `0` and
 `decision=ALLOW` (reference implementation: `mmo.consumer.admission_permits`).
+
+## Collecting history
+
+`collect` runs in the foreground and appends one detailed JSON object per line (JSON Lines) to
+daily log files (`<DIR>/mmo-YYYYMMDD.jsonl`) for later offline analysis. It uses only the
+read-only allowlist, never runs `sudo`, never daemonises, and stops cleanly on `Ctrl-C` (exit
+code `0`) after writing a final record.
+
+```sh
+PYTHONPATH=src python3 -m mmo collect \
+  --log-dir "<HOME>/Library/Logs/mmo" \
+  --interval 60 \
+  --keep-days 14
+```
+
+Optional flags: `--count N` (stop after `N` records), `--duration SEC` (stop after `SEC`
+seconds), `--top N` (top `N` processes by footprint, default `15`), `--keep-days DAYS` (default
+`14`).
+
+### Example record (placeholder values)
+
+```json
+{
+  "schema_version": 1,
+  "collected_at": "2026-12-19T15:00:00.123+01:00",
+  "boot_time": 1797590667,
+  "sequence": 1,
+  "profile": {
+    "os_version": "26.7.3",
+    "build": "<BUILD>",
+    "build_verified": true,
+    "arch": "arm64",
+    "model_name": "<MODEL>",
+    "cpu_count": 10
+  },
+  "memory": {
+    "timestamp": "2026-12-19T14:00:00.100Z",
+    "boot_time": 1797590667,
+    "levels": {
+      "0": {"memsize": {"value": 17179869184, "unit": "bytes", "kind": "gauge", "source": "sysctl hw.memsize", "provenance": "MEASURED", "reason": null}},
+      "1": {"free": {"value": 200000, "unit": "pages", "kind": "gauge", "source": "vm_stat", "provenance": "MEASURED", "reason": null}},
+      "2": {"file_backed": {"value": 300000, "unit": "pages", "kind": "gauge", "source": "vm_stat", "provenance": "MEASURED", "reason": null}},
+      "3": {
+        "pressure_level": {"value": 1, "unit": "level", "kind": "category", "source": "sysctl kern.memorystatus_vm_pressure_level", "provenance": "MEASURED", "reason": null},
+        "pressure_state": {"value": "NORMAL", "unit": "category", "kind": "category", "source": "sysctl kern.memorystatus_vm_pressure_level", "provenance": "COMPUTED", "reason": null},
+        "memorystatus_level": {"value": 80, "unit": "percent", "kind": "gauge", "source": "sysctl kern.memorystatus_level", "provenance": "MEASURED", "reason": null}
+      },
+      "4": {"swap_used": {"value": 0, "unit": "bytes", "kind": "gauge", "source": "sysctl vm.swapusage (0.01M resolution)", "provenance": "MEASURED", "reason": null}},
+      "5": {"omitted": true, "reason": "App Memory, Cached Files and Memory Used are omitted"}
+    },
+    "inconsistent_snapshot": false,
+    "sys_footprint": {"value": 8838447104, "unit": "bytes", "kind": "gauge", "source": "footprint --sysFootprint (MB read as MiB)", "provenance": "MEASURED", "reason": null}
+  },
+  "processes": {
+    "top": [
+      {"pid": 1234, "start": "2026-12-19T10:00:00.000Z", "footprint_bytes": 524288000, "footprint_error": null, "rss_bytes": 262144000, "self": false}
+    ],
+    "limit": 15,
+    "coverage": {"processes": 320, "footprint_available": 140, "percent": 43.75}
+  },
+  "services_summary": {
+    "total": 420,
+    "by_domain": {
+      "gui/501": {"total": 180, "loaded": {"true": 160, "false": 20}, "running": {"RUNNING": 90, "NOT_RUNNING": 90}, "protection": {"PROTECTED": 150, "CANDIDATE": 30}},
+      "system": {"total": 240, "loaded": {"true": 220, "false": 20}, "running": {"RUNNING": 110, "NOT_RUNNING": 130}, "protection": {"PROTECTED": 240}}
+    }
+  },
+  "collector_self": {
+    "pid": 4242,
+    "rss_bytes": 24117248,
+    "footprint_bytes": 18874368,
+    "footprint_error": null,
+    "cpu_user_s": 0.125,
+    "cpu_system_s": 0.045
+  },
+  "warnings": []
+}
+```
+
+### Interval, log location, retention and privacy
+
+- **Recommended interval:** `60` seconds for normal daily work. A 60 s cadence captures pressure
+  transitions, swap growth and workload shifts while keeping disk usage small (~1440 lines/day)
+  and keeping the collector's own CPU and memory footprint negligible (recorded in
+  `collector_self` on every line).
+- **Log location:** always store logs **outside** the repository, for example
+  `<HOME>/Library/Logs/mmo`. `collect` refuses to run with exit code `2` if `--log-dir` resolves
+  inside the repository directory.
+- **Retention:** `--keep-days` defaults to `14`. After each write, older `mmo-YYYYMMDD.jsonl`
+  files in `--log-dir` are deleted so at most `keep-days` daily files remain; other files in the
+  directory are untouched.
+- **Privacy:** home paths are replaced with `<HOME>` and the username with `[REDACTED]`, and
+  command arguments and environment variables are never collected. However, logs still contain
+  process identifiers/names, service counts, and resource figures from your machine — **keep
+  them local and do not publish or commit them.**
+
+### Optional manual scheduling (`launchd` or `cron`)
+
+`mmo` never installs background jobs. If you want continuous collection, you can schedule it
+manually yourself.
+
+**Python 3.11 or newer is required.** The system Python 3.9 that ships with macOS
+(`/usr/bin/python3`) will not work. Use a newer interpreter by its absolute path, for example
+`/opt/homebrew/bin/python3.12` (Homebrew on Apple Silicon); `launchd` and `cron` do not expand
+`~` or search your shell `PATH`, so give the full path.
+
+- **Option A — `launchd` LaunchAgent (recommended on macOS):** create
+  `<HOME>/Library/LaunchAgents/local.mmo.collect.plist` with `ProgramArguments` running
+  `/opt/homebrew/bin/python3.12 -m mmo collect --log-dir <HOME>/Library/Logs/mmo --interval 60 --keep-days 14`,
+  `EnvironmentVariables` setting `PYTHONPATH` to `<HOME>/PROJECTS/macos-memory-optimizer/src`,
+  `RunAtLoad=true`, and `KeepAlive=true`, then load it manually with
+  `launchctl bootstrap gui/$(id -u) <HOME>/Library/LaunchAgents/local.mmo.collect.plist`.
+- **Option B — `cron` (periodic finite runs):** run `crontab -e` and add an entry that runs a
+  1-hour foreground batch every hour, for example:
+  `0 * * * * PYTHONPATH=<HOME>/PROJECTS/macos-memory-optimizer/src /opt/homebrew/bin/python3.12 -m mmo collect --log-dir <HOME>/Library/Logs/mmo --interval 60 --duration 3540 --keep-days 14`
 
 ## Safety model
 
@@ -133,6 +249,7 @@ The tests run against fixtures and fakes and do not touch the live system.
 src/mmo/                 package (standard library only)
   cli.py                 command-line interface and exit codes
   collect.py runner.py   live collection through the read-only allowlist
+  history.py             foreground JSONL history writer and daily log rotation
   parsers.py             parsers for sysctl, vm_stat, launchctl, footprint output
   metrics.py series.py   memory accounting (layers 0-5), window statistics
   admission.py           LOCAL_AI admission decision (M2)
