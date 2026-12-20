@@ -93,6 +93,8 @@ struct MMOAppMain: App {
             }
         }
         .defaultSize(width: 1320, height: 900)
+        .defaultLaunchBehavior(.suppressed)
+        .restorationBehavior(.disabled)
 
         // Screen C: Decisions M2 & Plan S1 window
         Window("mmo — Decisions and plan S1", id: "plan") {
@@ -109,11 +111,15 @@ struct MMOAppMain: App {
             }
         }
         .defaultSize(width: 1320, height: 920)
+        .defaultLaunchBehavior(.suppressed)
+        .restorationBehavior(.disabled)
 
         Window("Settings", id: "settings") {
             SettingsView()
         }
         .windowResizability(.contentSize)
+        .defaultLaunchBehavior(.suppressed)
+        .restorationBehavior(.disabled)
         .commands {
             CommandGroup(replacing: .appSettings) {
                 Button("Settings…") {
@@ -127,6 +133,8 @@ struct MMOAppMain: App {
             AboutView()
         }
         .windowResizability(.contentSize)
+        .defaultLaunchBehavior(.suppressed)
+        .restorationBehavior(.disabled)
         .commands {
             CommandGroup(replacing: .appInfo) {
                 Button("About macOS Memory Optimizer") {

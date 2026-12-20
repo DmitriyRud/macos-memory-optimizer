@@ -4,7 +4,7 @@ import PackageDescription
 let package = Package(
     name: "MMOApp",
     platforms: [
-        .macOS(.v14),
+        .macOS(.v15),
     ],
     products: [
         .library(name: "MMOCore", targets: ["MMOCore"]),
