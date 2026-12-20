@@ -22,12 +22,6 @@ METRICS="$RAW_DIR/metrics.tsv"
 GATE="$RAW_DIR/gate.txt"
 
 : > "$PRECHECK"
-: > "$BEFORE"
-: > "$BEFORE_FOOT"
-: > "$AFTER"
-: > "$AFTER_FOOT"
-: > "$ACTION"
-: > "$GATE"
 
 printf 'label\ttimestamp_utc\tload_1m\tload_5m\tload_15m\tswap_used_mb\tpages_free\tmemorystatus_level\tpressure_level\n' > "$METRICS"
 

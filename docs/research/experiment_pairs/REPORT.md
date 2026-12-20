@@ -42,12 +42,6 @@
 ## Raw-файлы
 
 - [pair01_close/raw/precheck.txt](pair01_close/raw/precheck.txt)
-- [pair01_close/raw/action_log.txt](pair01_close/raw/action_log.txt)
-- [pair01_close/raw/before_10min.txt](pair01_close/raw/before_10min.txt)
-- [pair01_close/raw/before_footprint.txt](pair01_close/raw/before_footprint.txt)
-- [pair01_close/raw/after_10min.txt](pair01_close/raw/after_10min.txt)
-- [pair01_close/raw/after_footprint.txt](pair01_close/raw/after_footprint.txt)
-- [pair01_close/raw/gate.txt](pair01_close/raw/gate.txt)
 - [pair01_close/raw/metrics.tsv](pair01_close/raw/metrics.tsv)
 
 Причинные выводы не делались: валидных окон эксперимента не собрано.

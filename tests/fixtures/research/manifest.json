@@ -1,12 +1,6 @@
 {
   "experiment_pairs": {
     "pair01_close": {
-      "action_log.txt": 0,
-      "after_10min.txt": 0,
-      "after_footprint.txt": 0,
-      "before_10min.txt": 0,
-      "before_footprint.txt": 0,
-      "gate.txt": 0,
       "metrics.tsv": 103,
       "precheck.txt": 19349
     }
