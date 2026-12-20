@@ -4,6 +4,23 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+
+- Foreground history collector command `mmo collect` (`src/mmo/cli.py`, `src/mmo/history.py`):
+  read-only observation of macOS that is the only command writing local files. Appends redacted
+  JSON Lines records (`schema_version`, local ISO 8601 `collected_at` with ms precision and
+  timezone offset, `boot_time`, `sequence`, `profile`, `memory`, top-N `processes` with coverage,
+  `services_summary`, `collector_self`, `warnings`) to daily `mmo-YYYYMMDD.jsonl` files strictly
+  inside a user-supplied `--log-dir` outside the repository.
+- `collect` flags `--log-dir` (required, rejected with exit code `2` if inside the repository),
+  `--interval` (seconds `> 0`, default `60`), `--count` (`>= 1`), `--duration` (seconds `> 0`),
+  `--top` (`>= 0`, default `15`), and `--keep-days` (`>= 1`, default `14`, rotating out the
+  oldest daily `mmo-YYYYMMDD.jsonl` files in `--log-dir` on each write). Handles
+  `KeyboardInterrupt` by writing one final record (`interrupted=true`, exit code `0`); returns
+  exit code `5` (`log_write_failed`) on directory, write or rotation errors.
+
 ## [0.1.0] - 2026-12-19
 
 First public release: a **read-only MVP**. Nothing in this version changes the system.

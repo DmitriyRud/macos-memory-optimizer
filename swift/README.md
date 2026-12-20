@@ -26,9 +26,9 @@ The About window identifies **macOS Memory Optimizer** (`mmo`) and its read-only
 
 The app uses the Pressure gauge logo (logo A) for its Dock icon. `swift/scripts/make-app.sh` embeds `Sources/MMOApp/Resources/AppIcon.icns` and `Contents/Info.plist` (`CFBundleName` / `CFBundleDisplayName` = `macOS Memory Optimizer`, `CFBundleIconFile` = `AppIcon`, `LSUIElement` = `true`), and `MMOAppDelegate` also reapplies `NSApp.applicationIconImage` after switching activation policy to `.regular`. To replace the icon, resize the new 1024×1024 PNG into the standard files in `Resources/AppIcon.iconset`, regenerate `AppIcon.icns` with `iconutil -c icns`, and replace `Resources/AppIcon-1024.png`.
 
-- **Architecture:** SwiftUI + AppKit (`MenuBarExtra` / `NSStatusItem`), Swift Charts, SwiftPM (`swift/MMOApp`).
+- **Architecture:** SwiftUI + AppKit (`NSStatusItem` + `NSPopover` + `NSMenu` via `StatusItemController`, replacing `MenuBarExtra`), Swift Charts, SwiftPM (`swift/MMOApp`). Implemented targets: `MMOCore` (`CLIBridge`, `CLICommand`, `JSONLTail`, JSON v1 models), `MMOApp` (Menu Bar popover, History window, Decisions M2 & Plan S1 window, Settings, About), and `MMOCoreTests`. Locked/not-available-in-UI controls: full 10-minute `Run M2 (10 min)` window (disabled; UI runs only a short `2 × 10 s` preview) and Plan S1 Apply (`APPLY_SHIPPED=False`, exit 4).
 - **Data access:** Direct `Process` invocation of `python3 -m mmo <subcommand> --json` (no shell, strict enum allowlist, 20 s timeout) and passive read-only tailing of daily `mmo-YYYYMMDD.jsonl` files produced by `mmo collect`.
-- **Safety:** Strictly read-only. Never invokes write operations, never passes user-supplied text into CLI arguments, never sums RSS, never converts `memorystatus_level` to GB, and shows `UNKNOWN` (never `0`) for unreadable foreign processes.
+- **Safety:** Read-only with respect to macOS system settings and `launchd` state (never applies system changes, never runs `sudo`, never writes inside the repository, never passes user-supplied text into CLI arguments, never sums RSS, never converts `memorystatus_level` to GB, and shows `UNKNOWN`, never `0`, for unreadable foreign processes). **Local file writes to be aware of:** (1) `CLIBridge.fetchAdmissionPreview(...)` writes a temporary `measure.json` (`0600`) inside an app-owned scratch directory in `FileManager.default.temporaryDirectory` (`0700`) to feed `admission --input`; (2) `CLIBridge.runCollectProbe(logDir:count:intervalSeconds:keepDays:)` (public in `MMOCore`, not called by the `MMOApp` UI) can invoke `mmo collect`, which creates/appends daily `mmo-YYYYMMDD.jsonl` log files in `--log-dir` (strictly outside the repository) and rotates (deletes) older `mmo-YYYYMMDD.jsonl` files in that directory beyond `keepDays` (default `1` in `runCollectProbe`).
 
 ## Build & Run
 
@@ -90,7 +90,7 @@ Metrics inside `data` follow the 6-key JSON v1 metric contract:
 
 ## Allowed Subcommands & UI Field Mapping
 
-Only the following 9 read-only subcommands are in the Swift allowlist. Each subcommand is represented by a closed Swift enum (`CLICommand`); forbidden flags are unrepresentable by construction.
+Only the following 9 subcommands are in the Swift allowlist. Each subcommand is represented by a closed Swift enum (`CLICommand`); system-mutating and privileged flags are unrepresentable by construction. All 9 subcommands are read-only with respect to macOS system state; `collect` writes and rotates daily JSONL log files in the caller-supplied `--log-dir` outside the repository.
 
 ### 1. `profile --json`
 - **Invocation:** `["-m", "mmo", "profile", "--json"]`
@@ -201,8 +201,8 @@ Only the following 9 read-only subcommands are in the Swift allowlist. Each subc
     - `footprint` (`Metric<Int>`): Rendered as bytes or `UNKNOWN (<reason>)`.
   - `data.graph_complete` (`Bool`), `data.limitations` (`[String]`), `data.evidence` (`[String]`).
 
-### 7. `measure --samples 2 --interval 1 --json` (short preview window)
-- **Invocation:** `["-m", "mmo", "measure", "--samples", "2", "--interval", "1", "--json"]` (fits comfortably inside the 20 s timeout; full `61 × 10 s` M2 window is locked behind the disabled `Run M2 (10 min)` control).
+### 7. `measure --samples 2 --interval 10 --json` (short preview window)
+- **Invocation:** `["-m", "mmo", "measure", "--samples", "2", "--interval", "10", "--json"]` (default preview in `CLIBridge.fetchAdmissionPreview` / `AppState`; bounds enforced as `samples` 1..6, `interval` 1..10, `(samples - 1) * interval <= 12` s to fit inside the 20 s timeout; full `61 × 10 s` M2 window is locked behind the disabled `Run M2 (10 min)` control).
 - **Expected exit codes:** `3` (partial — incomplete window by design for short probe), `0` (ok for complete valid 61-sample window)
 - **Fields consumed by UI:**
   - `data.series[]`, `data.summary`, `data.sys_footprint[]`, `data.window_problems[]`
@@ -222,9 +222,10 @@ Only the following 9 read-only subcommands are in the Swift allowlist. Each subc
   - `admission_permits()`: `schema_version == 1 && exit_code == 0 && data.decision == "ALLOW"`.
 
 ### 9. `collect --log-dir <dir> --count 1 --interval 1 --keep-days 1 --json`
-- **Invocation (optional on-demand metadata probe or passive JSONL reading):** `["-m", "mmo", "collect", "--log-dir", dir, "--count", "1", "--interval", "1", "--keep-days", "1", "--json"]` (strictly outside the repository).
+- **Invocation (public `MMOCore` API `CLIBridge.runCollectProbe(...)`, not called by the `MMOApp` UI):** `["-m", "mmo", "collect", "--log-dir", dir, "--count", "1", "--interval", "1", "--keep-days", "1", "--json"]` (strictly outside the repository).
+- **Side effects (file writes & rotation):** Unlike passive `JSONLTail` reading, `runCollectProbe()` runs `mmo collect`, which **writes** a daily `mmo-YYYYMMDD.jsonl` record into `logDir` and **rotates** (deletes) older `mmo-YYYYMMDD.jsonl` files in `logDir` beyond `keepDays` (default `1` in `runCollectProbe()`). Do not point `runCollectProbe()` with `keepDays: 1` at a directory whose older `mmo-YYYYMMDD.jsonl` logs you want to preserve. The `MMOApp` UI does not invoke `runCollectProbe()` and only tails existing logs passively via `JSONLTail`.
 - **Expected exit codes:** `0` (ok), `2` (invalid_request), `5` (error)
-- **Fields consumed by UI:**
+- **Fields decoded in `MMOCore` (`CollectData`):**
   - `data.log_dir`, `data.records_written`, `data.files`, `data.interrupted`, `data.keep_days`.
 
 ---

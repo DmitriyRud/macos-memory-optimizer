@@ -39,6 +39,7 @@ tmp/
 logs/
 *.jsonl
 mmo-*.jsonl
+!swift/MMOApp/Tests/MMOCoreTests/Fixtures/*.jsonl
 
 # Swift build artifacts
 .build/
