@@ -1,3 +1,5 @@
+<p align="center"><img src="docs/logo.png" width="128" alt="macOS Memory Optimizer logo"></p>
+
 # macos-memory-optimizer (`mmo`)
 
 Read-only macOS memory-pressure analysis and dry-run service planning.
@@ -8,6 +10,18 @@ here). **It never changes anything on the system.**
 
 > Status: **0.1.0, read-only MVP.** There is no apply path. Everything that could change the
 > system is a preview only. See [Known limitations](#known-limitations).
+
+![Menu bar popover](docs/screenshot-popover.png)
+
+## Screenshots
+
+**Decisions and plan S1.** Admission rules, diagnostic findings and the dry-run S1 plan. The plan is a preview only; "Apply" stays locked (exit 4).
+
+![Decisions and plan S1 window](docs/screenshot-plan.png)
+
+**History.** Synchronized pressure, swap/pageouts and Layer 1 charts over the last two hours, with memory accounting 0-5 and the top processes.
+
+![History window](docs/screenshot-history.png)
 
 ## The problem and the approach
 
