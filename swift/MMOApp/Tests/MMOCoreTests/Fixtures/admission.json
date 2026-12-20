@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "command": "admission",
+  "status": "partial",
+  "exit_code": 3,
+  "collected_at": "2026-12-19T22:58:20.000Z",
+  "build": "25G342",
+  "samples": 2,
+  "window_s": 10.012,
+  "data": {
+    "decision": "UNKNOWN",
+    "reason": "INVALID_WINDOW",
+    "window_valid": false,
+    "problems": [
+      {"code": "incomplete_window", "detail": "2 points, 61 required"}
+    ],
+    "pressure_levels": [1, 1],
+    "trends": {
+      "swap_used": [0.0],
+      "pageouts": [0.0],
+      "swapouts": [0.0]
+    },
+    "policy": "M2 (preliminary, not calibrated for LOCAL_AI)",
+    "limitations": [
+      "Admission describes conditions; it does not guarantee that a model fits."
+    ],
+    "source": "input"
+  },
+  "warnings": [],
+  "errors": []
+}

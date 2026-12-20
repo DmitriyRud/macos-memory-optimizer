@@ -1,0 +1,59 @@
+{
+  "schema_version": 1,
+  "command": "profile",
+  "status": "ok",
+  "exit_code": 0,
+  "collected_at": "2026-12-19T22:00:00.123Z",
+  "build": "25G342",
+  "samples": 1,
+  "window_s": 0,
+  "data": {
+    "os_version": "26.7.3",
+    "build": "25G342",
+    "build_verified": true,
+    "page_size": {
+      "value": 16384,
+      "unit": "bytes",
+      "kind": "gauge",
+      "source": "sysctl hw.pagesize",
+      "provenance": "MEASURED",
+      "reason": null
+    },
+    "usable_memory": {
+      "value": 16321478656,
+      "unit": "bytes",
+      "kind": "gauge",
+      "source": "sysctl hw.memsize_usable",
+      "provenance": "MEASURED",
+      "reason": null
+    },
+    "boot_time": 1797707503,
+    "boot_carveout": {
+      "value": 858390528,
+      "unit": "bytes",
+      "kind": "gauge",
+      "source": "footprint --sysFootprint (MB read as MiB)",
+      "provenance": "MEASURED",
+      "reason": null
+    },
+    "capabilities": {
+      "sysctl": true,
+      "vm_stat": true,
+      "host_vm_info64": false,
+      "footprint_sysFootprint": true,
+      "launchctl_print_gui": true,
+      "launchctl_print_disabled": true,
+      "proc_pid_rusage_self": true,
+      "btm": false,
+      "sudo_read": false
+    },
+    "capability_notes": {
+      "host_vm_info64": "not used",
+      "btm": "UNKNOWN without consented root mode",
+      "sudo_read": "not shipped in MVP"
+    },
+    "self_pid": 4242
+  },
+  "warnings": [],
+  "errors": []
+}

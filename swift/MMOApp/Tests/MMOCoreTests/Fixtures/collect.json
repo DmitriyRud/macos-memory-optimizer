@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "command": "collect",
+  "status": "ok",
+  "exit_code": 0,
+  "collected_at": "2026-12-19T22:58:25.000Z",
+  "build": "25G342",
+  "samples": 1,
+  "window_s": 1.245,
+  "data": {
+    "log_dir": "<HOME>/Library/Logs/mmo",
+    "records_written": 1,
+    "files": ["<HOME>/Library/Logs/mmo/mmo-20261219.jsonl"],
+    "interrupted": false,
+    "keep_days": 14
+  },
+  "warnings": [],
+  "errors": []
+}

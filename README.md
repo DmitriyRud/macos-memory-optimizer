@@ -46,6 +46,10 @@ PYTHONPATH=src python3 -m mmo plan --dry-run
 
 Optionally install the console script `mmo` with `pip install -e .` and run `mmo <command>`.
 
+## macOS app (Swift, in progress)
+
+The native Swift menu bar app is under development. See the [Swift app README](swift/README.md) for build and run instructions.
+
 With `--json`, stdout contains exactly one JSON v1 object; hints and diagnostics go to stderr.
 
 ## Commands

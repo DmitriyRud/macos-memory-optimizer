@@ -1,0 +1,50 @@
+{
+  "schema_version": 1,
+  "command": "processes",
+  "status": "ok",
+  "exit_code": 0,
+  "collected_at": "2026-12-19T22:58:11.000Z",
+  "build": "25G342",
+  "samples": 1,
+  "window_s": 0,
+  "data": {
+    "items": [
+      {
+        "pid": 937,
+        "start": "2026-12-19T10:00:00.000Z",
+        "footprint": {"value": 639631360, "unit": "bytes", "kind": "gauge", "source": "proc_pid_rusage ri_phys_footprint", "provenance": "MEASURED", "reason": null},
+        "rss": {"value": 118489088, "unit": "bytes", "kind": "gauge", "source": "ps rss (secondary, never summed)", "provenance": "MEASURED", "reason": null},
+        "self": false
+      },
+      {
+        "pid": 410,
+        "start": "2026-12-19T08:00:00.000Z",
+        "footprint": {"value": null, "unit": "bytes", "kind": "gauge", "source": "proc_pid_rusage ri_phys_footprint", "provenance": "UNKNOWN", "reason": "EPERM without root"},
+        "rss": {"value": 188743680, "unit": "bytes", "kind": "gauge", "source": "ps rss (secondary, never summed)", "provenance": "MEASURED", "reason": null},
+        "self": false
+      },
+      {
+        "pid": 4242,
+        "start": "2026-12-19T22:58:10.000Z",
+        "footprint": {"value": 19922944, "unit": "bytes", "kind": "gauge", "source": "proc_pid_rusage ri_phys_footprint", "provenance": "MEASURED", "reason": null},
+        "rss": {"value": 24117248, "unit": "bytes", "kind": "gauge", "source": "ps rss (secondary, never summed)", "provenance": "MEASURED", "reason": null},
+        "self": true
+      }
+    ],
+    "coverage": {
+      "processes": 673,
+      "footprint_available": 372,
+      "percent": {"value": 55.27, "unit": "percent", "kind": "gauge", "source": "footprint_available / processes", "provenance": "COMPUTED", "reason": null}
+    },
+    "self_pid": 4242,
+    "observer_footprint": {"value": 19922944, "unit": "bytes", "kind": "gauge", "source": "proc_pid_rusage ri_phys_footprint", "provenance": "MEASURED", "reason": null},
+    "notes": [
+      "Sum of RSS is not published as consumption.",
+      "Group sums of footprint would be approximate and are not published."
+    ]
+  },
+  "warnings": [
+    {"code": "footprint_partial", "field": "items.footprint", "message": "footprint unavailable for 301 of 673 processes without root"}
+  ],
+  "errors": []
+}

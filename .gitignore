@@ -39,3 +39,7 @@ tmp/
 logs/
 *.jsonl
 mmo-*.jsonl
+
+# Swift build artifacts
+.build/
+.swiftpm/

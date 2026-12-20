@@ -1,0 +1,77 @@
+{
+  "schema_version": 1,
+  "command": "memory",
+  "status": "ok",
+  "exit_code": 0,
+  "collected_at": "2026-12-19T22:58:10.456Z",
+  "build": "25G342",
+  "samples": 1,
+  "window_s": 0,
+  "data": {
+    "timestamp": "2026-12-19T22:58:10.456Z",
+    "boot_time": 1797707503,
+    "levels": {
+      "0": {
+        "memsize": {"value": 17179869184, "unit": "bytes", "kind": "gauge", "source": "sysctl hw.memsize", "provenance": "MEASURED", "reason": null},
+        "memsize_usable": {"value": 16321478656, "unit": "bytes", "kind": "gauge", "source": "sysctl hw.memsize_usable", "provenance": "MEASURED", "reason": null},
+        "page_size": {"value": 16384, "unit": "bytes", "kind": "gauge", "source": "sysctl hw.pagesize", "provenance": "MEASURED", "reason": null},
+        "reserved": {"value": 858390528, "unit": "bytes", "kind": "gauge", "source": "hw.memsize - hw.memsize_usable", "provenance": "COMPUTED", "reason": null},
+        "usable_pages": {"value": 996184, "unit": "pages", "kind": "gauge", "source": "hw.memsize_usable / page_size", "provenance": "COMPUTED", "reason": null},
+        "boot_carveout": {"value": 858390528, "unit": "bytes", "kind": "gauge", "source": "footprint --sysFootprint (MB read as MiB)", "provenance": "MEASURED", "reason": null}
+      },
+      "1": {
+        "free": {"value": 5400, "unit": "pages", "kind": "gauge", "source": "vm_stat", "provenance": "MEASURED", "reason": null},
+        "speculative": {"value": 910, "unit": "pages", "kind": "gauge", "source": "vm_stat", "provenance": "MEASURED", "reason": null},
+        "active": {"value": 392560, "unit": "pages", "kind": "gauge", "source": "vm_stat", "provenance": "MEASURED", "reason": null},
+        "inactive": {"value": 391250, "unit": "pages", "kind": "gauge", "source": "vm_stat", "provenance": "MEASURED", "reason": null},
+        "throttled": {"value": 0, "unit": "pages", "kind": "gauge", "source": "vm_stat", "provenance": "MEASURED", "reason": null},
+        "wired": {"value": 176290, "unit": "pages", "kind": "gauge", "source": "vm_stat", "provenance": "MEASURED", "reason": null},
+        "compressor_occupied": {"value": 29313, "unit": "pages", "kind": "gauge", "source": "vm_stat", "provenance": "MEASURED", "reason": null},
+        "sum": {"value": 995723, "unit": "pages", "kind": "gauge", "source": "sum of layer 1 parts", "provenance": "COMPUTED", "reason": null},
+        "residual": {"value": 461, "unit": "pages", "kind": "gauge", "source": "usable_pages - sum", "provenance": "COMPUTED", "reason": null},
+        "tolerance": {"value": 446, "unit": "pages", "kind": "gauge", "source": "assumption M1 (E2 upper bound)", "provenance": "ASSUMED", "reason": null},
+        "reconciliation": {"value": "INCONSISTENT", "unit": "category", "kind": "category", "source": "layer 1 balance", "provenance": "COMPUTED", "reason": null},
+        "immediately_free": {"value": 103383040, "unit": "bytes", "kind": "gauge", "source": "(free + speculative) * page_size", "provenance": "COMPUTED", "reason": null}
+      },
+      "2": {
+        "file_backed": {"value": 344064, "unit": "pages", "kind": "gauge", "source": "vm_stat", "provenance": "MEASURED", "reason": null},
+        "anonymous": {"value": 446976, "unit": "pages", "kind": "gauge", "source": "vm_stat", "provenance": "MEASURED", "reason": null},
+        "purgeable": {"value": 21504, "unit": "pages", "kind": "gauge", "source": "vm_stat", "provenance": "MEASURED", "reason": null},
+        "compressor_stored": {"value": 92629, "unit": "pages", "kind": "gauge", "source": "vm_stat", "provenance": "MEASURED", "reason": null},
+        "pageable_minus_backing": {"value": -6320, "unit": "pages", "kind": "gauge", "source": "(active + inactive + speculative) - (file_backed + anonymous)", "provenance": "COMPUTED", "reason": null},
+        "compression_ratio": {"value": 3.16, "unit": "ratio", "kind": "gauge", "source": "compressor_stored / compressor_occupied", "provenance": "COMPUTED", "reason": null},
+        "file_backed_upper_bound": {"value": 5637144576, "unit": "bytes", "kind": "gauge", "source": "file_backed * page_size (separate bound, never summed)", "provenance": "COMPUTED", "reason": null},
+        "purgeable_upper_bound": {"value": 352321536, "unit": "bytes", "kind": "gauge", "source": "purgeable * page_size (separate bound, never summed)", "provenance": "COMPUTED", "reason": null}
+      },
+      "3": {
+        "pressure_level": {"value": 1, "unit": "level", "kind": "category", "source": "sysctl kern.memorystatus_vm_pressure_level", "provenance": "MEASURED", "reason": null},
+        "pressure_state": {"value": "NORMAL", "unit": "category", "kind": "category", "source": "sysctl kern.memorystatus_vm_pressure_level", "provenance": "COMPUTED", "reason": null},
+        "memorystatus_level": {"value": 79, "unit": "percent", "kind": "gauge", "source": "sysctl kern.memorystatus_level", "provenance": "MEASURED", "reason": null}
+      },
+      "4": {
+        "swap_used": {"value": 0, "unit": "bytes", "kind": "gauge", "source": "sysctl vm.swapusage (0.01M resolution)", "provenance": "MEASURED", "reason": null},
+        "pageouts": {"value": 5671, "unit": "pages", "kind": "counter", "source": "vm_stat", "provenance": "MEASURED", "reason": null},
+        "swapouts": {"value": 0, "unit": "pages", "kind": "counter", "source": "vm_stat", "provenance": "MEASURED", "reason": null},
+        "diagnostics": {
+          "compressions": {"value": 156033, "unit": "count", "kind": "counter", "source": "vm_stat", "provenance": "MEASURED", "reason": null},
+          "decompressions": {"value": 90012, "unit": "count", "kind": "counter", "source": "vm_stat", "provenance": "MEASURED", "reason": null},
+          "pageins": {"value": 100450, "unit": "pages", "kind": "counter", "source": "vm_stat", "provenance": "MEASURED", "reason": null},
+          "swapins": {"value": 0, "unit": "pages", "kind": "counter", "source": "vm_stat", "provenance": "MEASURED", "reason": null},
+          "faults": {"value": 5000000, "unit": "count", "kind": "counter", "source": "vm_stat", "provenance": "MEASURED", "reason": null},
+          "purged": {"value": 12000, "unit": "pages", "kind": "counter", "source": "vm_stat", "provenance": "MEASURED", "reason": null}
+        }
+      },
+      "5": {
+        "omitted": true,
+        "reason": "App Memory, Cached Files and Memory Used are omitted"
+      }
+    },
+    "inconsistent_snapshot": true,
+    "sys_footprint": {"value": 10554881024, "unit": "bytes", "kind": "gauge", "source": "footprint --sysFootprint (MB read as MiB)", "provenance": "MEASURED", "reason": null},
+    "notes": ["sys_footprint change does not prove the effect of any action"]
+  },
+  "warnings": [
+    {"code": "inconsistent_snapshot", "field": "levels.1", "message": "layer 1 balance or page size is inconsistent"}
+  ],
+  "errors": []
+}

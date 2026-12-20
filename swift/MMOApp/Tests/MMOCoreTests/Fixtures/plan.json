@@ -1,0 +1,56 @@
+{
+  "schema_version": 1,
+  "command": "plan",
+  "status": "ok",
+  "exit_code": 0,
+  "collected_at": "2026-12-19T22:58:13.000Z",
+  "build": "25G342",
+  "samples": 1,
+  "window_s": 0,
+  "data": {
+    "dry_run": true,
+    "apply_available": false,
+    "apply_status": "NOT_SHIPPED_IN_MVP",
+    "rule": "S1 (revised by owner): third-party background launch mechanisms are planned for disabling by default; --keep LABEL keeps one enabled",
+    "domain": "gui/501",
+    "requires_per_run_confirmation": true,
+    "graph_complete": false,
+    "limitations": [
+      "graph_complete=false: IPC consumers are unknown; links by name are presumptive."
+    ],
+    "items": [
+      {
+        "domain": "gui/501",
+        "label": "com.example.updater",
+        "action": "DISABLE_BACKGROUND_LAUNCH",
+        "initial_state": {
+          "override": "ABSENT",
+          "effective_policy": "ENABLED_BY_DEFAULT",
+          "loaded": false,
+          "running": "NOT_RUNNING",
+          "plist_path": "<HOME>/Library/LaunchAgents/com.example.updater.plist"
+        },
+        "change": {
+          "override": {"from": "ABSENT", "to": "EXPLICIT_DISABLED"},
+          "running_process": "not touched: no signal, no unload"
+        },
+        "risk": "Background feature of this application stops launching automatically; the application itself keeps working when opened by the user.",
+        "limitations": [
+          "Restoring sets an EXPLICIT_ENABLED override: functional equivalence, not an exact rollback to ABSENT."
+        ],
+        "recovery": {
+          "method": "override EXPLICIT_ENABLED (functional equivalence)",
+          "exact_rollback": false
+        },
+        "state_fingerprint": "8a128a2ea81aad2196eb16680260a181a137000267c3a637237ed240d4be336c"
+      }
+    ],
+    "excluded": [
+      {"domain": "gui/501", "label": "com.apple.Finder", "reason": "PROTECTED"},
+      {"domain": "gui/501", "label": "com.example.custom", "reason": "ORIGINAL_OVERRIDE"}
+    ],
+    "keep": []
+  },
+  "warnings": [],
+  "errors": []
+}

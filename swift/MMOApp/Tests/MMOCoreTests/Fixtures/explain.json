@@ -1,0 +1,53 @@
+{
+  "schema_version": 1,
+  "command": "explain",
+  "status": "ok",
+  "exit_code": 0,
+  "collected_at": "2026-12-19T22:58:14.000Z",
+  "build": "25G342",
+  "samples": 1,
+  "window_s": 0,
+  "data": {
+    "service": {
+      "domain": "gui/501",
+      "label": "com.example.updater",
+      "identity": {
+        "domain": "gui/501",
+        "label": "com.example.updater",
+        "plist_path": "<HOME>/Library/LaunchAgents/com.example.updater.plist",
+        "executable_path": "<HOME>/Library/Application Support/Example/Updater",
+        "team_id": "TEAM123456",
+        "apple_platform_binary": false
+      },
+      "apple_platform_binary_basis": "signature",
+      "definition": {
+        "status": "FOUND",
+        "sources": ["<HOME>/Library/LaunchAgents/com.example.updater.plist"],
+        "source_class": "USER",
+        "executable_path": "<HOME>/Library/Application Support/Example/Updater",
+        "disabled_key": null,
+        "keep_alive": null,
+        "run_at_load": null,
+        "mach_services": [],
+        "launch_events": [],
+        "associated_bundle_ids": []
+      },
+      "override": "ABSENT",
+      "effective_policy": "ENABLED_BY_DEFAULT",
+      "loaded": false,
+      "running": {"state": "NOT_RUNNING", "pid": null, "start": null, "note": null},
+      "triggers": ["StartInterval"],
+      "restart": "not set",
+      "protection": {"class": "UNPROTECTED", "reasons": ["third-party background job"]},
+      "footprint": {"value": null, "unit": "bytes", "kind": "gauge", "source": "proc_pid_rusage ri_phys_footprint", "provenance": "UNKNOWN", "reason": "service is not running"}
+    },
+    "evidence": ["launchctl print-disabled gui/501: complete", "launchctl print gui/501: complete"],
+    "limitations": [
+      "graph_complete=false: IPC consumers are unknown; links by name are presumptive.",
+      "BTM (Background Task Management) is UNKNOWN without the consented read-only root mode."
+    ],
+    "graph_complete": false
+  },
+  "warnings": [],
+  "errors": []
+}

@@ -1,0 +1,123 @@
+{
+  "schema_version": 1,
+  "command": "services",
+  "status": "ok",
+  "exit_code": 0,
+  "collected_at": "2026-12-19T22:58:12.000Z",
+  "build": "25G342",
+  "samples": 1,
+  "window_s": 0,
+  "data": {
+    "items": [
+      {
+        "domain": "gui/501",
+        "label": "com.example.updater",
+        "identity": {
+          "domain": "gui/501",
+          "label": "com.example.updater",
+          "plist_path": "<HOME>/Library/LaunchAgents/com.example.updater.plist",
+          "executable_path": "<HOME>/Library/Application Support/Example/Updater",
+          "team_id": "TEAM123456",
+          "apple_platform_binary": false
+        },
+        "apple_platform_binary_basis": "signature",
+        "definition": {
+          "status": "FOUND",
+          "sources": ["<HOME>/Library/LaunchAgents/com.example.updater.plist"],
+          "source_class": "USER",
+          "executable_path": "<HOME>/Library/Application Support/Example/Updater",
+          "disabled_key": null,
+          "keep_alive": null,
+          "run_at_load": true,
+          "mach_services": [],
+          "launch_events": [],
+          "associated_bundle_ids": []
+        },
+        "override": "ABSENT",
+        "effective_policy": "ENABLED_BY_DEFAULT",
+        "loaded": false,
+        "running": {"state": "NOT_RUNNING", "pid": null, "start": null, "note": null},
+        "triggers": ["RunAtLoad", "StartInterval"],
+        "restart": "not set",
+        "protection": {"class": "UNPROTECTED", "reasons": ["third-party background job"]},
+        "footprint": {"value": null, "unit": "bytes", "kind": "gauge", "source": "proc_pid_rusage ri_phys_footprint", "provenance": "UNKNOWN", "reason": "service is not running"}
+      },
+      {
+        "domain": "system",
+        "label": "com.apple.WindowServer",
+        "identity": {
+          "domain": "system",
+          "label": "com.apple.WindowServer",
+          "plist_path": "/System/Library/LaunchDaemons/com.apple.WindowServer.plist",
+          "executable_path": "/System/Library/PrivateFrameworks/SkyLight.framework/Resources/WindowServer",
+          "team_id": null,
+          "apple_platform_binary": true
+        },
+        "apple_platform_binary_basis": "ASSUMED_FROM_PATH",
+        "definition": {
+          "status": "FOUND",
+          "sources": ["/System/Library/LaunchDaemons/com.apple.WindowServer.plist"],
+          "source_class": "SSV",
+          "executable_path": "/System/Library/PrivateFrameworks/SkyLight.framework/Resources/WindowServer",
+          "disabled_key": null,
+          "keep_alive": ["SuccessfulExit"],
+          "run_at_load": false,
+          "mach_services": ["com.apple.windowserver.active"],
+          "launch_events": [],
+          "associated_bundle_ids": []
+        },
+        "override": "ABSENT",
+        "effective_policy": "ENABLED_BY_DEFAULT",
+        "loaded": true,
+        "running": {"state": "RUNNING", "pid": 410, "start": "2026-12-19T08:00:00.000Z", "note": null},
+        "triggers": ["KeepAlive", "MachServices(1)"],
+        "restart": "conditional:SuccessfulExit",
+        "protection": {"class": "PROTECTED", "reasons": ["source:SSV"]},
+        "footprint": {"value": null, "unit": "bytes", "kind": "gauge", "source": "proc_pid_rusage ri_phys_footprint", "provenance": "UNKNOWN", "reason": "EPERM"}
+      },
+      {
+        "domain": "gui/501",
+        "label": "local.mmo.collect",
+        "identity": {
+          "domain": "gui/501",
+          "label": "local.mmo.collect",
+          "plist_path": "<HOME>/Library/LaunchAgents/local.mmo.collect.plist",
+          "executable_path": "/opt/homebrew/bin/python3.12",
+          "team_id": null,
+          "apple_platform_binary": false
+        },
+        "apple_platform_binary_basis": "signature",
+        "definition": {
+          "status": "FOUND",
+          "sources": ["<HOME>/Library/LaunchAgents/local.mmo.collect.plist"],
+          "source_class": "USER",
+          "executable_path": "/opt/homebrew/bin/python3.12",
+          "disabled_key": null,
+          "keep_alive": true,
+          "run_at_load": true,
+          "mach_services": [],
+          "launch_events": [],
+          "associated_bundle_ids": []
+        },
+        "override": "ABSENT",
+        "effective_policy": "ENABLED_BY_DEFAULT",
+        "loaded": true,
+        "running": {"state": "RUNNING", "pid": 773, "start": "2026-12-19T15:39:00.000Z", "note": null},
+        "triggers": ["RunAtLoad", "KeepAlive"],
+        "restart": "always",
+        "protection": {"class": "UNPROTECTED", "reasons": ["third-party background job"]},
+        "footprint": {"value": 19251656, "unit": "bytes", "kind": "gauge", "source": "proc_pid_rusage ri_phys_footprint", "provenance": "MEASURED", "reason": null}
+      }
+    ],
+    "graph_complete": false,
+    "protection_counts": {"PROTECTED": 1, "UNPROTECTED": 2},
+    "limitations": [
+      "graph_complete=false: IPC consumers are unknown; links by name are presumptive.",
+      "BTM (Background Task Management) is UNKNOWN without the consented read-only root mode."
+    ]
+  },
+  "warnings": [
+    {"code": "btm_unknown", "field": "btm", "message": "BTM is UNKNOWN without consented root mode"}
+  ],
+  "errors": []
+}

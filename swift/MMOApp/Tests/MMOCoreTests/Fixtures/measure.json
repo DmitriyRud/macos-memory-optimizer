@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "command": "measure",
+  "status": "partial",
+  "exit_code": 3,
+  "collected_at": "2026-12-19T22:58:19.000Z",
+  "build": "25G342",
+  "samples": 2,
+  "window_s": 10.012,
+  "data": {
+    "series": [],
+    "summary": {
+      "free": {
+        "n": 2,
+        "unit": "pages",
+        "q1": 5400.0,
+        "median": 5700.0,
+        "q3": 6000.0,
+        "method": "R-7",
+        "reason": null
+      }
+    },
+    "sys_footprint": [
+      {
+        "index": 0,
+        "timestamp": "2026-12-19T22:58:09.000Z",
+        "boot_time": 1797707503,
+        "sys_footprint": {
+          "value": 10554881024,
+          "unit": "bytes",
+          "kind": "gauge",
+          "source": "footprint --sysFootprint (MB read as MiB)",
+          "provenance": "MEASURED",
+          "reason": null
+        }
+      }
+    ],
+    "sys_footprint_schedule": [0, 20, 40, 60],
+    "self_pid": 4242,
+    "window_problems": [
+      {"code": "incomplete_window", "detail": "2 points, 61 required"}
+    ]
+  },
+  "warnings": [
+    {"code": "sys_footprint_sparse", "field": "sys_footprint", "message": "fewer than 4 sys_footprint points"}
+  ],
+  "errors": []
+}
