@@ -69,9 +69,8 @@ class SourceScan(unittest.TestCase):
         for path in sorted(SRC.glob("*.py")):
             tree = ast.parse(path.read_text(), filename=path.name)
             for node in ast.walk(tree):
-                if isinstance(node, ast.Call):
-                    if path.name != "history.py":
-                        self._check_call(path.name, node)
+                if isinstance(node, ast.Call) and path.name != "history.py":
+                    self._check_call(path.name, node)
                 if isinstance(node, ast.Attribute) and node.attr in {"CDLL", "PyDLL", "cdll"}:
                     self.assertEqual(path.name, "procinfo.py", "ctypes loading outside procinfo")
                 if isinstance(node, ast.Attribute) and node.attr.startswith("proc_"):

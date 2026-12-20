@@ -19,7 +19,6 @@ from types import SimpleNamespace
 from unittest import mock
 
 from helpers import (
-    BOOT,
     BUILD,
     FAKE_HOME,
     FAKE_USER,
@@ -30,12 +29,10 @@ from helpers import (
     FakeFS,
     RecordingRunner,
     SystemState,
-    balanced_counters,
     make_window,
     parse_stdout,
     run_cli,
 )
-from test_research_fixtures import load_points
 from mmo import admission
 from mmo import cli as cli_module
 from mmo.cli import Context, _redacting_excepthook, main
@@ -55,6 +52,7 @@ from mmo.parsers import (
 from mmo.redact import Redactor
 from mmo.runner import ABSOLUTE_PATHS, PS_ARGV, PolicyViolation, Result, SubprocessRunner
 from mmo.series import quantile_r7
+from test_research_fixtures import load_points
 
 SRC = ROOT / "src" / "mmo"
 
@@ -335,9 +333,11 @@ class SubprocessRunnerContract(unittest.TestCase):
         cases = ((FileNotFoundError(), 127), (subprocess.TimeoutExpired("x", 1), 124),
                  (PermissionError(13, "Permission denied"), 126))
         for exc, code in cases:
-            with self.subTest(exc=type(exc).__name__):
-                with mock.patch("mmo.runner.subprocess.run", side_effect=exc):
-                    self.assertEqual(SubprocessRunner().run(["vm_stat"]).returncode, code)
+            with (
+                self.subTest(exc=type(exc).__name__),
+                mock.patch("mmo.runner.subprocess.run", side_effect=exc),
+            ):
+                self.assertEqual(SubprocessRunner().run(["vm_stat"]).returncode, code)
 
     def test_ps_argv_collects_no_process_arguments(self):
         self.assertEqual(PS_ARGV[0], "ps")
@@ -386,7 +386,9 @@ class AppleBinaryBasis(unittest.TestCase):
         self.assertTrue(dock["identity"]["apple_platform_binary"])
         self.assertEqual(dock["apple_platform_binary_basis"], "ASSUMED_FROM_PATH")
         self.assertEqual(vendor["apple_platform_binary_basis"], "signature")
-        self.assertFalse(any(c[0] == "codesign" and c[2].startswith("/System") for c in runner.calls))
+        self.assertFalse(
+            any(c[0] == "codesign" and c[2].startswith("/System") for c in runner.calls)
+        )
 
 
 # ---------------------------------------------------------------- F-07 (a): saved samples
@@ -399,7 +401,7 @@ def parse_plutil_text(text):
 
     def scalar(token):
         if token in ("true", "false"):
-            return token == "true"
+            return token == "true"  # noqa: S105 - plutil boolean token
         if re.fullmatch(r"-?\d+", token):
             return int(token)
         return token.strip('"')
@@ -414,10 +416,7 @@ def parse_plutil_text(text):
                 return result
             key, _, rest = line.partition(" => ")
             key = key.strip('"')
-            if rest in ("{", "["):
-                value = block("}" if rest == "{" else "]")
-            else:
-                value = scalar(rest)
+            value = block("}" if rest == "{" else "]") if rest in ("{", "[") else scalar(rest)
             if closer == "}":
                 result[key] = value
             else:
@@ -560,7 +559,7 @@ class UnknownFormats(unittest.TestCase):
 
 
 class NoLeaks(unittest.TestCase):
-    SECRET = "TOPSECRET-9f3a"
+    SECRET = "TOPSECRET-9f3a"  # noqa: S105 - synthetic value used to test redaction
 
     def assert_clean(self, *texts):
         joined = "".join(texts)
@@ -571,7 +570,9 @@ class NoLeaks(unittest.TestCase):
     def state_and_fs(self):
         state = SystemState()
         state.print_domain["gui/501"] = (
-            f"gui/501 = {{\n\tservices = {{\n\t\t     900      - \tcom.{FAKE_USER}.agent\n\t}}\n}}\n")
+            "gui/501 = {\n\tservices = {\n"
+            f"\t\t     900      - \tcom.{FAKE_USER}.agent\n\t}}\n}}\n"
+        )
         state.ps = ("  900     2048 Fri Dec 18 11:44:27 2026\n"
                     f"  901     4096 Fri Dec 18 11:44:28 2026 {FAKE_HOME}/bin/tool "
                     f"--token={self.SECRET}\n")

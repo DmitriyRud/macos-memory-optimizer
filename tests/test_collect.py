@@ -225,12 +225,16 @@ class CollectCommandTests(unittest.TestCase):
             )
             self.assertEqual(code, 0)
             self.assertEqual(list(sibling.iterdir()), [])
-            self.assertEqual(sorted(p.name for p in Path(parent).iterdir()), ["sibling", "sub_logs"])
+            self.assertEqual(
+                sorted(p.name for p in Path(parent).iterdir()), ["sibling", "sub_logs"]
+            )
 
     def test_write_error_returns_exit_5(self):
         st = self._state_with_procs()
         with tempfile.TemporaryDirectory() as tmp:
-            with mock.patch.object(LogWriter, "write_record", side_effect=LogWriteError("disk full")):
+            with mock.patch.object(
+                LogWriter, "write_record", side_effect=LogWriteError("disk full")
+            ):
                 code, out, _err, _runner = run_cli(
                     ["collect", "--log-dir", tmp, "--interval", "1", "--count", "1", "--json"],
                     state=st,
