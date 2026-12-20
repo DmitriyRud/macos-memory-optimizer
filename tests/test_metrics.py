@@ -34,8 +34,21 @@ class LayerOneBalance(unittest.TestCase):
     def test_balanced_snapshot_is_valid(self):
         p = make_point()
         self.assertEqual(metric_value(p["levels"]["1"]["residual"]), 0)
+        self.assertEqual(metric_value(p["levels"]["1"]["layer1_unexplained_pages"]), 0)
         self.assertEqual(metric_value(p["levels"]["1"]["reconciliation"]), "VALID")
         self.assertFalse(p["inconsistent_snapshot"])
+
+    def test_layer1_unexplained_pages_matches_layer1_formula(self):
+        counters = balanced_counters(residual=123)
+        p = make_point(counters=counters)
+        expected = USABLE_BYTES // PAGE - sum(counters[key] for key in (
+            "free", "speculative", "active", "inactive", "throttled", "wired",
+            "compressor_occupied"))
+        diagnostic = p["levels"]["1"]["layer1_unexplained_pages"]
+        self.assertEqual(metric_value(diagnostic), expected)
+        self.assertEqual(metric_value(diagnostic), metric_value(p["levels"]["1"]["residual"]))
+        self.assertEqual(diagnostic["unit"], "pages")
+        self.assertEqual(diagnostic["provenance"], "COMPUTED")
 
     def test_residual_tolerance_446_valid_447_inconsistent(self):
         for residual, expected in ((446, "VALID"), (-446, "VALID"),
@@ -43,6 +56,8 @@ class LayerOneBalance(unittest.TestCase):
             with self.subTest(residual=residual):
                 p = make_point(counters=balanced_counters(residual=residual))
                 self.assertEqual(metric_value(p["levels"]["1"]["residual"]), residual)
+                self.assertEqual(
+                    metric_value(p["levels"]["1"]["layer1_unexplained_pages"]), residual)
                 self.assertEqual(metric_value(p["levels"]["1"]["reconciliation"]), expected)
                 self.assertEqual(p["inconsistent_snapshot"], expected == "INCONSISTENT")
 
@@ -84,6 +99,10 @@ class LayerOneBalance(unittest.TestCase):
                 for key in ("free", "sum", "residual", "reconciliation"):
                     self.assertEqual(metric_value(vm["levels"]["1"][key]),
                                      metric_value(mach["levels"]["1"][key]), key)
+                self.assertEqual(
+                    metric_value(vm["levels"]["1"]["layer1_unexplained_pages"]),
+                    metric_value(mach["levels"]["1"]["layer1_unexplained_pages"]),
+                )
                 self.assertEqual(metric_value(vm["levels"]["1"]["residual"]), 0)
 
     def test_page_size_conflict_marks_snapshot_inconsistent(self):

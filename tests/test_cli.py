@@ -42,6 +42,18 @@ class Envelope(unittest.TestCase):
         self.assertEqual(env["window_s"], 0)
         self.assertEqual(set(env["data"]["levels"]), {"0", "1", "2", "3", "4", "5"})
         self.assertEqual(env["data"]["levels"]["4"]["swap_used"]["unit"], "bytes")
+        diagnostic = env["data"]["levels"]["1"]["layer1_unexplained_pages"]
+        counters = balanced_counters()
+        expected = env["data"]["levels"]["0"]["usable_pages"]["value"] - sum(
+            counters[key]
+            for key in (
+                "free", "speculative", "active", "inactive", "throttled", "wired",
+                "compressor_occupied",
+            )
+        )
+        self.assertEqual(diagnostic["value"], expected)
+        self.assertEqual(diagnostic["unit"], "pages")
+        self.assertEqual(diagnostic["provenance"], "COMPUTED")
         self.assertEqual(err, "")
         self.assertEqual(runner.forbidden_calls(), [])
 

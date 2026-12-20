@@ -165,6 +165,9 @@ def compute_snapshot(raw: RawSnapshot) -> dict[str, Any]:
                                 "missing component: " + ", ".join(missing or ["all"]))
         layer1["residual"] = unknown("pages", "gauge", "usable_pages - sum",
                                      "sum unavailable")
+        layer1["layer1_unexplained_pages"] = unknown(
+            "pages", "gauge", "usable_pages - sum of layer 1 parts",
+            "sum unavailable")
         reconciliation_reason = "a layer 1 component is missing"
     else:
         total = sum(counters[k] for k in LAYER1_PARTS)
@@ -172,11 +175,17 @@ def compute_snapshot(raw: RawSnapshot) -> dict[str, Any]:
         if usable_pages is None:
             layer1["residual"] = unknown("pages", "gauge", "usable_pages - sum",
                                          "usable_pages unavailable")
+            layer1["layer1_unexplained_pages"] = unknown(
+                "pages", "gauge", "usable_pages - sum of layer 1 parts",
+                "usable_pages unavailable")
             reconciliation_reason = "usable_pages unavailable"
         else:
             residual = usable_pages - total
             layer1["residual"] = metric(residual, "pages", "gauge", "usable_pages - sum",
                                         "COMPUTED")
+            layer1["layer1_unexplained_pages"] = metric(
+                residual, "pages", "gauge", "usable_pages - sum of layer 1 parts",
+                "COMPUTED")
             if tolerance is None:
                 reconciliation_reason = f"no verified residual tolerance for build {raw.build}"
             elif abs(residual) > tolerance:

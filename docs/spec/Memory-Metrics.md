@@ -5,7 +5,7 @@
 | Слой | Контракт |
 |---|---|
 | 0. Физическая память | hw.memsize минус hw.memsize_usable даёт резервы, включая boot_carveout. usable_pages = hw.memsize_usable / page_size. |
-| 1. Резидентные страницы | S = free + speculative + active + inactive + throttled + wired + compressor_occupied. Для Mach free = free_count − speculative_count, для vm_stat брать Pages free без вычитания. Показывать знаковый residual = usable_pages − S. |
+| 1. Резидентные страницы | S = free + speculative + active + inactive + throttled + wired + compressor_occupied. Для Mach free = free_count − speculative_count, для vm_stat брать Pages free без вычитания. Показывать знаковый residual = usable_pages − S. В JSON дополнительно публиковать диагностическое `layer1_unexplained_pages` с той же формулой `usable_pages − S`; это необъяснённый остаток, а не ошибка и не резерв, и он не участвует в проверке M1. |
 | 2. Пересекающиеся свойства | active + inactive + speculative сверять с file_backed + anonymous. Purgeable пересекается с резидентными страницами. Не прибавлять эти группы к S. stored / occupied характеризует сжатие, при нулевом знаменателе отношение неизвестно. stored — логический объём. |
 | 3. Давление | Первичный сигнал kern.memorystatus_vm_pressure_level принимает 1 NORMAL, 2 WARN (включая urgent), 4 CRITICAL. Прочие значения неизвестны. Вторичный kern.memorystatus_level включает активные страницы и выражается только в процентах. |
 | 4. Динамика | vm.swapusage.used — текущий объём. Pageouts и Swapouts — независимые накопительные счётчики страниц. Для допуска нужны все три тренда. Компрессии, декомпрессии, pageins, swapins, faults и purges служат диагностике. |
