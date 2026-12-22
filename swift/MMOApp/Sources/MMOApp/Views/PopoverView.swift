@@ -346,15 +346,15 @@ public struct PopoverView: View {
 
             // F-01 reconciliation banner
             let residual = l1?.residual.resolvedValue
-            let tolerance = l1?.tolerance.resolvedValue
+            let tolerance = l1?.residualTolerance
             let recon = l1?.reconciliation.resolvedValue ?? MMOFormat.noData
             let within: Bool = {
                 guard let residual, let tolerance else { return false }
-                return abs(residual) <= tolerance
+                return tolerance.contains(residual)
             }()
             HStack(spacing: 6) {
                 if let residual, let tolerance {
-                    Text("F-01: residual = \(MMOFormat.signedInteger(residual)) pages (\(within ? "within" : ">") ±\(MMOFormat.integer(tolerance)) pages) · \(recon)")
+                    Text("F-01: residual = \(MMOFormat.signedInteger(residual)) pages (\(within ? "within" : "outside") \(tolerance.label) pages) · \(recon)")
                         .font(textSize.font(size: 10.5, weight: .medium))
                         .foregroundStyle(p.warnText)
                         .fixedSize(horizontal: false, vertical: true)

@@ -173,17 +173,25 @@ public struct HistorySample: Sendable, Equatable, Identifiable {
     public let pageSize: Int?
     public let residualPages: Int?
     public let tolerancePages: Int?
+    /// Nil for JSONL written before the M1 range was introduced.
+    public let toleranceMinPages: Int?
+    public let toleranceMaxPages: Int?
     public let reconciliation: String?
     public let inconsistentSnapshot: Bool
     public let fromJSONL: Bool
 
     public var id: TimeInterval { timestamp.timeIntervalSince1970 }
 
-    /// True if Layer 1 reconciliation exceeds the M1 tolerance (F-01) or snapshot is inconsistent.
+    /// Nil when the build has no M1 range.
+    public var residualTolerance: ResidualTolerance? {
+        ResidualTolerance(tolerance: tolerancePages, min: toleranceMinPages, max: toleranceMaxPages)
+    }
+
+    /// True if the Layer 1 residual is outside the M1 tolerance (F-01) or snapshot is inconsistent.
     public var isF01Triggered: Bool {
         if inconsistentSnapshot { return true }
         if let recon = reconciliation, recon != "VALID" { return true }
-        if let res = residualPages, let tol = tolerancePages, abs(res) > tol { return true }
+        if let res = residualPages, let tol = residualTolerance, !tol.contains(res) { return true }
         return false
     }
 
@@ -212,6 +220,8 @@ public struct HistorySample: Sendable, Equatable, Identifiable {
         self.pageSize = l0.pageSize.resolvedValue
         self.residualPages = l1.residual.resolvedValue
         self.tolerancePages = l1.tolerance.resolvedValue
+        self.toleranceMinPages = l1.toleranceMin?.resolvedValue
+        self.toleranceMaxPages = l1.toleranceMax?.resolvedValue
         self.reconciliation = l1.reconciliation.resolvedValue
         self.inconsistentSnapshot = memory.inconsistentSnapshot
         self.fromJSONL = fromJSONL

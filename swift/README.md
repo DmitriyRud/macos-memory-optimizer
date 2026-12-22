@@ -126,8 +126,9 @@ Only the following 9 subcommands are in the Swift allowlist. Each subcommand is 
     - `wired`, `compressor_occupied`, `active`, `inactive`, `throttled`, `speculative`, `free` (`Metric<Int>` pages): Popover segmented resident bar & legend, History Track 3 stacked chart, Layers 0–5 table.
     - `sum` (`Metric<Int>` pages): Resident bar total and Layers 0–5 table (`S = ... pages`).
     - `residual` (`Metric<Int>` pages): F-01 residual callout, History sidebar track pill, Layers 0–5 table & footer.
-    - `tolerance` (`Metric<Int>` pages): F-01 threshold (`±446 pages`).
-    - `reconciliation` (`Metric<String>`): `"VALID"`, `"INCONSISTENT"`, or `UNKNOWN`.
+    - `tolerance` (`Metric<Int>` pages): Upper bound of the M1 range as one number (`700`), kept for JSON v1 compatibility.
+    - `tolerance_min`, `tolerance_max` (`Metric<Int>?` pages): F-01 range (`100–700 pages`, inclusive) used for the within/outside check. Optional: older JSON has no such fields, then the UI falls back to `|residual| <= tolerance`. `null` value for a build without a range.
+    - `reconciliation` (`Metric<String>`): `"VALID"`, `"OUT_OF_RANGE"` (outside the range but within 1% of usable memory; a warning), `"INCONSISTENT"`, or `UNKNOWN`.
     - `immediately_free` (`Metric<Int>` bytes): Popover `Immediately free` tile and History KPI (`free + speculative`, without `inactive`).
   - `data.levels["2"]` (Layer 2 — Properties outside `S`):
     - `file_backed`, `anonymous` (`Metric<Int>` pages): Layers 0–5 table.

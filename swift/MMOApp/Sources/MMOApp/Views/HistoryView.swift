@@ -185,8 +185,10 @@ public struct HistoryView: View {
                             PillBadge(s.isF01Triggered ? "F-01" : "VALID", variant: s.isF01Triggered ? .warn : .ok, palette: p)
                         } ?? PillBadge(MMOFormat.noData, variant: .unk, palette: p),
                         subtitle: last.map { s in
-                            let within = (s.residualPages != nil && s.tolerancePages != nil && abs(s.residualPages!) <= s.tolerancePages!)
-                            return "residual \(MMOFormat.signedInteger(s.residualPages)) pages (\(within ? "within" : ">") ±\(MMOFormat.integer(s.tolerancePages)))"
+                            guard let residual = s.residualPages, let tol = s.residualTolerance else {
+                                return "residual \(MMOFormat.signedInteger(s.residualPages)) pages (tolerance: \(MMOFormat.noData))"
+                            }
+                            return "residual \(MMOFormat.signedInteger(residual)) pages (\(tol.contains(residual) ? "within" : "outside") \(tol.label))"
                         } ?? MMOFormat.noData
                     )
                 }
@@ -236,14 +238,14 @@ public struct HistoryView: View {
                         .padding(.horizontal, 6)
 
                     let mem = state.memoryResult?.data
-                    let tol = mem?.levels.layer1.tolerance.resolvedValue
+                    let tol = mem?.levels.layer1.residualTolerance
                     let gc = state.servicesResult?.data?.graphComplete ?? state.planResult?.data?.graphComplete
                     let btm = state.profileResult?.data?.capabilities.btm
                     let rb = state.planResult?.data?.hasExactRollback ?? false
                     let l5Omitted = mem?.levels.layer5.omitted ?? true
 
                     VStack(alignment: .leading, spacing: 5) {
-                        Text("F-01: \(f01Count) session samples > ±\(MMOFormat.integer(tol)) pages (admission M1 uncalibrated).")
+                        Text("F-01: \(f01Count) session samples outside \(tol?.label ?? MMOFormat.noData) pages (admission M1).")
                             .font(textSize.font(size: 10.5))
                             .foregroundStyle(p.warnText)
                         Text("graph_complete=\(gc.map(String.init) ?? MMOFormat.noData)")
@@ -689,7 +691,7 @@ public struct HistoryView: View {
     }
 
     private func layer1Chart(samples: [HistorySample], start: Date, now: Date, f01Count: Int) -> some View {
-        let tol = samples.last?.tolerancePages ?? state.memoryResult?.data?.levels.layer1.tolerance.resolvedValue
+        let tol = samples.last?.residualTolerance ?? state.memoryResult?.data?.levels.layer1.residualTolerance
         let validSamples = samples.filter {
             $0.usablePages != nil && ($0.usablePages ?? 0) > 0 &&
             $0.wiredPages != nil && $0.compressorOccupiedPages != nil &&
@@ -711,7 +713,7 @@ public struct HistoryView: View {
         }
 
         return VStack(alignment: .leading, spacing: 3) {
-            Text("▲ F-01: residual > ±\(MMOFormat.integer(tol)) pages (\(f01Count) samples)")
+            Text("▲ F-01: residual outside \(tol?.label ?? MMOFormat.noData) pages (\(f01Count) samples)")
                 .font(textSize.font(size: 9.8, design: .monospaced))
                 .foregroundStyle(p.warnText)
 
@@ -788,8 +790,11 @@ public struct HistoryView: View {
         let l5 = mem?.levels.layer5
         let ps = l0?.pageSize.resolvedValue
         let residual = l1?.residual.resolvedValue
-        let tol = l1?.tolerance.resolvedValue
-        let within = (residual != nil && tol != nil && abs(residual!) <= tol!)
+        let tol = l1?.residualTolerance
+        let within: Bool = {
+            guard let residual, let tol else { return false }
+            return tol.contains(residual)
+        }()
         let isF01 = (mem?.inconsistentSnapshot == true) || !within
 
         func pgGiB(_ pages: Int?) -> String {
@@ -870,7 +875,7 @@ public struct HistoryView: View {
                 }
 
                 HStack {
-                    Text("Invariant 3: |\(MMOFormat.signedInteger(residual))| \(within ? "≤" : ">") \(MMOFormat.integer(tol)) pages (admission M1 for \(env?.build ?? MMOFormat.noData)) → inconsistent_snapshot=\(String(mem.inconsistentSnapshot))")
+                    Text("Invariant 3: residual \(MMOFormat.signedInteger(residual)) \(within ? "within" : "outside") \(tol?.label ?? MMOFormat.noData) pages (M1, \(env?.build ?? MMOFormat.noData)) → \(l1.reconciliation.resolvedValue ?? "UNKNOWN") · inconsistent_snapshot=\(String(mem.inconsistentSnapshot))")
                         .font(textSize.font(size: 10))
                         .foregroundStyle(p.text3)
                         .lineLimit(1)

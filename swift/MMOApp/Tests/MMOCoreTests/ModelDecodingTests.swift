@@ -5,6 +5,10 @@ enum ModelDecodingTests {
     static let allTests: [(String, @Sendable () async throws -> Void)] = [
         ("ModelDecodingTests.testDecodeProfile", testDecodeProfile),
         ("ModelDecodingTests.testDecodeMemoryLayersAndInvariants", testDecodeMemoryLayersAndInvariants),
+        ("ModelDecodingTests.testDecodeMemoryWithoutToleranceRange", testDecodeMemoryWithoutToleranceRange),
+        ("ModelDecodingTests.testDecodeMemoryUnknownTolerance", testDecodeMemoryUnknownTolerance),
+        ("ModelDecodingTests.testDecodeMemoryInconsistentSnapshot", testDecodeMemoryInconsistentSnapshot),
+        ("ModelDecodingTests.testResidualToleranceBounds", testResidualToleranceBounds),
         ("ModelDecodingTests.testDecodeProcessesUnknownNeverZero", testDecodeProcessesUnknownNeverZero),
         ("ModelDecodingTests.testDecodeServicesKeepAliveVariants", testDecodeServicesKeepAliveVariants),
         ("ModelDecodingTests.testDecodePlanDryRun", testDecodePlanDryRun),
@@ -38,11 +42,14 @@ enum ModelDecodingTests {
         let env = try JSONDecoder().decode(Envelope<MemoryData>.self, from: try fixtureData("memory.json"))
         try expectEqual(env.status, .ok)
         let data = try unwrap(env.data)
-        try expect(data.inconsistentSnapshot)
+        try expect(!data.inconsistentSnapshot)
         try expectEqual(data.levels.layer0.memsize.resolvedValue, 17_179_869_184)
         try expectEqual(data.levels.layer1.residual.resolvedValue, 461)
-        try expectEqual(data.levels.layer1.tolerance.resolvedValue, 446)
-        try expectEqual(data.levels.layer1.reconciliation.resolvedValue, "INCONSISTENT")
+        try expectEqual(data.levels.layer1.tolerance.resolvedValue, 700)
+        try expectEqual(data.levels.layer1.toleranceMin?.resolvedValue, 100)
+        try expectEqual(data.levels.layer1.toleranceMax?.resolvedValue, 700)
+        try expectEqual(data.levels.layer1.residualTolerance, .range(100...700))
+        try expectEqual(data.levels.layer1.reconciliation.resolvedValue, "VALID")
         try expectEqual(data.levels.layer2.compressionRatio.resolvedValue, 3.16)
         try expectEqual(data.levels.layer3.pressureLevel.resolvedValue, 1)
         try expectEqual(data.levels.layer3.pressureState.resolvedValue, "NORMAL")
@@ -53,7 +60,97 @@ enum ModelDecodingTests {
         try expect(data.levels.layer5.omitted)
 
         let sample = try unwrap(HistorySample(memory: data, fromJSONL: false))
+        try expectEqual(sample.residualTolerance, .range(100...700))
+        try expect(!sample.isF01Triggered)
+    }
+
+    /// Decodes memory.json after `edit` changed its Layer 1 object.
+    private static func decodeMemory(
+        inconsistentSnapshot: Bool = false,
+        editingLayer1 edit: (inout [String: Any]) -> Void
+    ) throws -> MemoryData {
+        var root = try unwrap(JSONSerialization.jsonObject(with: try fixtureData("memory.json")) as? [String: Any])
+        var data = try unwrap(root["data"] as? [String: Any])
+        var levels = try unwrap(data["levels"] as? [String: Any])
+        var layer1 = try unwrap(levels["1"] as? [String: Any])
+        edit(&layer1)
+        levels["1"] = layer1
+        data["levels"] = levels
+        data["inconsistent_snapshot"] = inconsistentSnapshot
+        root["data"] = data
+        let json = try JSONSerialization.data(withJSONObject: root)
+        return try unwrap(try JSONDecoder().decode(Envelope<MemoryData>.self, from: json).data)
+    }
+
+    static func testDecodeMemoryWithoutToleranceRange() async throws {
+        // JSON written before tolerance_min / tolerance_max: decodes, compares with one number.
+        let data = try decodeMemory { layer1 in
+            layer1["tolerance_min"] = nil
+            layer1["tolerance_max"] = nil
+        }
+        try expect(data.levels.layer1.toleranceMin == nil)
+        try expect(data.levels.layer1.toleranceMax == nil)
+        try expectEqual(data.levels.layer1.residualTolerance, .symmetric(700))
+        try expectEqual(data.levels.layer1.residualTolerance?.label, "±700")
+        let sample = try unwrap(HistorySample(memory: data, fromJSONL: true))
+        try expectNil(sample.toleranceMinPages)
+        try expect(!sample.isF01Triggered)
+    }
+
+    static func testDecodeMemoryUnknownTolerance() async throws {
+        // Build without an M1 range: the three fields hold null values.
+        let data = try decodeMemory { layer1 in
+            for key in ["tolerance", "tolerance_min", "tolerance_max"] {
+                layer1[key] = [
+                    "value": NSNull(), "unit": "pages", "kind": "gauge", "source": "assumption M1",
+                    "provenance": "UNKNOWN", "reason": "no verified tolerance for build 99Z999",
+                ] as [String: Any]
+            }
+        }
+        try expectNil(data.levels.layer1.tolerance.resolvedValue)
+        try expectNil(data.levels.layer1.residualTolerance)
+    }
+
+    static func testDecodeMemoryInconsistentSnapshot() async throws {
+        // M1: a residual above 1% of usable_pages (996184 -> 9961) rejects the snapshot.
+        let data = try decodeMemory(inconsistentSnapshot: true) { layer1 in
+            for (key, value) in [
+                ("wired", 156_751), ("sum", 976_184), ("residual", 20_000), ("reconciliation", "INCONSISTENT"),
+            ] as [(String, Any)] {
+                var field = layer1[key] as? [String: Any] ?? [:]
+                field["value"] = value
+                layer1[key] = field
+            }
+        }
+        try expect(data.inconsistentSnapshot)
+        try expectEqual(data.levels.layer1.residual.resolvedValue, 20_000)
+        try expectEqual(data.levels.layer1.reconciliation.resolvedValue, "INCONSISTENT")
+        try expectEqual(data.levels.layer1.toleranceMin?.resolvedValue, 100)
+        try expectEqual(data.levels.layer1.toleranceMax?.resolvedValue, 700)
+        let sample = try unwrap(HistorySample(memory: data, fromJSONL: false))
+        try expect(sample.inconsistentSnapshot)
+        try expectEqual(sample.reconciliation, "INCONSISTENT")
         try expect(sample.isF01Triggered)
+
+        // The flag alone triggers F-01, even with an in-range residual and VALID.
+        let flagOnly = try decodeMemory(inconsistentSnapshot: true) { _ in }
+        let flagOnlySample = try unwrap(HistorySample(memory: flagOnly, fromJSONL: false))
+        try expect(flagOnlySample.isF01Triggered)
+    }
+
+    static func testResidualToleranceBounds() async throws {
+        let range = try unwrap(ResidualTolerance(tolerance: 700, min: 100, max: 700))
+        try expectEqual(range.label, "100–700")
+        for (residual, expected) in [(99, false), (100, true), (700, true), (701, false), (0, false), (-400, false)] {
+            try expectEqual(range.contains(residual), expected, "residual \(residual)")
+        }
+        let symmetric = try unwrap(ResidualTolerance(tolerance: 700, min: nil, max: nil))
+        for (residual, expected) in [(-701, false), (-700, true), (0, true), (700, true), (701, false)] {
+            try expectEqual(symmetric.contains(residual), expected, "residual \(residual)")
+        }
+        try expectNil(ResidualTolerance(tolerance: nil, min: nil, max: nil))
+        // An inverted range must not trap; the single number is used instead.
+        try expectEqual(ResidualTolerance(tolerance: 700, min: 700, max: 100), .symmetric(700))
     }
 
     static func testDecodeProcessesUnknownNeverZero() async throws {

@@ -1,6 +1,7 @@
 """Parsers for the text output of read-only macOS tools.
 
-Formats were checked against saved output of build 25G342 (docs/research).
+Formats were checked against saved output of build 25G342 (docs/research) and
+live read-only output of build 25G429.
 Parsers never guess: an unrecognised layout raises ParseError or reports the
 result as incomplete, so callers can mark the value UNKNOWN.
 """

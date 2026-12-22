@@ -16,6 +16,7 @@ from helpers import (
     balanced_counters,
     parse_stdout,
     run_cli,
+    spiking_state,
 )
 from mmo.consumer import admission_permits
 from mmo.envelope import ENVELOPE_KEYS, rfc3339, validate_envelope
@@ -29,6 +30,21 @@ def write_tmp(obj_or_text):
 
 
 class Envelope(unittest.TestCase):
+    def assert_tolerance_fields(self, layer1):
+        for key, expected in (("tolerance", 700), ("tolerance_min", 100), ("tolerance_max", 700)):
+            self.assertIs(type(layer1[key]["value"]), int, key)
+            self.assertEqual(layer1[key]["value"], expected, key)
+
+    def test_tolerance_is_null_for_build_without_range(self):
+        state = SystemState()
+        state.build = "99Z999"
+        code, out, _, _ = run_cli(["memory", "--json"], state)
+        layer1 = parse_stdout(out)["data"]["levels"]["1"]
+        self.assertEqual(code, 0)
+        for key in ("tolerance", "tolerance_min", "tolerance_max"):
+            self.assertIsNone(layer1[key]["value"], key)
+            self.assertTrue(layer1[key]["reason"], key)
+
     def test_memory_json_is_one_valid_object(self):
         code, out, err, runner = run_cli(["memory", "--json"])
         env = parse_stdout(out)
@@ -54,6 +70,7 @@ class Envelope(unittest.TestCase):
         self.assertEqual(diagnostic["value"], expected)
         self.assertEqual(diagnostic["unit"], "pages")
         self.assertEqual(diagnostic["provenance"], "COMPUTED")
+        self.assert_tolerance_fields(env["data"]["levels"]["1"])
         self.assertEqual(err, "")
         self.assertEqual(runner.forbidden_calls(), [])
 
@@ -132,6 +149,28 @@ class Measure(unittest.TestCase):
         self.assertEqual(code, 3)
         self.assertTrue(any(p["code"] == "incomplete_window"
                             for p in parse_stdout(out)["data"]["window_problems"]))
+
+    def test_out_of_range_points_in_window(self):
+        cases = (
+            ({10: 1000}, 0, []),
+            ({10: 1000, 20: 50}, 0, []),
+            ({10: 1000, 20: 50, 30: 1001}, 3, ["layer1_out_of_range"]),
+        )
+        for residuals, expected_code, problems in cases:
+            with self.subTest(points=len(residuals)):
+                code, out, _, _ = run_cli(["measure", "--json"], spiking_state(residuals))
+                env = parse_stdout(out)
+                self.assertEqual((code, env["exit_code"]), (expected_code, expected_code))
+                self.assertEqual([p["code"] for p in env["data"]["window_problems"]], problems)
+                self.assertNotIn("problems", env["data"])
+                codes = [w["code"] for w in env["warnings"]]
+                self.assertEqual(codes.count("residual_out_of_range"), len(residuals))
+                self.assertEqual(codes.count("layer1_residual_out_of_range"), 1)
+                for index, point in enumerate(env["data"]["series"]):
+                    layer1 = point["levels"]["1"]
+                    self.assertIs(type(layer1["tolerance"]["value"]), int)
+                    self.assertEqual(layer1["reconciliation"]["value"],
+                                     "OUT_OF_RANGE" if index in residuals else "VALID")
 
 
 class Admission(unittest.TestCase):

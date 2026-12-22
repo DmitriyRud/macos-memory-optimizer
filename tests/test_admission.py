@@ -1,9 +1,27 @@
 """Invariant 7 (rates) and assumption M2 (window decision)."""
 
+import os
+import tempfile
 import unittest
 
-from helpers import BOOT, T0, balanced_counters, make_point, make_window
+from helpers import (
+    BOOT,
+    BUILD,
+    T0,
+    FakeClock,
+    SystemState,
+    balanced_counters,
+    make_point,
+    make_window,
+    parse_stdout,
+    run_cli,
+    spiking_state,
+    sysctl_values,
+    vm_stat_text,
+)
 from mmo.admission import evaluate
+from mmo.consumer import admission_permits
+from mmo.metrics import RawSnapshot, compute_snapshot, split_warnings
 from mmo.series import compute_rates, quantile_r7
 
 
@@ -114,12 +132,147 @@ class WindowDecision(unittest.TestCase):
         res = evaluate(make_window(boot=None))
         self.assertEqual(res.decision, "UNKNOWN")
 
-    def test_inconsistent_layer1_invalidates(self):
+    def test_single_out_of_range_warns_without_invalidating(self):
         w = make_window()
         w[10] = make_point(T0 + 100, counters=balanced_counters(residual=1000), swap_mb=512.0)
         res = evaluate(w)
-        self.assertEqual(res.decision, "UNKNOWN")
+        self.assertEqual((res.decision, res.reason), ("ALLOW", "STABLE"))
+        self.assertTrue(res.window_valid)
+        self.assertEqual(res.problems, [])
+        self.assertEqual(res.exit_code, 0)
+        self.assertTrue(any(wrn["code"] == "layer1_residual_out_of_range"
+                            for wrn in res.warnings))
+
+    def test_single_out_of_range_via_cli_still_permits_consumer(self):
+        state = SystemState()
+        call = {"n": 0}
+
+        def spike_once(s):
+            s.counters = balanced_counters(residual=1000 if call["n"] == 10 else 400)
+            call["n"] += 1
+
+        state.on_vm_stat = spike_once
+        code, out, _, _ = run_cli(["admission", "--json"], state)
+        env = parse_stdout(out)
+        self.assertEqual(code, 0)
+        self.assertEqual((env["data"]["decision"], env["data"]["reason"]), ("ALLOW", "STABLE"))
+        self.assertTrue(env["data"]["window_valid"])
+        self.assertEqual(env["data"]["problems"], [])
+        self.assertTrue(any(w["code"] == "layer1_residual_out_of_range"
+                            for w in env["warnings"]))
+        self.assertTrue(admission_permits(out, code))
+
+    def test_two_out_of_range_warns_without_invalidating(self):
+        w = make_window()
+        for idx in (10, 20):
+            w[idx] = make_point(T0 + idx * 10, counters=balanced_counters(residual=1000),
+                                swap_mb=512.0)
+        res = evaluate(w)
+        self.assertEqual((res.decision, res.reason), ("ALLOW", "STABLE"))
+        self.assertTrue(res.window_valid)
+        self.assertEqual(res.problems, [])
+        self.assertEqual(res.exit_code, 0)
+        self.assertTrue(any(wrn["code"] == "layer1_residual_out_of_range"
+                            for wrn in res.warnings))
+
+    def test_three_out_of_range_invalidates_window(self):
+        w = make_window()
+        for idx in (10, 20, 30):
+            w[idx] = make_point(T0 + idx * 10, counters=balanced_counters(residual=1000),
+                                swap_mb=512.0)
+        res = evaluate(w)
+        self.assertEqual((res.decision, res.reason), ("UNKNOWN", "INVALID_WINDOW"))
+        self.assertFalse(res.window_valid)
+        self.assertEqual(res.exit_code, 3)
+        self.assertTrue(any(p["code"] == "layer1_out_of_range" for p in res.problems))
+        self.assertEqual([wrn["code"] for wrn in res.warnings], ["layer1_residual_out_of_range"])
+
+    def test_out_of_range_points_via_cli_input(self):
+        cases = (
+            ({10: 1000}, 0, "ALLOW", []),
+            ({10: 1000, 20: 50}, 0, "ALLOW", []),
+            ({10: 1000, 20: 50, 30: 1001}, 3, "UNKNOWN", ["layer1_out_of_range"]),
+        )
+        for residuals, expected_code, decision, problems in cases:
+            with self.subTest(points=len(residuals)), tempfile.TemporaryDirectory() as tmp:
+                clock = FakeClock()
+                measure_code, measured, _, _ = run_cli(["measure", "--json"],
+                                                       spiking_state(residuals), clock=clock)
+                self.assertEqual(measure_code, expected_code)
+                path = os.path.join(tmp, "measure.json")
+                with open(path, "w", encoding="utf-8") as fh:
+                    fh.write(measured)
+                code, out, _, runner = run_cli(["admission", "--input", path, "--json"],
+                                               clock=clock)
+                env = parse_stdout(out)
+                self.assertFalse(any(c[0] == "vm_stat" for c in runner.calls))
+                self.assertEqual(env["data"]["source"], "input")
+                self.assertEqual((code, env["exit_code"]), (expected_code, expected_code))
+                self.assertEqual(env["data"]["decision"], decision)
+                self.assertEqual([p["code"] for p in env["data"]["problems"]], problems)
+                self.assertEqual(env["data"]["window_valid"], not problems)
+                # The points were measured earlier, so only the window summary is reported.
+                self.assertEqual([w["code"] for w in env["warnings"]],
+                                 ["layer1_residual_out_of_range"])
+                self.assertIn(f"{len(residuals)} point(s)", env["warnings"][0]["message"])
+                self.assertEqual(admission_permits(out, code), decision == "ALLOW")
+
+    def test_three_out_of_range_in_fresh_window_via_cli(self):
+        code, out, _, _ = run_cli(["admission", "--json"],
+                                  spiking_state({10: 1000, 20: 50, 30: 1001}))
+        env = parse_stdout(out)
+        self.assertEqual((code, env["data"]["decision"]), (3, "UNKNOWN"))
+        self.assertEqual([p["code"] for p in env["data"]["problems"]], ["layer1_out_of_range"])
+        codes = [w["code"] for w in env["warnings"]]
+        self.assertEqual(codes.count("residual_out_of_range"), 3)
+        self.assertEqual(codes.count("layer1_residual_out_of_range"), 1)
+        self.assertFalse(admission_permits(out, code))
+
+    def test_residual_over_one_percent_immediately_invalidates(self):
+        for residual in (10000, -10000):
+            with self.subTest(residual=residual):
+                w = make_window()
+                w[10] = make_point(T0 + 100, counters=balanced_counters(residual=residual),
+                                   swap_mb=512.0)
+                res = evaluate(w)
+                self.assertEqual((res.decision, res.reason), ("UNKNOWN", "INVALID_WINDOW"))
+                self.assertEqual(res.exit_code, 3)
+                self.assertTrue(any(p["code"] == "layer1_invalid" for p in res.problems))
+
+    def test_missing_component_immediately_invalidates(self):
+        w = make_window()
+        counters = balanced_counters()
+        del counters["throttled"]
+        w[10] = make_point(T0 + 100, counters=counters, swap_mb=512.0)
+        res = evaluate(w)
+        self.assertEqual((res.decision, res.reason), ("UNKNOWN", "INVALID_WINDOW"))
         self.assertTrue(any(p["code"] == "layer1_invalid" for p in res.problems))
+
+    def test_page_size_conflict_immediately_invalidates(self):
+        w = make_window()
+        raw = RawSnapshot(
+            timestamp=T0 + 100,
+            sysctl=sysctl_values(4096, swap_mb=512.0),
+            vm_stat_text=vm_stat_text(balanced_counters(), 16384),
+            build=BUILD,
+            boot_time=BOOT,
+        )
+        w[10], _ = split_warnings(compute_snapshot(raw))
+        res = evaluate(w)
+        self.assertEqual((res.decision, res.reason), ("UNKNOWN", "INVALID_WINDOW"))
+        self.assertTrue(any(p["code"] == "layer1_invalid" for p in res.problems))
+
+    def test_unknown_build_immediately_invalidates(self):
+        res = evaluate(make_window(build="99Z999"))
+        self.assertEqual((res.decision, res.reason), ("UNKNOWN", "INVALID_WINDOW"))
+        self.assertEqual(res.exit_code, 3)
+        self.assertTrue(any(p["code"] == "layer1_invalid" for p in res.problems))
+
+    def test_build_25G429_in_range_allows(self):
+        res = evaluate(make_window(build="25G429"))
+        self.assertEqual((res.decision, res.reason), ("ALLOW", "STABLE"))
+        self.assertTrue(res.window_valid)
+        self.assertEqual(res.exit_code, 0)
 
     def test_trend_unavailable_invalidates(self):
         w = make_window()

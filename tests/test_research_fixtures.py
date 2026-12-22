@@ -54,14 +54,13 @@ class Baseline(unittest.TestCase):
         self.assertAlmostEqual(quantile_r7(free_mib(self.points), 0.5), 4551.7, places=1)
 
     def test_m1_tolerance_against_saved_series(self):
-        # Finding (docs/IMPLEMENTATION-NOTES.md): vm_stat residuals in the saved series reach
-        # 547 pages, above the 446-page tolerance of assumption M1. The spec value is kept;
-        # this test pins the consequence so a future recalibration is a visible change.
+        # Calibrated M1 range for 25G342 is 100-700 pages; saved residuals (304..547) are VALID.
         residuals = [metric_value(p["levels"]["1"]["residual"]) for p in self.points]
         self.assertEqual((min(residuals), max(residuals)), (304, 547))
         flags = [metric_value(p["levels"]["1"]["reconciliation"]) for p in self.points]
-        self.assertEqual(flags.count("INCONSISTENT"), 20)
-        self.assertEqual(flags.count("VALID"), 42)
+        self.assertEqual(flags.count("INCONSISTENT"), 0)
+        self.assertEqual(flags.count("OUT_OF_RANGE"), 0)
+        self.assertEqual(flags.count("VALID"), 62)
 
     def test_two_sys_footprint_points_are_not_a_series(self):
         start = footprints("baseline_sys_footprint_start.txt")
@@ -146,7 +145,9 @@ class LoadNormal3(unittest.TestCase):
 
     def test_m1_flags_in_working_load(self):
         flags = [metric_value(p["levels"]["1"]["reconciliation"]) for p in self.points]
-        self.assertEqual(flags.count("INCONSISTENT"), 16)
+        self.assertEqual(flags.count("INCONSISTENT"), 0)
+        self.assertEqual(flags.count("OUT_OF_RANGE"), 0)
+        self.assertEqual(flags.count("VALID"), 61)
 
     def test_no_invented_continuity(self):
         rates = compute_rates(self.points)

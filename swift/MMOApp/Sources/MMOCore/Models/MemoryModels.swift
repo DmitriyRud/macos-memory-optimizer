@@ -72,6 +72,41 @@ public struct Layer0Physical: Codable, Sendable, Equatable {
     }
 }
 
+/// Assumption M1: accepted range of the Layer 1 residual, in pages.
+public enum ResidualTolerance: Sendable, Equatable {
+    /// `tolerance_min...tolerance_max`.
+    case range(ClosedRange<Int>)
+    /// JSON written before `tolerance_min` / `tolerance_max` existed: `|residual| <= tolerance`.
+    case symmetric(Int)
+
+    public init?(tolerance: Int?, min: Int?, max: Int?) {
+        if let min, let max, min <= max {
+            self = .range(min...max)
+        } else if let tolerance {
+            self = .symmetric(tolerance)
+        } else {
+            return nil
+        }
+    }
+
+    public func contains(_ residual: Int) -> Bool {
+        switch self {
+        case .range(let range): return range.contains(residual)
+        case .symmetric(let limit): return abs(residual) <= limit
+        }
+    }
+
+    /// `"100–700"` or, for older JSON, `"±N"`.
+    public var label: String {
+        switch self {
+        case .range(let range):
+            return "\(MMOFormat.integer(range.lowerBound))–\(MMOFormat.integer(range.upperBound))"
+        case .symmetric(let limit):
+            return "±\(MMOFormat.integer(limit))"
+        }
+    }
+}
+
 public struct Layer1Resident: Codable, Sendable, Equatable {
     public let free: Metric<Int>
     public let speculative: Metric<Int>
@@ -82,7 +117,11 @@ public struct Layer1Resident: Codable, Sendable, Equatable {
     public let compressorOccupied: Metric<Int>
     public let sum: Metric<Int>
     public let residual: Metric<Int>
+    /// Upper bound of the M1 range; kept as one number for the JSON v1 contract.
     public let tolerance: Metric<Int>
+    /// Absent in JSON written before the M1 range was introduced.
+    public let toleranceMin: Metric<Int>?
+    public let toleranceMax: Metric<Int>?
     public let reconciliation: Metric<String>
     public let immediatelyFree: Metric<Int>
 
@@ -97,8 +136,19 @@ public struct Layer1Resident: Codable, Sendable, Equatable {
         case sum
         case residual
         case tolerance
+        case toleranceMin = "tolerance_min"
+        case toleranceMax = "tolerance_max"
         case reconciliation
         case immediatelyFree = "immediately_free"
+    }
+
+    /// Nil when the build has no M1 range.
+    public var residualTolerance: ResidualTolerance? {
+        ResidualTolerance(
+            tolerance: tolerance.resolvedValue,
+            min: toleranceMin?.resolvedValue,
+            max: toleranceMax?.resolvedValue
+        )
     }
 }
 

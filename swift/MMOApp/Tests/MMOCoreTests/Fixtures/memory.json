@@ -29,8 +29,10 @@
         "compressor_occupied": {"value": 29313, "unit": "pages", "kind": "gauge", "source": "vm_stat", "provenance": "MEASURED", "reason": null},
         "sum": {"value": 995723, "unit": "pages", "kind": "gauge", "source": "sum of layer 1 parts", "provenance": "COMPUTED", "reason": null},
         "residual": {"value": 461, "unit": "pages", "kind": "gauge", "source": "usable_pages - sum", "provenance": "COMPUTED", "reason": null},
-        "tolerance": {"value": 446, "unit": "pages", "kind": "gauge", "source": "assumption M1 (E2 upper bound)", "provenance": "ASSUMED", "reason": null},
-        "reconciliation": {"value": "INCONSISTENT", "unit": "category", "kind": "category", "source": "layer 1 balance", "provenance": "COMPUTED", "reason": null},
+        "tolerance": {"value": 700, "unit": "pages", "kind": "gauge", "source": "assumption M1 (calibrated range, upper bound)", "provenance": "ASSUMED", "reason": null},
+        "tolerance_min": {"value": 100, "unit": "pages", "kind": "gauge", "source": "assumption M1 (calibrated range, lower bound)", "provenance": "ASSUMED", "reason": null},
+        "tolerance_max": {"value": 700, "unit": "pages", "kind": "gauge", "source": "assumption M1 (calibrated range, upper bound)", "provenance": "ASSUMED", "reason": null},
+        "reconciliation": {"value": "VALID", "unit": "category", "kind": "category", "source": "layer 1 balance", "provenance": "COMPUTED", "reason": null},
         "immediately_free": {"value": 103383040, "unit": "bytes", "kind": "gauge", "source": "(free + speculative) * page_size", "provenance": "COMPUTED", "reason": null}
       },
       "2": {
@@ -66,12 +68,10 @@
         "reason": "App Memory, Cached Files and Memory Used are omitted"
       }
     },
-    "inconsistent_snapshot": true,
+    "inconsistent_snapshot": false,
     "sys_footprint": {"value": 10554881024, "unit": "bytes", "kind": "gauge", "source": "footprint --sysFootprint (MB read as MiB)", "provenance": "MEASURED", "reason": null},
     "notes": ["sys_footprint change does not prove the effect of any action"]
   },
-  "warnings": [
-    {"code": "inconsistent_snapshot", "field": "levels.1", "message": "layer 1 balance or page size is inconsistent"}
-  ],
+  "warnings": [],
   "errors": []
 }

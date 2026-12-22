@@ -108,6 +108,15 @@ class Classification(unittest.TestCase):
                                   VERIFIED_BUILDS).cls, "NEEDS_VERIFICATION")
 
 
+    def test_25g429_third_party_is_unprotected_and_old_kb_entry_needs_verification(self):
+        d = defn("com.vendor.agent", USER_AGENT)
+        self.assertEqual(classify("com.vendor.agent", [d], THIRD_PARTY, "25G429",
+                                  VERIFIED_BUILDS).cls, "UNPROTECTED")
+        label = "com.crowdstrike.falcon.UserAgent"
+        self.assertEqual(classify(label, [defn(label, LOCAL_AGENT)], THIRD_PARTY, "25G429",
+                                  VERIFIED_BUILDS).cls, "NEEDS_VERIFICATION")
+
+
 class Inventory(unittest.TestCase):
     def test_same_label_in_two_domains_is_not_merged(self):
         gui = inventory([defn("com.vendor.x", LOCAL_AGENT)], domain="gui/501")

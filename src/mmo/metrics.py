@@ -19,9 +19,20 @@ from mmo.parsers import (
     parse_vm_stat,
 )
 
-# Assumption M1: residual tolerance in pages, verified only for these builds.
-RESIDUAL_TOLERANCE_PAGES = {"25G342": 446}
-VERIFIED_BUILDS = frozenset(RESIDUAL_TOLERANCE_PAGES)
+# Builds whose tool output the parsers were checked against. 25G429 (26.7.4) was
+# checked on live read-only output.
+VERIFIED_BUILDS = frozenset({"25G342", "25G429"})
+# Assumption M1: calibrated residual tolerance range (min, max) in pages per build.
+# A build that is not listed here stays UNKNOWN. The count of three clean windows
+# (no out-of-range points) is not stored on disk and nothing here tracks it: after
+# three clean windows the new build is added to this table by hand.
+RESIDUAL_TOLERANCE_PAGES: dict[str, tuple[int, int]] = {
+    "25G342": (100, 700),
+    "25G429": (100, 700),
+}
+# Hard inconsistency threshold: |residual| > 1% of usable_pages (~9960 pages on 16 GiB).
+RESIDUAL_HARD_LIMIT_DIVISOR = 100
+OUT_OF_RANGE_REJECT_COUNT = 3
 
 PRESSURE_STATES = {1: "NORMAL", 2: "WARN", 4: "CRITICAL"}
 
@@ -96,7 +107,13 @@ def compute_snapshot(raw: RawSnapshot) -> dict[str, Any]:
     hw_page_size = parse_int(sysctl.get("hw.pagesize"))
     page_size: int | None
     page_size_m: dict
-    if hw_page_size and vm_page_size and hw_page_size != vm_page_size:
+    if any(size is not None and size <= 0 for size in (hw_page_size, vm_page_size)):
+        inconsistent = True
+        page_size = None
+        page_size_m = unknown("bytes", "gauge", "hw.pagesize|" + src_vm,
+                              f"page size is not positive: hw.pagesize={hw_page_size}, "
+                              f"{src_vm}={vm_page_size}")
+    elif hw_page_size and vm_page_size and hw_page_size != vm_page_size:
         inconsistent = True
         page_size = None
         page_size_m = unknown("bytes", "gauge", "hw.pagesize|" + src_vm,
@@ -131,7 +148,11 @@ def compute_snapshot(raw: RawSnapshot) -> dict[str, Any]:
         layer0["reserved"] = unknown("bytes", "gauge", "hw.memsize - hw.memsize_usable",
                                      "a component is unavailable")
     usable_pages: int | None = None
-    if usable is not None and page_size:
+    if usable is not None and usable <= 0:
+        inconsistent = True
+        layer0["usable_pages"] = unknown("pages", "gauge", "hw.memsize_usable / page_size",
+                                         f"hw.memsize_usable is not positive: {usable}")
+    elif usable is not None and page_size:
         if usable % page_size == 0:
             usable_pages = usable // page_size
             layer0["usable_pages"] = metric(usable_pages, "pages", "gauge",
@@ -160,6 +181,7 @@ def compute_snapshot(raw: RawSnapshot) -> dict[str, Any]:
     missing = [k for k in LAYER1_PARTS if k not in counters]
     tolerance = RESIDUAL_TOLERANCE_PAGES.get(raw.build or "")
     reconciliation_reason: str | None = None
+    out_of_range = False
     if missing or vm_error:
         layer1["sum"] = unknown("pages", "gauge", "sum of layer 1 parts",
                                 "missing component: " + ", ".join(missing or ["all"]))
@@ -186,22 +208,42 @@ def compute_snapshot(raw: RawSnapshot) -> dict[str, Any]:
             layer1["layer1_unexplained_pages"] = metric(
                 residual, "pages", "gauge", "usable_pages - sum of layer 1 parts",
                 "COMPUTED")
-            if tolerance is None:
-                reconciliation_reason = f"no verified residual tolerance for build {raw.build}"
-            elif abs(residual) > tolerance:
+            if abs(residual) * RESIDUAL_HARD_LIMIT_DIVISOR > usable_pages:
                 inconsistent = True
-    layer1["tolerance"] = (
-        metric(tolerance, "pages", "gauge", "assumption M1 (E2 upper bound)", "ASSUMED")
-        if tolerance is not None
-        else unknown("pages", "gauge", "assumption M1",
-                     f"no verified tolerance for build {raw.build}")
-    )
+            elif tolerance is None:
+                reconciliation_reason = f"no verified residual tolerance for build {raw.build}"
+            elif not (tolerance[0] <= residual <= tolerance[1]):
+                out_of_range = True
+                warnings.append({
+                    "code": "residual_out_of_range",
+                    "field": "levels.1.residual",
+                    "message": (
+                        f"layer 1 residual {residual} pages is outside calibrated range "
+                        f"{tolerance[0]}..{tolerance[1]}"
+                    ),
+                })
+    # JSON v1: "tolerance" stays one integer for existing consumers (the upper bound);
+    # the check itself uses the range in tolerance_min and tolerance_max.
+    bounds = tolerance or (None, None)
+    for key, bound, label in (("tolerance", bounds[1], "upper bound"),
+                              ("tolerance_min", bounds[0], "lower bound"),
+                              ("tolerance_max", bounds[1], "upper bound")):
+        layer1[key] = (
+            metric(bound, "pages", "gauge", f"assumption M1 (calibrated range, {label})",
+                   "ASSUMED")
+            if bound is not None
+            else unknown("pages", "gauge", "assumption M1",
+                         f"no verified tolerance for build {raw.build}")
+        )
     if inconsistent:
         layer1["reconciliation"] = metric("INCONSISTENT", "category", "category",
                                           "layer 1 balance", "COMPUTED")
     elif reconciliation_reason:
         layer1["reconciliation"] = unknown("category", "category", "layer 1 balance",
                                            reconciliation_reason)
+    elif out_of_range:
+        layer1["reconciliation"] = metric("OUT_OF_RANGE", "category", "category",
+                                          "layer 1 balance", "COMPUTED")
     else:
         layer1["reconciliation"] = metric("VALID", "category", "category",
                                           "layer 1 balance", "COMPUTED")

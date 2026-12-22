@@ -38,7 +38,7 @@ from mmo.envelope import (
     unknown,
     validate_envelope,
 )
-from mmo.metrics import REQUIRED_PATHS, VERIFIED_BUILDS
+from mmo.metrics import REQUIRED_PATHS, RESIDUAL_TOLERANCE_PAGES, VERIFIED_BUILDS
 from mmo.parsers import (
     ProcessRow,
     Signature,
@@ -278,8 +278,12 @@ def cmd_profile(ctx: Context, args: argparse.Namespace) -> Outcome:
     warnings = list(col.warnings)
     if info.build not in VERIFIED_BUILDS:
         warnings.append(issue("unverified_build", "build",
-                              "parsers and tolerances are verified only for "
+                              "parsers are verified only for "
                               + ", ".join(sorted(VERIFIED_BUILDS))))
+    if info.build not in RESIDUAL_TOLERANCE_PAGES:
+        warnings.append(issue("unverified_tolerance", "levels.1.tolerance",
+                              "no layer 1 residual tolerance for this build; "
+                              "admission cannot return ALLOW"))
     ok = info.build is not None and metric_value(lvl0["page_size"]) is not None \
         and metric_value(lvl0["memsize_usable"]) is not None
     return Outcome(EXIT_OK if ok else EXIT_PARTIAL, data, build=info.build, samples=1,
@@ -480,7 +484,7 @@ def cmd_measure(ctx: Context, args: argparse.Namespace) -> Outcome:
     payload = _series_payload(points)
     payload["self_pid"] = ctx.self_pid
     payload["window_problems"] = result.problems
-    warnings = list(col.warnings)
+    warnings = list(col.warnings) + list(result.warnings)
     if len(payload["sys_footprint"]) < 4:
         warnings.append(issue("sys_footprint_sparse", "sys_footprint",
                               "fewer than 4 sys_footprint points; no series is formed"))
@@ -588,7 +592,8 @@ def cmd_admission(ctx: Context, args: argparse.Namespace) -> Outcome:
     data = result.to_data()
     data["source"] = "input" if args.input else "fresh_window"
     return Outcome(result.exit_code, data, build=info.build, samples=len(points),
-                   window_s=_window_seconds(points), warnings=list(col.warnings))
+                   window_s=_window_seconds(points),
+                   warnings=list(col.warnings) + list(result.warnings))
 
 
 def cmd_plan(ctx: Context, args: argparse.Namespace) -> Outcome:

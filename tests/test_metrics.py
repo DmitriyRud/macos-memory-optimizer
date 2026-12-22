@@ -1,9 +1,11 @@
 """Memory-Metrics.md: layers 0-5, the eight invariants, assumption M1."""
 
+import copy
 import unittest
 
 from helpers import (
     BUILD,
+    DEFAULT_RESIDUAL,
     PAGE,
     T0,
     USABLE_BYTES,
@@ -15,7 +17,7 @@ from helpers import (
 )
 from mmo import admission
 from mmo.envelope import is_metric, metric_value
-from mmo.metrics import RawSnapshot, compute_snapshot
+from mmo.metrics import VERIFIED_BUILDS, RawSnapshot, compute_snapshot, split_warnings
 from mmo.parsers import counters_from_mach
 
 
@@ -33,8 +35,9 @@ def walk_metrics(obj, path=""):
 class LayerOneBalance(unittest.TestCase):
     def test_balanced_snapshot_is_valid(self):
         p = make_point()
-        self.assertEqual(metric_value(p["levels"]["1"]["residual"]), 0)
-        self.assertEqual(metric_value(p["levels"]["1"]["layer1_unexplained_pages"]), 0)
+        self.assertEqual(metric_value(p["levels"]["1"]["residual"]), DEFAULT_RESIDUAL)
+        self.assertEqual(
+            metric_value(p["levels"]["1"]["layer1_unexplained_pages"]), DEFAULT_RESIDUAL)
         self.assertEqual(metric_value(p["levels"]["1"]["reconciliation"]), "VALID")
         self.assertFalse(p["inconsistent_snapshot"])
 
@@ -50,23 +53,71 @@ class LayerOneBalance(unittest.TestCase):
         self.assertEqual(diagnostic["unit"], "pages")
         self.assertEqual(diagnostic["provenance"], "COMPUTED")
 
-    def test_residual_tolerance_446_valid_447_inconsistent(self):
-        for residual, expected in ((446, "VALID"), (-446, "VALID"),
-                                   (447, "INCONSISTENT"), (-447, "INCONSISTENT")):
+    def test_residual_range_100_700_out_of_range_and_one_percent_limit(self):
+        cases = (
+            (100, "VALID", False, False),
+            (400, "VALID", False, False),
+            (700, "VALID", False, False),
+            (99, "OUT_OF_RANGE", False, True),
+            (0, "OUT_OF_RANGE", False, True),
+            (-100, "OUT_OF_RANGE", False, True),
+            (701, "OUT_OF_RANGE", False, True),
+            (1000, "OUT_OF_RANGE", False, True),
+            (9961, "OUT_OF_RANGE", False, True),
+            (-9961, "OUT_OF_RANGE", False, True),
+            (9962, "INCONSISTENT", True, False),
+            (-9962, "INCONSISTENT", True, False),
+            (10000, "INCONSISTENT", True, False),
+            (-10000, "INCONSISTENT", True, False),
+        )
+        for residual, expected, expect_inconsistent, expect_warning in cases:
             with self.subTest(residual=residual):
-                p = make_point(counters=balanced_counters(residual=residual))
+                raw = RawSnapshot(
+                    timestamp=T0,
+                    sysctl=sysctl_values(),
+                    vm_stat_text=vm_stat_text(balanced_counters(residual=residual)),
+                    build=BUILD,
+                )
+                p = compute_snapshot(raw)
                 self.assertEqual(metric_value(p["levels"]["1"]["residual"]), residual)
                 self.assertEqual(
                     metric_value(p["levels"]["1"]["layer1_unexplained_pages"]), residual)
                 self.assertEqual(metric_value(p["levels"]["1"]["reconciliation"]), expected)
-                self.assertEqual(p["inconsistent_snapshot"], expected == "INCONSISTENT")
+                self.assertEqual(p["inconsistent_snapshot"], expect_inconsistent)
+                has_warn = any(w["code"] == "residual_out_of_range" for w in p["_warnings"])
+                self.assertEqual(has_warn, expect_warning)
 
     def test_unverified_build_makes_reconciliation_unknown(self):
         p = make_point(build="99Z999")
         rec = p["levels"]["1"]["reconciliation"]
         self.assertEqual(rec["provenance"], "UNKNOWN")
         self.assertIn("99Z999", rec["reason"])
-        self.assertEqual(p["levels"]["1"]["tolerance"]["provenance"], "UNKNOWN")
+        for key in ("tolerance", "tolerance_min", "tolerance_max"):
+            self.assertIsNone(p["levels"]["1"][key]["value"], key)
+            self.assertEqual(p["levels"]["1"][key]["provenance"], "UNKNOWN", key)
+            self.assertIn("99Z999", p["levels"]["1"][key]["reason"], key)
+
+    def test_tolerance_is_a_number_with_separate_range_fields(self):
+        # JSON v1: consumers decode tolerance as an integer; the range has its own fields.
+        for build in ("25G342", "25G429"):
+            layer1 = make_point(build=build)["levels"]["1"]
+            for key, expected in (("tolerance", 700), ("tolerance_min", 100),
+                                  ("tolerance_max", 700)):
+                with self.subTest(build=build, key=key):
+                    self.assertIs(type(layer1[key]["value"]), int)
+                    self.assertEqual(layer1[key]["value"], expected)
+                    self.assertEqual(layer1[key]["unit"], "pages")
+                    self.assertEqual(layer1[key]["kind"], "gauge")
+                    self.assertEqual(layer1[key]["provenance"], "ASSUMED")
+
+    def test_build_25G429_uses_calibrated_100_700_range(self):
+        self.assertIn("25G429", VERIFIED_BUILDS)
+        for residual, expected in ((100, "VALID"), (400, "VALID"), (700, "VALID"),
+                                   (701, "OUT_OF_RANGE"), (10000, "INCONSISTENT")):
+            with self.subTest(residual=residual):
+                p = make_point(counters=balanced_counters(residual=residual), build="25G429")
+                self.assertEqual(metric_value(p["levels"]["1"]["reconciliation"]), expected)
+                self.assertEqual(p["inconsistent_snapshot"], expected == "INCONSISTENT")
 
     def test_missing_component_makes_reconciliation_unknown(self):
         counters = balanced_counters()
@@ -103,7 +154,7 @@ class LayerOneBalance(unittest.TestCase):
                     metric_value(vm["levels"]["1"]["layer1_unexplained_pages"]),
                     metric_value(mach["levels"]["1"]["layer1_unexplained_pages"]),
                 )
-                self.assertEqual(metric_value(vm["levels"]["1"]["residual"]), 0)
+                self.assertEqual(metric_value(vm["levels"]["1"]["residual"]), DEFAULT_RESIDUAL)
 
     def test_page_size_conflict_marks_snapshot_inconsistent(self):
         raw = RawSnapshot(timestamp=T0, sysctl=sysctl_values(4096),
@@ -119,6 +170,64 @@ class LayerOneBalance(unittest.TestCase):
                           vm_stat_text=vm_stat_text(balanced_counters()), build=BUILD)
         p = compute_snapshot(raw)
         self.assertTrue(p["inconsistent_snapshot"])
+
+    def test_non_positive_usable_memory_is_inconsistent(self):
+        # All-zero counters make the residual 0, so only the usable memory itself is wrong.
+        zeros = dict.fromkeys(balanced_counters(), 0)
+        for usable in (0, -PAGE, -1):
+            for name, counters in (("balanced", balanced_counters()), ("zeros", zeros)):
+                with self.subTest(usable=usable, counters=name):
+                    raw = RawSnapshot(timestamp=T0, sysctl=sysctl_values(usable=usable),
+                                      vm_stat_text=vm_stat_text(counters), build=BUILD)
+                    p = compute_snapshot(raw)
+                    self.assertEqual(raw.sysctl["hw.memsize_usable"], str(usable))
+                    self.assertEqual(
+                        metric_value(p["levels"]["1"]["reconciliation"]), "INCONSISTENT")
+                    self.assertTrue(p["inconsistent_snapshot"])
+                    self.assertIsNone(p["levels"]["0"]["usable_pages"]["value"])
+
+    def test_unavailable_usable_memory_is_unknown_not_inconsistent(self):
+        sysctl = sysctl_values()
+        del sysctl["hw.memsize_usable"]
+        p = compute_snapshot(RawSnapshot(timestamp=T0, sysctl=sysctl,
+                                         vm_stat_text=vm_stat_text(balanced_counters()),
+                                         build=BUILD))
+        self.assertIsNone(p["levels"]["0"]["usable_pages"]["value"])
+        self.assertEqual(p["levels"]["1"]["reconciliation"]["provenance"], "UNKNOWN")
+        self.assertFalse(p["inconsistent_snapshot"])
+
+    def test_non_positive_page_size_is_inconsistent(self):
+        for hw, vm in ((0, PAGE), (-PAGE, PAGE), (PAGE, 0), (0, 0), (-PAGE, -PAGE)):
+            with self.subTest(hw=hw, vm=vm):
+                raw = RawSnapshot(timestamp=T0, sysctl=sysctl_values(hw),
+                                  vm_counters=balanced_counters(), vm_page_size=vm, build=BUILD)
+                p = compute_snapshot(raw)
+                self.assertEqual(metric_value(p["levels"]["1"]["reconciliation"]), "INCONSISTENT")
+                self.assertTrue(p["inconsistent_snapshot"])
+                self.assertIsNone(p["levels"]["0"]["page_size"]["value"])
+
+    def test_non_positive_usable_memory_immediately_invalidates_window(self):
+        w = make_window()
+        raw = RawSnapshot(timestamp=T0 + 100, sysctl=sysctl_values(usable=0, swap_mb=512.0),
+                          vm_stat_text=vm_stat_text(balanced_counters()), build=BUILD)
+        w[10], _ = split_warnings(compute_snapshot(raw))
+        res = admission.evaluate(w)
+        self.assertEqual((res.decision, res.reason), ("UNKNOWN", "INVALID_WINDOW"))
+        self.assertEqual([p["code"] for p in res.problems], ["layer1_invalid"])
+
+    def test_repeated_evaluate_is_idempotent(self):
+        for spikes in (0, 1, 2, 3):
+            with self.subTest(spikes=spikes):
+                w = make_window()
+                for i in range(spikes):
+                    w[10 + i] = make_point(T0 + 100 + i * 10, swap_mb=512.0,
+                                           counters=balanced_counters(residual=1000 + i))
+                before = copy.deepcopy(w)
+                first = admission.evaluate(w)
+                second = admission.evaluate(w)
+                self.assertEqual(first, second)
+                self.assertEqual(first.exit_code, second.exit_code)
+                self.assertEqual(w, before)  # the input window is not modified
 
     def test_immediately_free_is_free_plus_speculative_only(self):
         c = balanced_counters()

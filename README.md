@@ -220,13 +220,16 @@ manually yourself.
 
 ## Known limitations
 
-- **F-01: the M1 tolerance is not calibrated.** The layer-1 residual tolerance (446 pages) was
-  not reconciled with the saved series: the residual is positive in all 196 saved points, so
-  `ALLOW` cannot be reached on saved data (a window with at least one point outside the
-  tolerance is `UNKNOWN / INVALID_WINDOW`; `measure` returns exit code 3 as well). Calibrating
-  M1 and M2 needs new measurements; this is an open owner decision
-  ([`docs/research/MVP-REVIEW.md`](docs/research/MVP-REVIEW.md), section 9, Q1). The thresholds
-  were not changed.
+- **F-01: the M1 tolerance is known only for two builds.** By owner decision the layer-1 residual
+  must lie in the range 100-700 pages on builds 25G342 and 25G429; all 196 saved points
+  (211-598 pages) are inside it. One or two points of a 61-point window outside the range give a
+  warning (exit code 0); three or more make the window invalid (exit code 3).
+  A window is rejected at once if a layer-1 component is missing, page sizes conflict, usable
+  memory or the page size is not positive, the build is not in the list, or the residual exceeds
+  1% of usable memory. Any other build stays `UNKNOWN`: the count of three clean windows is not
+  stored, and the build is added to the list by hand. The saved series have no `boot_time`, so
+  replaying them still gives no `ALLOW`. The M2 policy is preliminary and not calibrated for
+  `LOCAL_AI`.
 - There is no apply path: `plan --apply` is always refused with exit code 4.
 - There is no `sudo` read: `--sudo-read` is refused with exit code 4, so footprints of other
   users' processes and the Background Task Management (BTM) database stay `UNKNOWN`.
@@ -312,9 +315,12 @@ MIT. See [LICENSE](LICENSE).
 процессов; домен `system` никогда не попадает в план; домашний каталог в выводе заменяется на
 `<HOME>`, имя пользователя - на `[REDACTED]`; тихих изменений нет.
 
-**Ограничения.** F-01: допуск M1 (446 страниц) не откалиброван, `ALLOW` на сохранённых данных
-недостижим; нужны новые измерения и решение владельца. Не реализованы путь применения, чтение с
-`sudo` и инвентаризация LoginItems / SMAppService / PlugInKit / XPC.
+**Ограничения.** F-01: по решению владельца остаток слоя 1 должен лежать в диапазоне 100–700
+страниц; диапазон задан только для сборок 25G342 и 25G429. Одна или две точки из 61 вне диапазона
+дают предупреждение (код 0), три и более - брак окна (код 3). Остальные сборки остаются `UNKNOWN`,
+пока их не добавят в список вручную после трёх чистых окон. Политика M2 предварительная. Не
+реализованы путь применения, чтение с `sudo` и инвентаризация LoginItems / SMAppService /
+PlugInKit / XPC.
 
 **Данные.** Все измерения сняты на одной машине и не являются общими утверждениями. Сырые дампы
 обезличены (`<HOME>`, `<USER>`, `<HOST>`, `<UUID>`), отчёт проверки -

@@ -26,6 +26,7 @@ BUILD = "25G342"
 PAGE = 16384
 USABLE_BYTES = 16321478656
 USABLE_PAGES = USABLE_BYTES // PAGE  # 996184
+DEFAULT_RESIDUAL = 400
 BOOT = 1797590667
 T0 = 1797597426.0
 FAKE_USER = "testuser"
@@ -53,7 +54,7 @@ VM_LABELS = {
 }
 
 
-def balanced_counters(total_pages: int = USABLE_PAGES, residual: int = 0,
+def balanced_counters(total_pages: int = USABLE_PAGES, residual: int = DEFAULT_RESIDUAL,
                       **overrides: int) -> dict[str, int]:
     c = {"free": 200000, "speculative": 50000, "active": 300000, "inactive": 250000,
          "throttled": 0, "wired": 120000}
@@ -105,7 +106,8 @@ def make_point(ts: float = T0, *, counters: dict[str, int] | None = None, level:
 
 def make_window(n: int = 61, step: float = 10.0, *, levels: Sequence[Any] | None = None,
                 swap_mb: Sequence[float] | None = None, pageouts: Sequence[int] | None = None,
-                swapouts: Sequence[int] | None = None, boot: int | None = BOOT
+                swapouts: Sequence[int] | None = None, boot: int | None = BOOT,
+                build: str | None = BUILD,
                 ) -> list[dict[str, Any]]:
     points = []
     for i in range(n):
@@ -118,6 +120,7 @@ def make_window(n: int = 61, step: float = 10.0, *, levels: Sequence[Any] | None
             level=levels[i] if levels else 1,
             swap_mb=swap_mb[i] if swap_mb else 512.0,  # stable non-zero swap
             boot=boot,
+            build=build,
         ))
     return points
 
@@ -220,6 +223,19 @@ class SystemState:
             text = self.codesign.get(argv[2])
             return Result(0, "", text) if text is not None else Result(1, "", "not signed")
         return None
+
+
+def spiking_state(residuals: dict[int, int]) -> SystemState:
+    """State whose n-th vm_stat call reports residuals[n]; other calls stay balanced."""
+    state = SystemState()
+    calls = {"n": 0}
+
+    def on_vm_stat(s: SystemState) -> None:
+        s.counters = balanced_counters(residual=residuals.get(calls["n"], DEFAULT_RESIDUAL))
+        calls["n"] += 1
+
+    state.on_vm_stat = on_vm_stat
+    return state
 
 
 def run_cli(argv: list[str], state: SystemState | None = None, *, fs: FakeFS | None = None,

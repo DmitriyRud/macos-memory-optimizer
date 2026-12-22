@@ -15,7 +15,8 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Any
 
-from mmo.envelope import EXIT_OK, EXIT_PARTIAL
+from mmo.envelope import EXIT_OK, EXIT_PARTIAL, issue
+from mmo.metrics import OUT_OF_RANGE_REJECT_COUNT
 from mmo.series import TREND_SIGNALS, compute_rates, point_value
 
 WINDOW_POINTS = 61
@@ -32,6 +33,7 @@ class AdmissionResult:
     pressure_levels: list[int | None]
     trends: dict[str, list[float | None]]
     problems: list[dict[str, Any]] = field(default_factory=list)
+    warnings: list[dict[str, str]] = field(default_factory=list)
 
     @property
     def window_valid(self) -> bool:
@@ -70,6 +72,7 @@ def evaluate(points: list[dict[str, Any]], extra_problems: list[dict[str, Any]] 
     levels = [_reliable_level(p) for p in points]
     rates = compute_rates(points)
     problems: list[dict[str, Any]] = list(extra_problems or [])
+    warnings: list[dict[str, str]] = []
 
     if len(points) != WINDOW_POINTS:
         problems.append({"code": "incomplete_window",
@@ -82,10 +85,23 @@ def evaluate(points: list[dict[str, Any]], extra_problems: list[dict[str, Any]] 
     for i, dt in enumerate(rates.intervals, start=1):
         if dt is not None and dt > 0 and not (STEP_MIN_S <= dt <= STEP_MAX_S):
             problems.append({"code": "step_out_of_range", "detail": f"dt={dt} at {i}"})
-    bad_recon = [i for i, p in enumerate(points)
-                 if point_value(p, "1", "reconciliation") != "VALID"]
-    if bad_recon:
-        problems.append({"code": "layer1_invalid", "detail": f"indices {bad_recon[:10]}"})
+    recons = [point_value(p, "1", "reconciliation") for p in points]
+    hard_invalid = [i for i, r in enumerate(recons) if r not in ("VALID", "OUT_OF_RANGE")]
+    out_of_range = [i for i, r in enumerate(recons) if r == "OUT_OF_RANGE"]
+    if hard_invalid:
+        problems.append({"code": "layer1_invalid", "detail": f"indices {hard_invalid[:10]}"})
+    if len(out_of_range) >= OUT_OF_RANGE_REJECT_COUNT:
+        problems.append({
+            "code": "layer1_out_of_range",
+            "detail": f"{len(out_of_range)} points out of range: indices {out_of_range[:10]}",
+        })
+    if out_of_range:
+        warnings.append(issue(
+            "layer1_residual_out_of_range",
+            "levels.1.reconciliation",
+            f"{len(out_of_range)} point(s) outside M1 residual range "
+            f"(indices {out_of_range[:10]})",
+        ))
     if rates.unavailable:
         signals = sorted({u["signal"] for u in rates.unavailable})
         problems.append({"code": "trend_unavailable", "detail": ", ".join(signals)})
@@ -100,4 +116,4 @@ def evaluate(points: list[dict[str, Any]], extra_problems: list[dict[str, Any]] 
         decision, reason = "DEFER", "GROWTH"
     else:
         decision, reason = "ALLOW", "STABLE"
-    return AdmissionResult(decision, reason, levels, rates.rates, problems)
+    return AdmissionResult(decision, reason, levels, rates.rates, problems, warnings)
