@@ -21,7 +21,7 @@ from mmo.parsers import (
 
 # Builds whose tool output the parsers were checked against. 25G429 (26.7.4) was
 # checked on live read-only output.
-VERIFIED_BUILDS = frozenset({"25G342", "25G429"})
+VERIFIED_BUILDS = frozenset({"25G342", "25G429", "25G450"})
 # Assumption M1: calibrated residual tolerance range (min, max) in pages per build.
 # A build that is not listed here stays UNKNOWN. The count of three clean windows
 # (no out-of-range points) is not stored on disk and nothing here tracks it: after
@@ -29,6 +29,7 @@ VERIFIED_BUILDS = frozenset({"25G342", "25G429"})
 RESIDUAL_TOLERANCE_PAGES: dict[str, tuple[int, int]] = {
     "25G342": (100, 700),
     "25G429": (100, 700),
+    "25G450": (100, 700),
 }
 # Hard inconsistency threshold: |residual| > 1% of usable_pages (~9960 pages on 16 GiB).
 RESIDUAL_HARD_LIMIT_DIVISOR = 100

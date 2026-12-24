@@ -274,6 +274,12 @@ class WindowDecision(unittest.TestCase):
         self.assertTrue(res.window_valid)
         self.assertEqual(res.exit_code, 0)
 
+    def test_build_25G450_in_range_allows(self):
+        res = evaluate(make_window(build="25G450"))
+        self.assertEqual((res.decision, res.reason), ("ALLOW", "STABLE"))
+        self.assertTrue(res.window_valid)
+        self.assertEqual(res.exit_code, 0)
+
     def test_trend_unavailable_invalidates(self):
         w = make_window()
         w[5]["levels"]["4"]["pageouts"] = {"value": None, "unit": "pages", "kind": "counter",

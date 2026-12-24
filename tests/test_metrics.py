@@ -99,7 +99,7 @@ class LayerOneBalance(unittest.TestCase):
 
     def test_tolerance_is_a_number_with_separate_range_fields(self):
         # JSON v1: consumers decode tolerance as an integer; the range has its own fields.
-        for build in ("25G342", "25G429"):
+        for build in ("25G342", "25G429", "25G450"):
             layer1 = make_point(build=build)["levels"]["1"]
             for key, expected in (("tolerance", 700), ("tolerance_min", 100),
                                   ("tolerance_max", 700)):
@@ -116,6 +116,15 @@ class LayerOneBalance(unittest.TestCase):
                                    (701, "OUT_OF_RANGE"), (10000, "INCONSISTENT")):
             with self.subTest(residual=residual):
                 p = make_point(counters=balanced_counters(residual=residual), build="25G429")
+                self.assertEqual(metric_value(p["levels"]["1"]["reconciliation"]), expected)
+                self.assertEqual(p["inconsistent_snapshot"], expected == "INCONSISTENT")
+
+    def test_build_25G450_uses_calibrated_100_700_range(self):
+        self.assertIn("25G450", VERIFIED_BUILDS)
+        for residual, expected in ((99, "OUT_OF_RANGE"), (100, "VALID"), (400, "VALID"),
+                                   (700, "VALID"), (701, "OUT_OF_RANGE"), (10000, "INCONSISTENT")):
+            with self.subTest(residual=residual):
+                p = make_point(counters=balanced_counters(residual=residual), build="25G450")
                 self.assertEqual(metric_value(p["levels"]["1"]["reconciliation"]), expected)
                 self.assertEqual(p["inconsistent_snapshot"], expected == "INCONSISTENT")
 
