@@ -6,7 +6,7 @@
 
 ## 1. Precheck
 
-Источник: `/private/tmp/claude-501/-Users-dmitriyrudakov-PROJECTS-macos-memory-optimizer/ee6f36af-0dad-4319-bc4a-6dcc8d3fe003/scratchpad/phase2b/precheck.txt`. Условия те же, что в `load_normal_3` (`docs/research/load_normal_3/REPORT.md`, раздел 1).
+Источник: `/private/tmp/claude-501/-Users-<user>-PROJECTS-macos-memory-optimizer/ee6f36af-0dad-4319-bc4a-6dcc8d3fe003/scratchpad/phase2b/precheck.txt`. Условия те же, что в `load_normal_3` (`docs/research/load_normal_3/REPORT.md`, раздел 1).
 
 | # | Проверка | Результат | Статус |
 |---|---|---|---|
@@ -150,13 +150,13 @@ Precheck: `2026-12-21T09:23:10Z` (10:23:10 CET). Гейт пройден, сер
 
 Файлы окна 1 в scratchpad сессии, полные пути:
 
-- `/private/tmp/claude-501/-Users-dmitriyrudakov-PROJECTS-macos-memory-optimizer/ee6f36af-0dad-4319-bc4a-6dcc8d3fe003/scratchpad/phase2b/analysis.txt`
-- `/private/tmp/claude-501/-Users-dmitriyrudakov-PROJECTS-macos-memory-optimizer/ee6f36af-0dad-4319-bc4a-6dcc8d3fe003/scratchpad/phase2b/precheck.txt`
-- `/private/tmp/claude-501/-Users-dmitriyrudakov-PROJECTS-macos-memory-optimizer/ee6f36af-0dad-4319-bc4a-6dcc8d3fe003/scratchpad/phase2b/start_snapshot.txt`
-- `/private/tmp/claude-501/-Users-dmitriyrudakov-PROJECTS-macos-memory-optimizer/ee6f36af-0dad-4319-bc4a-6dcc8d3fe003/scratchpad/phase2b/end_snapshot.txt`
-- `/private/tmp/claude-501/-Users-dmitriyrudakov-PROJECTS-macos-memory-optimizer/ee6f36af-0dad-4319-bc4a-6dcc8d3fe003/scratchpad/phase2b/series_10s.txt`
-- `/private/tmp/claude-501/-Users-dmitriyrudakov-PROJECTS-macos-memory-optimizer/ee6f36af-0dad-4319-bc4a-6dcc8d3fe003/scratchpad/phase2b/analyze.py`
-- `/private/tmp/claude-501/-Users-dmitriyrudakov-PROJECTS-macos-memory-optimizer/ee6f36af-0dad-4319-bc4a-6dcc8d3fe003/scratchpad/phase2b/run_series.sh`
+- `/private/tmp/claude-501/-Users-<user>-PROJECTS-macos-memory-optimizer/ee6f36af-0dad-4319-bc4a-6dcc8d3fe003/scratchpad/phase2b/analysis.txt`
+- `/private/tmp/claude-501/-Users-<user>-PROJECTS-macos-memory-optimizer/ee6f36af-0dad-4319-bc4a-6dcc8d3fe003/scratchpad/phase2b/precheck.txt`
+- `/private/tmp/claude-501/-Users-<user>-PROJECTS-macos-memory-optimizer/ee6f36af-0dad-4319-bc4a-6dcc8d3fe003/scratchpad/phase2b/start_snapshot.txt`
+- `/private/tmp/claude-501/-Users-<user>-PROJECTS-macos-memory-optimizer/ee6f36af-0dad-4319-bc4a-6dcc8d3fe003/scratchpad/phase2b/end_snapshot.txt`
+- `/private/tmp/claude-501/-Users-<user>-PROJECTS-macos-memory-optimizer/ee6f36af-0dad-4319-bc4a-6dcc8d3fe003/scratchpad/phase2b/series_10s.txt`
+- `/private/tmp/claude-501/-Users-<user>-PROJECTS-macos-memory-optimizer/ee6f36af-0dad-4319-bc4a-6dcc8d3fe003/scratchpad/phase2b/analyze.py`
+- `/private/tmp/claude-501/-Users-<user>-PROJECTS-macos-memory-optimizer/ee6f36af-0dad-4319-bc4a-6dcc8d3fe003/scratchpad/phase2b/run_series.sh`
 
 Сырые данные в отчёт не копировались.
 
@@ -278,13 +278,13 @@ Precheck: `2026-12-21T09:50:22Z` (10:50:22 CET). Гейт пройден, сер
 
 Полные пути (scratchpad сессии, в которой проводилась серия):
 
-- `/private/tmp/claude-501/-Users-dmitriyrudakov-PROJECTS-macos-memory-optimizer/ee6f36af-0dad-4319-bc4a-6dcc8d3fe003/scratchpad/phase2b_w2/analysis.txt`
-- `/private/tmp/claude-501/-Users-dmitriyrudakov-PROJECTS-macos-memory-optimizer/ee6f36af-0dad-4319-bc4a-6dcc8d3fe003/scratchpad/phase2b_w2/precheck.txt`
-- `/private/tmp/claude-501/-Users-dmitriyrudakov-PROJECTS-macos-memory-optimizer/ee6f36af-0dad-4319-bc4a-6dcc8d3fe003/scratchpad/phase2b_w2/start_snapshot.txt`
-- `/private/tmp/claude-501/-Users-dmitriyrudakov-PROJECTS-macos-memory-optimizer/ee6f36af-0dad-4319-bc4a-6dcc8d3fe003/scratchpad/phase2b_w2/end_snapshot.txt`
-- `/private/tmp/claude-501/-Users-dmitriyrudakov-PROJECTS-macos-memory-optimizer/ee6f36af-0dad-4319-bc4a-6dcc8d3fe003/scratchpad/phase2b_w2/series_10s.txt`
-- `/private/tmp/claude-501/-Users-dmitriyrudakov-PROJECTS-macos-memory-optimizer/ee6f36af-0dad-4319-bc4a-6dcc8d3fe003/scratchpad/phase2b_w2/series_launch_utc.txt`
-- `/private/tmp/claude-501/-Users-dmitriyrudakov-PROJECTS-macos-memory-optimizer/ee6f36af-0dad-4319-bc4a-6dcc8d3fe003/scratchpad/phase2b_w2/run_series.sh`
+- `/private/tmp/claude-501/-Users-<user>-PROJECTS-macos-memory-optimizer/ee6f36af-0dad-4319-bc4a-6dcc8d3fe003/scratchpad/phase2b_w2/analysis.txt`
+- `/private/tmp/claude-501/-Users-<user>-PROJECTS-macos-memory-optimizer/ee6f36af-0dad-4319-bc4a-6dcc8d3fe003/scratchpad/phase2b_w2/precheck.txt`
+- `/private/tmp/claude-501/-Users-<user>-PROJECTS-macos-memory-optimizer/ee6f36af-0dad-4319-bc4a-6dcc8d3fe003/scratchpad/phase2b_w2/start_snapshot.txt`
+- `/private/tmp/claude-501/-Users-<user>-PROJECTS-macos-memory-optimizer/ee6f36af-0dad-4319-bc4a-6dcc8d3fe003/scratchpad/phase2b_w2/end_snapshot.txt`
+- `/private/tmp/claude-501/-Users-<user>-PROJECTS-macos-memory-optimizer/ee6f36af-0dad-4319-bc4a-6dcc8d3fe003/scratchpad/phase2b_w2/series_10s.txt`
+- `/private/tmp/claude-501/-Users-<user>-PROJECTS-macos-memory-optimizer/ee6f36af-0dad-4319-bc4a-6dcc8d3fe003/scratchpad/phase2b_w2/series_launch_utc.txt`
+- `/private/tmp/claude-501/-Users-<user>-PROJECTS-macos-memory-optimizer/ee6f36af-0dad-4319-bc4a-6dcc8d3fe003/scratchpad/phase2b_w2/run_series.sh`
 
 ## 15. Окно 3
 
@@ -406,13 +406,13 @@ Precheck: `2026-12-21T10:22:36Z` (11:22:36 CET). Гейт пройден, сер
 
 Полные пути (scratchpad сессии, в которой проводилась серия):
 
-- `/private/tmp/claude-501/-Users-dmitriyrudakov-PROJECTS-macos-memory-optimizer/ee6f36af-0dad-4319-bc4a-6dcc8d3fe003/scratchpad/phase2b_w3/analysis.txt`
-- `/private/tmp/claude-501/-Users-dmitriyrudakov-PROJECTS-macos-memory-optimizer/ee6f36af-0dad-4319-bc4a-6dcc8d3fe003/scratchpad/phase2b_w3/precheck.txt`
-- `/private/tmp/claude-501/-Users-dmitriyrudakov-PROJECTS-macos-memory-optimizer/ee6f36af-0dad-4319-bc4a-6dcc8d3fe003/scratchpad/phase2b_w3/start_snapshot.txt`
-- `/private/tmp/claude-501/-Users-dmitriyrudakov-PROJECTS-macos-memory-optimizer/ee6f36af-0dad-4319-bc4a-6dcc8d3fe003/scratchpad/phase2b_w3/end_snapshot.txt`
-- `/private/tmp/claude-501/-Users-dmitriyrudakov-PROJECTS-macos-memory-optimizer/ee6f36af-0dad-4319-bc4a-6dcc8d3fe003/scratchpad/phase2b_w3/series_10s.txt`
-- `/private/tmp/claude-501/-Users-dmitriyrudakov-PROJECTS-macos-memory-optimizer/ee6f36af-0dad-4319-bc4a-6dcc8d3fe003/scratchpad/phase2b_w3/series_launch_utc.txt`
-- `/private/tmp/claude-501/-Users-dmitriyrudakov-PROJECTS-macos-memory-optimizer/ee6f36af-0dad-4319-bc4a-6dcc8d3fe003/scratchpad/phase2b_w3/run_series.sh`
+- `/private/tmp/claude-501/-Users-<user>-PROJECTS-macos-memory-optimizer/ee6f36af-0dad-4319-bc4a-6dcc8d3fe003/scratchpad/phase2b_w3/analysis.txt`
+- `/private/tmp/claude-501/-Users-<user>-PROJECTS-macos-memory-optimizer/ee6f36af-0dad-4319-bc4a-6dcc8d3fe003/scratchpad/phase2b_w3/precheck.txt`
+- `/private/tmp/claude-501/-Users-<user>-PROJECTS-macos-memory-optimizer/ee6f36af-0dad-4319-bc4a-6dcc8d3fe003/scratchpad/phase2b_w3/start_snapshot.txt`
+- `/private/tmp/claude-501/-Users-<user>-PROJECTS-macos-memory-optimizer/ee6f36af-0dad-4319-bc4a-6dcc8d3fe003/scratchpad/phase2b_w3/end_snapshot.txt`
+- `/private/tmp/claude-501/-Users-<user>-PROJECTS-macos-memory-optimizer/ee6f36af-0dad-4319-bc4a-6dcc8d3fe003/scratchpad/phase2b_w3/series_10s.txt`
+- `/private/tmp/claude-501/-Users-<user>-PROJECTS-macos-memory-optimizer/ee6f36af-0dad-4319-bc4a-6dcc8d3fe003/scratchpad/phase2b_w3/series_launch_utc.txt`
+- `/private/tmp/claude-501/-Users-<user>-PROJECTS-macos-memory-optimizer/ee6f36af-0dad-4319-bc4a-6dcc8d3fe003/scratchpad/phase2b_w3/run_series.sh`
 
 ## 16. Окно 4
 
@@ -534,13 +534,13 @@ Precheck: `2026-12-21T10:40:14Z` (11:40:14 CET). Гейт пройден, сер
 
 Полные пути (scratchpad сессии, в которой проводилась серия):
 
-- `/private/tmp/claude-501/-Users-dmitriyrudakov-PROJECTS-macos-memory-optimizer/ee6f36af-0dad-4319-bc4a-6dcc8d3fe003/scratchpad/phase2b_w4/analysis.txt`
-- `/private/tmp/claude-501/-Users-dmitriyrudakov-PROJECTS-macos-memory-optimizer/ee6f36af-0dad-4319-bc4a-6dcc8d3fe003/scratchpad/phase2b_w4/precheck.txt`
-- `/private/tmp/claude-501/-Users-dmitriyrudakov-PROJECTS-macos-memory-optimizer/ee6f36af-0dad-4319-bc4a-6dcc8d3fe003/scratchpad/phase2b_w4/start_snapshot.txt`
-- `/private/tmp/claude-501/-Users-dmitriyrudakov-PROJECTS-macos-memory-optimizer/ee6f36af-0dad-4319-bc4a-6dcc8d3fe003/scratchpad/phase2b_w4/end_snapshot.txt`
-- `/private/tmp/claude-501/-Users-dmitriyrudakov-PROJECTS-macos-memory-optimizer/ee6f36af-0dad-4319-bc4a-6dcc8d3fe003/scratchpad/phase2b_w4/series_10s.txt`
-- `/private/tmp/claude-501/-Users-dmitriyrudakov-PROJECTS-macos-memory-optimizer/ee6f36af-0dad-4319-bc4a-6dcc8d3fe003/scratchpad/phase2b_w4/series_launch_utc.txt`
-- `/private/tmp/claude-501/-Users-dmitriyrudakov-PROJECTS-macos-memory-optimizer/ee6f36af-0dad-4319-bc4a-6dcc8d3fe003/scratchpad/phase2b_w4/run_series.sh`
+- `/private/tmp/claude-501/-Users-<user>-PROJECTS-macos-memory-optimizer/ee6f36af-0dad-4319-bc4a-6dcc8d3fe003/scratchpad/phase2b_w4/analysis.txt`
+- `/private/tmp/claude-501/-Users-<user>-PROJECTS-macos-memory-optimizer/ee6f36af-0dad-4319-bc4a-6dcc8d3fe003/scratchpad/phase2b_w4/precheck.txt`
+- `/private/tmp/claude-501/-Users-<user>-PROJECTS-macos-memory-optimizer/ee6f36af-0dad-4319-bc4a-6dcc8d3fe003/scratchpad/phase2b_w4/start_snapshot.txt`
+- `/private/tmp/claude-501/-Users-<user>-PROJECTS-macos-memory-optimizer/ee6f36af-0dad-4319-bc4a-6dcc8d3fe003/scratchpad/phase2b_w4/end_snapshot.txt`
+- `/private/tmp/claude-501/-Users-<user>-PROJECTS-macos-memory-optimizer/ee6f36af-0dad-4319-bc4a-6dcc8d3fe003/scratchpad/phase2b_w4/series_10s.txt`
+- `/private/tmp/claude-501/-Users-<user>-PROJECTS-macos-memory-optimizer/ee6f36af-0dad-4319-bc4a-6dcc8d3fe003/scratchpad/phase2b_w4/series_launch_utc.txt`
+- `/private/tmp/claude-501/-Users-<user>-PROJECTS-macos-memory-optimizer/ee6f36af-0dad-4319-bc4a-6dcc8d3fe003/scratchpad/phase2b_w4/run_series.sh`
 
 ## 17. Окно 5
 
@@ -662,14 +662,14 @@ Precheck: `2026-12-21T11:02:05Z` (12:02:05 CET). Гейт пройден, сер
 
 Полные пути (scratchpad сессии, в которой проводилась серия):
 
-- `/private/tmp/claude-501/-Users-dmitriyrudakov-PROJECTS-macos-memory-optimizer/ee6f36af-0dad-4319-bc4a-6dcc8d3fe003/scratchpad/phase2b_w5/analysis.txt`
-- `/private/tmp/claude-501/-Users-dmitriyrudakov-PROJECTS-macos-memory-optimizer/ee6f36af-0dad-4319-bc4a-6dcc8d3fe003/scratchpad/phase2b_w5/precheck.txt`
-- `/private/tmp/claude-501/-Users-dmitriyrudakov-PROJECTS-macos-memory-optimizer/ee6f36af-0dad-4319-bc4a-6dcc8d3fe003/scratchpad/phase2b_w5/start_snapshot.txt`
-- `/private/tmp/claude-501/-Users-dmitriyrudakov-PROJECTS-macos-memory-optimizer/ee6f36af-0dad-4319-bc4a-6dcc8d3fe003/scratchpad/phase2b_w5/end_snapshot.txt`
-- `/private/tmp/claude-501/-Users-dmitriyrudakov-PROJECTS-macos-memory-optimizer/ee6f36af-0dad-4319-bc4a-6dcc8d3fe003/scratchpad/phase2b_w5/series_10s.txt`
-- `/private/tmp/claude-501/-Users-dmitriyrudakov-PROJECTS-macos-memory-optimizer/ee6f36af-0dad-4319-bc4a-6dcc8d3fe003/scratchpad/phase2b_w5/series_launch_utc.txt`
-- `/private/tmp/claude-501/-Users-dmitriyrudakov-PROJECTS-macos-memory-optimizer/ee6f36af-0dad-4319-bc4a-6dcc8d3fe003/scratchpad/phase2b_w5/run_series.sh`
-- Скрипт пересчёта окна 5: `/private/tmp/claude-501/-Users-dmitriyrudakov-PROJECTS-macos-memory-optimizer/ee6f36af-0dad-4319-bc4a-6dcc8d3fe003/scratchpad/w5check/check.py`
+- `/private/tmp/claude-501/-Users-<user>-PROJECTS-macos-memory-optimizer/ee6f36af-0dad-4319-bc4a-6dcc8d3fe003/scratchpad/phase2b_w5/analysis.txt`
+- `/private/tmp/claude-501/-Users-<user>-PROJECTS-macos-memory-optimizer/ee6f36af-0dad-4319-bc4a-6dcc8d3fe003/scratchpad/phase2b_w5/precheck.txt`
+- `/private/tmp/claude-501/-Users-<user>-PROJECTS-macos-memory-optimizer/ee6f36af-0dad-4319-bc4a-6dcc8d3fe003/scratchpad/phase2b_w5/start_snapshot.txt`
+- `/private/tmp/claude-501/-Users-<user>-PROJECTS-macos-memory-optimizer/ee6f36af-0dad-4319-bc4a-6dcc8d3fe003/scratchpad/phase2b_w5/end_snapshot.txt`
+- `/private/tmp/claude-501/-Users-<user>-PROJECTS-macos-memory-optimizer/ee6f36af-0dad-4319-bc4a-6dcc8d3fe003/scratchpad/phase2b_w5/series_10s.txt`
+- `/private/tmp/claude-501/-Users-<user>-PROJECTS-macos-memory-optimizer/ee6f36af-0dad-4319-bc4a-6dcc8d3fe003/scratchpad/phase2b_w5/series_launch_utc.txt`
+- `/private/tmp/claude-501/-Users-<user>-PROJECTS-macos-memory-optimizer/ee6f36af-0dad-4319-bc4a-6dcc8d3fe003/scratchpad/phase2b_w5/run_series.sh`
+- Скрипт пересчёта окна 5: `/private/tmp/claude-501/-Users-<user>-PROJECTS-macos-memory-optimizer/ee6f36af-0dad-4319-bc4a-6dcc8d3fe003/scratchpad/w5check/check.py`
 
 ## 18. Окно 6
 
@@ -789,14 +789,14 @@ Precheck: проверка выполнена перед серией. Start-с�
 
 Полные пути (scratchpad сессии, в которой проводилась серия):
 
-- `/private/tmp/claude-501/-Users-dmitriyrudakov-PROJECTS-macos-memory-optimizer/9784b8ff-ce9c-431c-95eb-78c13e17347b/scratchpad/phase2b_w6/analysis.txt`
-- `/private/tmp/claude-501/-Users-dmitriyrudakov-PROJECTS-macos-memory-optimizer/9784b8ff-ce9c-431c-95eb-78c13e17347b/scratchpad/phase2b_w6/precheck.txt`
-- `/private/tmp/claude-501/-Users-dmitriyrudakov-PROJECTS-macos-memory-optimizer/9784b8ff-ce9c-431c-95eb-78c13e17347b/scratchpad/phase2b_w6/start_snapshot.txt`
-- `/private/tmp/claude-501/-Users-dmitriyrudakov-PROJECTS-macos-memory-optimizer/9784b8ff-ce9c-431c-95eb-78c13e17347b/scratchpad/phase2b_w6/end_snapshot.txt`
-- `/private/tmp/claude-501/-Users-dmitriyrudakov-PROJECTS-macos-memory-optimizer/9784b8ff-ce9c-431c-95eb-78c13e17347b/scratchpad/phase2b_w6/footprint_after_window.txt`
-- `/private/tmp/claude-501/-Users-dmitriyrudakov-PROJECTS-macos-memory-optimizer/9784b8ff-ce9c-431c-95eb-78c13e17347b/scratchpad/phase2b_w6/series_10s.txt`
-- `/private/tmp/claude-501/-Users-dmitriyrudakov-PROJECTS-macos-memory-optimizer/9784b8ff-ce9c-431c-95eb-78c13e17347b/scratchpad/phase2b_w6/run_series.sh`
-- `/private/tmp/claude-501/-Users-dmitriyrudakov-PROJECTS-macos-memory-optimizer/9784b8ff-ce9c-431c-95eb-78c13e17347b/scratchpad/phase2b_w6/analyze.py`
+- `/private/tmp/claude-501/-Users-<user>-PROJECTS-macos-memory-optimizer/9784b8ff-ce9c-431c-95eb-78c13e17347b/scratchpad/phase2b_w6/analysis.txt`
+- `/private/tmp/claude-501/-Users-<user>-PROJECTS-macos-memory-optimizer/9784b8ff-ce9c-431c-95eb-78c13e17347b/scratchpad/phase2b_w6/precheck.txt`
+- `/private/tmp/claude-501/-Users-<user>-PROJECTS-macos-memory-optimizer/9784b8ff-ce9c-431c-95eb-78c13e17347b/scratchpad/phase2b_w6/start_snapshot.txt`
+- `/private/tmp/claude-501/-Users-<user>-PROJECTS-macos-memory-optimizer/9784b8ff-ce9c-431c-95eb-78c13e17347b/scratchpad/phase2b_w6/end_snapshot.txt`
+- `/private/tmp/claude-501/-Users-<user>-PROJECTS-macos-memory-optimizer/9784b8ff-ce9c-431c-95eb-78c13e17347b/scratchpad/phase2b_w6/footprint_after_window.txt`
+- `/private/tmp/claude-501/-Users-<user>-PROJECTS-macos-memory-optimizer/9784b8ff-ce9c-431c-95eb-78c13e17347b/scratchpad/phase2b_w6/series_10s.txt`
+- `/private/tmp/claude-501/-Users-<user>-PROJECTS-macos-memory-optimizer/9784b8ff-ce9c-431c-95eb-78c13e17347b/scratchpad/phase2b_w6/run_series.sh`
+- `/private/tmp/claude-501/-Users-<user>-PROJECTS-macos-memory-optimizer/9784b8ff-ce9c-431c-95eb-78c13e17347b/scratchpad/phase2b_w6/analyze.py`
 
 ## 19. Окно 7
 
@@ -915,14 +915,14 @@ Precheck: выполнен в 20:49 CET (19:49Z) перед серией, по �
 
 Полные пути (scratchpad сессии, в которой проводилась серия):
 
-- `/private/tmp/claude-501/-Users-dmitriyrudakov-PROJECTS-macos-memory-optimizer/dc65a1bb-6422-4f2a-8184-517ae53bb734/scratchpad/phase2b_w7/analysis.txt`
-- `/private/tmp/claude-501/-Users-dmitriyrudakov-PROJECTS-macos-memory-optimizer/dc65a1bb-6422-4f2a-8184-517ae53bb734/scratchpad/phase2b_w7/precheck.txt`
-- `/private/tmp/claude-501/-Users-dmitriyrudakov-PROJECTS-macos-memory-optimizer/dc65a1bb-6422-4f2a-8184-517ae53bb734/scratchpad/phase2b_w7/start_snapshot.txt`
-- `/private/tmp/claude-501/-Users-dmitriyrudakov-PROJECTS-macos-memory-optimizer/dc65a1bb-6422-4f2a-8184-517ae53bb734/scratchpad/phase2b_w7/end_snapshot.txt`
-- `/private/tmp/claude-501/-Users-dmitriyrudakov-PROJECTS-macos-memory-optimizer/dc65a1bb-6422-4f2a-8184-517ae53bb734/scratchpad/phase2b_w7/footprint_after_window.txt`
-- `/private/tmp/claude-501/-Users-dmitriyrudakov-PROJECTS-macos-memory-optimizer/dc65a1bb-6422-4f2a-8184-517ae53bb734/scratchpad/phase2b_w7/series_10s.txt`
-- `/private/tmp/claude-501/-Users-dmitriyrudakov-PROJECTS-macos-memory-optimizer/dc65a1bb-6422-4f2a-8184-517ae53bb734/scratchpad/phase2b_w7/run_series.sh`
-- `/private/tmp/claude-501/-Users-dmitriyrudakov-PROJECTS-macos-memory-optimizer/dc65a1bb-6422-4f2a-8184-517ae53bb734/scratchpad/phase2b_w7/analyze.py`
+- `/private/tmp/claude-501/-Users-<user>-PROJECTS-macos-memory-optimizer/dc65a1bb-6422-4f2a-8184-517ae53bb734/scratchpad/phase2b_w7/analysis.txt`
+- `/private/tmp/claude-501/-Users-<user>-PROJECTS-macos-memory-optimizer/dc65a1bb-6422-4f2a-8184-517ae53bb734/scratchpad/phase2b_w7/precheck.txt`
+- `/private/tmp/claude-501/-Users-<user>-PROJECTS-macos-memory-optimizer/dc65a1bb-6422-4f2a-8184-517ae53bb734/scratchpad/phase2b_w7/start_snapshot.txt`
+- `/private/tmp/claude-501/-Users-<user>-PROJECTS-macos-memory-optimizer/dc65a1bb-6422-4f2a-8184-517ae53bb734/scratchpad/phase2b_w7/end_snapshot.txt`
+- `/private/tmp/claude-501/-Users-<user>-PROJECTS-macos-memory-optimizer/dc65a1bb-6422-4f2a-8184-517ae53bb734/scratchpad/phase2b_w7/footprint_after_window.txt`
+- `/private/tmp/claude-501/-Users-<user>-PROJECTS-macos-memory-optimizer/dc65a1bb-6422-4f2a-8184-517ae53bb734/scratchpad/phase2b_w7/series_10s.txt`
+- `/private/tmp/claude-501/-Users-<user>-PROJECTS-macos-memory-optimizer/dc65a1bb-6422-4f2a-8184-517ae53bb734/scratchpad/phase2b_w7/run_series.sh`
+- `/private/tmp/claude-501/-Users-<user>-PROJECTS-macos-memory-optimizer/dc65a1bb-6422-4f2a-8184-517ae53bb734/scratchpad/phase2b_w7/analyze.py`
 
 ## 20. Сравнение окон 1–7
 
