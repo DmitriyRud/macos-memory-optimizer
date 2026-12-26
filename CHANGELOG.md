@@ -8,6 +8,25 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- `mmo estimate MODEL`: does a local LLM fit into this Mac. Sums weights, KV cache and measured
+  engine overhead, compares them with the GPU limit and the memory available now, and returns
+  `FITS`, `TIGHT`, `DOES_NOT_FIT` or `UNKNOWN`. Sources: safetensors headers, the local Ollama
+  manifest, `--params` with `--weight-bits`, or a `config.json` given by hand.
+- Four recommendations when a model does not fit (lower weight quantisation, shorter context,
+  quantised KV cache, layer offload), each with a saving marked as an estimate.
+- `mmo admit [MODEL]`: one answer (`можно` / `нельзя` / `неизвестно`) with `ALLOW`, `DEFER`,
+  `DENY` or `UNKNOWN` and a reason, joining the model size with the M2 window. A model above the
+  permanent limits is refused without collecting a window.
+- GPU limit from Metal (`recommendedMaxWorkingSetSize`) without `sudo` when
+  `iogpu.wired_limit_mb` is not set.
+- Admission thresholds in TOML (`--policy FILE` or `<HOME>/.config/mmo/config.toml`):
+  `pageouts_max_growth_pages` (default `0`: any growth is `DEFER`) and `boot_time_tolerance_s`
+  (default `5`).
+- `mmo.verdict.check_false_allow`: the owner's definition of a false `ALLOW` for the M2
+  calibration.
+- macOS build 25G450 in the verified builds, with the M1 residual range of 100-700 pages.
+- Native Swift menu bar app in `swift/MMOApp` (in progress).
+- GitHub Actions workflow: Python tests, `ruff check`, Swift build and tests.
 - Foreground history collector command `mmo collect` (`src/mmo/cli.py`, `src/mmo/history.py`):
   read-only observation of macOS that is the only command writing local files. Appends redacted
   JSON Lines records (`schema_version`, local ISO 8601 `collected_at` with ms precision and
@@ -20,6 +39,29 @@ All notable changes to this project are documented here. The format follows
   oldest daily `mmo-YYYYMMDD.jsonl` files in `--log-dir` on each write). Handles
   `KeyboardInterrupt` by writing one final record (`interrupted=true`, exit code `0`); returns
   exit code `5` (`log_write_failed`) on directory, write or rotation errors.
+
+### Changed
+
+- The M1 residual tolerance is a range of 100-700 pages for builds 25G342, 25G429 and 25G450;
+  one or two of 61 points outside it are a warning, three or more reject the window.
+- A shift of `kern.boottime` by a few seconds is a clock correction and no longer breaks a
+  window or rejects `admission --input`.
+- `mmo.consumer.admission_permits` also accepts `mmo admit`, only with a model and the answer
+  `можно`.
+
+### Fixed
+
+- Packed 4-bit and 8-bit weights were counted by U32 elements, so a 3.95 GB model was estimated
+  at 0.82 GB. Parameters are now unpacked, and no estimate is lower than the weights on disk.
+- A model was reported as fitting while the GPU limit was unknown; the status is now at most
+  `TIGHT`.
+- A total built on `APPROXIMATE` weights was reported as `COMPUTED`.
+- Engine overhead measured on an unnamed model was presented as calibrated for any model.
+- The weights of an Ollama vision projector or adapter were left out of the model size.
+
+### Security
+
+- `collect` creates log files with mode `0600` and tightens the current day's existing file.
 
 ## [0.1.0] - 2026-12-19
 

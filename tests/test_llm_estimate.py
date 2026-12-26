@@ -603,6 +603,50 @@ class EngineOverheadCalibration(unittest.TestCase):
         self.assertEqual(cal["provenance"], le.COMPUTED)
 
 
+    def test_runs_without_a_model_name_are_marked_as_not_calibrated(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "report.md").write_text(
+                "- Накладные расходы движка [Измерено]: 700 MB\n", encoding="utf-8"
+            )
+            (root / "other.json").write_text(
+                json.dumps({"model": "other:7b", "measured_overhead_bytes": 5_000_000_000}),
+                encoding="utf-8",
+            )
+            cal = le.calibrate_engine_overhead(root, model=MODEL)
+            matrix = le.build_quant_context_matrix(
+                model_ref=MODEL, config=qwen_like_config(), params=4_000_000_000, runs_dir=root
+            )
+        self.assertFalse(cal["calibrated"])
+        self.assertEqual((cal["bytes"], cal["provenance"]), (700_000_000, le.APPROXIMATE))
+        self.assertEqual((cal["sample_count"], cal["unattributed_count"]), (1, 1))
+        self.assertIn("не откалиброваны", cal["note"])
+        cell = matrix["rows"][0]["cells"][0]  # bf16: exact weights, foreign overhead
+        self.assertEqual(cell["total_with_overhead"]["provenance"], le.APPROXIMATE)
+        self.assertIn(cal["note"], cell["fit"]["caveats"])
+        self.assertIn("[Не откалибровано, n=1]", le.render_quant_context_matrix(matrix))
+
+    def test_a_named_run_calibrates_only_its_own_model_and_engine(self):
+        run = {"model": MODEL, "engine": "ollama", "measured_overhead_bytes": 300_000_000}
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "run.json").write_text(json.dumps(run), encoding="utf-8")
+            own = le.calibrate_engine_overhead(root, model=MODEL, engine="ollama")
+            other_model = le.calibrate_engine_overhead(root, model="other:7b")
+            other_engine = le.calibrate_engine_overhead(root, model=MODEL, engine="mlx")
+            no_model = le.calibrate_engine_overhead(root)
+            (root / "report.md").write_text("engine_overhead [MEASURED]: 900 MB\n", "utf-8")
+            mixed = le.calibrate_engine_overhead(root, model=MODEL)
+        self.assertEqual((own["calibrated"], own["provenance"]), (True, le.MEASURED))
+        self.assertIsNone(own["note"])
+        self.assertIsNone(other_model["bytes"])
+        self.assertIsNone(other_engine["bytes"])
+        self.assertFalse(no_model["calibrated"])
+        # The larger, unnamed value is kept as the safe side, but not as a computed fact.
+        self.assertEqual((mixed["bytes"], mixed["provenance"]), (900_000_000, le.APPROXIMATE))
+        self.assertIn("1 из 2", mixed["note"])
+
+
 class QuantContextMatrix(unittest.TestCase):
     def test_iogpu_wired_limit_parsing_and_allowlisted_runner(self):
         zero = le.parse_iogpu_wired_limit("iogpu.wired_limit_mb: 0\n")
@@ -718,7 +762,8 @@ class QuantContextMatrix(unittest.TestCase):
             runs_dir=LLM_RUNS_DIR,
         )
         cell_4bit_8k = m_default_gpu["rows"][3]["cells"][0]
-        self.assertEqual(cell_4bit_8k["fit"]["status"], le.FIT_OK)
+        # Without a GPU limit the status is at most "на грани", never "влезает".
+        self.assertEqual(cell_4bit_8k["fit"]["status"], le.FIT_BORDERLINE)
         self.assertEqual(cell_4bit_8k["fit"]["gpu_limit_check"], le.FIT_UNKNOWN)
         caveats = cell_4bit_8k["fit"]["caveats"]
         self.assertTrue(any("default = recommendedMaxWorkingSetSize" in c for c in caveats))

@@ -6,8 +6,9 @@ Rules are applied top to bottom:
   incomplete or invalid window    -> UNKNOWN / INVALID_WINDOW
   all NORMAL with any growth      -> DEFER / GROWTH
   all NORMAL without growth       -> ALLOW / STABLE
-Free + Inactive, load average and percents do not vote. Nothing is started,
-stopped or unloaded.
+Growth means more than zero swap.used or Swapouts in any interval, or more Pageouts
+than the configured threshold (mmo.config, default 0: any growth). Free + Inactive,
+load average and percents do not vote. Nothing is started, stopped or unloaded.
 """
 
 from __future__ import annotations
@@ -15,6 +16,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Any
 
+from mmo.config import DEFAULT_POLICY, Policy
 from mmo.envelope import EXIT_OK, EXIT_PARTIAL, issue
 from mmo.metrics import OUT_OF_RANGE_REJECT_COUNT
 from mmo.series import TREND_SIGNALS, compute_rates, point_value
@@ -34,6 +36,7 @@ class AdmissionResult:
     trends: dict[str, list[float | None]]
     problems: list[dict[str, Any]] = field(default_factory=list)
     warnings: list[dict[str, str]] = field(default_factory=list)
+    policy: Policy = DEFAULT_POLICY
 
     @property
     def window_valid(self) -> bool:
@@ -53,6 +56,7 @@ class AdmissionResult:
             "pressure_levels": self.pressure_levels,
             "trends": self.trends,
             "policy": "M2 (preliminary, not calibrated for LOCAL_AI)",
+            "policy_config": self.policy.to_data(),
             "limitations": [
                 "Admission describes conditions; it does not guarantee that a model fits.",
                 "Required bytes for a model are UNKNOWN without model, context and "
@@ -67,10 +71,16 @@ def _reliable_level(point: dict[str, Any]) -> int | None:
     return value if isinstance(value, int) and value in RELIABLE_LEVELS else None
 
 
-def evaluate(points: list[dict[str, Any]], extra_problems: list[dict[str, Any]] | None = None
-             ) -> AdmissionResult:
+def _has_growth(deltas: dict[str, list[float | None]], policy: Policy) -> bool:
+    allowed = {"pageouts": policy.pageouts_max_growth_pages}
+    return any(d is not None and d > allowed.get(name, 0)
+               for name in TREND_SIGNALS for d in deltas[name])
+
+
+def evaluate(points: list[dict[str, Any]], extra_problems: list[dict[str, Any]] | None = None,
+             policy: Policy = DEFAULT_POLICY) -> AdmissionResult:
     levels = [_reliable_level(p) for p in points]
-    rates = compute_rates(points)
+    rates = compute_rates(points, policy.boot_time_tolerance_s)
     problems: list[dict[str, Any]] = list(extra_problems or [])
     warnings: list[dict[str, str]] = []
 
@@ -112,8 +122,13 @@ def evaluate(points: list[dict[str, Any]], extra_problems: list[dict[str, Any]] 
         decision, reason = "DEFER", "WARN"
     elif problems:
         decision, reason = "UNKNOWN", "INVALID_WINDOW"
-    elif any(r is not None and r > 0 for name in TREND_SIGNALS for r in rates.rates[name]):
+    elif _has_growth(rates.deltas, policy):
         decision, reason = "DEFER", "GROWTH"
     else:
         decision, reason = "ALLOW", "STABLE"
-    return AdmissionResult(decision, reason, levels, rates.rates, problems, warnings)
+    if policy.relaxed:
+        warnings.append(issue(
+            "policy_relaxed", "policy_config.pageouts_max_growth_pages",
+            f"Pageouts may grow by up to {policy.pageouts_max_growth_pages} pages per interval; "
+            "the approved default is 0"))
+    return AdmissionResult(decision, reason, levels, rates.rates, problems, warnings, policy)

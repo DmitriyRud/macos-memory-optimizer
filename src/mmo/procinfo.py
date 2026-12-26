@@ -1,7 +1,9 @@
-"""Physical footprint of a process via proc_pid_rusage (read-only libproc call).
+"""Read-only native calls: process footprint (libproc) and the GPU limit (Metal).
 
-Works for processes the caller may inspect; others report an error and the
-caller marks the footprint UNKNOWN. RSS is secondary and never summed as usage.
+phys_footprint works for processes the caller may inspect; others report an error and
+the caller marks the footprint UNKNOWN. RSS is secondary and never summed as usage.
+metal_working_set_bytes asks the default Metal device for its working-set limit; it
+allocates no GPU memory and needs no root.
 """
 
 from __future__ import annotations
@@ -53,3 +55,31 @@ def phys_footprint(pid: int) -> tuple[int | None, str | None]:
             return None, "permission denied"
         return None, f"proc_pid_rusage failed (errno {err})"
     return int(info.ri_phys_footprint), None
+
+
+LIBOBJC_PATH = "/usr/lib/libobjc.A.dylib"
+METAL_PATH = "/System/Library/Frameworks/Metal.framework/Metal"
+
+
+def metal_working_set_bytes() -> tuple[int | None, str | None]:
+    """MTLDevice.recommendedMaxWorkingSetSize as (bytes, None) or (None, reason)."""
+    try:
+        objc = ctypes.CDLL(LIBOBJC_PATH)
+        metal = ctypes.CDLL(METAL_PATH)
+        create = metal.MTLCreateSystemDefaultDevice
+        register = objc.sel_registerName
+        # A typed prototype: objc_msgSend must be called with the exact signature on arm64.
+        send_u64 = ctypes.CFUNCTYPE(ctypes.c_uint64, ctypes.c_void_p, ctypes.c_void_p)(
+            ("objc_msgSend", objc)
+        )
+    except (OSError, AttributeError):
+        return None, "Metal недоступен"
+    create.restype = ctypes.c_void_p
+    create.argtypes = []
+    register.restype = ctypes.c_void_p
+    register.argtypes = [ctypes.c_char_p]
+    device = create()
+    if not device:
+        return None, "Metal не нашёл устройство GPU"
+    value = int(send_u64(device, register(b"recommendedMaxWorkingSetSize")))
+    return (value, None) if value > 0 else (None, "Metal вернул нулевой лимит")

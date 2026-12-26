@@ -1,4 +1,4 @@
-"""Advisory memory estimate for an LLM run protocol (not used by admission).
+"""Advisory memory estimate of a local LLM (weights, KV cache, engine overhead).
 
 Weights:
 - Local .safetensors headers (single file, directory, or sharded via
@@ -23,18 +23,22 @@ Missing required keys always yield UNKNOWN with an explicit reason.
 Quantization x Context matrix:
 - Rows: bf16, 8bit, 6bit, 4bit, 3bit (nominal bytes per parameter).
 - Columns: 8K, 32K, 128K context tokens.
-- Compared against current mmo memory snapshot and Apple Silicon
-  iogpu.wired_limit_mb (via allowlisted read-only sysctl; 0 or absent is
-  explicitly UNKNOWN as 'default = recommendedMaxWorkingSetSize').
+- With weights on disk, a first row "disk" gives them as they are and no other
+  row is lower than the file.
+- Compared against the current mmo memory snapshot and the GPU limit: sysctl
+  iogpu.wired_limit_mb when it is set, otherwise Metal
+  recommendedMaxWorkingSetSize. Without a limit no cell is above "на грани".
 
 Engine overhead:
 - Calibrated only from measured run files under docs/research/llm-runs.
 - When no measured runs exist, remains UNKNOWN with an explicit reason; no
   constant is silently substituted.
+- Runs that do not name the model give a value marked as not calibrated.
 
 Units are explicit: GB = 10**9 bytes, GiB = 2**30 bytes, MiB = 2**20 bytes.
 Reads local files and read-only allowlisted tools only; no network access.
-Nothing here feeds ALLOW/DEFER/DENY.
+`mmo admission` never uses this module; `mmo admit` joins both answers in
+mmo.verdict.
 """
 
 from __future__ import annotations
@@ -45,12 +49,13 @@ import os
 import re
 import statistics
 import struct
-from collections.abc import Sequence
+from collections.abc import Callable, Iterable, Sequence
 from pathlib import Path
 from typing import Any
 
 from mmo.collect import Collector
 from mmo.envelope import metric_value
+from mmo.packed import annotate_params, metadata_quant
 from mmo.parsers import parse_int, parse_sysctl
 from mmo.runner import Runner, SubprocessRunner
 
@@ -62,10 +67,14 @@ COMPUTED = "COMPUTED"
 MEASURED = "MEASURED"
 APPROXIMATE = "APPROXIMATE"
 UNKNOWN = "UNKNOWN"
+# From the strongest to the weakest evidence.
+PROVENANCE_ORDER = (MEASURED, COMPUTED, APPROXIMATE, UNKNOWN)
 
 TENSOR_MEDIA_TYPES = frozenset({
     "application/vnd.ollama.image.tensor",
     "application/vnd.ollama.image.model",
+    "application/vnd.ollama.image.projector",
+    "application/vnd.ollama.image.adapter",
 })
 
 FULL_ATTENTION = "full_attention"
@@ -276,11 +285,19 @@ DEFAULT_QUANT_LEVELS: tuple[dict[str, Any], ...] = (
     {"name": "3bit", "bits": 3, "bytes_per_param": 0.375},
 )
 DEFAULT_CONTEXT_TOKENS: tuple[int, ...] = (8192, 32768, 131072)
+DISK_ROW = "disk"  # matrix row for the weights as they are on disk
 
 FIT_OK = "влезает"
 FIT_BORDERLINE = "на грани"
 FIT_NO = "не влезает"
 FIT_UNKNOWN = "UNKNOWN"
+# Machine-readable codes of the labels above (CLI-Specification.md, `estimate`).
+FIT_CODES = {
+    FIT_OK: "FITS",
+    FIT_BORDERLINE: "TIGHT",
+    FIT_NO: "DOES_NOT_FIT",
+    FIT_UNKNOWN: "UNKNOWN",
+}
 DEFAULT_BORDERLINE_RATIO = 0.85
 
 _MD_MEASURED_OVERHEAD_RE = re.compile(
@@ -329,7 +346,7 @@ def _is_non_neg_int(value: Any) -> bool:
     return isinstance(value, int) and not isinstance(value, bool) and value >= 0
 
 
-def _size(
+def size(
     num_bytes: int | None,
     source: str | None,
     reason: str | None,
@@ -352,6 +369,12 @@ def _size(
         "source": source,
         "reason": None,
     }
+
+
+def sum_provenance(*parts: dict[str, Any]) -> str:
+    """Provenance of a sum: the weakest one of its parts and never above COMPUTED."""
+    ranks = [PROVENANCE_ORDER.index(p["provenance"]) for p in parts]
+    return PROVENANCE_ORDER[max([PROVENANCE_ORDER.index(COMPUTED), *ranks])]
 
 
 def _text_cfg(config: dict[str, Any]) -> dict[str, Any]:
@@ -399,6 +422,7 @@ def read_safetensors_header(path: Path) -> tuple[dict[str, dict[str, Any]] | Non
     if not isinstance(header, dict):
         return None, f"файл {name}: заголовок safetensors не является JSON-объектом"
 
+    declared_bits, declared_group = metadata_quant(header.get("__metadata__"))
     tensors: dict[str, dict[str, Any]] = {}
     for tensor_name, meta in header.items():
         if tensor_name == "__metadata__":
@@ -420,9 +444,11 @@ def read_safetensors_header(path: Path) -> tuple[dict[str, dict[str, Any]] | Non
         tensors[tensor_name] = {
             "dtype": dtype,
             "shape": list(shape),
-            "params": num_elements,
+            "elements": num_elements,
             "bytes": num_bytes,
             "shard": name,
+            "declared_bits": declared_bits,
+            "declared_group_size": declared_group,
         }
 
     if not tensors:
@@ -430,13 +456,15 @@ def read_safetensors_header(path: Path) -> tuple[dict[str, dict[str, Any]] | Non
     return tensors, None
 
 
-def _unknown_safetensors(reason: str) -> dict[str, Any]:
+def unknown_safetensors(reason: str) -> dict[str, Any]:
     return {
         "provenance": UNKNOWN,
         "source": None,
         "reason": reason,
-        "total": _size(None, None, reason),
+        "total": size(None, None, reason),
+        "on_disk": size(None, None, reason),
         "total_params": None,
+        "params_reason": reason,
         "tensor_count": 0,
         "shards": [],
         "dtypes": {},
@@ -444,80 +472,107 @@ def _unknown_safetensors(reason: str) -> dict[str, Any]:
     }
 
 
-def _read_safetensors_index(index_path: Path) -> dict[str, Any]:
+def _file_size(path: Path) -> int:
+    try:
+        return path.stat().st_size
+    except OSError:
+        return 0
+
+
+def _read_safetensors_index(index_path: Path, config: Any = None) -> dict[str, Any]:
     name = index_path.name
     try:
         raw = json.loads(index_path.read_text(encoding="utf-8"))
     except (OSError, ValueError):
-        return _unknown_safetensors(f"индекс {name} не читается или содержит некорректный JSON")
+        return unknown_safetensors(f"индекс {name} не читается или содержит некорректный JSON")
     if not isinstance(raw, dict):
-        return _unknown_safetensors(f"индекс {name} не является JSON-объектом")
+        return unknown_safetensors(f"индекс {name} не является JSON-объектом")
     weight_map = raw.get("weight_map")
     if not isinstance(weight_map, dict) or not weight_map:
-        return _unknown_safetensors(f"в индексе {name} отсутствует непустой weight_map")
+        return unknown_safetensors(f"в индексе {name} отсутствует непустой weight_map")
     for tensor_name, shard_rel in weight_map.items():
         if not isinstance(tensor_name, str) or not tensor_name:
-            return _unknown_safetensors(f"в индексе {name} некорректное имя тензора")
+            return unknown_safetensors(f"в индексе {name} некорректное имя тензора")
         if not isinstance(shard_rel, str) or not shard_rel:
-            return _unknown_safetensors(
+            return unknown_safetensors(
                 f"в индексе {name} некорректное имя шарда для {tensor_name}"
             )
 
     base_dir = index_path.parent.resolve()
     shard_names = sorted(set(weight_map.values()))
     shard_headers: dict[str, dict[str, dict[str, Any]]] = {}
+    disk_bytes = 0
     for shard_rel in shard_names:
         rel_path = Path(shard_rel)
         if rel_path.is_absolute():
-            return _unknown_safetensors(
+            return unknown_safetensors(
                 f"в индексе {name} указан абсолютный путь к шарду {rel_path.name}"
             )
         shard_path = (index_path.parent / rel_path).resolve()
         if not shard_path.is_relative_to(base_dir):
-            return _unknown_safetensors(
+            return unknown_safetensors(
                 f"в индексе {name} шард {rel_path.name} выходит за пределы каталога модели"
             )
         parsed, reason = read_safetensors_header(shard_path)
         if parsed is None:
-            return _unknown_safetensors(reason or f"не удалось прочитать шард {rel_path.name}")
+            return unknown_safetensors(reason or f"не удалось прочитать шард {rel_path.name}")
         shard_headers[shard_rel] = parsed
+        disk_bytes += _file_size(shard_path)
 
     tensors: dict[str, dict[str, Any]] = {}
     for tensor_name, shard_rel in weight_map.items():
         info = shard_headers[shard_rel].get(tensor_name)
         if info is None:
-            return _unknown_safetensors(
+            return unknown_safetensors(
                 f"тензор {tensor_name} из {name} не найден в шарде {Path(shard_rel).name}"
             )
         tensors[tensor_name] = dict(info)
 
-    return _summarize_safetensors(
+    return summarize_safetensors(
         tensors,
         shards=[Path(s).name for s in shard_names],
         source=f"заголовки safetensors по индексу {name} ({len(shard_names)} шард.)",
+        disk_bytes=disk_bytes,
+        config=config,
     )
 
 
-def _summarize_safetensors(
+def _sum_params(counts: Iterable[int | None]) -> int | None:
+    """Sum of parameter counts, or None as soon as one of them is unknown."""
+    total = 0
+    for count in counts:
+        if count is None:
+            return None
+        total += count
+    return total
+
+
+def summarize_safetensors(
     tensors: dict[str, dict[str, Any]],
     *,
     shards: list[str],
     source: str,
+    disk_bytes: int,
+    config: Any = None,
 ) -> dict[str, Any]:
+    params_reason = annotate_params(tensors, config)
     total_bytes = sum(t["bytes"] for t in tensors.values())
-    total_params = sum(t["params"] for t in tensors.values())
+    total_params = _sum_params(t["params"] for t in tensors.values())
     dtypes: dict[str, dict[str, int]] = {}
     for info in tensors.values():
-        entry = dtypes.setdefault(info["dtype"], {"tensors": 0, "params": 0, "bytes": 0})
+        entry = dtypes.setdefault(info["dtype"], {"tensors": 0, "elements": 0, "bytes": 0})
         entry["tensors"] += 1
-        entry["params"] += info["params"]
+        entry["elements"] += info["elements"]
         entry["bytes"] += info["bytes"]
     return {
         "provenance": COMPUTED,
         "source": source,
         "reason": None,
-        "total": _size(total_bytes, source, None),
+        "total": size(total_bytes, source, None),
+        # What the model occupies on disk: no weight estimate may be lower than this.
+        "on_disk": size(max(total_bytes, disk_bytes), source, None),
         "total_params": total_params,
+        "params_reason": params_reason,
         "tensor_count": len(tensors),
         "shards": shards,
         "dtypes": dtypes,
@@ -525,65 +580,74 @@ def _summarize_safetensors(
     }
 
 
-def read_safetensors_model(path: Path) -> dict[str, Any]:
-    """Read safetensors metadata for a single file, index.json, or model directory."""
+def read_safetensors_model(path: Path, config: Any = None) -> dict[str, Any]:
+    """Read safetensors metadata for a single file, index.json, or model directory.
+
+    `config` (config.json) is used only to learn the bits of packed weights.
+    """
     if not path.exists():
-        return _unknown_safetensors(f"путь {path.name} не найден")
+        return unknown_safetensors(f"путь {path.name} не найден")
 
     if path.is_dir():
         default_index = path / "model.safetensors.index.json"
         if default_index.is_file():
-            return _read_safetensors_index(default_index)
+            return _read_safetensors_index(default_index, config)
         indices = sorted(path.glob("*.safetensors.index.json"))
         if len(indices) == 1:
-            return _read_safetensors_index(indices[0])
+            return _read_safetensors_index(indices[0], config)
         if len(indices) > 1:
-            return _unknown_safetensors(
+            return unknown_safetensors(
                 "в каталоге найдено несколько *.safetensors.index.json; укажите конкретный файл"
             )
         single = path / "model.safetensors"
         if single.is_file():
             parsed, reason = read_safetensors_header(single)
             if parsed is None:
-                return _unknown_safetensors(reason or f"не удалось прочитать {single.name}")
-            return _summarize_safetensors(
+                return unknown_safetensors(reason or f"не удалось прочитать {single.name}")
+            return summarize_safetensors(
                 parsed,
                 shards=[single.name],
                 source=f"заголовок safetensors ({single.name})",
+                disk_bytes=_file_size(single),
+                config=config,
             )
         shards = sorted(path.glob("*.safetensors"))
         if not shards:
-            return _unknown_safetensors(
+            return unknown_safetensors(
                 "в каталоге нет файлов .safetensors и нет model.safetensors.index.json"
             )
         combined: dict[str, dict[str, Any]] = {}
         for shard in shards:
             parsed, reason = read_safetensors_header(shard)
             if parsed is None:
-                return _unknown_safetensors(reason or f"не удалось прочитать {shard.name}")
+                return unknown_safetensors(reason or f"не удалось прочитать {shard.name}")
             overlap = set(combined) & set(parsed)
             if overlap:
                 dup = sorted(overlap)[0]
-                return _unknown_safetensors(
+                return unknown_safetensors(
                     f"дублирующийся тензор {dup} в шарде {shard.name} без index.json"
                 )
             combined.update(parsed)
-        return _summarize_safetensors(
+        return summarize_safetensors(
             combined,
             shards=[s.name for s in shards],
             source=f"заголовки safetensors ({len(shards)} шард., без index.json)",
+            disk_bytes=sum(_file_size(s) for s in shards),
+            config=config,
         )
 
     if path.name.endswith(".safetensors.index.json") or path.suffix.lower() == ".json":
-        return _read_safetensors_index(path)
+        return _read_safetensors_index(path, config)
 
     parsed, reason = read_safetensors_header(path)
     if parsed is None:
-        return _unknown_safetensors(reason or f"не удалось прочитать {path.name}")
-    return _summarize_safetensors(
+        return unknown_safetensors(reason or f"не удалось прочитать {path.name}")
+    return summarize_safetensors(
         parsed,
         shards=[path.name],
         source=f"заголовок safetensors ({path.name})",
+        disk_bytes=_file_size(path),
+        config=config,
     )
 
 
@@ -659,37 +723,38 @@ def classify_weights_by_role(
             "moe": None,
         }
 
+    # A packed tensor of unknown bits has params None, which makes its sums None too.
     role_acc: dict[str, dict[str, Any]] = {
         role: {"params": 0, "bytes": 0, "tensor_count": 0} for role in WEIGHT_ROLES
     }
     other_prefixes: set[str] = set()
-    routed_expert_params = 0
+    routed_expert_params: int | None = 0
     routed_expert_bytes = 0
-    non_routed_decoder_params = 0
+    non_routed_decoder_params: int | None = 0
     non_routed_decoder_bytes = 0
     expert_indices: set[int] = set()
 
     for tname, info in tensors.items():
         role = classify_tensor_role(tname)
-        t_params = int(info["params"])
+        t_params = info["params"]
         t_bytes = int(info["bytes"])
-        role_acc[role]["params"] += t_params
+        role_acc[role]["params"] = _sum_params((role_acc[role]["params"], t_params))
         role_acc[role]["bytes"] += t_bytes
         role_acc[role]["tensor_count"] += 1
         if role == ROLE_OTHER:
             other_prefixes.add(tname.split(".", 1)[0])
         elif role == ROLE_TEXT_DECODER:
             if _is_routed_expert_tensor(tname):
-                routed_expert_params += t_params
+                routed_expert_params = _sum_params((routed_expert_params, t_params))
                 routed_expert_bytes += t_bytes
                 match = _EXPERT_INDEX_RE.search(tname)
                 if match:
                     expert_indices.add(int(match.group(1)))
             else:
-                non_routed_decoder_params += t_params
+                non_routed_decoder_params = _sum_params((non_routed_decoder_params, t_params))
                 non_routed_decoder_bytes += t_bytes
 
-    total_params = sum(r["params"] for r in role_acc.values())
+    total_params = _sum_params(r["params"] for r in role_acc.values())
     total_bytes = sum(r["bytes"] for r in role_acc.values())
 
     roles_out: dict[str, dict[str, Any]] = {}
@@ -698,7 +763,7 @@ def classify_weights_by_role(
         entry: dict[str, Any] = {
             "params": acc["params"],
             "tensor_count": acc["tensor_count"],
-            "size": _size(acc["bytes"], f"safetensors: роль {role}", None),
+            "size": size(acc["bytes"], f"safetensors: роль {role}", None),
             "share_of_bytes": round(acc["bytes"] / total_bytes, 4) if total_bytes else 0.0,
         }
         if role == ROLE_OTHER:
@@ -706,7 +771,7 @@ def classify_weights_by_role(
         roles_out[role] = entry
 
     moe_cfg = _extract_moe_config(config)
-    has_routed_tensors = routed_expert_params > 0
+    has_routed_tensors = routed_expert_bytes > 0
     is_moe = bool(moe_cfg["declared"] or has_routed_tensors)
 
     if not is_moe:
@@ -721,7 +786,7 @@ def classify_weights_by_role(
             "active_decoder_params": role_acc[ROLE_TEXT_DECODER]["params"],
             "routed_expert_params": 0,
             "shared_and_dense_params": non_routed_decoder_params,
-            "active_size": _size(total_bytes, "dense-модель: все параметры активны", None),
+            "active_size": size(total_bytes, "dense-модель: все параметры активны", None),
             "ram_note": "в RAM загружаются все веса модели",
         }
     else:
@@ -752,6 +817,8 @@ def classify_weights_by_role(
                 "в config.json указан MoE, но среди тензоров text_decoder не найдены "
                 "тензоры экспертов (*.experts.*)"
             )
+        elif total_params is None:
+            moe_reason = safetensors_data.get("params_reason") or "число параметров неизвестно"
 
         if moe_reason is not None:
             moe_out = {
@@ -765,11 +832,12 @@ def classify_weights_by_role(
                 "active_decoder_params": None,
                 "routed_expert_params": routed_expert_params,
                 "shared_and_dense_params": non_routed_decoder_params,
-                "active_size": _size(None, None, moe_reason),
+                "active_size": size(None, None, moe_reason),
                 "ram_note": "в RAM загружаются все веса (total), а не только active_params",
             }
         else:
             assert per_tok is not None and total_experts is not None
+            assert routed_expert_params is not None and non_routed_decoder_params is not None
             active_routed_params = (
                 (routed_expert_params // total_experts) * per_tok
                 if routed_expert_params % total_experts == 0
@@ -803,7 +871,7 @@ def classify_weights_by_role(
                 "active_decoder_params": active_decoder_params,
                 "routed_expert_params": routed_expert_params,
                 "shared_and_dense_params": non_routed_decoder_params,
-                "active_size": _size(
+                "active_size": size(
                     active_bytes,
                     f"MoE active ({per_tok}/{total_experts} routed-экспертов из {src_total} "
                     f"+ shared/dense + host_tables; vision/drafter_mtp/other отдельно)",
@@ -818,7 +886,8 @@ def classify_weights_by_role(
         "provenance": COMPUTED,
         "reason": None,
         "total_params": total_params,
-        "total": _size(total_bytes, safetensors_data.get("source"), None),
+        "params_reason": safetensors_data.get("params_reason"),
+        "total": size(total_bytes, safetensors_data.get("source"), None),
         "roles": roles_out,
         "moe": moe_out,
     }
@@ -849,6 +918,11 @@ def weights_from_manifest(manifest: Any) -> tuple[int | None, str | None]:
     return sum(sizes), None
 
 
+def nominal_provenance(bits: int | None) -> str:
+    """parameters x bits / 8 is exact for 16/32-bit floats, nominal for packed formats."""
+    return COMPUTED if bits in (16, 32) else APPROXIMATE
+
+
 def estimate_weights(
     model_ref: str,
     models_dir: Path,
@@ -858,10 +932,7 @@ def estimate_weights(
     safetensors_path: Path | None = None,
 ) -> dict[str, Any]:
     if safetensors_path is not None:
-        st = read_safetensors_model(safetensors_path)
-        if st["provenance"] == COMPUTED:
-            return dict(st["total"])
-        return _size(None, None, st["reason"])
+        return dict(read_safetensors_model(safetensors_path)["on_disk"])
 
     path = manifest_path(model_ref, models_dir)
     reason = "манифест модели не найден локально"
@@ -873,14 +944,15 @@ def estimate_weights(
         else:
             total, reason = weights_from_manifest(manifest)
             if total is not None:
-                return _size(total, "локальный манифест Ollama: сумма слоёв-тензоров", None)
+                return size(total, "локальный манифест Ollama: сумма слоёв-тензоров", None)
     if _is_pos_int(params) and _is_pos_int(weight_bits):
-        return _size(
+        return size(
             math.ceil(params * weight_bits / 8),
             "параметры × бит ÷ 8 (формула, манифест не использован)",
             None,
+            provenance=nominal_provenance(weight_bits),
         )
-    return _size(None, None, f"{reason}; нет параметров и разрядности для формулы")
+    return size(None, None, f"{reason}; нет параметров и разрядности для формулы")
 
 
 # ------------------------------------------------------------- 3. KV cache
@@ -965,6 +1037,17 @@ def _classify_layer_types(cfg: dict[str, Any]) -> tuple[dict[str, Any] | None, s
     }, None
 
 
+def head_dim_of(cfg: dict[str, Any]) -> tuple[int | None, bool]:
+    """(head_dim, derived). Many configs omit it: the usual value is hidden_size ÷ heads."""
+    head_dim = cfg.get("head_dim")
+    if head_dim is not None:
+        return (head_dim, False) if _is_pos_int(head_dim) else (None, False)
+    hidden, heads = cfg.get("hidden_size"), cfg.get("num_attention_heads")
+    if _is_pos_int(hidden) and _is_pos_int(heads) and hidden % heads == 0:
+        return hidden // heads, True
+    return None, False
+
+
 def attention_profile(config: Any) -> tuple[dict[str, Any] | None, str | None]:
     """Extract attention & layer profile (GQA, MLA, sliding window, recurrent O(1))."""
     if not isinstance(config, dict):
@@ -1003,14 +1086,15 @@ def attention_profile(config: Any) -> tuple[dict[str, Any] | None, str | None]:
         }, None
 
     kv_heads = cfg.get("num_key_value_heads")
-    head_dim = cfg.get("head_dim")
-    if not (_is_pos_int(kv_heads) and _is_pos_int(head_dim)):
+    head_dim, head_dim_derived = head_dim_of(cfg)
+    if not (_is_pos_int(kv_heads) and head_dim is not None):
         return None, "в config.json нет num_key_value_heads или head_dim"
     return {
         **layers_info,
         "attention_mode": "gqa",
         "kv_heads": kv_heads,
         "head_dim": head_dim,
+        "head_dim_derived": head_dim_derived,
         "kv_lora_rank": None,
         "qk_rope_head_dim": None,
     }, None
@@ -1024,7 +1108,7 @@ def estimate_kv_cache(
 ) -> dict[str, Any]:
     profile, reason = attention_profile(config)
     if profile is None:
-        return _size(None, None, reason)
+        return size(None, None, reason)
     missing = []
     if not _is_pos_int(context_tokens):
         missing.append("контекст не задан протоколом")
@@ -1033,7 +1117,7 @@ def estimate_kv_cache(
     if not _is_pos_int(kv_bits):
         missing.append("разрядность KV-кэша не задана")
     if missing:
-        return _size(None, None, "; ".join(missing))
+        return size(None, None, "; ".join(missing))
 
     assert context_tokens is not None and batch is not None and kv_bits is not None
     mode = profile["attention_mode"]
@@ -1088,6 +1172,8 @@ def estimate_kv_cache(
             parts.append(f"{recurrent_layers} рекуррентных слоёв учтены как O(1) состояние")
         if profile["from_layer_types"]:
             parts.append("layer_types из config.json")
+        if profile["head_dim_derived"]:
+            parts.append("head_dim не задан, принят hidden_size ÷ num_attention_heads")
         source = "; ".join(parts) + " (без масштабов квантования)"
 
     recurrent_state = (
@@ -1105,7 +1191,8 @@ def estimate_kv_cache(
         else None
     )
 
-    result = _size(math.ceil(total_bits / 8), source, None)
+    provenance = APPROXIMATE if profile.get("head_dim_derived") else COMPUTED
+    result = size(math.ceil(total_bits / 8), source, None, provenance=provenance)
     result["details"] = {
         "attention_mode": mode,
         "layers": profile["layers"],
@@ -1169,12 +1256,25 @@ def _extract_overhead_from_run_dict(
     return None
 
 
+def _measured_for(entry: dict[str, Any], *, model: str | None, engine: str | None) -> bool:
+    """True only when the run names exactly this model (and this engine, if one is asked)."""
+    return (
+        model is not None
+        and entry.get("model") == model
+        and (engine is None or entry.get("engine") == engine)
+    )
+
+
+# (bytes, provenance, measured for the requested model)
+Sample = tuple[int, str, bool]
+
+
 def _parse_run_json_file(
     path: Path,
     *,
     model: str | None,
     engine: str | None,
-) -> list[tuple[int, str]]:
+) -> list[Sample]:
     try:
         data = json.loads(path.read_text(encoding="utf-8"))
     except (OSError, ValueError):
@@ -1187,11 +1287,11 @@ def _parse_run_json_file(
             entries = [data]
     elif isinstance(data, list):
         entries = [e for e in data if isinstance(e, dict)]
-    out: list[tuple[int, str]] = []
+    out: list[Sample] = []
     for entry in entries:
         sample = _extract_overhead_from_run_dict(entry, model=model, engine=engine)
         if sample is not None:
-            out.append(sample)
+            out.append((*sample, _measured_for(entry, model=model, engine=engine)))
     return out
 
 
@@ -1200,12 +1300,12 @@ def _parse_run_jsonl_file(
     *,
     model: str | None,
     engine: str | None,
-) -> list[tuple[int, str]]:
+) -> list[Sample]:
     try:
         lines = path.read_text(encoding="utf-8").splitlines()
     except OSError:
         return []
-    out: list[tuple[int, str]] = []
+    out: list[Sample] = []
     for line in lines:
         line = line.strip()
         if not line:
@@ -1217,17 +1317,20 @@ def _parse_run_jsonl_file(
         if isinstance(obj, dict):
             sample = _extract_overhead_from_run_dict(obj, model=model, engine=engine)
             if sample is not None:
-                out.append(sample)
+                out.append((*sample, _measured_for(obj, model=model, engine=engine)))
     return out
 
 
-def _parse_run_markdown_file(path: Path) -> list[tuple[int, str]]:
-    """Extract only explicitly [Измерено]/[MEASURED] overhead values from Markdown."""
+def _parse_run_markdown_file(path: Path) -> list[Sample]:
+    """Extract only explicitly [Измерено]/[MEASURED] overhead values from Markdown.
+
+    A Markdown line does not name its model, so it never counts as measured for one.
+    """
     try:
         text = path.read_text(encoding="utf-8")
     except OSError:
         return []
-    out: list[tuple[int, str]] = []
+    out: list[Sample] = []
     for line in text.splitlines():
         if "[UNKNOWN]" in line or "не измерены" in line or "недоступно" in line:
             continue
@@ -1236,7 +1339,7 @@ def _parse_run_markdown_file(path: Path) -> list[tuple[int, str]]:
             amount = float(match.group(1))
             mult = _UNIT_MULTIPLIERS[match.group(2).lower()]
             if math.isfinite(amount) and amount >= 0:
-                out.append((round(amount * mult), MEASURED))
+                out.append((round(amount * mult), MEASURED, False))
     return out
 
 
@@ -1248,7 +1351,10 @@ def calibrate_engine_overhead(
 ) -> dict[str, Any]:
     """Calibrate engine overhead from measured runs in docs/research/llm-runs.
 
-    Never silently falls back to a constant when no measured runs exist.
+    Never silently falls back to a constant when no measured runs exist. Runs of other
+    models are ignored. Runs without a model name are used, but the result counts as
+    calibrated only when at least one run belongs to the requested model; otherwise it is
+    APPROXIMATE with calibrated=False and an explanation in `note`.
     """
     target_dir = runs_dir if runs_dir is not None else default_llm_runs_dir()
     if not target_dir.is_dir():
@@ -1257,9 +1363,11 @@ def calibrate_engine_overhead(
             "константа не подставляется"
         )
         return {
-            **_size(None, None, reason),
+            **size(None, None, reason),
             "calibrated": False,
+            "note": None,
             "sample_count": 0,
+            "unattributed_count": 0,
             "min_bytes": None,
             "median_bytes": None,
             "max_bytes": None,
@@ -1284,8 +1392,8 @@ def calibrate_engine_overhead(
             found = _parse_run_jsonl_file(path, model=model, engine=engine)
         else:
             found = _parse_run_markdown_file(path)
-        for val_bytes, prov in found:
-            samples.append({"bytes": val_bytes, "provenance": prov, "file": rel_name})
+        for val_bytes, prov, own in found:
+            samples.append({"bytes": val_bytes, "provenance": prov, "own": own})
 
     if not samples:
         checked_desc = ", ".join(files_checked) if files_checked else "файлов замеров нет"
@@ -1294,9 +1402,11 @@ def calibrate_engine_overhead(
             f"(проверено: {checked_desc}), константа не подставляется"
         )
         return {
-            **_size(None, None, reason),
+            **size(None, None, reason),
             "calibrated": False,
+            "note": None,
             "sample_count": 0,
+            "unattributed_count": 0,
             "min_bytes": None,
             "median_bytes": None,
             "max_bytes": None,
@@ -1307,19 +1417,32 @@ def calibrate_engine_overhead(
     min_b = min(values)
     med_b = round(statistics.median(values))
     max_b = max(values)
-    prov = (
-        MEASURED
-        if len(samples) == 1 and samples[0]["provenance"] == MEASURED
-        else COMPUTED
-    )
+    unattributed = sum(1 for s in samples if not s["own"])
+    calibrated = unattributed < len(samples)
+    if not any(s["own"] for s in samples if s["bytes"] == max_b):
+        prov = APPROXIMATE  # the value itself comes from a run of an unnamed model
+    elif len(samples) == 1 and samples[0]["provenance"] == MEASURED:
+        prov = MEASURED
+    else:
+        prov = COMPUTED
+    note = None
+    if not calibrated:
+        note = (
+            f"накладные расходы не откалиброваны для {model or 'этой модели'}: "
+            "замеры не указывают модель и взяты как ориентир"
+        )
+    elif unattributed:
+        note = f"замеров без указания модели: {unattributed} из {len(samples)}"
     source = (
-        f"калибровка по замерам в docs/research/llm-runs "
-        f"(замеров: {len(samples)}, берётся консервативный максимум)"
+        f"{'калибровка' if calibrated else 'неоткалиброванный ориентир'} по замерам в "
+        f"docs/research/llm-runs (замеров: {len(samples)}, берётся консервативный максимум)"
     )
     return {
-        **_size(max_b, source, None, provenance=prov),
-        "calibrated": True,
+        **size(max_b, source, None, provenance=prov),
+        "calibrated": calibrated,
+        "note": note,
         "sample_count": len(samples),
+        "unattributed_count": unattributed,
         "min_bytes": min_b,
         "median_bytes": med_b,
         "max_bytes": max_b,
@@ -1330,72 +1453,74 @@ def calibrate_engine_overhead(
 # -------------------------------- 4. Memory state, iogpu limit & matrix
 
 
-def parse_iogpu_wired_limit(text: str | None) -> dict[str, Any]:
-    """Parse sysctl output for iogpu.wired_limit_mb (both `name: value` and `-n` form).
+MetalFn = Callable[[], tuple[int | None, str | None]]
 
-    0 or absent means Apple Silicon default (MTLDevice.recommendedMaxWorkingSetSize),
-    which is returned explicitly as UNKNOWN rather than guessed.
+
+def parse_iogpu_wired_limit(
+    text: str | None, metal: tuple[int | None, str | None] | None = None
+) -> dict[str, Any]:
+    """GPU limit from sysctl iogpu.wired_limit_mb (`name: value` or `-n` form) and Metal.
+
+    A value of 0 or a missing name means the macOS default, which is
+    MTLDevice.recommendedMaxWorkingSetSize. `metal` is that value as (bytes, None) or
+    (None, reason); without it the default stays UNKNOWN and is never guessed. When
+    both numbers are known the smaller one is used.
     """
+    mb: int | None = None
     if not text or not text.strip():
-        reason = (
-            f"iogpu.wired_limit_mb недоступен ({IOGPU_DEFAULT_LABEL}; "
-            "точное значение не определено)"
+        problem = "iogpu.wired_limit_mb недоступен"
+    else:
+        raw_val = parse_sysctl(text).get("iogpu.wired_limit_mb")
+        if raw_val is None and len(text.strip().splitlines()) == 1:
+            raw_val = text.strip()
+        mb = parse_int(raw_val)
+        if mb is not None and mb < 0:
+            mb = None
+        problem = (
+            "не удалось разобрать iogpu.wired_limit_mb"
+            if mb is None
+            else f"iogpu.wired_limit_mb = {mb}"
         )
-        return {
-            **_size(None, None, reason),
-            "raw_mb": None,
-            "is_default": True,
-            "default_label": IOGPU_DEFAULT_LABEL,
-        }
-    parsed_map = parse_sysctl(text)
-    raw_val = parsed_map.get("iogpu.wired_limit_mb")
-    if raw_val is None:
-        stripped = text.strip()
-        raw_val = stripped if len(stripped.splitlines()) == 1 else None
-    mb = parse_int(raw_val)
-    if mb is None or mb < 0:
-        reason = f"не удалось разобрать iogpu.wired_limit_mb ({IOGPU_DEFAULT_LABEL})"
-        return {
-            **_size(None, None, reason),
-            "raw_mb": None,
-            "is_default": False,
-            "default_label": IOGPU_DEFAULT_LABEL,
-        }
-    if mb == 0:
-        reason = (
-            f"iogpu.wired_limit_mb = 0 ({IOGPU_DEFAULT_LABEL}; "
-            "значение Metal recommendedMaxWorkingSetSize не запрашивается)"
+    metal_bytes, metal_reason = metal or (None, "Metal не запрашивался")
+    explicit = mb * MIB if mb else None
+    if explicit is not None and (metal_bytes is None or explicit <= metal_bytes):
+        limit = size(explicit, "sysctl iogpu.wired_limit_mb (MiB)", None, provenance=MEASURED)
+    elif metal_bytes is not None:
+        limit = size(
+            metal_bytes, "Metal recommendedMaxWorkingSetSize", None, provenance=MEASURED
         )
-        return {
-            **_size(None, None, reason),
-            "raw_mb": 0,
-            "is_default": True,
-            "default_label": IOGPU_DEFAULT_LABEL,
-        }
+    else:
+        limit = size(
+            None, None, f"{problem} ({IOGPU_DEFAULT_LABEL}; значение неизвестно: {metal_reason})"
+        )
     return {
-        **_size(mb * MIB, "sysctl iogpu.wired_limit_mb (MiB)", None, provenance=MEASURED),
+        **limit,
         "raw_mb": mb,
-        "is_default": False,
-        "default_label": None,
+        "is_default": explicit is None,
+        "default_label": IOGPU_DEFAULT_LABEL if explicit is None else None,
     }
 
 
-def read_iogpu_wired_limit(runner: Runner | None = None) -> dict[str, Any]:
-    """Read iogpu.wired_limit_mb through the allowlisted read-only Runner."""
+def read_iogpu_wired_limit(
+    runner: Runner | None = None, metal_fn: MetalFn | None = None
+) -> dict[str, Any]:
+    """Read the GPU limit: sysctl through the allowlisted Runner, then Metal if given."""
     active_runner = runner or SubprocessRunner()
     res = active_runner.run(["sysctl", "iogpu.wired_limit_mb"])
-    if res.returncode != 0:
-        return parse_iogpu_wired_limit(None)
-    return parse_iogpu_wired_limit(res.stdout)
+    return parse_iogpu_wired_limit(
+        res.stdout if res.returncode == 0 else None, metal_fn() if metal_fn else None
+    )
 
 
-def read_current_memory_state(runner: Runner | None = None) -> dict[str, Any]:
-    """Collect current mmo memory snapshot and iogpu.wired_limit_mb (read-only)."""
+def read_current_memory_state(
+    runner: Runner | None = None, metal_fn: MetalFn | None = None
+) -> dict[str, Any]:
+    """Collect current mmo memory snapshot and the GPU limit (read-only)."""
     active_runner = runner or SubprocessRunner()
     collector = Collector(active_runner)
     info = collector.build_info()
     snapshot = collector.snapshot(info.build, with_footprint=False)
-    gpu_limit = read_iogpu_wired_limit(active_runner)
+    gpu_limit = read_iogpu_wired_limit(active_runner, metal_fn)
     return {
         "snapshot": snapshot,
         "gpu_wired_limit": gpu_limit,
@@ -1526,18 +1651,79 @@ def extract_memory_limits(
     }
 
 
+Check = tuple[str, str | None, str | None]  # status, reason code, reason text
+
+
+def _check_gpu(required: int, gpu_bytes: int | None, ratio: float, label: str) -> Check:
+    if gpu_bytes is None:
+        return FIT_UNKNOWN, "GPU_LIMIT_UNKNOWN", "лимит GPU неизвестен, вывод «влезает» невозможен"
+    if required > gpu_bytes:
+        return FIT_NO, "GPU_LIMIT_EXCEEDED", f"превышает лимит GPU ({label})"
+    if required > gpu_bytes * ratio:
+        reason = f"более {int(ratio * 100)}% от лимита GPU ({label})"
+        return FIT_BORDERLINE, "GPU_LIMIT_TIGHT", reason
+    return FIT_OK, None, None
+
+
+def _check_memory(required: int, limits: dict[str, Any], ratio: float) -> Check:
+    usable = limits.get("usable_bytes")
+    non_wired = limits.get("non_wired_usable_bytes")
+    free_plus_file = limits.get("free_plus_file_bytes")
+    imm_free = limits.get("immediately_free_bytes")
+    pressure = limits.get("pressure_state")
+
+    if usable is not None and required > usable:
+        return FIT_NO, "USABLE_MEMORY_EXCEEDED", "превышает hw.memsize_usable"
+    if non_wired is not None and required > non_wired:
+        return FIT_NO, "NON_WIRED_MEMORY_EXCEEDED", "превышает hw.memsize_usable − wired"
+    if free_plus_file is not None and required > free_plus_file:
+        return (
+            FIT_NO,
+            "AVAILABLE_MEMORY_EXCEEDED",
+            "превышает (free + file_backed) × page_size (вытеснение анонимной памяти)",
+        )
+    if not limits.get("snapshot_valid"):
+        reason = limits.get("snapshot_reason") or "состояние памяти mmo неизвестно"
+        return FIT_UNKNOWN, "MEMORY_STATE_UNKNOWN", reason
+    assert free_plus_file is not None and non_wired is not None
+    if pressure == "CRITICAL" and (imm_free is None or required > imm_free):
+        return (
+            FIT_NO,
+            "PRESSURE_CRITICAL",
+            "давление памяти CRITICAL и объём превышает immediately_free",
+        )
+    if pressure in ("WARN", "CRITICAL"):
+        return FIT_BORDERLINE, f"PRESSURE_{pressure}", f"давление памяти {pressure}"
+    if required > min(free_plus_file, non_wired) * ratio:
+        return (
+            FIT_BORDERLINE,
+            "AVAILABLE_MEMORY_TIGHT",
+            f"более {int(ratio * 100)}% от доступного ориентира (free + file_backed)",
+        )
+    return FIT_OK, None, None
+
+
 def classify_fit(
     required_bytes: int | None,
     limits: dict[str, Any],
     *,
     overhead_known: bool = False,
+    overhead_note: str | None = None,
     borderline_ratio: float = DEFAULT_BORDERLINE_RATIO,
+    gpu_required_bytes: int | None = None,
 ) -> dict[str, Any]:
-    """Classify a memory cell into влезает / на грани / не влезает / UNKNOWN."""
-    caveats: list[str] = []
-    if not overhead_known:
-        caveats.append("накладные расходы движка UNKNOWN и не включены в оценку")
+    """Classify a memory cell into влезает / на грани / не влезает / UNKNOWN.
 
+    The GPU limit and the memory snapshot are checked independently and the worse
+    result wins. Without a known GPU limit the result is at most "на грани".
+    `gpu_required_bytes` is lower than `required_bytes` only when layers are offloaded.
+    `overhead_note` explains an included overhead that was not measured for this model.
+    """
+    caveats: list[str] = []
+    if overhead_note:
+        caveats.append(overhead_note)
+    elif not overhead_known:
+        caveats.append("накладные расходы движка UNKNOWN и не включены в оценку")
     gpu_limit = limits.get("gpu_wired_limit") or {}
     gpu_bytes = limits.get("gpu_wired_limit_bytes")
     if gpu_bytes is None:
@@ -1547,121 +1733,37 @@ def classify_fit(
         )
 
     if required_bytes is None:
-        return {
-            "status": FIT_UNKNOWN,
-            "memory_check": FIT_UNKNOWN,
-            "gpu_limit_check": FIT_UNKNOWN,
-            "limiting_factor": None,
-            "reason": "требуемый объём памяти (веса + KV-кэш) неизвестен",
-            "caveats": caveats,
-        }
-
-    # 1. Check GPU wired limit independently
-    gpu_check = FIT_UNKNOWN
-    gpu_reason: str | None = None
-    if gpu_bytes is not None:
-        if required_bytes > gpu_bytes:
-            gpu_check = FIT_NO
-            gpu_reason = "превышает iogpu.wired_limit_mb"
-        elif required_bytes > gpu_bytes * borderline_ratio:
-            gpu_check = FIT_BORDERLINE
-            gpu_reason = f"более {int(borderline_ratio * 100)}% от iogpu.wired_limit_mb"
-        else:
-            gpu_check = FIT_OK
-
-    # 2. Check current mmo memory snapshot independently
-    mem_check = FIT_UNKNOWN
-    mem_reason: str | None = None
-    usable = limits.get("usable_bytes")
-    non_wired = limits.get("non_wired_usable_bytes")
-    free_plus_file = limits.get("free_plus_file_bytes")
-    imm_free = limits.get("immediately_free_bytes")
-    pressure = limits.get("pressure_state")
-
-    if usable is not None and required_bytes > usable:
-        mem_check = FIT_NO
-        mem_reason = "превышает hw.memsize_usable"
-    elif non_wired is not None and required_bytes > non_wired:
-        mem_check = FIT_NO
-        mem_reason = "превышает hw.memsize_usable − wired"
-    elif free_plus_file is not None and required_bytes > free_plus_file:
-        mem_check = FIT_NO
-        mem_reason = "превышает (free + file_backed) × page_size (вытеснение анонимной памяти)"
-    elif limits.get("snapshot_valid"):
-        assert free_plus_file is not None and non_wired is not None
-        mem_ceiling = min(free_plus_file, non_wired)
-        if pressure == "CRITICAL" and (imm_free is None or required_bytes > imm_free):
-            mem_check = FIT_NO
-            mem_reason = "давление памяти CRITICAL и объём превышает immediately_free"
-        elif pressure in ("WARN", "CRITICAL"):
-            mem_check = FIT_BORDERLINE
-            mem_reason = f"давление памяти {pressure}"
-        elif required_bytes > mem_ceiling * borderline_ratio:
-            mem_check = FIT_BORDERLINE
-            mem_reason = (
-                f"более {int(borderline_ratio * 100)}% от доступного ориентира "
-                "(free + file_backed)"
-            )
-        else:
-            mem_check = FIT_OK
+        reason = "требуемый объём памяти (веса + KV-кэш) неизвестен"
+        gpu = mem = (FIT_UNKNOWN, "SIZE_UNKNOWN", reason)
+        status, blamed = FIT_UNKNOWN, {"": mem}
     else:
-        mem_reason = limits.get("snapshot_reason") or "состояние памяти mmo неизвестно"
-
-    # 3. Combine verdicts conservatively
-    if gpu_check == FIT_NO or mem_check == FIT_NO:
-        reasons = [r for r in (gpu_reason if gpu_check == FIT_NO else None,
-                               mem_reason if mem_check == FIT_NO else None) if r]
-        factor = (
-            "iogpu.wired_limit_mb"
-            if gpu_check == FIT_NO and mem_check != FIT_NO
-            else "mmo_memory"
-            if mem_check == FIT_NO and gpu_check != FIT_NO
-            else "iogpu.wired_limit_mb + mmo_memory"
+        gpu = _check_gpu(
+            required_bytes if gpu_required_bytes is None else gpu_required_bytes,
+            gpu_bytes,
+            borderline_ratio,
+            gpu_limit.get("source") or "iogpu.wired_limit_mb",
         )
-        return {
-            "status": FIT_NO,
-            "memory_check": mem_check,
-            "gpu_limit_check": gpu_check,
-            "limiting_factor": factor,
-            "reason": "; ".join(reasons),
-            "caveats": caveats,
-        }
-
-    if mem_check == FIT_UNKNOWN:
-        return {
-            "status": FIT_UNKNOWN,
-            "memory_check": mem_check,
-            "gpu_limit_check": gpu_check,
-            "limiting_factor": None,
-            "reason": mem_reason or "состояние памяти mmo неизвестно",
-            "caveats": caveats,
-        }
-
-    if gpu_check == FIT_BORDERLINE or mem_check == FIT_BORDERLINE:
-        reasons = [r for r in (gpu_reason if gpu_check == FIT_BORDERLINE else None,
-                               mem_reason if mem_check == FIT_BORDERLINE else None) if r]
-        factor = (
-            "iogpu.wired_limit_mb"
-            if gpu_check == FIT_BORDERLINE and mem_check != FIT_BORDERLINE
-            else "mmo_memory"
-            if mem_check == FIT_BORDERLINE and gpu_check != FIT_BORDERLINE
-            else "iogpu.wired_limit_mb + mmo_memory"
-        )
-        return {
-            "status": FIT_BORDERLINE,
-            "memory_check": mem_check,
-            "gpu_limit_check": gpu_check,
-            "limiting_factor": factor,
-            "reason": "; ".join(reasons),
-            "caveats": caveats,
-        }
-
+        mem = _check_memory(required_bytes, limits, borderline_ratio)
+        checks = {"gpu_limit": gpu, "mmo_memory": mem}
+        if FIT_NO in (gpu[0], mem[0]):
+            status = FIT_NO
+            blamed = {name: c for name, c in checks.items() if c[0] == FIT_NO}
+        elif mem[0] == FIT_UNKNOWN:
+            status, blamed = FIT_UNKNOWN, {"": mem}
+        elif gpu[0] == mem[0] == FIT_OK:
+            status, blamed = FIT_OK, {}
+        else:
+            # An unknown GPU limit alone also ends here: "влезает" needs both checks.
+            status = FIT_BORDERLINE
+            blamed = {name: c for name, c in checks.items() if c[0] != FIT_OK}
     return {
-        "status": FIT_OK,
-        "memory_check": mem_check,
-        "gpu_limit_check": gpu_check,
-        "limiting_factor": None,
-        "reason": None,
+        "status": status,
+        "code": FIT_CODES[status],
+        "memory_check": mem[0],
+        "gpu_limit_check": gpu[0],
+        "limiting_factor": " + ".join(name for name in blamed if name) or None,
+        "reason_codes": [c[1] for c in blamed.values()],
+        "reason": "; ".join(str(c[2]) for c in blamed.values()) or None,
         "caveats": caveats,
     }
 
@@ -1678,6 +1780,8 @@ def build_quant_context_matrix(
     config: Any,
     params: int | None = None,
     safetensors_path: Path | None = None,
+    safetensors_info: dict[str, Any] | None = None,
+    weights_on_disk: int | None = None,
     quant_levels: Sequence[dict[str, Any]] = DEFAULT_QUANT_LEVELS,
     contexts: Sequence[int] = DEFAULT_CONTEXT_TOKENS,
     batch: int | None = 1,
@@ -1689,21 +1793,31 @@ def build_quant_context_matrix(
     engine: str | None = None,
     borderline_ratio: float = DEFAULT_BORDERLINE_RATIO,
 ) -> dict[str, Any]:
-    """Build a quantization x context advisory memory matrix."""
+    """Build a quantization x context advisory memory matrix.
+
+    When the weights are on disk (safetensors_path, safetensors_info or
+    weights_on_disk), a first row "disk" describes them as they are, and no other
+    row is lower than that size: a smaller nominal value belongs to another file
+    and is only reported in `nominal_weights`.
+    """
     effective_params = params
     params_source = "переданное число параметров" if _is_pos_int(params) else None
     params_reason: str | None = None
-    safetensors_info: dict[str, Any] | None = None
     role_summary: dict[str, Any] | None = None
+    disk = size(weights_on_disk, "размер весов на диске", "веса на диске не найдены")
 
-    if safetensors_path is not None:
-        safetensors_info = read_safetensors_model(safetensors_path)
+    if safetensors_info is None and safetensors_path is not None:
+        safetensors_info = read_safetensors_model(safetensors_path, config)
+    if safetensors_info is not None:
         if safetensors_info["provenance"] == COMPUTED:
-            effective_params = safetensors_info["total_params"]
-            params_source = safetensors_info["source"]
+            if safetensors_info["total_params"] is not None:
+                effective_params = safetensors_info["total_params"]
+                params_source = safetensors_info["source"]
             role_summary = classify_weights_by_role(safetensors_info, config=config)
-        elif not _is_pos_int(effective_params):
-            params_reason = safetensors_info["reason"]
+            if (safetensors_info["on_disk"]["bytes"] or 0) > (disk["bytes"] or 0):
+                disk = dict(safetensors_info["on_disk"])
+        if not _is_pos_int(effective_params):
+            params_reason = safetensors_info["params_reason"] or safetensors_info["reason"]
     elif not _is_pos_int(effective_params):
         params_reason = "число параметров модели не задано"
 
@@ -1720,40 +1834,54 @@ def build_quant_context_matrix(
 
     limits = extract_memory_limits(memory_snapshot, gpu_wired_limit)
     overhead = calibrate_engine_overhead(runs_dir, model=model_ref, engine=engine)
-    overhead_bytes = overhead["bytes"] if overhead["calibrated"] else None
+    overhead_bytes = overhead["bytes"]
 
     context_list = list(contexts)
     kv_by_context = {
         ctx: estimate_kv_cache(config, ctx, batch, kv_bits) for ctx in context_list
     }
 
-    rows: list[dict[str, Any]] = []
+    row_specs: list[tuple[str, int | None, float | None, dict[str, Any], dict[str, Any]]] = []
+    if disk["bytes"] is not None:
+        disk_bpp = (
+            round(disk["bytes"] / effective_params, 4) if _is_pos_int(effective_params) else None
+        )
+        row_specs.append((DISK_ROW, None, disk_bpp, disk, disk))
     for q in quant_levels:
         q_name = str(q["name"])
         bpp = float(q["bytes_per_param"])
-        q_bits = q.get("bits")
         if _is_pos_int(effective_params) and math.isfinite(bpp) and bpp > 0:
             assert effective_params is not None
-            w_bytes = math.ceil(effective_params * bpp)
-            w_size = _size(
-                w_bytes,
+            nominal = size(
+                math.ceil(effective_params * bpp),
                 f"параметры × {bpp:g} Б/парам ({q_name}, номинально без масштабов квантования)",
                 None,
                 provenance=APPROXIMATE if q_name != "bf16" else COMPUTED,
             )
         else:
-            w_size = _size(None, None, params_reason or "некорректные параметры квантования")
+            nominal = size(None, None, params_reason or "некорректные параметры квантования")
+        w_size = nominal
+        if nominal["bytes"] is not None and nominal["bytes"] < (disk["bytes"] or 0):
+            w_size = size(
+                disk["bytes"],
+                f"размер весов на диске: номинал {q_name} меньше имеющегося файла",
+                None,
+                provenance=nominal["provenance"],
+            )
+        row_specs.append((q_name, q.get("bits"), bpp, w_size, nominal))
 
+    rows: list[dict[str, Any]] = []
+    for q_name, q_bits, row_bpp, w_size, nominal in row_specs:
         cells: list[dict[str, Any]] = []
         for ctx in context_list:
             kv = kv_by_context[ctx]
             if w_size["bytes"] is not None and kv["bytes"] is not None:
                 base_bytes = w_size["bytes"] + kv["bytes"]
-                w_plus_kv = _size(
+                w_plus_kv = size(
                     base_bytes,
                     "веса + KV-кэш (без накладных расходов движка)",
                     None,
-                    provenance=w_size["provenance"],
+                    provenance=sum_provenance(w_size, kv),
                 )
             else:
                 parts = []
@@ -1761,17 +1889,20 @@ def build_quant_context_matrix(
                     parts.append(f"веса: {w_size['reason']}")
                 if kv["bytes"] is None:
                     parts.append(f"KV-кэш: {kv['reason']}")
-                w_plus_kv = _size(None, None, "; ".join(parts))
+                w_plus_kv = size(None, None, "; ".join(parts))
 
             if w_plus_kv["bytes"] is not None and overhead_bytes is not None:
-                total_with_overhead = _size(
+                total_with_overhead = size(
                     w_plus_kv["bytes"] + overhead_bytes,
-                    "веса + KV-кэш + калиброванный оверхед движка",
+                    "веса + KV-кэш + "
+                    f"{'калиброванный' if overhead['calibrated'] else 'неоткалиброванный'} "
+                    "оверхед движка",
                     None,
+                    provenance=sum_provenance(w_plus_kv, overhead),
                 )
                 required = total_with_overhead["bytes"]
             else:
-                total_with_overhead = _size(
+                total_with_overhead = size(
                     None,
                     None,
                     overhead["reason"] if w_plus_kv["bytes"] is not None else w_plus_kv["reason"],
@@ -1782,6 +1913,7 @@ def build_quant_context_matrix(
                 required,
                 limits,
                 overhead_known=overhead_bytes is not None,
+                overhead_note=overhead["note"],
                 borderline_ratio=borderline_ratio,
             )
             cells.append({
@@ -1797,8 +1929,10 @@ def build_quant_context_matrix(
         rows.append({
             "quant": q_name,
             "bits": q_bits,
-            "bytes_per_param": bpp,
+            "bytes_per_param": row_bpp,
             "weights": w_size,
+            "nominal_weights": nominal,
+            "raised_to_disk_size": w_size["bytes"] != nominal["bytes"],
             "cells": cells,
         })
 
@@ -1808,6 +1942,7 @@ def build_quant_context_matrix(
         "model": model_ref,
         "params": effective_params,
         "params_source": params_source,
+        "weights_on_disk": disk,
         "batch": batch,
         "kv_bits": kv_bits,
         "contexts": [{"tokens": c, "label": _context_label(c)} for c in context_list],
@@ -1841,18 +1976,15 @@ def render_quant_context_matrix(matrix: dict[str, Any]) -> str:
 
     if gpu["bytes"] is not None:
         lines.append(
-            f"- Лимит GPU wired (iogpu.wired_limit_mb): "
-            f"{gpu['raw_mb']} MiB ({gpu['gib']:.2f} GiB)"
+            f"- Лимит GPU ({gpu['source']}): "
+            f"{gpu['bytes'] // MIB} MiB ({gpu['gib']:.2f} GiB)"
         )
     else:
-        lines.append(f"- Лимит GPU wired [UNKNOWN]: {gpu['reason']}")
+        lines.append(f"- Лимит GPU [UNKNOWN]: {gpu['reason']}")
 
     overhead = matrix["engine_overhead"]
     if overhead["bytes"] is not None:
-        lines.append(
-            f"- Накладные расходы движка [Измерено, n={overhead['sample_count']}]: "
-            f"{_fmt(overhead)}"
-        )
+        lines.append(_overhead_line(overhead))
     else:
         lines.append(f"- Накладные расходы движка [UNKNOWN]: {overhead['reason']}")
 
@@ -1861,7 +1993,10 @@ def render_quant_context_matrix(matrix: dict[str, Any]) -> str:
     sep = "|---|" + "|".join("---" for _ in ctx_headers) + "|"
     lines.extend([header, sep])
     for row in matrix["rows"]:
-        label = f"{row['quant']} ({row['bytes_per_param']:g})"
+        bpp = row["bytes_per_param"]
+        label = f"{row['quant']} ({'?' if bpp is None else format(bpp, 'g')})"
+        if row["raised_to_disk_size"]:
+            label += " *"
         cols = []
         for cell in row["cells"]:
             val_obj = (
@@ -1875,6 +2010,12 @@ def render_quant_context_matrix(matrix: dict[str, Any]) -> str:
             else:
                 cols.append(f"{val_obj['gb']:.2f} GB ({val_obj['gib']:.2f} GiB) — {status}")
         lines.append(f"| {label} | " + " | ".join(cols) + " |")
+    if any(row["raised_to_disk_size"] for row in matrix["rows"]):
+        lines.append("")
+        lines.append(
+            "\\* Номинал меньше файла весов на диске, показан размер файла: "
+            "меньший размер возможен только с другим файлом весов."
+        )
     return "\n".join(lines)
 
 
@@ -1896,7 +2037,7 @@ def estimate_model_memory(
     engine: str | None = None,
 ) -> dict[str, Any]:
     safetensors_info = (
-        read_safetensors_model(safetensors_path) if safetensors_path is not None else None
+        read_safetensors_model(safetensors_path, config) if safetensors_path is not None else None
     )
     weight_roles = (
         classify_weights_by_role(safetensors_info, config=config)
@@ -1904,11 +2045,7 @@ def estimate_model_memory(
         else None
     )
     if safetensors_info is not None:
-        weights = (
-            dict(safetensors_info["total"])
-            if safetensors_info["provenance"] == COMPUTED
-            else _size(None, None, safetensors_info["reason"])
-        )
+        weights = dict(safetensors_info["on_disk"])
     else:
         weights = estimate_weights(
             model_ref, models_dir or default_models_dir(), params, weight_bits
@@ -1916,10 +2053,11 @@ def estimate_model_memory(
 
     kv = estimate_kv_cache(config, context_tokens, batch, kv_bits)
     if weights["bytes"] is not None and kv["bytes"] is not None:
-        total = _size(
+        total = size(
             weights["bytes"] + kv["bytes"],
             "веса + KV-кэш (без накладных расходов движка)",
             None,
+            provenance=sum_provenance(weights, kv),
         )
     else:
         parts = []
@@ -1927,7 +2065,7 @@ def estimate_model_memory(
             parts.append(f"веса: {weights['reason']}")
         if kv["bytes"] is None:
             parts.append(f"KV-кэш: {kv['reason']}")
-        total = _size(None, None, "; ".join(parts))
+        total = size(None, None, "; ".join(parts))
 
     overhead = calibrate_engine_overhead(runs_dir, model=model_ref, engine=engine)
     return {
@@ -1942,10 +2080,28 @@ def estimate_model_memory(
     }
 
 
+_PROVENANCE_TAGS = {
+    MEASURED: "[Измерено]",
+    COMPUTED: "[Вычислено]",
+    APPROXIMATE: "[Приближённо]",
+    UNKNOWN: "[UNKNOWN]",
+}
+
+
+def _tag(size: dict[str, Any]) -> str:
+    return _PROVENANCE_TAGS[size["provenance"]]
+
+
 def _fmt(size: dict[str, Any]) -> str:
     if size["bytes"] is None:
         return f"недоступно ({size['reason']})"
     return f"{size['gb']:.2f} GB ({size['gib']:.2f} GiB)"
+
+
+def _overhead_line(overhead: dict[str, Any]) -> str:
+    kind = "Измерено" if overhead["calibrated"] else "Не откалибровано"
+    line = f"- Накладные расходы движка [{kind}, n={overhead['sample_count']}]: {_fmt(overhead)}"
+    return f"{line}; {overhead['note']}" if overhead["note"] else line
 
 
 def render_protocol_block(estimate: dict[str, Any]) -> str:
@@ -1953,10 +2109,7 @@ def render_protocol_block(estimate: dict[str, Any]) -> str:
     if overhead["bytes"] is None:
         overhead_line = f"- Накладные расходы движка [UNKNOWN]: {overhead['reason']}"
     else:
-        overhead_line = (
-            f"- Накладные расходы движка [Измерено, n={overhead.get('sample_count', 1)}]: "
-            f"{_fmt(overhead)}"
-        )
+        overhead_line = _overhead_line(overhead)
 
     kv = estimate["kv_cache"]
     kv_details = kv.get("details") if isinstance(kv, dict) else None
@@ -1973,9 +2126,10 @@ def render_protocol_block(estimate: dict[str, Any]) -> str:
         "### Оценка памяти модели (справочная)",
         "Не влияет на решение ALLOW/DEFER/DENY и не используется в admission.",
         f"- Модель: {estimate['model']}",
-        f"- Веса, размер на диске [Вычислено]: {_fmt(estimate['weights'])}",
-        f"- {kv_label} [Вычислено]: {_fmt(kv)}",
-        f"- Веса + KV-кэш [Вычислено]: {_fmt(estimate['weights_plus_kv'])}",
+        f"- Веса, размер на диске {_tag(estimate['weights'])}: {_fmt(estimate['weights'])}",
+        f"- {kv_label} {_tag(kv)}: {_fmt(kv)}",
+        f"- Веса + KV-кэш {_tag(estimate['weights_plus_kv'])}: "
+        f"{_fmt(estimate['weights_plus_kv'])}",
         overhead_line,
     ]
     roles = estimate.get("weight_roles")

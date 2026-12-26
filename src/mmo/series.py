@@ -1,7 +1,8 @@
 """Gauge/counter dynamics and window statistics (Memory-Metrics.md, invariant 7).
 
-A rate is delta / dt for a positive dt between two points with the same
-kern.boottime. The first point is the base. A falling counter breaks the
+A rate is delta / dt for a positive dt between two points of the same boot. A shift of
+kern.boottime by a few seconds is a clock correction, not a reboot (mmo.config). The
+first point is the base. A falling counter breaks the
 series; a falling swap.used (gauge) is fine. Points without boot_time cannot
 be joined: continuity is never invented.
 """
@@ -11,6 +12,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Any
 
+from mmo.config import DEFAULT_POLICY
 from mmo.envelope import metric_value, parse_rfc3339
 
 TREND_SIGNALS = {
@@ -27,6 +29,12 @@ class Rates:
     rates: dict[str, list[float | None]]
     breaks: list[dict[str, Any]] = field(default_factory=list)
     unavailable: list[dict[str, Any]] = field(default_factory=list)
+    deltas: dict[str, list[float | None]] = field(
+        default_factory=lambda: {name: [] for name in TREND_SIGNALS})
+
+
+def same_boot(b0: int, b1: int, tolerance_s: int = DEFAULT_POLICY.boot_time_tolerance_s) -> bool:
+    return abs(b1 - b0) <= tolerance_s
 
 
 def point_value(point: dict[str, Any], layer: str, key: str) -> Any:
@@ -43,7 +51,8 @@ def _timestamp(point: dict[str, Any]) -> float | None:
         return None
 
 
-def compute_rates(points: list[dict[str, Any]]) -> Rates:
+def compute_rates(points: list[dict[str, Any]],
+                  boot_time_tolerance_s: int = DEFAULT_POLICY.boot_time_tolerance_s) -> Rates:
     result = Rates([], {name: [] for name in TREND_SIGNALS})
     for i in range(1, len(points)):
         prev, cur = points[i - 1], points[i]
@@ -54,7 +63,7 @@ def compute_rates(points: list[dict[str, Any]]) -> Rates:
         dt = None if t0 is None or t1 is None else round(t1 - t0, 3)
         if not isinstance(b0, int) or not isinstance(b1, int):
             reason = "boot_time_unknown"
-        elif b0 != b1:
+        elif not same_boot(b0, b1, boot_time_tolerance_s):
             reason = "reboot"
         elif dt is None:
             reason = "timestamp_unknown"
@@ -65,6 +74,7 @@ def compute_rates(points: list[dict[str, Any]]) -> Rates:
             result.breaks.append({"index": i, "reason": reason})
             for name in TREND_SIGNALS:
                 result.rates[name].append(None)
+                result.deltas[name].append(None)
             continue
         assert dt is not None
         for name, (layer, key, kind) in TREND_SIGNALS.items():
@@ -72,13 +82,16 @@ def compute_rates(points: list[dict[str, Any]]) -> Rates:
             if not isinstance(v0, (int, float)) or not isinstance(v1, (int, float)):
                 result.unavailable.append({"index": i, "signal": name})
                 result.rates[name].append(None)
+                result.deltas[name].append(None)
                 continue
             delta = v1 - v0
             if kind == "counter" and delta < 0:
                 result.breaks.append({"index": i, "reason": f"counter_reset:{name}"})
                 result.rates[name].append(None)
+                result.deltas[name].append(None)
                 continue
             result.rates[name].append(round(delta / dt, 6))
+            result.deltas[name].append(delta)
     return result
 
 

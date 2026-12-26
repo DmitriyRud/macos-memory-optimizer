@@ -2,11 +2,12 @@
 
 # macos-memory-optimizer (`mmo`)
 
-Read-only macOS memory-pressure analysis and dry-run service planning.
+Will this local LLM fit into this Mac, and is now a good moment to load it? Read-only macOS
+memory-pressure analysis, LLM size estimates and dry-run service planning.
 
-`mmo` observes memory pressure, inventories launchd services and evaluates whether the machine
-currently has headroom for a large local workload (for example a local LLM, called `LOCAL_AI`
-here). **It never changes anything on the system.**
+`mmo` observes memory pressure, estimates the memory a local model needs, inventories launchd
+services and evaluates whether the machine currently has headroom for a large local workload
+(called `LOCAL_AI` here). **It never changes anything on the system.**
 
 > Status: **0.1.0, read-only MVP.** There is no apply path. Everything that could change the
 > system is a preview only. See [Known limitations](#known-limitations).
@@ -38,6 +39,9 @@ published a measurement that proved such savings.
   flagged ([`docs/spec/Memory-Metrics.md`](docs/spec/Memory-Metrics.md)).
 - **Admission decision from pressure and trends**, not from `free + inactive`: a window of 61
   `vm_stat` samples (10 s apart) is reduced to a decision `ALLOW`, `DEFER`, `DENY` or `UNKNOWN`.
+- **Model size from the files, not from the name.** Weights are read from the safetensors headers
+  or the local Ollama manifest, the KV cache is computed from the model configuration, and every
+  number says whether it is measured, computed or approximate.
 - **Service inventory with identity checks.** A launchd job is identified by the tuple
   `(domain, label, plist path, executable path, team id, apple platform binary)`; protected and
   unverifiable services are never candidates
@@ -56,15 +60,20 @@ PYTHONPATH=src python3 -m mmo profile
 PYTHONPATH=src python3 -m mmo memory --json
 PYTHONPATH=src python3 -m mmo services --domain gui/$(id -u)
 PYTHONPATH=src python3 -m mmo plan --dry-run
+
+PYTHONPATH=src python3 -m mmo estimate qwen3.5:4b   # does the model fit? (instant)
+PYTHONPATH=src python3 -m mmo admit qwen3.5:4b      # may I load it now? (about 600 s)
 ```
 
 Optionally install the console script `mmo` with `pip install -e .` and run `mmo <command>`.
 
+With `--json`, stdout contains exactly one JSON v1 object; hints and diagnostics go to stderr.
+
 ## macOS app (Swift, in progress)
 
-The native Swift menu bar app is under development. See the [Swift app README](swift/README.md) for build and run instructions.
-
-With `--json`, stdout contains exactly one JSON v1 object; hints and diagnostics go to stderr.
+The native Swift menu bar app in `swift/MMOApp` is under development. It does not show the
+results of `estimate` and `admit` yet. See the [Swift app README](swift/README.md) for build and
+run instructions.
 
 ## Commands
 
@@ -75,6 +84,8 @@ Contract: [`docs/spec/CLI-Specification.md`](docs/spec/CLI-Specification.md).
 | `profile` | Build, page size, usable memory, boot time, availability of data sources. |
 | `memory` | One snapshot of layers 0-5, `inconsistent_snapshot`, `sys_footprint`. |
 | `processes` | pid, start time, footprint (`proc_pid_rusage`), rss, coverage, own footprint. |
+| `estimate MODEL` | Does a local LLM fit: weights, KV cache, engine overhead, GPU limit, recommendations. |
+| `admit [MODEL]` | One answer, `можно` (yes) / `нельзя` (no) / `неизвестно` (unknown), with a reason: model size joined with the M2 window. |
 | `services [--domain D]` | launchd inventory for `gui/<uid>` and `system`, identity tuple, protection class, `graph_complete=false`. |
 | `explain DOMAIN LABEL` | Layers, evidence and limitations for one `(domain, label)` pair. |
 | `measure [--samples N] [--interval S]` | VM series (default 61 x 10 s, **blocks for about 600 s**), median and R-7 quartiles, `sys_footprint` at points 0/20/40/60. |
@@ -84,7 +95,49 @@ Contract: [`docs/spec/CLI-Specification.md`](docs/spec/CLI-Specification.md).
 
 Exit codes: `0` ok, `2` invalid_request, `3` partial, `4` refused, `5` error.
 A consumer must open an admission result only when `schema_version=1`, the exit code is `0` and
-`decision=ALLOW` (reference implementation: `mmo.consumer.admission_permits`).
+`decision=ALLOW`; for `admit` a model must be named and `answer` must be `можно` (reference
+implementation: `mmo.consumer.admission_permits`).
+
+## Will a local LLM fit?
+
+```sh
+mmo estimate qwen3.5:4b --json                          # model pulled by Ollama
+mmo estimate my-model --config config.json --weight-bits 4   # only a config.json at hand
+mmo estimate some:70b --params 70000000000 --weight-bits 4   # only the parameter count
+mmo admit qwen3.5:4b --context 8192 --json              # size and current conditions together
+```
+
+`estimate` adds the weights and the KV cache, plus the engine overhead if it was measured, and
+compares the total with the GPU limit reported by Metal (no `sudo`) and with the memory available
+now:
+
+| Status | Meaning |
+|---|---|
+| `FITS` | At most 85% of the GPU limit and of the available memory, normal pressure. |
+| `TIGHT` | Within the last 15% of a limit, raised pressure, or the GPU limit is unknown. |
+| `DOES_NOT_FIT` | A limit is exceeded; `reason` says which one. |
+| `UNKNOWN` | The model size or the memory state could not be determined. |
+
+For `TIGHT` and `DOES_NOT_FIT` it lists four options: lower weight quantisation, a shorter
+context, a quantised KV cache and layer offload. Each has a calculated saving, marked as an
+estimate. Layer offload relieves only the GPU limit: on Apple Silicon the CPU and the GPU share
+the same memory.
+
+`admit` never starts, stops or unloads a model. It answers `DENY` at once if the model exceeds a
+permanent limit; otherwise it collects the 600 s window first.
+
+### Admission thresholds
+
+`measure`, `admission` and `admit` read an optional TOML file, `<HOME>/.config/mmo/config.toml`
+or the one given with `--policy FILE`:
+
+```toml
+[admission]
+pageouts_max_growth_pages = 0  # default: any growth of Pageouts means DEFER
+boot_time_tolerance_s = 5      # a smaller kern.boottime shift is not a reboot
+```
+
+An unknown key or a value out of range is an error (exit code `2`).
 
 ## Collecting history
 
@@ -170,6 +223,8 @@ seconds), `--top N` (top `N` processes by footprint, default `15`), `--keep-days
   transitions, swap growth and workload shifts while keeping disk usage small (~1440 lines/day)
   and keeping the collector's own CPU and memory footprint negligible (recorded in
   `collector_self` on every line).
+- **File mode:** log files are created with mode `0600`; an existing file for the current day is
+  tightened to `0600`. Files from earlier days keep their mode until rotation deletes them.
 - **Log location:** always store logs **outside** the repository, for example
   `<HOME>/Library/Logs/mmo`. `collect` refuses to run with exit code `2` if `--log-dir` resolves
   inside the repository directory.
@@ -206,7 +261,8 @@ manually yourself.
 - **Read-only by construction.** All external programs go through `mmo.runner.check_argv`, a
   closed allowlist of read-only commands (`sysctl <names>`, `vm_stat`, `sw_vers`,
   `footprint --sysFootprint`, `launchctl print|print-disabled`, `ps` with fixed columns,
-  `codesign -dvvv`). No shell, no `sudo`, no process arguments.
+  `codesign -dvvv`). No shell, no `sudo`, no process arguments. The GPU limit is one read-only
+  Metal property; no limit is ever changed.
 - **Dry-run by default, no apply path.** `plan` is always a preview. `plan --apply` is refused
   with exit code `4` before any data is collected (`mmo.plan.APPLY_SHIPPED = False`).
   `--sudo-read` is refused as well.
@@ -216,14 +272,18 @@ manually yourself.
   `UNKNOWN`, `IDENTITY_MISMATCH` and `NEEDS_VERIFICATION` services are excluded. Original
   overrides are never rewritten.
 - **Privacy.** Home directories are replaced by `<HOME>` and the user name by `[REDACTED]` in
-  all output. No report files are written.
+  all output. Only `collect` writes files, into the directory you name.
 
 ## Known limitations
 
-- **F-01: the M1 tolerance is known only for two builds.** By owner decision the layer-1 residual
-  must lie in the range 100-700 pages on builds 25G342 and 25G429; all 196 saved points
-  (211-598 pages) are inside it. One or two points of a 61-point window outside the range give a
-  warning (exit code 0); three or more make the window invalid (exit code 3).
+- **LLM estimates are not calibrated.** The engine overhead (Metal and graph buffers) has not been
+  measured, so it is reported as `UNKNOWN` and is not part of the total; the state of recurrent
+  layers is not counted either. Real use is therefore higher than the estimate. Estimates from
+  `--params` or a `config.json` are approximate. The 85% reserve is an assumption.
+- **F-01: the M1 tolerance is known only for three builds.** By owner decision the layer-1 residual
+  must lie in the range 100-700 pages on builds 25G342, 25G429 and 25G450 (Apple M1). One or two
+  points of a 61-point window outside the range give a warning (exit code 0); three or more make
+  the window invalid (exit code 3).
   A window is rejected at once if a layer-1 component is missing, page sizes conflict, usable
   memory or the page size is not positive, the build is not in the list, or the residual exceeds
   1% of usable memory. Any other build stays `UNKNOWN`: the count of three clean windows is not
@@ -259,10 +319,13 @@ removed. Most research notes and the specifications are written in Russian.
 ```sh
 PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=src python3 -m unittest discover -s tests -t tests
 uvx ruff check src tests                  # lint (optional, needs uv)
+cd swift/MMOApp && swift build && swift run MMOCoreTests   # Swift app and its tests
 python3 tests/fixtures/make_fixtures.py   # rebuild the anonymised fixtures from docs/research
 ```
 
-The tests run against fixtures and fakes and do not touch the live system.
+The Python tests run against fixtures and fakes and do not touch the live system. GitHub Actions
+([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) runs the Python tests, the linter and the
+Swift build with its tests.
 
 ## Repository layout
 
@@ -274,11 +337,18 @@ src/mmo/                 package (standard library only)
   parsers.py             parsers for sysctl, vm_stat, launchctl, footprint output
   metrics.py series.py   memory accounting (layers 0-5), window statistics
   admission.py           LOCAL_AI admission decision (M2)
+  config.py              admission thresholds from TOML
+  llm_estimate.py        weights, KV cache, GPU limit, fit status
+  packed.py              parameter count of packed 3-8 bit weights
+  model_sources.py       local Ollama manifest and config.json as size sources
+  llm_fit.py recommend.py   `estimate` report and its recommendations
+  verdict.py             `admit`: size and window joined, false ALLOW check
   services.py plan.py    launchd inventory and the dry-run plan (S1)
   envelope.py            JSON v1 envelope
   redact.py              output redaction
   consumer.py            reference check for admission consumers
 tests/                   unit tests, helpers, anonymised fixtures
+swift/                   native menu bar app (in progress)
 docs/spec/               contracts: CLI, memory metrics, service management, safety, testing
 docs/research/           research notes, reviews, measurement reports, raw data
 docs/IMPLEMENTATION-NOTES.md   deferred work and implementation assumptions
@@ -299,8 +369,8 @@ MIT. See [LICENSE](LICENSE).
 ## Краткое резюме (по-русски)
 
 **Что это.** `mmo` - инструмент **только для чтения**: наблюдает давление памяти macOS,
-инвентаризирует службы launchd и оценивает окно допуска `LOCAL_AI` (можно ли сейчас загружать
-тяжёлую локальную модель). Ничего не изменяет в системе. Подход: сначала измерения и
+оценивает, поместится ли локальная LLM, инвентаризирует службы launchd и оценивает окно допуска
+`LOCAL_AI` (можно ли сейчас загружать тяжёлую локальную модель). Ничего не изменяет в системе. Подход: сначала измерения и
 доказательства, а не «оптимизация» отключением служб.
 
 **Статус.** Версия 0.1.0, MVP. Пути применения нет: `plan` - только предпросмотр,
@@ -308,17 +378,23 @@ MIT. See [LICENSE](LICENSE).
 
 **Запуск.** Python 3.11+, только стандартная библиотека:
 `PYTHONPATH=src python3 -m mmo <команда> [--json]`. Команды: `profile`, `memory`, `processes`,
-`services`, `explain`, `measure` (блокирует ~600 с), `admission`, `plan`. Коды выхода: 0 ok,
-2 invalid_request, 3 partial, 4 refused, 5 error.
+`services`, `explain`, `measure` (блокирует ~600 с), `admission`, `plan`, `collect`, `estimate`,
+`admit`. Коды выхода: 0 ok, 2 invalid_request, 3 partial, 4 refused, 5 error.
+
+**Оценка LLM.** `mmo estimate <модель>` складывает веса и KV-кэш и сравнивает сумму с лимитом GPU
+из Metal и доступной памятью: влезает, на грани, не влезает или `UNKNOWN`. Если модель не
+помещается, выводятся четыре рекомендации с расчётной экономией. `mmo admit <модель>` добавляет
+окно M2 (~600 с) и отвечает «можно», «нельзя» или «неизвестно» с причиной; модель он не запускает.
+Накладные расходы движка пока не измерены, поэтому реальный расход выше оценки.
 
 **Безопасность.** Закрытый allowlist команд только для чтения, без shell и sudo, без аргументов
 процессов; домен `system` никогда не попадает в план; домашний каталог в выводе заменяется на
 `<HOME>`, имя пользователя - на `[REDACTED]`; тихих изменений нет.
 
 **Ограничения.** F-01: по решению владельца остаток слоя 1 должен лежать в диапазоне 100–700
-страниц; диапазон задан только для сборок 25G342 и 25G429. Одна или две точки из 61 вне диапазона
-дают предупреждение (код 0), три и более - брак окна (код 3). Остальные сборки остаются `UNKNOWN`,
-пока их не добавят в список вручную после трёх чистых окон. Политика M2 предварительная. Не
+страниц; диапазон задан только для сборок 25G342, 25G429 и 25G450. Одна или две точки из 61 вне
+диапазона дают предупреждение (код 0), три и более - брак окна (код 3). Остальные сборки остаются
+`UNKNOWN`, пока их не добавят в список вручную после трёх чистых окон. Политика M2 предварительная. Не
 реализованы путь применения, чтение с `sudo` и инвентаризация LoginItems / SMAppService /
 PlugInKit / XPC.
 
