@@ -6,9 +6,14 @@ below. A wrong file is an error and never falls back to the defaults silently.
     [admission]
     pageouts_max_growth_pages = 0  # allowed growth per interval; 0: any growth is DEFER
     boot_time_tolerance_s = 5      # smaller shifts of kern.boottime are clock corrections
+    qwen3_5_4b_overhead_mib = 2176 # peak of the qwen3.5:4b process above weights + KV cache
 
 Growth of swap.used and Swapouts is not configurable: it is part of the definition of
 a false ALLOW (docs/decisions/owner-decisions.md).
+
+The overhead is used by `mmo admit` for qwen3.5:4b only. The default is the largest of four
+measured long prompts without the prompt cache (2 280 718 200 bytes, 2.12 GiB) rounded up to
+a whole MiB: docs/research/llm-runs/2026-12-26-calibration.md.
 """
 
 from __future__ import annotations
@@ -25,6 +30,7 @@ MAX_CONFIG_BYTES = 64 * 1024
 BOUNDS = {
     "pageouts_max_growth_pages": (0, 100_000),
     "boot_time_tolerance_s": (0, 60),
+    "qwen3_5_4b_overhead_mib": (0, 1024 * 1024),
 }
 
 
@@ -36,6 +42,7 @@ class ConfigError(ValueError):
 class Policy:
     pageouts_max_growth_pages: int = 0
     boot_time_tolerance_s: int = 5
+    qwen3_5_4b_overhead_mib: int = 2176
     source: str = "defaults"
 
     @property
@@ -47,6 +54,7 @@ class Policy:
         return {
             "pageouts_max_growth_pages": self.pageouts_max_growth_pages,
             "boot_time_tolerance_s": self.boot_time_tolerance_s,
+            "qwen3_5_4b_overhead_mib": self.qwen3_5_4b_overhead_mib,
             "source": self.source,
         }
 

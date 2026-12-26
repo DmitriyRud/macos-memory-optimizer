@@ -135,7 +135,11 @@ or the one given with `--policy FILE`:
 [admission]
 pageouts_max_growth_pages = 0  # default: any growth of Pageouts means DEFER
 boot_time_tolerance_s = 5      # a smaller kern.boottime shift is not a reboot
+qwen3_5_4b_overhead_mib = 2176 # measured peak above weights + KV cache, `admit` only
 ```
+
+The overhead applies to `qwen3.5:4b` only. For any other model `admit` decides without it and
+adds the warning `engine_overhead_uncalibrated`.
 
 An unknown key or a value out of range is an error (exit code `2`).
 

@@ -22,6 +22,9 @@ All notable changes to this project are documented here. The format follows
 - Admission thresholds in TOML (`--policy FILE` or `<HOME>/.config/mmo/config.toml`):
   `pageouts_max_growth_pages` (default `0`: any growth is `DEFER`) and `boot_time_tolerance_s`
   (default `5`).
+- `mmo admit` adds the measured process overhead of `qwen3.5:4b` to its size
+  (`qwen3_5_4b_overhead_mib`, default `2176`). Other models are decided as before and get the
+  warning `engine_overhead_uncalibrated`.
 - `mmo.verdict.check_false_allow`: the owner's definition of a false `ALLOW` for the M2
   calibration.
 - macOS build 25G450 in the verified builds, with the M1 residual range of 100-700 pages.

@@ -12,6 +12,9 @@ Rules are applied top to bottom; a wrong ALLOW is worse than a wrong DEFER:
   fits with less than the reserve              -> DEFER / MODEL_TIGHT
   otherwise                                    -> ALLOW / FITS_AND_STABLE
 
+The size of qwen3.5:4b includes its measured process overhead (mmo.config); other models
+have no such measurement, so their answer is marked as not calibrated.
+
 Nothing is started, stopped or unloaded: the caller acts on the answer.
 """
 
@@ -20,6 +23,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Any
 
+from mmo import llm_estimate as le
 from mmo.admission import RELIABLE_LEVELS, AdmissionResult
 from mmo.config import DEFAULT_POLICY, Policy
 from mmo.envelope import EXIT_OK, EXIT_PARTIAL
@@ -41,6 +45,11 @@ WINDOW_TEXT = {
 # Owner decision: what makes an ALLOW wrong after the fact. Pageouts alone do not.
 FALSE_ALLOW_CRITERIA = ("PRESSURE_WARN", "SWAP_GROWTH", "SWAPOUTS_GROWTH", "MODEL_FAILURE")
 
+# The only model with a measured process overhead, and the conditions of that measurement.
+CALIBRATED_MODEL = "qwen3.5:4b"
+CALIBRATED_CONTEXT = 4096
+CALIBRATED_BATCH = 1
+
 
 @dataclass(frozen=True)
 class Verdict:
@@ -49,6 +58,36 @@ class Verdict:
     explanation: str
     answer: str
     exit_code: int
+
+
+def measured_overhead(
+    model_ref: str, context: int, batch: int, policy: Policy = DEFAULT_POLICY
+) -> dict[str, Any] | None:
+    """Configured overhead of the calibrated model; None for every other model.
+
+    `calibrated` is False, with a reason in `note`, when the value does not cover the request.
+    """
+    # The Ollama store resolves both spellings to the same manifest (APFS ignores case).
+    if model_ref.lower().removeprefix("library/") != CALIBRATED_MODEL:
+        return None
+    mib = policy.qwen3_5_4b_overhead_mib
+    notes = []
+    if context > CALIBRATED_CONTEXT or batch > CALIBRATED_BATCH:
+        notes.append(
+            f"оверхед {CALIBRATED_MODEL} измерен при контексте {CALIBRATED_CONTEXT} и batch "
+            f"{CALIBRATED_BATCH}; для большего запроса он может быть выше"
+        )
+    if mib < DEFAULT_POLICY.qwen3_5_4b_overhead_mib:
+        notes.append(
+            f"оверхед из конфигурации ({mib} MiB) ниже измеренного "
+            f"({DEFAULT_POLICY.qwen3_5_4b_overhead_mib} MiB)"
+        )
+    source = f"оверхед процесса {CALIBRATED_MODEL}: policy_config.qwen3_5_4b_overhead_mib"
+    return {
+        **le.size(mib * le.MIB, source, None),
+        "calibrated": not notes,
+        "note": "; ".join(notes) or None,
+    }
 
 
 def is_too_large(fit: dict[str, Any]) -> bool:

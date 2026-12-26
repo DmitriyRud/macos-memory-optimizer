@@ -15,7 +15,7 @@ import sys
 import time
 import traceback
 from collections.abc import Callable, Sequence
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import Any, TextIO
 
@@ -743,7 +743,11 @@ def cmd_admit(ctx: Context, args: argparse.Namespace) -> Outcome:
     policy = _load_policy(ctx, args)
     if args.model is None and any(getattr(args, name) is not None for name in MODEL_OPTIONS):
         raise ArgError("model options need MODEL")
-    model = llm_fit.size_model(_model_request(args)) if args.model is not None else None
+    model = None
+    if args.model is not None:
+        request = _model_request(args)
+        overhead = verdict.measured_overhead(request.ref, request.context, request.batch, policy)
+        model = llm_fit.size_model(replace(request, measured_overhead=overhead))
     col = Collector(ctx.runner, ctx.clock, ctx.sleep)
     info = col.build_info()
     warnings: list[dict[str, str]] = []
@@ -770,6 +774,10 @@ def cmd_admit(ctx: Context, args: argparse.Namespace) -> Outcome:
     else:
         report = llm_fit.build_report(model, limits, fit)
         warnings += llm_fit.warnings_for(model, fit) + _assumed_inputs(args)
+        if model.overhead["bytes"] is None:
+            warnings.append(issue("engine_overhead_uncalibrated", "engine_overhead",
+                                  "оверхед процесса для этой модели не измерен: "
+                                  "решение не откалибровано"))
         result = verdict.combine(window, fit, report["fit"]["reason"], llm_fit.is_complete(fit))
     data = {
         "decision": result.decision,

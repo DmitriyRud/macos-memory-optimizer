@@ -35,6 +35,7 @@ class ModelRequest:
     kv_bits: int = DEFAULT_KV_BITS
     engine: str | None = None
     runs_dir: Path | None = None
+    measured_overhead: dict[str, Any] | None = None  # set by `mmo admit` (mmo.verdict)
 
 
 @dataclass(frozen=True)
@@ -88,6 +89,10 @@ def size_model(req: ModelRequest) -> ModelSize:
     weights, params, info = _weights(req, manifest, config)
     kv = le.estimate_kv_cache(config, req.context, req.batch, req.kv_bits)
     overhead = le.calibrate_engine_overhead(req.runs_dir, model=req.ref, engine=req.engine)
+    measured = req.measured_overhead
+    # Runs of this very model win only when they show more; a wrong ALLOW is the worse error.
+    if measured and not (overhead["calibrated"] and overhead["bytes"] > measured["bytes"]):
+        overhead = measured
     known = [part for part in (weights, kv, overhead) if part["bytes"] is not None]
     known_sum = sum(part["bytes"] for part in known)
     missing = [
