@@ -2,7 +2,8 @@
 
 This is the only module in the package that writes files, and it writes
 strictly inside the user-supplied --log-dir after verifying that the directory
-is outside the repository.
+is outside the repository. Log files are readable by their owner only
+(Safety-Policy.md: local report files have mode 0600).
 """
 
 from __future__ import annotations
@@ -28,6 +29,7 @@ DAILY_LOG_RE = re.compile(r"^mmo-(\d{8})\.jsonl$")
 DEFAULT_INTERVAL_S = 60.0
 DEFAULT_TOP_PROCESSES = 15
 DEFAULT_KEEP_DAYS = 14
+LOG_FILE_MODE = 0o600
 
 
 class LogWriteError(OSError):
@@ -195,6 +197,17 @@ def memory_payload_from_point(point: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+def _open_private(path: str, flags: int) -> int:
+    """Opener for open(): a new file gets 0600, an older wider one is tightened first."""
+    fd = os.open(path, flags, LOG_FILE_MODE)
+    try:
+        os.fchmod(fd, LOG_FILE_MODE)
+    except OSError:
+        os.close(fd)
+        raise
+    return fd
+
+
 class LogWriter:
     """Appends redacted JSON Lines records to daily files in log_dir and rotates old files."""
 
@@ -221,7 +234,7 @@ class LogWriter:
         line = json.dumps(clean, ensure_ascii=False, allow_nan=False) + "\n"
         path = self.daily_path(epoch)
         try:
-            with path.open("a", encoding="utf-8") as fh:
+            with open(path, "a", encoding="utf-8", opener=_open_private) as fh:
                 fh.write(line)
                 fh.flush()
         except OSError as exc:

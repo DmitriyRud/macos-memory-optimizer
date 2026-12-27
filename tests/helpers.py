@@ -241,6 +241,7 @@ def spiking_state(residuals: dict[int, int]) -> SystemState:
 def run_cli(argv: list[str], state: SystemState | None = None, *, fs: FakeFS | None = None,
             clock: FakeClock | None = None,
             footprint_fn: Callable[[int], tuple[int | None, str | None]] | None = None,
+            gpu_limit: tuple[int | None, str | None] = (None, "not queried in tests"),
             ) -> tuple[int, str, str, RecordingRunner]:
     state = state or SystemState()
     runner = RecordingRunner(state.handle)
@@ -249,7 +250,7 @@ def run_cli(argv: list[str], state: SystemState | None = None, *, fs: FakeFS | N
     ctx = Context(runner=runner, clock=clock, sleep=clock.sleep,
                   redactor=Redactor(FAKE_HOME, FAKE_USER), uid=501, home=FAKE_HOME,
                   fs=fs or FakeFS(), footprint_fn=footprint_fn or (lambda pid: (None, "denied")),
-                  self_pid=4242, stdout=out, stderr=err)
+                  gpu_limit_fn=lambda: gpu_limit, self_pid=4242, stdout=out, stderr=err)
     code = main(argv, ctx)
     return code, out.getvalue(), err.getvalue(), runner
 

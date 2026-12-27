@@ -15,13 +15,14 @@ import sys
 import time
 import traceback
 from collections.abc import Callable, Sequence
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import Any, TextIO
 
 from mmo import admission as adm
-from mmo import history, procinfo
+from mmo import history, llm_estimate, llm_fit, model_sources, procinfo, verdict
 from mmo.collect import FOOTPRINT_INDICES, Collector
+from mmo.config import ConfigError, Policy, load_policy
 from mmo.envelope import (
     EXIT_ERROR,
     EXIT_INVALID,
@@ -50,6 +51,7 @@ from mmo.parsers import (
 from mmo.plan import build_plan
 from mmo.redact import Redactor
 from mmo.runner import PS_ARGV, PolicyViolation, Runner, SubprocessRunner
+from mmo.series import same_boot, summarize
 from mmo.services import (
     LIMITATIONS,
     DomainInputs,
@@ -60,7 +62,7 @@ from mmo.services import (
 )
 
 COMMANDS = ("profile", "memory", "processes", "services", "explain", "measure", "admission",
-            "plan", "collect")
+            "plan", "collect", "estimate", "admit")
 LABEL_RE = re.compile(r"^[A-Za-z0-9._@\-]+$")
 MAX_INPUT_BYTES = 8 * 1024 * 1024
 DEFAULT_MAX_AGE_S = 300
@@ -76,6 +78,7 @@ class Context:
     home: str | None = field(default_factory=lambda: os.path.expanduser("~"))
     fs: FileSystem = field(default_factory=RealFileSystem)
     footprint_fn: Callable[[int], tuple[int | None, str | None]] = procinfo.phys_footprint
+    gpu_limit_fn: Callable[[], tuple[int | None, str | None]] = procinfo.metal_working_set_bytes
     self_pid: int = field(default_factory=os.getpid)
     stdout: TextIO = field(default_factory=lambda: sys.stdout)
     stderr: TextIO = field(default_factory=lambda: sys.stderr)
@@ -96,6 +99,14 @@ class ArgError(Exception):
     pass
 
 
+class InputError(Exception):
+    """A readable input file with unusable content (exit code 5)."""
+
+    def __init__(self, message: str, field_name: str = "--input") -> None:
+        super().__init__(message)
+        self.field_name = field_name
+
+
 class _Parser(argparse.ArgumentParser):
     def __init__(self, *args: Any, **kwargs: Any) -> None:
         kwargs.setdefault("allow_abbrev", False)  # F-13: no prefix matching of options
@@ -103,6 +114,43 @@ class _Parser(argparse.ArgumentParser):
 
     def error(self, message: str) -> None:  # type: ignore[override]
         raise ArgError(message)
+
+
+# Options that make sense only together with MODEL.
+MODEL_OPTIONS = ("config", "safetensors", "params", "weight_bits", "context", "batch", "kv_bits",
+                 "engine", "models_dir")
+
+
+def _add_policy_option(parser: argparse.ArgumentParser) -> None:
+    parser.add_argument("--policy", metavar="FILE",
+                        help="TOML with the [admission] thresholds "
+                             "(default: ~/.config/mmo/config.toml when it exists)")
+
+
+def _add_window_options(parser: argparse.ArgumentParser) -> None:
+    parser.add_argument("--input", help="JSON output of 'mmo measure --json'")
+    parser.add_argument("--max-age", type=int, default=DEFAULT_MAX_AGE_S,
+                        help="maximum age of --input in seconds (default 300)")
+    _add_policy_option(parser)
+
+
+def _add_model_options(parser: argparse.ArgumentParser) -> None:
+    parser.add_argument("--config", metavar="FILE",
+                        help="config.json of the model (default: from the Ollama manifest)")
+    parser.add_argument("--safetensors", metavar="PATH",
+                        help="weights: a .safetensors file, its index or the model directory")
+    parser.add_argument("--params", type=int, help="number of parameters")
+    parser.add_argument("--weight-bits", type=int, choices=(3, 4, 5, 6, 8, 16, 32),
+                        help="bits per weight when the weights are not on disk")
+    parser.add_argument("--context", type=int,
+                        help=f"context in tokens (default {llm_fit.DEFAULT_CONTEXT})")
+    parser.add_argument("--batch", type=int,
+                        help=f"parallel requests (default {llm_fit.DEFAULT_BATCH})")
+    parser.add_argument("--kv-bits", type=int, choices=(4, 8, 16, 32),
+                        help=f"bits per KV cache value (default {llm_fit.DEFAULT_KV_BITS})")
+    parser.add_argument("--engine", help="engine name for the measured overhead")
+    parser.add_argument("--models-dir", metavar="DIR",
+                        help="Ollama store (default: $OLLAMA_MODELS or ~/.ollama/models)")
 
 
 def _build_parser() -> _Parser:
@@ -121,10 +169,17 @@ def _build_parser() -> _Parser:
     m = sub.add_parser("measure", help="VM series (blocking; 61 x 10 s by default)")
     m.add_argument("--samples", type=int, default=adm.WINDOW_POINTS)
     m.add_argument("--interval", type=float, default=adm.STEP_TARGET_S)
+    _add_policy_option(m)
     a = sub.add_parser("admission", help="M2 window decision (fresh window or --input)")
-    a.add_argument("--input", help="JSON output of 'mmo measure --json'")
-    a.add_argument("--max-age", type=int, default=DEFAULT_MAX_AGE_S,
-                   help="maximum age of --input in seconds (default 300)")
+    _add_window_options(a)
+    es = sub.add_parser("estimate", help="does a local LLM fit: size, limits, recommendations")
+    es.add_argument("model", metavar="MODEL", help="Ollama name (qwen3.5:4b) or any label")
+    _add_model_options(es)
+    ad = sub.add_parser("admit", help="one answer: may this model be started now")
+    ad.add_argument("model", metavar="MODEL", nargs="?",
+                    help="model to check; without it only the conditions are judged")
+    _add_model_options(ad)
+    _add_window_options(ad)
     pl = sub.add_parser("plan", help="dry-run disable plan under rule S1 (never applied)")
     pl.add_argument("--dry-run", action="store_true", default=True,
                     help="preview only (default and the only mode in this MVP)")
@@ -459,8 +514,6 @@ def _window_seconds(points: list[dict[str, Any]]) -> float:
 
 
 def _series_payload(points: list[dict[str, Any]]) -> dict[str, Any]:
-    from mmo.series import summarize
-
     fps = [{"index": i, "timestamp": p["timestamp"], "boot_time": p["boot_time"],
             "sys_footprint": p["sys_footprint"]}
            for i, p in enumerate(points) if p.get("sys_footprint") is not None]
@@ -474,13 +527,14 @@ def cmd_measure(ctx: Context, args: argparse.Namespace) -> Outcome:
         raise ArgError(f"--samples must be between 1 and {adm.WINDOW_POINTS}")
     if not 1 <= args.interval <= 60:
         raise ArgError("--interval must be between 1 and 60 seconds")
+    policy = _load_policy(ctx, args)
     col = Collector(ctx.runner, ctx.clock, ctx.sleep)
     info = col.build_info()
     ctx.stderr.write(ctx.redactor.text(
         f"mmo: collecting {args.samples} samples every {args.interval:g} s "
         f"(~{(args.samples - 1) * args.interval:.0f} s, blocking, no background process)\n"))
     points = col.series(info.build, args.samples, args.interval)
-    result = adm.evaluate(points)
+    result = adm.evaluate(points, policy=policy)
     payload = _series_payload(points)
     payload["self_pid"] = ctx.self_pid
     payload["window_problems"] = result.problems
@@ -494,7 +548,7 @@ def cmd_measure(ctx: Context, args: argparse.Namespace) -> Outcome:
 
 
 def _load_measure_input(ctx: Context, path: str, max_age: int, current_boot: int | None,
-                        current_build: str | None
+                        current_build: str | None, policy: Policy
                         ) -> tuple[list[dict[str, Any]] | None, list[dict[str, Any]], str | None]:
     """Return (points, freshness_problems, fatal_error)."""
     try:
@@ -530,7 +584,9 @@ def _load_measure_input(ctx: Context, path: str, max_age: int, current_boot: int
     _check_point_times(points, obj["collected_at"], max_age, ctx.clock(), problems)
     if current_boot is None:
         problems.append({"code": "boot_time_mismatch", "detail": "current boot_time unknown"})
-    elif any(p.get("boot_time") != current_boot for p in points if isinstance(p, dict)):
+    elif not all(type(p.get("boot_time")) is int
+                 and same_boot(p["boot_time"], current_boot, policy.boot_time_tolerance_s)
+                 for p in points):
         problems.append({"code": "boot_time_mismatch", "detail": "input from another boot"})
     if current_build is None or obj.get("build") is None:
         # None == None must not pass: an unknown build cannot vouch for the input.
@@ -568,32 +624,177 @@ def _check_point_times(points: list[dict[str, Any]], collected_at: Any, max_age:
                          "detail": "last point is later than collected_at"})
 
 
-def cmd_admission(ctx: Context, args: argparse.Namespace) -> Outcome:
+def _load_policy(ctx: Context, args: argparse.Namespace) -> Policy:
+    try:
+        return load_policy(args.policy, ctx.home)
+    except ConfigError as exc:
+        raise ArgError(str(exc)) from None
+
+
+def _evaluate_input(ctx: Context, args: argparse.Namespace, col: Collector, build: str | None,
+                    policy: Policy) -> tuple[list[dict[str, Any]], adm.AdmissionResult]:
+    boot = col.boot_time()
+    points, fresh_problems, fatal = _load_measure_input(ctx, args.input, args.max_age, boot, build,
+                                                        policy)
+    if fatal or points is None:
+        raise InputError(fatal or "unusable input")
+    result = adm.evaluate(points, fresh_problems, policy)
+    if fresh_problems:
+        # H2: a stale or mismatching snapshot is UNKNOWN / INVALID_WINDOW, whatever it shows.
+        result.decision, result.reason = "UNKNOWN", "INVALID_WINDOW"
+    return points, result
+
+
+def _evaluate_window(ctx: Context, args: argparse.Namespace, col: Collector, build: str | None,
+                     policy: Policy) -> tuple[list[dict[str, Any]], adm.AdmissionResult]:
+    """M2 window from --input or freshly collected (~600 s)."""
+    if args.input:
+        return _evaluate_input(ctx, args, col, build, policy)
+    ctx.stderr.write("mmo: collecting a fresh M2 window: 61 samples x 10 s (~600 s, "
+                     "blocking, no background process)\n")
+    points = col.series(build, adm.WINDOW_POINTS, adm.STEP_TARGET_S)
+    return points, adm.evaluate(points, policy=policy)
+
+
+def _check_max_age(args: argparse.Namespace) -> None:
     if not 1 <= args.max_age <= 3600:
         raise ArgError("--max-age must be between 1 and 3600 seconds")
+
+
+def cmd_admission(ctx: Context, args: argparse.Namespace) -> Outcome:
+    _check_max_age(args)
+    policy = _load_policy(ctx, args)
     col = Collector(ctx.runner, ctx.clock, ctx.sleep)
     info = col.build_info()
-    if args.input:
-        boot = col.boot_time()
-        points, fresh_problems, fatal = _load_measure_input(ctx, args.input, args.max_age, boot,
-                                                            info.build)
-        if fatal or points is None:
-            return Outcome(EXIT_ERROR, None, build=info.build,
-                           errors=[issue("invalid_input", "--input", fatal or "unusable input")])
-        result = adm.evaluate(points, fresh_problems)
-        if fresh_problems:
-            # H2: a stale or mismatching snapshot is UNKNOWN / INVALID_WINDOW, whatever it shows.
-            result.decision, result.reason = "UNKNOWN", "INVALID_WINDOW"
-    else:
-        ctx.stderr.write("mmo: collecting a fresh M2 window: 61 samples x 10 s (~600 s, "
-                         "blocking, no background process)\n")
-        points = col.series(info.build, adm.WINDOW_POINTS, adm.STEP_TARGET_S)
-        result = adm.evaluate(points)
+    points, result = _evaluate_window(ctx, args, col, info.build, policy)
     data = result.to_data()
     data["source"] = "input" if args.input else "fresh_window"
     return Outcome(result.exit_code, data, build=info.build, samples=len(points),
                    window_s=_window_seconds(points),
                    warnings=list(col.warnings) + list(result.warnings))
+
+
+def _read_model_config(path: str) -> dict[str, Any]:
+    try:
+        with open(path, "rb") as fh:
+            raw = fh.read(MAX_INPUT_BYTES + 1)
+    except OSError:
+        raise ArgError("--config file cannot be read") from None
+    if len(raw) > MAX_INPUT_BYTES:
+        raise InputError("model config is too large", "--config")
+    try:
+        config = json.loads(raw.decode("utf-8"))
+    except (UnicodeDecodeError, ValueError):
+        raise InputError("model config is not valid UTF-8 JSON", "--config") from None
+    if not isinstance(config, dict):
+        raise InputError("model config is not a JSON object", "--config")
+    return config
+
+
+def _model_request(args: argparse.Namespace) -> llm_fit.ModelRequest:
+    if not model_sources.valid_model_ref(args.model):
+        raise ArgError("MODEL must look like name:tag or user/name:tag")
+    for option, low, high in (("params", 1, 10**14), ("context", 1, 10**8), ("batch", 1, 1024)):
+        value = getattr(args, option)
+        if value is not None and not low <= value <= high:
+            raise ArgError(f"--{option} must be between {low} and {high}")
+    if args.safetensors is not None and not Path(args.safetensors).exists():
+        raise ArgError("--safetensors path does not exist")
+    given = {name: value for name, value in (("context", args.context), ("batch", args.batch),
+                                             ("kv_bits", args.kv_bits)) if value is not None}
+    return llm_fit.ModelRequest(
+        ref=args.model,
+        models_dir=Path(args.models_dir) if args.models_dir else llm_estimate.default_models_dir(),
+        config=_read_model_config(args.config) if args.config is not None else None,
+        safetensors=Path(args.safetensors) if args.safetensors is not None else None,
+        params=args.params,
+        weight_bits=args.weight_bits,
+        engine=args.engine,
+        **given,
+    )
+
+
+def _assumed_inputs(args: argparse.Namespace) -> list[dict[str, str]]:
+    names = [f"--{n.replace('_', '-')}" for n in ("context", "batch", "kv_bits")
+             if getattr(args, n) is None]
+    return [issue("inputs_assumed", "inputs",
+                  f"значения по умолчанию, движок не проверялся: {', '.join(names)}")
+            ] if names else []
+
+
+def _gpu_limit(ctx: Context) -> dict[str, Any]:
+    return llm_estimate.read_iogpu_wired_limit(ctx.runner, ctx.gpu_limit_fn)
+
+
+def cmd_estimate(ctx: Context, args: argparse.Namespace) -> Outcome:
+    model = llm_fit.size_model(_model_request(args))
+    col = Collector(ctx.runner, ctx.clock, ctx.sleep)
+    info = col.build_info()
+    limits = llm_estimate.extract_memory_limits(col.snapshot(info.build), _gpu_limit(ctx))
+    fit = llm_fit.classify(model, limits)
+    return Outcome(EXIT_OK if llm_fit.is_complete(fit) else EXIT_PARTIAL,
+                   llm_fit.build_report(model, limits, fit), build=info.build, samples=1,
+                   warnings=list(col.warnings) + llm_fit.warnings_for(model, fit)
+                   + _assumed_inputs(args))
+
+
+def cmd_admit(ctx: Context, args: argparse.Namespace) -> Outcome:
+    _check_max_age(args)
+    policy = _load_policy(ctx, args)
+    if args.model is None and any(getattr(args, name) is not None for name in MODEL_OPTIONS):
+        raise ArgError("model options need MODEL")
+    model = None
+    if args.model is not None:
+        request = _model_request(args)
+        overhead = verdict.measured_overhead(request.ref, request.context, request.batch, policy)
+        model = llm_fit.size_model(replace(request, measured_overhead=overhead))
+    col = Collector(ctx.runner, ctx.clock, ctx.sleep)
+    info = col.build_info()
+    warnings: list[dict[str, str]] = []
+    points: list[dict[str, Any]] = []
+    window: adm.AdmissionResult | None = None
+    fit: dict[str, Any] | None = None
+    limits: dict[str, Any] = {}
+    if model is not None:
+        gpu = _gpu_limit(ctx)
+        limits = llm_estimate.extract_memory_limits(col.snapshot(info.build), gpu)
+        fit = llm_fit.classify(model, limits)
+    # A model above the permanent limits is refused at once: no window can change that.
+    if fit is None or args.input or not verdict.is_too_large(fit):
+        points, window = _evaluate_window(ctx, args, col, info.build, policy)
+        warnings += window.warnings
+        if model is not None and not args.input:  # compare with the memory after the window
+            limits = llm_estimate.extract_memory_limits(points[-1], gpu)
+            fit = llm_fit.classify(model, limits)
+    report = None
+    if model is None or fit is None:
+        warnings.append(issue("model_not_specified", "model",
+                              "размер модели не проверялся: названы только условия"))
+        result = verdict.combine(window, None)
+    else:
+        report = llm_fit.build_report(model, limits, fit)
+        warnings += llm_fit.warnings_for(model, fit) + _assumed_inputs(args)
+        if model.overhead["bytes"] is None:
+            warnings.append(issue("engine_overhead_uncalibrated", "engine_overhead",
+                                  "оверхед процесса для этой модели не измерен: "
+                                  "решение не откалибровано"))
+        result = verdict.combine(window, fit, report["fit"]["reason"], llm_fit.is_complete(fit))
+    data = {
+        "decision": result.decision,
+        "reason": result.reason,
+        "answer": result.answer,
+        "explanation": result.explanation,
+        "model": args.model,
+        "window_valid": window.window_valid if window is not None else None,
+        "problems": window.problems if window is not None else [],
+        "source": "input" if args.input else "fresh_window" if window is not None else "skipped",
+        "policy_config": policy.to_data(),
+        "false_allow_criteria": list(verdict.FALSE_ALLOW_CRITERIA),
+        "estimate": report,
+        "window": window.to_data() if window is not None else None,
+    }
+    return Outcome(result.exit_code, data, build=info.build, samples=len(points) or 1,
+                   window_s=_window_seconds(points), warnings=list(col.warnings) + warnings)
 
 
 def cmd_plan(ctx: Context, args: argparse.Namespace) -> Outcome:
@@ -728,10 +929,32 @@ HANDLERS: dict[str, Callable[[Context, argparse.Namespace], Outcome]] = {
     "admission": cmd_admission,
     "plan": cmd_plan,
     "collect": cmd_collect,
+    "estimate": cmd_estimate,
+    "admit": cmd_admit,
 }
 
 
 # ------------------------------------------------------------------ output
+
+
+def _gib(obj: dict[str, Any]) -> str:
+    value = metric_value(obj)
+    return "UNKNOWN" if value is None else f"{value / 2**30:.2f} GiB [{obj['provenance']}]"
+
+
+def _recommendation_lines(estimate: dict[str, Any]) -> list[str]:
+    return [f"  совет: {r['action']}; экономия (оценка): {_gib(r['savings'])}; "
+            f"после этого: {r['fit_after'] or 'UNKNOWN'}"
+            for r in estimate["recommendations"] if r["applicable"]]
+
+
+def _estimate_lines(data: dict[str, Any]) -> list[str]:
+    return [f"{data['model']}: {data['fit']['reason']}",
+            f"  веса: {_gib(data['weights'])}",
+            f"  KV-кэш: {_gib(data['kv_cache'])} "
+            f"(контекст {data['inputs']['context_tokens']})",
+            f"  оверхед движка: {_gib(data['engine_overhead'])}",
+            *_recommendation_lines(data)]
 
 
 def _text(env: dict[str, Any]) -> str:
@@ -751,6 +974,15 @@ def _text(env: dict[str, Any]) -> str:
             lines.append(f"decision: {data['decision']} / {data['reason']}")
             for p in data.get("problems", []):
                 lines.append(f"  problem: {p['code']} {p['detail']}")
+        elif cmd == "estimate":
+            lines.extend(_estimate_lines(data))
+        elif cmd == "admit":
+            lines.append(f"ответ: {data['answer']} ({data['decision']} / {data['reason']})")
+            lines.append(f"  {data['explanation']}")
+            for p in data["problems"]:
+                lines.append(f"  problem: {p['code']} {p['detail']}")
+            if data["estimate"]:
+                lines.extend(_recommendation_lines(data["estimate"]))
         elif cmd == "services":
             lines.append(f"jobs: {len(data['items'])}, graph_complete=false")
             for cls, n in sorted(data["protection_counts"].items()):
@@ -836,6 +1068,9 @@ def main(argv: Sequence[str] | None = None, ctx: Context | None = None) -> int:
             "interrupted", "command", "interrupted by the user before a result was produced")])
     except ArgError as exc:
         outcome = Outcome(EXIT_INVALID, None, errors=[issue("invalid_arguments", "argv", str(exc))])
+    except InputError as exc:
+        outcome = Outcome(EXIT_ERROR, None,
+                          errors=[issue("invalid_input", exc.field_name, str(exc))])
     except PolicyViolation as exc:
         outcome = Outcome(EXIT_REFUSED, None,
                           errors=[issue("policy_violation", "runner", str(exc))])

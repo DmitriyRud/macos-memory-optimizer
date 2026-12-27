@@ -4,7 +4,9 @@ from __future__ import annotations
 
 import io
 import json
+import os
 import re
+import stat
 import tempfile
 import unittest
 from pathlib import Path
@@ -165,6 +167,37 @@ class CollectCommandTests(unittest.TestCase):
             self.assertNotIn("mmo-20261202.jsonl", remaining_daily)
             self.assertNotIn("mmo-20261203.jsonl", remaining_daily)
             self.assertTrue(unrelated.exists())
+
+    def test_log_files_are_private_whatever_the_umask(self):
+        st = self._state_with_procs()
+        old_umask = os.umask(0)
+        self.addCleanup(os.umask, old_umask)
+        with tempfile.TemporaryDirectory() as tmp:
+            code, _out, _err, _runner = run_cli(
+                ["collect", "--log-dir", tmp, "--interval", "1", "--count", "2", "--json"],
+                state=st,
+            )
+            self.assertEqual(code, 0)
+            files = list(Path(tmp).glob("mmo-*.jsonl"))
+            self.assertEqual([stat.S_IMODE(p.stat().st_mode) for p in files], [0o600])
+            self.assertEqual(len(files[0].read_text(encoding="utf-8").splitlines()), 2)
+
+    def test_existing_wider_log_is_tightened_and_kept(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            writer = LogWriter(Path(tmp), redactor=Redactor(FAKE_HOME, FAKE_USER))
+            path = writer.daily_path(T0)
+            path.write_text("{}\n", encoding="utf-8")
+            path.chmod(0o644)
+            self.assertEqual(writer.write_record({"schema_version": 1}, T0), path)
+            self.assertEqual(stat.S_IMODE(path.stat().st_mode), 0o600)
+            self.assertEqual(len(path.read_text(encoding="utf-8").splitlines()), 2)
+
+    def test_unwritable_log_file_is_a_log_write_error(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            writer = LogWriter(Path(tmp), redactor=Redactor(FAKE_HOME, FAKE_USER))
+            with mock.patch("mmo.history.os.fchmod", side_effect=PermissionError(1, "denied")), \
+                    self.assertRaises(LogWriteError):
+                writer.write_record({"schema_version": 1}, T0)
 
     def test_refuses_log_dir_inside_repo(self):
         self.assertTrue(is_inside_repo(ROOT))

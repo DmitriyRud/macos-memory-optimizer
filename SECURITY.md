@@ -47,7 +47,7 @@ Examples of reportable issues:
 - a bypass of the dry-run and refusal behaviour of `plan`.
 
 Not vulnerabilities: the documented limitations in the README (for example,
-M1 tolerance: 100–700 pages for 25G342 and 25G429 (owner decision); one or two out-of-range
+M1 tolerance: 100–700 pages for 25G342, 25G429 and 25G450 (owner decision); one or two out-of-range
 points are a warning; three or more reject the window) and conclusions drawn from measurements taken on
 a single machine.
 
