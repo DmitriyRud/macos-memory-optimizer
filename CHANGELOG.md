@@ -27,6 +27,11 @@ All notable changes to this project are documented here. The format follows
   warning `engine_overhead_uncalibrated`.
 - `mmo.verdict.check_false_allow`: the owner's definition of a false `ALLOW` for the M2
   calibration.
+- M2 calibration driver samples memory pressure once per second across the `control`, `decision`
+  and `observe` windows.
+- M2 calibration results for `qwen3.5:4b`: 12 of 12 valid pairs collected on 2026-12-26
+  (`docs/research/llm-runs/2026-12-26-calibration.md`); the M2 rule is unchanged (`pageouts`
+  growth above 0 pages remains `DEFER`).
 - macOS build 25G450 in the verified builds, with the M1 residual range of 100-700 pages.
 - Native Swift menu bar app in `swift/MMOApp` (in progress).
 - GitHub Actions workflow: Python tests, `ruff check`, Swift build and tests.
