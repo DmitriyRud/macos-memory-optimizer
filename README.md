@@ -2,21 +2,25 @@
 
 # macos-memory-optimizer (`mmo`)
 
-Will this local LLM fit into this Mac, and is now a good moment to load it? Read-only macOS
-memory-pressure analysis, LLM size estimates and dry-run service planning.
+Will this local LLM fit into this Mac, and is now a good moment to load it? macOS
+memory-pressure analysis, LLM size estimates and service planning with a preview first.
 
 `mmo` observes memory pressure, estimates the memory a local model needs, inventories launchd
 services and evaluates whether the machine currently has headroom for a large local workload
-(called `LOCAL_AI` here). **It never changes anything on the system.**
+(called `LOCAL_AI` here). **It changes nothing on the system without your confirmation**, and the
+only thing it can change is the background launch of third-party jobs of your own user session.
 
-> Status: **0.1.0, read-only MVP.** There is no apply path. Everything that could change the
-> system is a preview only. See [Known limitations](#known-limitations).
+> Status: **0.2.0, unreleased.** The last release, 0.1.0, is a read-only MVP. The apply path is
+> tested with fakes only and was not run on a live system yet. See
+> [Known limitations](#known-limitations).
 
 ![Menu bar popover](docs/screenshot-popover.png)
 
 ## Screenshots
 
-**Decisions and plan S1.** Admission rules, diagnostic findings and the dry-run S1 plan. The plan is a preview only; "Apply" stays locked (exit 4).
+The screenshots show 0.1.0; the texts and buttons of 0.2.0 differ.
+
+**Decisions and plan S1.** Admission rules, diagnostic findings and the preview of the S1 plan. In 0.2.0 "Apply" is unlocked by a preview with a confirmation token.
 
 ![Decisions and plan S1 window](docs/screenshot-plan.png)
 
@@ -46,8 +50,8 @@ published a measurement that proved such savings.
   `(domain, label, plist path, executable path, team id, apple platform binary)`; protected and
   unverifiable services are never candidates
   ([`docs/spec/Service-Management.md`](docs/spec/Service-Management.md)).
-- **Dry-run plan only.** `plan` shows what rule S1 would propose to disable and why. Nothing is
-  executed.
+- **Preview first.** `plan` shows what rule S1 would propose to disable and why. Nothing is
+  executed until you confirm that very preview.
 
 ## Quick start
 
@@ -62,6 +66,7 @@ PYTHONPATH=src python3 -m mmo services --domain gui/$(id -u)
 PYTHONPATH=src python3 -m mmo plan --dry-run
 
 PYTHONPATH=src python3 -m mmo estimate qwen3.5:4b   # does the model fit? (instant)
+PYTHONPATH=src python3 -m mmo matrix qwen3.5:4b     # sizes by weight width and context
 PYTHONPATH=src python3 -m mmo admit qwen3.5:4b      # may I load it now? (about 600 s)
 ```
 
@@ -71,9 +76,16 @@ With `--json`, stdout contains exactly one JSON v1 object; hints and diagnostics
 
 ## macOS app (Swift, in progress)
 
-The native Swift menu bar app in `swift/MMOApp` is under development. It does not show the
-results of `estimate` and `admit` yet. See the [Swift app README](swift/README.md) for build and
-run instructions.
+The native Swift menu bar app in `swift/MMOApp` is under development. "Run M2 (10 min)" and
+"Apply…" are locked until the CLI returns a plan preview with a confirmation token. After a full
+window the app shows what to free; it has no input for a model yet, so `estimate` is available
+only in the command line. The app uses the CLI copy inside its bundle or the one chosen in
+Settings and does not search the disk for a source checkout. See the
+[Swift app README](swift/README.md) for build and run instructions.
+
+The app is **not signed with a Developer ID and not notarised**: that needs a paid Apple Developer
+certificate, which this project does not have. A copy downloaded from the internet is blocked by
+Gatekeeper, so build the app from source.
 
 ## Commands
 
@@ -85,12 +97,16 @@ Contract: [`docs/spec/CLI-Specification.md`](docs/spec/CLI-Specification.md).
 | `memory` | One snapshot of layers 0-5, `inconsistent_snapshot`, `sys_footprint`. |
 | `processes` | pid, start time, footprint (`proc_pid_rusage`), rss, coverage, own footprint. |
 | `estimate MODEL` | Does a local LLM fit: weights, KV cache, engine overhead, GPU limit, recommendations. |
-| `admit [MODEL]` | One answer, `можно` (yes) / `нельзя` (no) / `неизвестно` (unknown), with a reason: model size joined with the M2 window. |
+| `admit [MODEL]` | One answer, `можно` (yes) / `нельзя` (no) / `неизвестно` (unknown), with a reason: model size joined with the M2 window. After `DEFER` or `DENY` also what to free. |
+| `matrix MODEL [--contexts N,N,...]` | Table of sizes and fit status by weight width and context. Arithmetic only, no model is run. |
 | `services [--domain D]` | launchd inventory for `gui/<uid>` and `system`, identity tuple, protection class, `graph_complete=false`. |
 | `explain DOMAIN LABEL` | Layers, evidence and limitations for one `(domain, label)` pair. |
 | `measure [--samples N] [--interval S]` | VM series (default 61 x 10 s, **blocks for about 600 s**), median and R-7 quartiles, `sys_footprint` at points 0/20/40/60. |
 | `admission [--input FILE] [--max-age S]` | Decision M2: a fresh window (about 600 s) or a fresh `measure` JSON, checked for `collected_at`, `boot_time` and build. |
-| `plan [--dry-run] [--keep LABEL]...` | Disable plan under rule S1, **preview only**. |
+| `plan [--dry-run] [--keep LABEL]...` | Disable plan under rule S1, **a preview by default**. |
+| `plan --apply --yes --token T --journal FILE` | Turns off the background launch of the jobs in the confirmed preview. |
+| `rollback --journal FILE [--label LABEL]...` | Turns it on again for the jobs `plan --apply` turned off; the same preview and confirmation. |
+| `calibrate-os --log-dir DIR` | Counts clean windows of a new macOS build in the collected history, read-only. |
 | `collect --log-dir DIR [--interval S] [--count N] [--duration S]` | Foreground JSONL history collector (daily files, rotation, read-only). |
 
 Exit codes: `0` ok, `2` invalid_request, `3` partial, `4` refused, `5` error.
@@ -104,7 +120,7 @@ implementation: `mmo.consumer.admission_permits`).
 mmo estimate qwen3.5:4b --json                          # model pulled by Ollama
 mmo estimate my-model --config config.json --weight-bits 4   # only a config.json at hand
 mmo estimate some:70b --params 70000000000 --weight-bits 4   # only the parameter count
-mmo admit qwen3.5:4b --context 8192 --json              # size and current conditions together
+mmo admit qwen3.5:4b --json                             # size and current conditions together
 ```
 
 `estimate` adds the weights and the KV cache, plus the engine overhead if it was measured, and
@@ -118,30 +134,87 @@ now:
 | `DOES_NOT_FIT` | A limit is exceeded; `reason` says which one. |
 | `UNKNOWN` | The model size or the memory state could not be determined. |
 
+The context is `--context`, else `num_ctx` of the local Ollama model, else 4096 as an assumption
+that is marked in the output. The KV cache comes from `config.json` or, for GGUF models, from the
+first 64 KiB of the weights file; a header that is not recognised gives `UNKNOWN` with a reason.
+
 For `TIGHT` and `DOES_NOT_FIT` it lists four options: lower weight quantisation, a shorter
 context, a quantised KV cache and layer offload. Each has a calculated saving, marked as an
 estimate. Layer offload relieves only the GPU limit: on Apple Silicon the CPU and the GPU share
 the same memory.
 
 `admit` never starts, stops or unloads a model. It answers `DENY` at once if the model exceeds a
-permanent limit; otherwise it collects the 600 s window first.
+permanent limit; otherwise it collects the 600 s window first. `ALLOW` needs a measured engine
+overhead. Today only `qwen3.5:4b` with a context up to 4096 and batch 1 has one: any other model or
+a larger request that would otherwise pass gets `UNKNOWN / ENGINE_OVERHEAD_UNCALIBRATED` and exit
+code `3`.
+
+### What to free
+
+When the answer is `DEFER` or `DENY`, `admit` adds the block `free_memory`: how many GiB are missing
+(to fit at all, and with the 15% reserve that `ALLOW` needs) and the largest programs by footprint,
+helpers counted with their application. Parts of macOS are only summed and never listed. If a
+permanent limit is exceeded, it says that freeing memory will not help. Remote-access programs are
+marked: closing one ends the session. **`mmo` closes nothing**, and it does not promise that closing
+a program frees exactly its footprint: that effect was not measured.
 
 ### Admission thresholds
 
-`measure`, `admission` and `admit` read an optional TOML file, `<HOME>/.config/mmo/config.toml`
-or the one given with `--policy FILE`:
+`measure`, `admission`, `estimate`, `admit` and `matrix` read an optional TOML file,
+`<HOME>/.config/mmo/config.toml` or the one given with `--policy FILE`:
 
 ```toml
 [admission]
 pageouts_max_growth_pages = 0  # default: any growth of Pageouts means DEFER
 boot_time_tolerance_s = 5      # a smaller kern.boottime shift is not a reboot
-qwen3_5_4b_overhead_mib = 2176 # measured peak above weights + KV cache, `admit` only
+qwen3_5_4b_overhead_mib = 2176 # MiB, or "measured"
+# allowed_os_builds = ["26A100"]                       # a build that is not in the built-in list
+# os_calibration = "~/.config/mmo/os-26A100.json"      # its saved `mmo calibrate-os --json` report
 ```
 
-The overhead applies to `qwen3.5:4b` only. For any other model `admit` decides without it and
-adds the warning `engine_overhead_uncalibrated`.
-
 An unknown key or a value out of range is an error (exit code `2`).
+
+**Engine overhead.** One rule for `estimate`, `admit` and `matrix`: the measured value of the model
+counts, and `qwen3_5_4b_overhead_mib` replaces it only when it is larger. `"measured"` takes the
+measurement as it is. A smaller number is ignored with the warning `engine_overhead_config_ignored`,
+so a setting can make the answer more careful but never less. A measurement covers requests up to its
+own context and batch; beyond them the value is only a guide and `admit` does not answer `ALLOW`.
+New measurements follow the template in
+[`docs/research/llm-runs/protocol.md`](docs/research/llm-runs/protocol.md).
+
+### A new macOS build
+
+The M1 range is known for three builds. After an update of macOS the new build stays
+`NEEDS_VERIFICATION`, and `ALLOW` is impossible, until it is checked:
+
+```sh
+mmo collect --log-dir "<HOME>/Library/Logs/mmo"               # about 3 hours at the default 60 s
+mmo calibrate-os --log-dir "<HOME>/Library/Logs/mmo" --json > "<HOME>/.config/mmo/os-26A100.json"
+```
+
+`calibrate-os` needs three clean windows of 61 points in a row. It prints the two configuration keys
+to add. The key `allowed_os_builds` alone is not enough, and a report with fewer clean windows is not
+accepted. An allowed build opens only the memory window: `plan --apply` stays refused on it.
+
+## Turning off background launch
+
+```sh
+mmo plan                          # preview: jobs, risks, exclusions, and a token valid for 10 minutes
+mmo plan --apply --yes --token TOKEN --journal "<HOME>/Library/Logs/mmo/changes.jsonl"
+mmo rollback --journal "<HOME>/Library/Logs/mmo/changes.jsonl"     # preview of the undo, with its own token
+```
+
+- The only action is `launchctl disable gui/<uid>/<label>` for the jobs of the preview. Running
+  processes are not stopped, and an application opened by you keeps working.
+- The token stands for exactly this list in this state. If the state, the list or `--keep` changed,
+  the run is refused (exit code `4`) and nothing is changed. One token confirms one run.
+- Right before the change the inventory is read again and the protections are checked a second time:
+  the `system` domain, Apple components, original overrides, `local.mmo.collect` and remote access
+  (RealVNC, TeamViewer, AnyDesk, Chrome Remote Desktop, Screens and similar) are never touched.
+- The journal is written before each change. After the run the state is read again and compared.
+- `rollback` sets the job to "enabled" explicitly. It works the same as before, but it is not an
+  exact return to "no override", and `plan` does not list such a job again.
+- **No memory saving is promised.** Nobody has measured one, including this project.
 
 ## Collecting history
 
@@ -262,39 +335,54 @@ manually yourself.
 
 ## Safety model
 
-- **Read-only by construction.** All external programs go through `mmo.runner.check_argv`, a
-  closed allowlist of read-only commands (`sysctl <names>`, `vm_stat`, `sw_vers`,
-  `footprint --sysFootprint`, `launchctl print|print-disabled`, `ps` with fixed columns,
-  `codesign -dvvv`). No shell, no `sudo`, no process arguments. The GPU limit is one read-only
-  Metal property; no limit is ever changed.
-- **Dry-run by default, no apply path.** `plan` is always a preview. `plan --apply` is refused
-  with exit code `4` before any data is collected (`mmo.plan.APPLY_SHIPPED = False`).
-  `--sudo-read` is refused as well.
-- **No silent changes.** A future executor would need an explicit per-run confirmation on top of
-  a dry-run; this is a binding rule in [`docs/spec/Safety-Policy.md`](docs/spec/Safety-Policy.md).
+- **Reads go through a closed allowlist.** All external programs that read go through
+  `mmo.runner.check_argv` (`sysctl <names>`, `vm_stat`, `sw_vers`, `footprint --sysFootprint`,
+  `launchctl print|print-disabled`, `ps` with fixed columns, `codesign -dvvv`). No shell, no `sudo`,
+  no process arguments. The GPU limit is one read-only Metal property; no limit is ever changed.
+- **One kind of change.** A separate allowlist, `mmo.runner.check_change_argv`, accepts only
+  `launchctl disable` and `launchctl enable` for one job in your own `gui/<uid>` domain. Only
+  `plan --apply` and `rollback --apply` use it. It refuses `com.apple.*` labels and runs as root.
+- **No silent changes.** A change needs a preview, `--yes`, the token of that preview and a journal
+  for every single run. Without them the command is refused with exit code `4`. `--sudo-read` is
+  always refused. The binding rules are in
+  [`docs/spec/Safety-Policy.md`](docs/spec/Safety-Policy.md).
 - **Protected scope.** The `system` domain never enters a plan. `PROTECTED`, `CRITICAL`,
   `UNKNOWN`, `IDENTITY_MISMATCH` and `NEEDS_VERIFICATION` services are excluded. Original
   overrides are never rewritten.
 - **Privacy.** Home directories are replaced by `<HOME>` and the user name by `[REDACTED]` in
-  all output. Only `collect` writes files, into the directory you name.
+  all output. Only `collect` (history) and `--apply` (journal) write files, where you name them.
 
 ## Known limitations
 
-- **LLM estimates are not calibrated.** The engine overhead (Metal and graph buffers) has not been
-  measured, so it is reported as `UNKNOWN` and is not part of the total; the state of recurrent
-  layers is not counted either. Real use is therefore higher than the estimate. Estimates from
-  `--params` or a `config.json` are approximate. The 85% reserve is an assumption.
-- **F-01: the M1 tolerance is known only for three builds.** By owner decision the layer-1 residual
-  must lie in the range 100-700 pages on builds 25G342, 25G429 and 25G450 (Apple M1). One or two
+- **The engine overhead is measured for one model only.** For `qwen3.5:4b` (context 4096, batch 1,
+  one machine) the process peaks at up to 2176 MiB above weights and KV cache
+  ([calibration](docs/research/llm-runs/2026-12-26-calibration.md)). For every other model,
+  including `qwen3.5:9b`, the overhead (Metal and graph buffers) is `UNKNOWN` and is not part of
+  the total, so real use is higher than the estimate. The effect of the counted overhead on new
+  admissions was not measured either. The state of recurrent layers is not counted
+  for any model. Estimates from `--params` or a `config.json` are approximate. The 85% reserve is
+  an assumption.
+- **F-01: the M1 tolerance is known only for three builds.** M1 is the name of this tolerance, not
+  a chip: it was measured on one Mac14,9 (Apple M2 Pro). By owner decision the layer-1 residual
+  must lie in the range 100-700 pages on builds 25G342, 25G429 and 25G450. One or two
   points of a 61-point window outside the range give a warning (exit code 0); three or more make
   the window invalid (exit code 3).
   A window is rejected at once if a layer-1 component is missing, page sizes conflict, usable
   memory or the page size is not positive, the build is not in the list, or the residual exceeds
-  1% of usable memory. Any other build stays `UNKNOWN`: the count of three clean windows is not
-  stored, and the build is added to the list by hand. The saved series have no `boot_time`, so
-  replaying them still gives no `ALLOW`. The M2 policy is preliminary and not calibrated for
-  `LOCAL_AI`.
-- There is no apply path: `plan --apply` is always refused with exit code 4.
+  1% of usable memory. Any other build stays `NEEDS_VERIFICATION` until `calibrate-os` finds three
+  clean windows in a row and the configuration allows the build. That procedure was not tried on a
+  real new build yet. The saved series have no `boot_time`, so
+  replaying them still gives no `ALLOW`. The M2 policy (an admission
+  rule, not a chip) is calibrated with `qwen3.5:4b` only: 12 pairs on one machine, a small sample.
+  It is not confirmed for `qwen3.5:9b` or any other model.
+- **`plan --apply` was never run on a live system.** Its tests replace `launchctl` with a fake. It
+  covers only the background launch in `gui/<uid>`, and a disabled job that is already running stays
+  until you log out or quit it.
+- Labels of remote-access programs except RealVNC come from public sources and were not checked on a
+  real installation. They are excluded from every plan as `NEEDS_VERIFICATION`.
+- GGUF: hybrid, recurrent, MLA and encoder-decoder models give `UNKNOWN`; the parser was tested on
+  synthetic headers only.
+- The Swift app is not signed with a Developer ID and not notarised.
 - There is no `sudo` read: `--sudo-read` is refused with exit code 4, so footprints of other
   users' processes and the Background Task Management (BTM) database stay `UNKNOWN`.
 - Inventory of LoginItems, SMAppService, PlugInKit and XPC is not implemented;
@@ -336,18 +424,24 @@ Swift build with its tests.
 ```text
 src/mmo/                 package (standard library only)
   cli.py                 command-line interface and exit codes
-  collect.py runner.py   live collection through the read-only allowlist
-  history.py             foreground JSONL history writer and daily log rotation
+  collect.py runner.py   live collection and the two command allowlists
+  history.py             JSONL history, daily log rotation, journal of changes
   parsers.py             parsers for sysctl, vm_stat, launchctl, footprint output
   metrics.py series.py   memory accounting (layers 0-5), window statistics
   admission.py           LOCAL_AI admission decision (M2)
   config.py              admission thresholds from TOML
-  llm_estimate.py        weights, KV cache, GPU limit, fit status
+  os_build.py            is a macOS build trusted, clean windows from the history
+  llm_estimate.py        weights, KV cache, GPU limit, fit status, measured runs
+  overhead.py            the one rule for the engine overhead
+  gguf.py                attention keys from the header of a GGUF file
   packed.py              parameter count of packed 3-8 bit weights
   model_sources.py       local Ollama manifest and config.json as size sources
   llm_fit.py recommend.py   `estimate` report and its recommendations
+  matrix.py              `matrix`: weight width x context table
   verdict.py             `admit`: size and window joined, false ALLOW check
-  services.py plan.py    launchd inventory and the dry-run plan (S1)
+  advice.py              what to free after DEFER or DENY
+  services.py plan.py    launchd inventory, the plan (S1) and its token
+  executor.py            confirmed changes: journal, check, rollback
   envelope.py            JSON v1 envelope
   redact.py              output redaction
   consumer.py            reference check for admission consumers
@@ -372,35 +466,49 @@ MIT. See [LICENSE](LICENSE).
 
 ## Краткое резюме (по-русски)
 
-**Что это.** `mmo` - инструмент **только для чтения**: наблюдает давление памяти macOS,
-оценивает, поместится ли локальная LLM, инвентаризирует службы launchd и оценивает окно допуска
-`LOCAL_AI` (можно ли сейчас загружать тяжёлую локальную модель). Ничего не изменяет в системе. Подход: сначала измерения и
-доказательства, а не «оптимизация» отключением служб.
+**Что это.** `mmo` наблюдает давление памяти macOS, оценивает, поместится ли локальная LLM,
+инвентаризирует службы launchd и оценивает окно допуска `LOCAL_AI` (можно ли сейчас загружать
+тяжёлую локальную модель). Без вашего подтверждения ничего в системе не меняет. Подход: сначала
+измерения и доказательства, а не «оптимизация» отключением служб.
 
-**Статус.** Версия 0.1.0, MVP. Пути применения нет: `plan` - только предпросмотр,
-`plan --apply` всегда отклоняется с кодом 4, `--sudo-read` тоже отклоняется.
+**Статус.** Версия 0.2.0, не выпущена; последний выпуск - 0.1.0, только для чтения. Применение плана
+проверено на подменных командах и ни разу не запускалось на живой системе. `--sudo-read` всегда
+отклоняется.
 
 **Запуск.** Python 3.11+, только стандартная библиотека:
 `PYTHONPATH=src python3 -m mmo <команда> [--json]`. Команды: `profile`, `memory`, `processes`,
-`services`, `explain`, `measure` (блокирует ~600 с), `admission`, `plan`, `collect`, `estimate`,
-`admit`. Коды выхода: 0 ok, 2 invalid_request, 3 partial, 4 refused, 5 error.
+`services`, `explain`, `measure` (блокирует ~600 с), `admission`, `plan`, `rollback`, `collect`,
+`calibrate-os`, `estimate`, `admit`, `matrix`. Коды выхода: 0 ok, 2 invalid_request, 3 partial, 4 refused, 5 error.
 
 **Оценка LLM.** `mmo estimate <модель>` складывает веса и KV-кэш и сравнивает сумму с лимитом GPU
 из Metal и доступной памятью: влезает, на грани, не влезает или `UNKNOWN`. Если модель не
 помещается, выводятся четыре рекомендации с расчётной экономией. `mmo admit <модель>` добавляет
 окно M2 (~600 с) и отвечает «можно», «нельзя» или «неизвестно» с причиной; модель он не запускает.
-Накладные расходы движка пока не измерены, поэтому реальный расход выше оценки.
+Накладные расходы движка измерены только для `qwen3.5:4b` (до 2176 MiB при контексте 4096); для
+остальных моделей, включая `qwen3.5:9b`, они неизвестны, поэтому реальный расход выше оценки.
+Значение из конфигурации заменяет замер, только если оно больше. `mmo matrix <модель>` показывает
+размеры по разрядности весов и контексту.
 
-**Безопасность.** Закрытый allowlist команд только для чтения, без shell и sudo, без аргументов
-процессов; домен `system` никогда не попадает в план; домашний каталог в выводе заменяется на
+**Что освободить.** Если ответ DEFER или DENY, `admit` называет недостающий объём в GiB и крупнейшие
+программы по footprint. Закрываете их вы: `mmo` ничего не закрывает.
+
+**Применение плана.** `mmo plan` показывает список и выдаёт токен на 10 минут. `mmo plan --apply
+--yes --token ТОКЕН --journal ФАЙЛ` отключает автозапуск служб из этого списка в `gui/<uid>`;
+запущенные процессы не останавливаются. Обратно - `mmo rollback --journal ФАЙЛ`, с таким же
+подтверждением. Экономия памяти не обещана: её никто не измерил.
+
+**Безопасность.** Закрытый allowlist команд чтения и отдельный - для `launchctl disable|enable` одной
+службы, без shell и sudo, без аргументов процессов; удалённый доступ защищён; домен `system` никогда не попадает в план; домашний каталог в выводе заменяется на
 `<HOME>`, имя пользователя - на `[REDACTED]`; тихих изменений нет.
 
 **Ограничения.** F-01: по решению владельца остаток слоя 1 должен лежать в диапазоне 100–700
 страниц; диапазон задан только для сборок 25G342, 25G429 и 25G450. Одна или две точки из 61 вне
 диапазона дают предупреждение (код 0), три и более - брак окна (код 3). Остальные сборки остаются
-`UNKNOWN`, пока их не добавят в список вручную после трёх чистых окон. Политика M2 предварительная. Не
-реализованы путь применения, чтение с `sudo` и инвентаризация LoginItems / SMAppService /
-PlugInKit / XPC.
+`NEEDS_VERIFICATION`, пока `mmo calibrate-os` не найдёт три чистых окна подряд, а сборка не
+разрешена в конфигурации. Политика M2 откалибрована только на `qwen3.5:4b` (12 пар, одна машина),
+для других моделей не подтверждена. Не реализованы чтение с `sudo` и инвентаризация LoginItems /
+SMAppService / PlugInKit / XPC. Приложение Swift не подписано Developer ID и не нотаризовано:
+сертификата Apple Developer у проекта нет.
 
 **Данные.** Все измерения сняты на одной машине и не являются общими утверждениями. Сырые дампы
 обезличены (`<HOME>`, `<USER>`, `<HOST>`, `<UUID>`), отчёт проверки -

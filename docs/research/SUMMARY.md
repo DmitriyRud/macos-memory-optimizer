@@ -168,6 +168,7 @@
 - **PHASE 3 (спецификации):** выполнен (`docs/spec/Memory-Metrics.md`, `docs/spec/Service-Management.md`, `docs/spec/Safety-Policy.md`, `docs/spec/CLI-Specification.md`, `docs/spec/Testing-Strategy.md`).
 - **PHASE 4 (независимый критический обзор):** выполнен ([ARCHITECTURE-REVIEW-2.md](ARCHITECTURE-REVIEW-2.md)).
 - **Эксперимент закрытия Chrome:** отложен. Результаты §7.1–7.2 сохраняются, дополнительные прогоны не запускаются.
-- **Открыто:** ответы владельца на §4, утверждение §3 и нерешённые замечания из `ARCHITECTURE-REVIEW-2.md`.
+- **Ответы владельца на §4:** приняты и записаны в [owner-decisions.md](../decisions/owner-decisions.md) (§1 и §3): вопросы 1 (override), 2 (`sudo`), 3 (функции Apple), 5 (лицензия MIT), 7 («MacOS Services Controller») и 8 (эксперимент отложен). По вопросу 4 приняты запрет автоматического закрытия приложений и отказ от внешнего оркестратора в версии 1.
+- **Открыто:** вопрос 6 из §4 (окно для baseline при рабочей нагрузке) и часть вопроса 4 (основные модели, контекст, параллелизм) — в `owner-decisions.md` ответа на них нет; утверждение §3 и нерешённые замечания из `ARCHITECTURE-REVIEW-2.md`.
 
 отчёт создан

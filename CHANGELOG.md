@@ -4,10 +4,37 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [0.2.0] - Unreleased
+
+The first version that can change something: after a preview and a confirmation it turns the
+background launch of third-party jobs off, and on again. The apply path was tested with fakes only.
 
 ### Added
 
+- Explicit data-evidence classification (`evidence_class`: `advisory`, `interrupted`, `measured`) with
+  `evidence_note` and separate `risk_peak_lower_bound` (for interrupted peaks) across calibration,
+  `mmo estimate`, `mmo admit` and `mmo matrix` (JSON v1 additive fields and text output). Only
+  `measured` full-profile completed runs can calibrate overhead and support `ALLOW`; `advisory`
+  estimates/extrapolations/legacy profiles and `interrupted` runs (including WARN, CRITICAL,
+  cancellation, pressure stop and swap/Swapouts growth) never produce `ALLOW`.
+- The menu bar app decodes the data class fields of `estimate`, `admit` and `matrix` JSON and shows the
+  data class and the peak lower bound of `admit` on the “What to free” card.
+- `mmo admit` says what to free after `DEFER` or `DENY`: the missing volume in GiB and the largest
+  programs by footprint (`data.free_memory`). Nothing is closed automatically.
+- `mmo plan --apply --yes --token T --journal FILE` turns off the background launch of the jobs in the
+  confirmed preview, in `gui/<uid>` only. The token is valid for 10 minutes and for one run; the
+  inventory and the protections are checked again before the change, and the state after it.
+- `mmo rollback --journal FILE`: turns the same jobs on again, with its own preview and token.
+- `mmo calibrate-os --log-dir DIR` counts clean windows of a macOS build in the collected history. With
+  three in a row the build can be allowed by `allowed_os_builds` and `os_calibration` in the
+  configuration. New field `os_build` in `measure`, `admission` and `admit`.
+- `mmo matrix MODEL`: sizes and fit status by weight width and context.
+- KV cache of GGUF models from the first 64 KiB of the weights file; it was `UNKNOWN` before.
+- The context defaults to `num_ctx` of the local Ollama model. `inputs.context_source` and the text
+  output say whether it was given, read or assumed. Warning `context_above_model_limit`.
+- Measured runs carry the context and the batch; `docs/research/llm-runs/protocol.md` has a template.
+- Swift app: "Run M2 (10 min)" and "Apply…" are unlocked by a plan preview with a confirmation token;
+  a path to the CLI in Settings; the CLI is copied into the app bundle.
 - `mmo estimate MODEL`: does a local LLM fit into this Mac. Sums weights, KV cache and measured
   engine overhead, compares them with the GPU limit and the memory available now, and returns
   `FITS`, `TIGHT`, `DOES_NOT_FIT` or `UNKNOWN`. Sources: safetensors headers, the local Ollama
@@ -23,8 +50,8 @@ All notable changes to this project are documented here. The format follows
   `pageouts_max_growth_pages` (default `0`: any growth is `DEFER`) and `boot_time_tolerance_s`
   (default `5`).
 - `mmo admit` adds the measured process overhead of `qwen3.5:4b` to its size
-  (`qwen3_5_4b_overhead_mib`, default `2176`). Other models are decided as before and get the
-  warning `engine_overhead_uncalibrated`.
+  (`qwen3_5_4b_overhead_mib`, default `2176`). `mmo estimate` counts the same value and accepts
+  `--policy FILE`.
 - `mmo.verdict.check_false_allow`: the owner's definition of a false `ALLOW` for the M2
   calibration.
 - M2 calibration driver samples memory pressure once per second across the `control`, `decision`
@@ -36,7 +63,7 @@ All notable changes to this project are documented here. The format follows
 - Native Swift menu bar app in `swift/MMOApp` (in progress).
 - GitHub Actions workflow: Python tests, `ruff check`, Swift build and tests.
 - Foreground history collector command `mmo collect` (`src/mmo/cli.py`, `src/mmo/history.py`):
-  read-only observation of macOS that is the only command writing local files. Appends redacted
+  read-only observation of macOS. Appends redacted
   JSON Lines records (`schema_version`, local ISO 8601 `collected_at` with ms precision and
   timezone offset, `boot_time`, `sequence`, `profile`, `memory`, top-N `processes` with coverage,
   `services_summary`, `collector_self`, `warnings`) to daily `mmo-YYYYMMDD.jsonl` files strictly
@@ -50,6 +77,21 @@ All notable changes to this project are documented here. The format follows
 
 ### Changed
 
+- The engine overhead follows one rule in `estimate`, `admit` and `matrix`: the measurement counts, and
+  `qwen3_5_4b_overhead_mib` replaces it only when it is larger; `"measured"` takes the measurement. A
+  smaller value is ignored with the warning `engine_overhead_config_ignored`.
+- `plan --apply` without a confirmation is refused with `confirmation_required` instead of
+  `apply_not_available`; the exit code is still `4`. `apply_status` has new values.
+- `mmo plan` also excludes TeamViewer, AnyDesk, Chrome Remote Desktop and Screens
+  (`NEEDS_VERIFICATION`).
+- `measure` and `collect` count intervals with the monotonic clock.
+- The Swift app no longer searches the disk for a source checkout. For development set `MMO_REPO`.
+- `mmo admit` answers `ALLOW` only when the engine overhead is measured for the request. Otherwise
+  a model that would fit gets `UNKNOWN / ENGINE_OVERHEAD_UNCALIBRATED` and exit code `3`. This
+  includes requests beyond the measured context or batch. `mmo.consumer.admission_permits`
+  checks it too.
+- `mmo plan` never lists RealVNC (`com.realvnc.*`, `CRITICAL`: remote access) or the project's own
+  agent `local.mmo.collect` (`OWN_SERVICE`).
 - The M1 residual tolerance is a range of 100-700 pages for builds 25G342, 25G429 and 25G450;
   one or two of 61 points outside it are a warning, three or more reject the window.
 - A shift of `kern.boottime` by a few seconds is a clock correction and no longer breaks a
@@ -59,6 +101,16 @@ All notable changes to this project are documented here. The format follows
 
 ### Fixed
 
+- Engine overhead now uses the largest covering measurement within one profile. Engine version,
+  weights ID, prefill block size and MTP mode distinguish profiles. Legacy records (missing or
+  `unknown` profile fields) stay separate and never justify `ALLOW` (`DEFER` or `UNKNOWN` with
+  «профиль калибровки не полный»). Interrupted runs and WARN or CRITICAL peaks only indicate risk
+  and cannot justify ALLOW.
+- The packaged overhead snapshot (`src/mmo/overhead.py`) now includes both `qwen3.5:4b` runs
+  (4096 and 8192, `batch=1`) with verified full-profile fields matching the JSON reports
+  (3446 MiB for both contexts in repository and installed package).
+- A wall clock set back during a window gave a negative `window_s` and exit code `5`; `measure` now
+  returns the window as invalid with exit code `3`.
 - Packed 4-bit and 8-bit weights were counted by U32 elements, so a 3.95 GB model was estimated
   at 0.82 GB. Parameters are now unpacked, and no estimate is lower than the weights on disk.
 - A model was reported as fitting while the GPU limit was unknown; the status is now at most

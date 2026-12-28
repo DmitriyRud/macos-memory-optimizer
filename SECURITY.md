@@ -15,6 +15,7 @@ once the report has been assessed.
 
 | Version | Supported |
 |---|---|
+| 0.2.0 (unreleased, `main`) | Yes |
 | 0.1.x (read-only MVP) | Yes |
 | anything older | No |
 
@@ -22,13 +23,16 @@ Only the latest release line receives fixes.
 
 ## Safety stance
 
-`mmo` is read-only by design, and the security model follows from that:
+`mmo` reads by default and changes one thing only, on request:
 
-- It never changes system settings. There is no apply path in 0.1.x; `plan --apply` and
-  `--sudo-read` are refused with exit code 4.
+- The only change is `launchctl disable` or `launchctl enable` for a third-party background job of
+  the current user session. It needs a preview, `--yes`, the token of that preview and a journal for
+  every run; anything else is refused with exit code 4. 0.1.x has no apply path at all.
+  `--sudo-read` is always refused.
 - It does not use `sudo` and never asks for, reads or stores passwords.
-- External programs start only through one allowlist (`mmo.runner.check_argv`), without a
-  shell, and process arguments are never collected.
+- External programs start only through two closed allowlists, `mmo.runner.check_argv` for reading
+  and `mmo.runner.check_change_argv` for the change above, without a shell. Process arguments are
+  never collected.
 - Output is redacted: home directories become `<HOME>` and the user name `[REDACTED]`. No
   report files are written by default.
 - Data from the system (labels, paths, plists, tool output) is treated as untrusted input and
@@ -38,13 +42,14 @@ Only the latest release line receives fixes.
 
 Examples of reportable issues:
 
-- any way to make `mmo` modify system state, run a command outside the allowlist, or escalate
+- any way to make `mmo` modify system state without the confirmation described above, touch a job
+  that was not in the confirmed preview, run a command outside the allowlist, or escalate
   privileges;
 - command or argument injection through service labels, paths or tool output;
 - output that leaks a user name, home path or other identifier that the redactor is meant to
   remove;
 - a crash or hang on crafted input that makes a safety decision (`ALLOW`) unreliable;
-- a bypass of the dry-run and refusal behaviour of `plan`.
+- a bypass of the preview, token, protection or journal of `plan` and `rollback`.
 
 Not vulnerabilities: the documented limitations in the README (for example,
 M1 tolerance: 100–700 pages for 25G342, 25G429 and 25G450 (owner decision); one or two out-of-range

@@ -44,9 +44,11 @@ strategy) are the source of truth for behaviour.
 
 ## Anything that could change the system
 
-`mmo` has no apply path. A change that would mutate the system in any way (disabling a
-service, signalling a process, writing to launchd state, requesting elevated privileges) is
-only acceptable if **all** of the following hold:
+`mmo` changes one thing: `plan --apply` and `rollback` turn the background launch of a
+third-party job off and on (`src/mmo/executor.py`). Tests use a fake executor and never touch the
+real `launchd`. Any other change that would mutate the system (signalling a process, writing to
+launchd state in another way, requesting elevated privileges), and any change to the existing
+path, is only acceptable if **all** of the following hold:
 
 1. It has a **dry-run path** that shows exactly what would happen and is the default.
 2. It carries an **approval note**: an explicit, per-run confirmation from the user, recorded
