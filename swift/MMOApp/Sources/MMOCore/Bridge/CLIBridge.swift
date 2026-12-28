@@ -1,6 +1,6 @@
 import Foundation
 
-/// Outcome of a single direct `Process` invocation of `python3 -m mmo ... --json`.
+/// Outcome of a single direct `Process` invocation of `mmo ... --json`.
 public struct CLIProcessResult: Sendable, Equatable {
     public let subcommand: String
     public let exitCode: Int?
@@ -16,7 +16,8 @@ public struct CLIProcessResult: Sendable, Equatable {
 
 public enum CLIBridgeError: Error, LocalizedError, Sendable {
     case pythonNotFound
-    case repositoryNotFound(URL)
+    case cliNotFound(String)
+    case previewWithoutToken
     case timeout(subcommand: String, seconds: TimeInterval)
     case spawnFailed(String)
     case decodingFailed(subcommand: String, exitCode: Int?, detail: String)
@@ -25,12 +26,14 @@ public enum CLIBridgeError: Error, LocalizedError, Sendable {
         switch self {
         case .pythonNotFound:
             return "Python 3.11+ interpreter not found (set MMO_PYTHON)"
-        case .repositoryNotFound(let url):
-            return "mmo repository not found at \(url.path) (set MMO_REPO)"
+        case .cliNotFound(let reason):
+            return "mmo CLI not found: \(reason)"
+        case .previewWithoutToken:
+            return "The plan preview has no confirmation token, nothing can be applied"
         case .timeout(let sub, let secs):
             return "mmo \(sub) timed out after \(Int(secs)) s"
         case .spawnFailed(let msg):
-            return "Failed to launch python3: \(msg)"
+            return "Failed to launch mmo: \(msg)"
         case .decodingFailed(let sub, let code, let detail):
             let codeStr = code.map { " (exit \($0))" } ?? ""
             return "Failed to decode mmo \(sub)\(codeStr): \(detail)"
@@ -47,14 +50,21 @@ public struct CLIDecodedResult<T: Codable & Sendable & Equatable>: Sendable, Equ
     public var data: T? { envelope.data }
 }
 
-/// Read-only bridge that invokes `python3 -m mmo <allowlisted_subcommand> --json`
-/// via `Foundation.Process` (no shell) with a strict 20 s timeout.
+/// Bridge that invokes `mmo <allowlisted_subcommand> --json` via `Foundation.Process`
+/// (no shell) with a strict timeout: 20 s, longer only for the full M2 window and for apply.
+///
+/// Everything it runs is read-only except `applyPlan`, which needs the preview the user confirmed.
 public actor CLIBridge {
     public static let defaultTimeoutSeconds: TimeInterval = 20.0
     public static let maxStderrCharacters = 4000
+    /// The journal the CLI writes before every change; `mmo rollback` reads it.
+    public static let defaultChangeJournal = FileManager.default.homeDirectoryForCurrentUser
+        .appendingPathComponent("Library/Logs/mmo/changes.jsonl")
 
-    public let repoRoot: URL
+    /// Fixed location for tests; nil means "look it up for every call" (Settings may change).
+    private let fixedLocation: CLILocation?
     public let pythonExecutable: URL
+    public let changeJournal: URL
     public let timeoutSeconds: TimeInterval
     public let scratchDirectory: URL
 
@@ -65,12 +75,14 @@ public actor CLIBridge {
     private let decoder = JSONDecoder()
 
     public init(
-        repoRoot: URL? = nil,
+        location: CLILocation? = nil,
         pythonExecutable: URL? = nil,
+        changeJournal: URL = CLIBridge.defaultChangeJournal,
         timeoutSeconds: TimeInterval = CLIBridge.defaultTimeoutSeconds,
         scratchDirectory: URL? = nil
     ) {
-        self.repoRoot = repoRoot ?? Self.discoverRepoRoot()
+        self.fixedLocation = location
+        self.changeJournal = changeJournal
         self.pythonExecutable = pythonExecutable ?? Self.discoverPython()
         self.timeoutSeconds = timeoutSeconds
         if let scratchDirectory {
@@ -87,42 +99,7 @@ public actor CLIBridge {
         }
     }
 
-    public nonisolated var repoExists: Bool {
-        FileManager.default.fileExists(
-            atPath: repoRoot.appendingPathComponent("src/mmo/__main__.py").path
-        )
-    }
-
     // MARK: - Discovery Helpers
-
-    public static func discoverRepoRoot() -> URL {
-        if let envRepo = ProcessInfo.processInfo.environment["MMO_REPO"], !envRepo.isEmpty {
-            return URL(fileURLWithPath: (envRepo as NSString).expandingTildeInPath).standardizedFileURL
-        }
-
-        // Walk upward from current directory and executable directory looking for `src/mmo/__main__.py`.
-        let candidates = [
-            URL(fileURLWithPath: FileManager.default.currentDirectoryPath),
-            Bundle.main.executableURL?.deletingLastPathComponent(),
-        ].compactMap { $0 }
-
-        for start in candidates {
-            var current = start.standardizedFileURL
-            for _ in 0..<8 {
-                let marker = current.appendingPathComponent("src/mmo/__main__.py")
-                if FileManager.default.fileExists(atPath: marker.path) {
-                    return current
-                }
-                let parent = current.deletingLastPathComponent()
-                if parent.path == current.path { break }
-                current = parent
-            }
-        }
-
-        // Fallback default workspace path.
-        return FileManager.default.homeDirectoryForCurrentUser
-            .appendingPathComponent("PROJECTS/macos-memory-optimizer", isDirectory: true)
-    }
 
     public static func discoverPython() -> URL {
         if let envPy = ProcessInfo.processInfo.environment["MMO_PYTHON"], !envPy.isEmpty {
@@ -178,8 +155,9 @@ public actor CLIBridge {
         return result
     }
 
-    public func fetchPlanDryRun() async throws -> CLIDecodedResult<PlanData> {
-        let result = try await runAndDecode(.planDryRun, as: PlanData.self)
+    /// Preview of the plan. `keep` holds labels returned by an earlier preview.
+    public func fetchPlanPreview(keep: [String] = []) async throws -> CLIDecodedResult<PlanData> {
+        let result = try await runAndDecode(.planPreview(keep: keep), as: PlanData.self)
         if let plan = result.data {
             var keys = plan.items.map { ServiceKey(domain: $0.domain, label: $0.label) }
             keys.append(contentsOf: plan.excluded.compactMap { ex in
@@ -189,6 +167,63 @@ public actor CLIBridge {
             registerObservedKeys(keys)
         }
         return result
+    }
+
+    /// Applies exactly the preview the user confirmed. The CLI takes a second inventory and
+    /// refuses when the state, the items or the kept labels differ from the preview.
+    public func applyPlan(
+        _ preview: CLIDecodedResult<PlanData>
+    ) async throws -> CLIDecodedResult<PlanChangeData> {
+        guard let plan = preview.data, let confirmation = plan.confirmation else {
+            throw CLIBridgeError.previewWithoutToken
+        }
+        return try await runAndDecode(
+            .planApply(token: confirmation.token, keep: plan.keep, journal: changeJournal),
+            as: PlanChangeData.self
+        )
+    }
+
+    public func fetchEstimate(
+        model: String, contextTokens: Int? = nil
+    ) async throws -> CLIDecodedResult<EstimateData> {
+        try await runAndDecode(.estimate(model: model, contextTokens: contextTokens), as: EstimateData.self)
+    }
+
+    /// Collects the full M2 window (about 10 minutes) and judges it with `mmo admission` and
+    /// `mmo admit`; the second answer also says what to free after DEFER or DENY.
+    public func runFullWindow(
+        model: String? = nil, contextTokens: Int? = nil
+    ) async throws -> FullWindowResult {
+        let window = try await saveMeasure(.measureFull, name: "measure-full")
+        return FullWindowResult(
+            admission: try await runAndDecode(.admission(inputFile: window), as: AdmissionData.self),
+            admit: try await runAndDecode(
+                .admit(model: model, contextTokens: contextTokens, inputFile: window), as: AdmitData.self)
+        )
+    }
+
+    /// Runs a `measure` command and keeps its JSON in the scratch directory (0600).
+    private func saveMeasure(_ command: CLICommand, name: String) async throws -> URL {
+        let raw = try await execute(command)
+        if raw.timedOut {
+            throw CLIBridgeError.timeout(subcommand: "measure", seconds: timeout(for: command))
+        }
+        // Validate JSON before saving.
+        _ = try decoder.decode(Envelope<MeasureData>.self, from: raw.stdout)
+        try FileManager.default.createDirectory(
+            at: scratchDirectory,
+            withIntermediateDirectories: true,
+            attributes: [.posixPermissions: 0o700]
+        )
+        let target = scratchDirectory.appendingPathComponent("\(name).json")
+        let tmpFile = scratchDirectory.appendingPathComponent("\(name).tmp")
+        try raw.stdout.write(to: tmpFile, options: [.atomic])
+        try? FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: tmpFile.path)
+        if FileManager.default.fileExists(atPath: target.path) {
+            try FileManager.default.removeItem(at: target)
+        }
+        try FileManager.default.moveItem(at: tmpFile, to: target)
+        return target
     }
 
     /// Runs `mmo explain <domain> <label> --json` ONLY for keys previously returned by CLI output.
@@ -216,21 +251,8 @@ public actor CLIBridge {
         }
 
         if needsFresh {
-            let measureRaw = try await execute(.measurePreview(samples: samples, intervalSeconds: intervalSeconds))
-            // Validate JSON before saving.
-            _ = try decoder.decode(Envelope<MeasureData>.self, from: measureRaw.stdout)
-            try FileManager.default.createDirectory(
-                at: scratchDirectory,
-                withIntermediateDirectories: true,
-                attributes: [.posixPermissions: 0o700]
-            )
-            let tmpFile = scratchDirectory.appendingPathComponent("measure.tmp")
-            try measureRaw.stdout.write(to: tmpFile, options: [.atomic])
-            try? FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: tmpFile.path)
-            if FileManager.default.fileExists(atPath: measureFile.path) {
-                try FileManager.default.removeItem(at: measureFile)
-            }
-            try FileManager.default.moveItem(at: tmpFile, to: measureFile)
+            let command = CLICommand.measurePreview(samples: samples, intervalSeconds: intervalSeconds)
+            _ = try await saveMeasure(command, name: "measure")
             lastMeasureWrittenAt = Date()
         }
 
@@ -244,7 +266,11 @@ public actor CLIBridge {
         )
     }
 
-    // MARK: - Core Process Execution (No Shell, 20 s Timeout)
+    // MARK: - Core Process Execution (No Shell, Hard Timeout)
+
+    private func timeout(for command: CLICommand) -> TimeInterval {
+        max(timeoutSeconds, command.minimumTimeoutSeconds)
+    }
 
     public func runAndDecode<T: Codable & Sendable & Equatable>(
         _ command: CLICommand,
@@ -252,7 +278,7 @@ public actor CLIBridge {
     ) async throws -> CLIDecodedResult<T> {
         let raw = try await execute(command)
         if raw.timedOut {
-            throw CLIBridgeError.timeout(subcommand: command.subcommandName, seconds: timeoutSeconds)
+            throw CLIBridgeError.timeout(subcommand: command.subcommandName, seconds: timeout(for: command))
         }
         do {
             let envelope = try decoder.decode(Envelope<T>.self, from: raw.stdout)
@@ -268,25 +294,29 @@ public actor CLIBridge {
     }
 
     public func execute(_ command: CLICommand) async throws -> CLIProcessResult {
-        guard repoExists else {
-            throw CLIBridgeError.repositoryNotFound(repoRoot)
+        let location = try fixedLocation ?? CLILocator.resolve()
+        let args = location.argumentPrefix
+            + (try command.buildArguments(codeRoot: location.codeRoot, scratchDirectory: scratchDirectory))
+        let program: URL
+        let pythonPath: URL?
+        switch location {
+        case .executable(let url):
+            (program, pythonPath) = (url, nil)
+        case .package(let folder):
+            guard FileManager.default.isExecutableFile(atPath: pythonExecutable.path) else {
+                throw CLIBridgeError.pythonNotFound
+            }
+            (program, pythonPath) = (pythonExecutable, folder)
         }
-        guard FileManager.default.isExecutableFile(atPath: pythonExecutable.path) else {
-            throw CLIBridgeError.pythonNotFound
-        }
-
-        let args = try command.buildArguments(repoRoot: repoRoot, scratchDirectory: scratchDirectory)
-        let executable = pythonExecutable
-        let cwd = repoRoot
-        let timeout = timeoutSeconds
-        let sub = command.subcommandName
 
         return try await Self.spawnProcess(
-            executableURL: executable,
+            executableURL: program,
             arguments: args,
-            currentDirectoryURL: cwd,
-            timeoutSeconds: timeout,
-            subcommand: sub
+            // `python3 -m` puts the working directory on the import path, so it is the CLI folder.
+            currentDirectoryURL: location.codeRoot,
+            pythonPath: pythonPath,
+            timeoutSeconds: timeout(for: command),
+            subcommand: command.subcommandName
         )
     }
 
@@ -295,6 +325,7 @@ public actor CLIBridge {
         executableURL: URL,
         arguments: [String],
         currentDirectoryURL: URL,
+        pythonPath: URL? = nil,
         timeoutSeconds: TimeInterval,
         subcommand: String
     ) async throws -> CLIProcessResult {
@@ -312,11 +343,13 @@ public actor CLIBridge {
                     "HOME": FileManager.default.homeDirectoryForCurrentUser.path,
                     "USER": NSUserName(),
                     "LANG": "en_US.UTF-8",
-                    "PYTHONPATH": currentDirectoryURL.appendingPathComponent("src").path,
                     "PYTHONDONTWRITEBYTECODE": "1",
                 ]
                 if let customPath = ProcessInfo.processInfo.environment["PATH"], !customPath.isEmpty {
                     env["PATH"] = customPath
+                }
+                if let pythonPath {
+                    env["PYTHONPATH"] = pythonPath.path
                 }
                 process.environment = env
 

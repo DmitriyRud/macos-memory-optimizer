@@ -12,12 +12,20 @@ enum ModelDecodingTests {
         ("ModelDecodingTests.testDecodeProcessesUnknownNeverZero", testDecodeProcessesUnknownNeverZero),
         ("ModelDecodingTests.testDecodeServicesKeepAliveVariants", testDecodeServicesKeepAliveVariants),
         ("ModelDecodingTests.testDecodePlanDryRun", testDecodePlanDryRun),
+        ("ModelDecodingTests.testConfirmationExpiresWithThePreview", testConfirmationExpiresWithThePreview),
+        ("ModelDecodingTests.testDecodePlanApply", testDecodePlanApply),
+        ("ModelDecodingTests.testDecodeAdmitAndEstimate", testDecodeAdmitAndEstimate),
+        ("ModelDecodingTests.testDecodeEvidenceOfEstimateAndMatrix", testDecodeEvidenceOfEstimateAndMatrix),
+        ("ModelDecodingTests.testDecodeEvidenceOfAdmit", testDecodeEvidenceOfAdmit),
+        ("ModelDecodingTests.testAnswersWithoutEvidenceFieldsStillDecode", testAnswersWithoutEvidenceFieldsStillDecode),
+        ("ModelDecodingTests.testUnknownEvidenceClassAndNullPeak", testUnknownEvidenceClassAndNullPeak),
+        ("ModelDecodingTests.testAdmitAdmissionPermitsEvidenceClass", testAdmitAdmissionPermitsEvidenceClass),
         ("ModelDecodingTests.testDecodeExplain", testDecodeExplain),
         ("ModelDecodingTests.testDecodeMeasureAndAdmissionPermits", testDecodeMeasureAndAdmissionPermits),
         ("ModelDecodingTests.testDecodeCollect", testDecodeCollect),
     ]
 
-    private static func fixtureData(_ name: String) throws -> Data {
+    static func fixtureData(_ name: String) throws -> Data {
         let url = try unwrap(
             Bundle.module.url(forResource: name, withExtension: nil, subdirectory: "Fixtures"),
             "Missing fixture \(name)"
@@ -194,11 +202,184 @@ enum ModelDecodingTests {
         let env = try JSONDecoder().decode(Envelope<PlanData>.self, from: try fixtureData("plan.json"))
         let data = try unwrap(env.data)
         try expect(data.dryRun)
-        try expect(!data.applyAvailable)
-        try expectEqual(data.applyStatus, "NOT_SHIPPED_IN_MVP")
+        try expect(data.applyAvailable)
+        try expectEqual(data.applyStatus, "CONFIRMATION_REQUIRED")
+        try expectEqual(data.confirmation?.validSeconds, 600)
         try expect(!data.hasExactRollback)
-        try expectEqual(data.items.count, 1)
+        try expectEqual(data.items.count, 2)
         try expectEqual(data.excluded.count, 2)
+    }
+
+    static func testConfirmationExpiresWithThePreview() async throws {
+        let env = try JSONDecoder().decode(Envelope<PlanData>.self, from: try fixtureData("plan.json"))
+        let issued = try unwrap(env.collectedDate)
+        try expect(env.usableConfirmation(at: issued.addingTimeInterval(599)) != nil)
+        try expect(env.usableConfirmation(at: issued.addingTimeInterval(600)) == nil)
+        try expect(env.usableConfirmation() == nil)
+    }
+
+    static func testDecodePlanApply() async throws {
+        let env = try JSONDecoder().decode(Envelope<PlanChangeData>.self, from: try fixtureData("plan-apply.json"))
+        let data = try unwrap(env.data)
+        try expect(!data.dryRun)
+        try expectEqual(data.items.map(\.state), ["changed", "changed"])
+        try expect(data.verification.verified)
+        try expectEqual(data.journal, "<HOME>/Library/Logs/mmo/changes.jsonl")
+    }
+
+    private static let evidenceKeys: Set<String> = [
+        "evidence_class", "evidence_note", "interrupted_runs", "risk_peak_lower_bound",
+    ]
+
+    /// The fixture with every object passed through `change`.
+    private static func rewrittenFixture(
+        _ name: String, _ change: ([String: Any]) -> [String: Any]
+    ) throws -> Data {
+        func walk(_ value: Any) -> Any {
+            if let object = value as? [String: Any] { return change(object.mapValues(walk)) }
+            if let array = value as? [Any] { return array.map(walk) }
+            return value
+        }
+        let object = try JSONSerialization.jsonObject(with: try fixtureData(name))
+        return try JSONSerialization.data(withJSONObject: walk(object))
+    }
+
+    static func testDecodeEvidenceOfEstimateAndMatrix() async throws {
+        let estimate = try unwrap(try JSONDecoder().decode(
+            Envelope<EstimateData>.self, from: try fixtureData("estimate-interrupted.json")).data)
+        try expectEqual(estimate.evidenceClass, .interrupted)
+        try expect(estimate.evidenceNote?.isEmpty == false)
+        try expectEqual(estimate.interruptedRuns, 3)
+        try expectEqual(estimate.riskPeakLowerBound?.resolvedValue, 11_880_536_712)
+
+        let matrix = try unwrap(try JSONDecoder().decode(
+            Envelope<MatrixData>.self, from: try fixtureData("matrix-interrupted.json")).data)
+        try expectEqual(matrix.evidenceClass, .advisory)
+        try expectEqual(matrix.interruptedRuns, 3)
+        try expectEqual(matrix.riskPeakLowerBound?.resolvedValue, 11_880_536_712)
+        let cell = try unwrap(matrix.rows.first?.cells.first)
+        try expectEqual(cell.evidenceClass, .interrupted)
+        try expectEqual(cell.riskPeakLowerBound?.unit, "bytes")
+    }
+
+    /// `admit` is not run for a fixture: the fields are added to the old answer here.
+    static func testDecodeEvidenceOfAdmit() async throws {
+        let peak: [String: Any] = [
+            "value": 11_880_536_712, "unit": "bytes", "kind": "gauge",
+            "source": "synthetic", "provenance": "MEASURED", "reason": NSNull(),
+        ]
+        let json = try rewrittenFixture("admit.json") { object in
+            guard object["decision"] != nil else { return object }
+            return object.merging([
+                "evidence_class": "measured", "evidence_note": "synthetic",
+                "risk_peak_lower_bound": peak,
+            ]) { _, new in new }
+        }
+        let data = try unwrap(try JSONDecoder().decode(Envelope<AdmitData>.self, from: json).data)
+        try expectEqual(data.evidenceClass, .measured)
+        try expectEqual(data.evidenceNote, "synthetic")
+        try expectEqual(data.riskPeakLowerBound?.resolvedValue, 11_880_536_712)
+    }
+
+    static func testAnswersWithoutEvidenceFieldsStillDecode() async throws {
+        let strip: ([String: Any]) -> [String: Any] = { object in
+            object.filter { !evidenceKeys.contains($0.key) }
+        }
+        let admit = try unwrap(try JSONDecoder().decode(
+            Envelope<AdmitData>.self, from: try rewrittenFixture("admit.json", strip)).data)
+        try expectNil(admit.evidenceClass)
+        try expectNil(admit.evidenceNote)
+        try expectNil(admit.riskPeakLowerBound)
+        try expectNil(admit.estimate?.interruptedRuns)
+
+        let estimate = try unwrap(try JSONDecoder().decode(
+            Envelope<EstimateData>.self,
+            from: try rewrittenFixture("estimate-interrupted.json", strip)).data)
+        try expectNil(estimate.evidenceClass)
+        try expectNil(estimate.interruptedRuns)
+        try expectNil(estimate.riskPeakLowerBound)
+
+        let matrix = try unwrap(try JSONDecoder().decode(
+            Envelope<MatrixData>.self,
+            from: try rewrittenFixture("matrix-interrupted.json", strip)).data)
+        try expectNil(matrix.evidenceClass)
+        try expectNil(matrix.interruptedRuns)
+        try expectNil(matrix.riskPeakLowerBound)
+        try expectNil(matrix.rows.first?.cells.first?.evidenceClass)
+    }
+
+    static func testUnknownEvidenceClassAndNullPeak() async throws {
+        let json = try rewrittenFixture("estimate-interrupted.json") { object in
+            guard object["evidence_class"] != nil else { return object }
+            return object.merging([
+                "evidence_class": "future_class", "risk_peak_lower_bound": NSNull(),
+            ]) { _, new in new }
+        }
+        let data = try unwrap(try JSONDecoder().decode(Envelope<EstimateData>.self, from: json).data)
+        try expectEqual(data.evidenceClass, .other("future_class"))
+        try expectEqual(data.evidenceClass?.rawValue, "future_class")
+        try expectNil(data.riskPeakLowerBound)
+    }
+
+    static func testAdmitAdmissionPermitsEvidenceClass() async throws {
+        func makeAllowAdmit(
+            dataEvidence: String?,
+            estimateEvidence: String?
+        ) throws -> Envelope<AdmitData> {
+            var root = try unwrap(JSONSerialization.jsonObject(with: try fixtureData("admit.json")) as? [String: Any])
+            root["status"] = "ok"
+            root["exit_code"] = 0
+            root["warnings"] = []
+            var data = try unwrap(root["data"] as? [String: Any])
+            data["decision"] = "ALLOW"
+            data["answer"] = "можно"
+            data["window_valid"] = true
+            data["problems"] = []
+            data["evidence_class"] = dataEvidence
+            var estimate = try unwrap(data["estimate"] as? [String: Any])
+            estimate["engine_overhead_calibrated"] = true
+            estimate["evidence_class"] = estimateEvidence
+            data["estimate"] = estimate
+            root["data"] = data
+            let encoded = try JSONSerialization.data(withJSONObject: root)
+            return try JSONDecoder().decode(Envelope<AdmitData>.self, from: encoded)
+        }
+
+        let missingBoth = try makeAllowAdmit(dataEvidence: nil, estimateEvidence: nil)
+        let measuredBoth = try makeAllowAdmit(dataEvidence: "measured", estimateEvidence: "measured")
+        let measuredDataOnly = try makeAllowAdmit(dataEvidence: "measured", estimateEvidence: nil)
+        let measuredEstimateOnly = try makeAllowAdmit(dataEvidence: nil, estimateEvidence: "measured")
+        try expect(missingBoth.admissionPermits())
+        try expect(measuredBoth.admissionPermits())
+        try expect(measuredDataOnly.admissionPermits())
+        try expect(measuredEstimateOnly.admissionPermits())
+
+        for blocked in ["advisory", "interrupted", "unknown_future"] {
+            let blockedData = try makeAllowAdmit(dataEvidence: blocked, estimateEvidence: "measured")
+            try expect(
+                !blockedData.admissionPermits(),
+                "data.evidence_class=\(blocked) must not permit admission"
+            )
+            let blockedEstimate = try makeAllowAdmit(dataEvidence: "measured", estimateEvidence: blocked)
+            try expect(
+                !blockedEstimate.admissionPermits(),
+                "estimate.evidence_class=\(blocked) must not permit admission"
+            )
+        }
+    }
+
+    static func testDecodeAdmitAndEstimate() async throws {
+        let env = try JSONDecoder().decode(Envelope<AdmitData>.self, from: try fixtureData("admit.json"))
+        let data = try unwrap(env.data)
+        try expectEqual(data.decision, "DEFER")
+        try expect(!env.admissionPermits())
+        let advice = try unwrap(data.freeMemory)
+        try expect(!advice.consumers.isEmpty)
+        try expect((advice.consumers[0].footprint.resolvedValue ?? 0) > (advice.consumers[1].footprint.resolvedValue ?? 0))
+        let estimate = try unwrap(data.estimate)
+        try expect(estimate.engineOverheadCalibrated)
+        try expectEqual(estimate.inputs.contextSource, "assumed")
+        try expectEqual(estimate.engineOverhead.resolvedValue, 2176 * 1024 * 1024)
     }
 
     static func testDecodeExplain() async throws {

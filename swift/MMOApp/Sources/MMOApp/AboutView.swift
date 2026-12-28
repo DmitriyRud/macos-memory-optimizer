@@ -29,8 +29,8 @@ struct AboutView: View {
             }
 
             VStack(spacing: 4) {
-                Text("Read-only diagnostics for macOS memory pressure.")
-                Text("mmo does not clean memory.")
+                Text("Diagnostics for macOS memory pressure.")
+                Text("mmo does not clean memory and changes nothing without your confirmation.")
             }
 
             HStack(spacing: 20) {

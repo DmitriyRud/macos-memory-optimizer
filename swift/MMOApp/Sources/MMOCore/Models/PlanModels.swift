@@ -2,6 +2,17 @@ import Foundation
 
 // MARK: - plan --dry-run --json
 
+/// Token of one preview. The CLI issues it only when this very preview can be applied.
+public struct PlanConfirmation: Codable, Sendable, Equatable {
+    public let token: String
+    public let validSeconds: Int
+
+    enum CodingKeys: String, CodingKey {
+        case token
+        case validSeconds = "valid_s"
+    }
+}
+
 public struct PlanInitialState: Codable, Sendable, Equatable {
     public let override: String
     public let effectivePolicy: String
@@ -81,6 +92,7 @@ public struct PlanData: Codable, Sendable, Equatable {
     public let dryRun: Bool
     public let applyAvailable: Bool
     public let applyStatus: String
+    public let confirmation: PlanConfirmation?
     public let rule: String
     public let domain: String
     public let requiresPerRunConfirmation: Bool
@@ -94,6 +106,7 @@ public struct PlanData: Codable, Sendable, Equatable {
         case dryRun = "dry_run"
         case applyAvailable = "apply_available"
         case applyStatus = "apply_status"
+        case confirmation
         case rule
         case domain
         case requiresPerRunConfirmation = "requires_per_run_confirmation"
@@ -106,6 +119,65 @@ public struct PlanData: Codable, Sendable, Equatable {
 
     public var hasExactRollback: Bool {
         items.contains { $0.recovery.exactRollback }
+    }
+}
+
+public extension Envelope where DataPayload == PlanData {
+    /// The token, only while the CLI still accepts it: exit 0, apply available, not expired.
+    func usableConfirmation(at now: Date = Date()) -> PlanConfirmation? {
+        guard isSchemaValid, exitCode == 0, let plan = data, plan.dryRun, plan.applyAvailable,
+              let confirmation = plan.confirmation, CLICommand.isValidToken(confirmation.token),
+              let issued = collectedDate,
+              now < issued.addingTimeInterval(TimeInterval(confirmation.validSeconds))
+        else { return nil }
+        return confirmation
+    }
+}
+
+public extension CLIDecodedResult where T == PlanData {
+    func usableConfirmation(at now: Date = Date()) -> PlanConfirmation? {
+        envelope.usableConfirmation(at: now)
+    }
+}
+
+// MARK: - plan --apply --json
+
+public struct PlanChangeItem: Codable, Sendable, Equatable, Identifiable {
+    public let domain: String
+    public let label: String
+    /// `changed`, `failed` or `not_attempted`.
+    public let state: String
+
+    public var id: String { "\(domain)::\(label)" }
+}
+
+public struct PlanVerificationProblem: Codable, Sendable, Equatable {
+    public let label: String?
+    public let reason: String
+}
+
+public struct PlanVerification: Codable, Sendable, Equatable {
+    public let verified: Bool
+    public let problems: [PlanVerificationProblem]
+}
+
+public struct PlanChangeData: Codable, Sendable, Equatable {
+    public let dryRun: Bool
+    public let domain: String
+    public let transaction: String
+    public let journal: String
+    public let items: [PlanChangeItem]
+    public let changed: Int
+    public let verification: PlanVerification
+
+    enum CodingKeys: String, CodingKey {
+        case dryRun = "dry_run"
+        case domain
+        case transaction
+        case journal
+        case items
+        case changed
+        case verification
     }
 }
 

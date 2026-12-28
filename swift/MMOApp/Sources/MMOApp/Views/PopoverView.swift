@@ -707,7 +707,7 @@ public struct PopoverView: View {
                         }
                     }
 
-                    Text("Memory savings are unverified and cannot be guaranteed. Apply is unavailable in this preview (exit 4). exact_rollback=\(String(plan.hasExactRollback)).")
+                    Text("Memory savings are unverified and cannot be guaranteed. Apply needs a confirmation in the plan window. exact_rollback=\(String(plan.hasExactRollback)).")
                         .font(textSize.font(size: 10))
                         .foregroundStyle(p.text3)
                         .fixedSize(horizontal: false, vertical: true)
@@ -730,6 +730,13 @@ public struct PopoverView: View {
 
     // MARK: - Footer
 
+    private var fullWindowNote: String {
+        if let started = state.fullWindowStartedAt {
+            return "Running since \(MMOFormat.clockTime(started, withSeconds: false))…"
+        }
+        return state.hasConfirmablePreview ? "61 samples, read-only" : "Needs a plan preview with a token"
+    }
+
     private var footerSection: some View {
         HStack(spacing: 8) {
             Button(action: onOpenHistory) {
@@ -748,20 +755,22 @@ public struct PopoverView: View {
             }
             .buttonStyle(.plain)
 
-            // Locked Run M2 (10 min) button — disabled by invariant (exit 3).
-            Button(action: {}) {
+            // Full M2 window: only after the CLI returned a plan preview with a token.
+            Button {
+                Task { await state.runFullWindow() }
+            } label: {
                 VStack(spacing: 1) {
                     Text("Run M2 (10 min)")
                         .font(textSize.font(size: 11.5, weight: .medium))
-                        .foregroundStyle(p.text2)
-                    Text("Not available in read-only mode (exit 3)")
+                        .foregroundStyle(state.canRunFullWindow ? p.text1 : p.text2)
+                    Text(fullWindowNote)
                         .font(textSize.font(size: 9.5))
                         .foregroundStyle(p.text3)
                 }
                 .frame(maxWidth: .infinity, minHeight: 36)
                 .background(
                     RoundedRectangle(cornerRadius: 7, style: .continuous)
-                        .fill(p.bgInset)
+                        .fill(state.canRunFullWindow ? p.bgSurface2 : p.bgInset)
                         .overlay(
                             RoundedRectangle(cornerRadius: 7, style: .continuous)
                                 .strokeBorder(p.border, lineWidth: 1)
@@ -769,9 +778,9 @@ public struct PopoverView: View {
                 )
             }
             .buttonStyle(.plain)
-            .disabled(true)
-            .opacity(0.78)
-            .help("Full 61 × 10 s M2 window is disabled in read-only preview (exit 3)")
+            .disabled(!state.canRunFullWindow)
+            .opacity(state.canRunFullWindow ? 1.0 : 0.78)
+            .help("Collects 61 samples, 10 s apart. Only reads; unlocked by a plan preview with a confirmation token")
         }
         .padding(.horizontal, 14)
         .padding(.vertical, 10)

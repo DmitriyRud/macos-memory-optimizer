@@ -1,6 +1,6 @@
 # mmo Native macOS App (Swift)
 
-Thin, read-only native macOS menu bar and diagnostics wrapper over the Python `mmo` core (`src/mmo`).
+Thin native macOS menu bar and diagnostics wrapper over the Python `mmo` core (`src/mmo`).
 
 ## macOS App
 
@@ -13,22 +13,25 @@ open "swift/build/macOS Memory Optimizer.app"
 
 Pass `--release` to `./swift/scripts/make-app.sh --release` for an optimized build.
 
-For quick development or preview screenshots without packaging:
+The script copies the Python package `mmo` into `Contents/Resources/mmo-cli`, so the app brings its own CLI. Python 3.11+ is still needed on the Mac. The bundle is **not signed with a Developer ID and not notarised**: the project has no Apple Developer certificate. Gatekeeper blocks a downloaded copy, so build it yourself.
+
+For quick development or preview screenshots without packaging, name the checkout explicitly:
 
 ```sh
 cd swift/MMOApp
 swift build
-swift run MMOApp
-swift run MMOApp --preview popover-dark
+MMO_REPO="$(cd ../.. && pwd)" swift run MMOApp
+MMO_REPO="$(cd ../.. && pwd)" swift run MMOApp --preview popover-dark
 ```
 
-The About window identifies **macOS Memory Optimizer** (`mmo`) and its read-only role. Settings provides a text-size scale from XS through XL; Popover, History, Plan, and Settings resize to fit their content and only enable scrolling when content exceeds the current screen's `visibleFrame`.
+Settings provides the path to the `mmo` CLI and a text-size scale from XS through XL; Popover, History, Plan, and Settings resize to fit their content and only enable scrolling when content exceeds the current screen's `visibleFrame`.
 
 The app uses the Pressure gauge logo (logo A) for its Dock icon. `swift/scripts/make-app.sh` embeds `Sources/MMOApp/Resources/AppIcon.icns` and `Contents/Info.plist` (`CFBundleName` / `CFBundleDisplayName` = `macOS Memory Optimizer`, `CFBundleIconFile` = `AppIcon`, `LSUIElement` = `true`), and `MMOAppDelegate` also reapplies `NSApp.applicationIconImage` after switching activation policy to `.regular`. To replace the icon, resize the new 1024×1024 PNG into the standard files in `Resources/AppIcon.iconset`, regenerate `AppIcon.icns` with `iconutil -c icns`, and replace `Resources/AppIcon-1024.png`.
 
-- **Architecture:** SwiftUI + AppKit (`NSStatusItem` + `NSPopover` + `NSMenu` via `StatusItemController`, replacing `MenuBarExtra`), Swift Charts, SwiftPM (`swift/MMOApp`). Implemented targets: `MMOCore` (`CLIBridge`, `CLICommand`, `JSONLTail`, JSON v1 models), `MMOApp` (Menu Bar popover, History window, Decisions M2 & Plan S1 window, Settings, About), and `MMOCoreTests`. Locked/not-available-in-UI controls: full 10-minute `Run M2 (10 min)` window (disabled; UI runs only a short `2 × 10 s` preview) and Plan S1 Apply (`APPLY_SHIPPED=False`, exit 4).
-- **Data access:** Direct `Process` invocation of `python3 -m mmo <subcommand> --json` (no shell, strict enum allowlist, 20 s timeout) and passive read-only tailing of daily `mmo-YYYYMMDD.jsonl` files produced by `mmo collect`.
-- **Safety:** Read-only with respect to macOS system settings and `launchd` state (never applies system changes, never runs `sudo`, never writes inside the repository, never passes user-supplied text into CLI arguments, never sums RSS, never converts `memorystatus_level` to GB, and shows `UNKNOWN`, never `0`, for unreadable foreign processes). **Local file writes to be aware of:** (1) `CLIBridge.fetchAdmissionPreview(...)` writes a temporary `measure.json` (`0600`) inside an app-owned scratch directory in `FileManager.default.temporaryDirectory` (`0700`) to feed `admission --input`; (2) `CLIBridge.runCollectProbe(logDir:count:intervalSeconds:keepDays:)` (public in `MMOCore`, not called by the `MMOApp` UI) can invoke `mmo collect`, which creates/appends daily `mmo-YYYYMMDD.jsonl` log files in `--log-dir` (strictly outside the repository) and rotates (deletes) older `mmo-YYYYMMDD.jsonl` files in that directory beyond `keepDays` (default `1` in `runCollectProbe`).
+- **Architecture:** SwiftUI + AppKit (`NSStatusItem` + `NSPopover` + `NSMenu` via `StatusItemController`, replacing `MenuBarExtra`), Swift Charts, SwiftPM (`swift/MMOApp`). Implemented targets: `MMOCore` (`CLIBridge`, `CLICommand`, `JSONLTail`, JSON v1 models), `MMOApp` (Menu Bar popover, History window, Decisions M2 & Plan S1 window, Settings, About), and `MMOCoreTests`. Locked controls: the full 10-minute `Run M2 (10 min)` window and `Apply…` open only while the last `plan` preview carries a confirmation token the CLI still accepts (`apply_available=true`, exit 0, younger than `valid_s`). With an empty plan both stay locked; `mmo measure` in the command line does not depend on this.
+- **Data access:** Direct `Process` invocation of `mmo <subcommand> --json` or `python3 -m mmo <subcommand> --json` (no shell, strict enum allowlist, 20 s timeout; 720 s for the full M2 window, 180 s for apply) and passive read-only tailing of daily `mmo-YYYYMMDD.jsonl` files produced by `mmo collect`.
+- **Where the CLI is:** `CLILocator` looks at three named places and never searches the disk: `MMO_REPO` (only when set, for development), the path from Settings (the `mmo` program or a folder with `src/mmo`), the copy in the bundle. A given path that does not work is an error, not a reason to use another copy.
+- **Safety:** The only change the app can request is `mmo plan --apply`: it turns off the background launch of the listed jobs. `Apply…` takes a fresh preview with the current `--keep` labels, shows the whole list in a dialog, and after "Turn off" sends the token of exactly that preview. The CLI then checks everything again. The journal is `~/Library/Logs/mmo/changes.jsonl`; undo with `mmo rollback --journal …` in the command line. Everything else is read-only (never runs `sudo`, never writes inside the CLI folder, passes only labels returned by the CLI, never sums RSS, never converts `memorystatus_level` to GB, and shows `UNKNOWN`, never `0`, for unreadable foreign processes). **Local file writes to be aware of:** (1) `CLIBridge.fetchAdmissionPreview(...)` and `runFullWindow(...)` write a temporary `measure.json` / `measure-full.json` (`0600`) inside an app-owned scratch directory in `FileManager.default.temporaryDirectory` (`0700`) to feed `admission --input`; (2) `CLIBridge.runCollectProbe(logDir:count:intervalSeconds:keepDays:)` (public in `MMOCore`, not called by the `MMOApp` UI) can invoke `mmo collect`, which creates/appends daily `mmo-YYYYMMDD.jsonl` log files in `--log-dir` (strictly outside the repository) and rotates (deletes) older `mmo-YYYYMMDD.jsonl` files in that directory beyond `keepDays` (default `1` in `runCollectProbe`).
 
 ## Build & Run
 
@@ -39,10 +42,10 @@ swift run MMOCoreTests
 swift run MMOApp
 ```
 
-Note: `MMOCoreTests` is a zero-dependency executable test runner so unit tests execute cleanly on macOS Command Line Tools without requiring full Xcode.app (`XCTest.framework`).
+Note: `swift test` finds no tests here. `MMOCoreTests` is a zero-dependency executable test runner so unit tests execute cleanly on macOS Command Line Tools without requiring full Xcode.app (`XCTest.framework`).
 
 Environment variables (optional):
-- `MMO_REPO`: path to the `macos-memory-optimizer` repository root (defaults to auto-detection from the executable/working directory or `~/PROJECTS/macos-memory-optimizer`).
+- `MMO_REPO`: path to the `macos-memory-optimizer` repository root, for development. It has priority over Settings and the bundled CLI; without it no checkout is searched for.
 - `MMO_PYTHON`: path to Python 3.11+ interpreter (defaults to searching `/opt/homebrew/bin/python3`, `/usr/local/bin/python3`, or `python3` in PATH).
 - `MMO_LOG_DIR`: directory containing `mmo-YYYYMMDD.jsonl` files (defaults to `~/Library/Logs/mmo`).
 
@@ -90,10 +93,10 @@ Metrics inside `data` follow the 6-key JSON v1 metric contract:
 
 ## Allowed Subcommands & UI Field Mapping
 
-Only the following 9 subcommands are in the Swift allowlist. Each subcommand is represented by a closed Swift enum (`CLICommand`); system-mutating and privileged flags are unrepresentable by construction. All 9 subcommands are read-only with respect to macOS system state; `collect` writes and rotates daily JSONL log files in the caller-supplied `--log-dir` outside the repository.
+Only the following 11 subcommands are in the Swift allowlist. Each subcommand is represented by a closed Swift enum (`CLICommand`); privileged flags, `rollback` and any change other than `plan --apply` with a token are unrepresentable by construction. The invocations below list the arguments after the program; with the Python package they are preceded by `-m mmo`. `collect` writes and rotates daily JSONL log files in the caller-supplied `--log-dir` outside the repository.
 
 ### 1. `profile --json`
-- **Invocation:** `["-m", "mmo", "profile", "--json"]`
+- **Invocation:** `["profile", "--json"]`
 - **Expected exit codes:** `0` (ok), `3` (partial)
 - **Fields consumed by UI:**
   - `data.os_version` (`String?`): OS version metadata.
@@ -108,7 +111,7 @@ Only the following 9 subcommands are in the Swift allowlist. Each subcommand is 
   - `data.self_pid` (`Int`): CLI helper PID.
 
 ### 2. `memory --json`
-- **Invocation:** `["-m", "mmo", "memory", "--json"]`
+- **Invocation:** `["memory", "--json"]`
 - **Expected exit codes:** `0` (ok), `3` (partial), `5` (error)
 - **Fields consumed by UI:**
   - `data.timestamp` (`String`): Snapshot RFC 3339 timestamp (popover tab bar, Layers 0–5 header, session history points).
@@ -146,7 +149,7 @@ Only the following 9 subcommands are in the Swift allowlist. Each subcommand is 
     - `omitted` (`Bool`), `reason` (`String`): Observation limits and Layers 0–5 row (`OMITTED`).
 
 ### 3. `processes --json`
-- **Invocation:** `["-m", "mmo", "processes", "--json"]`
+- **Invocation:** `["processes", "--json"]`
 - **Expected exit codes:** `0` (ok), `5` (error)
 - **Fields consumed by UI:**
   - `data.items[]`:
@@ -160,7 +163,7 @@ Only the following 9 subcommands are in the Swift allowlist. Each subcommand is 
   - `data.self_pid` (`Int`), `data.observer_footprint` (`Metric<Int>`).
 
 ### 4. `services --json`
-- **Invocation:** `["-m", "mmo", "services", "--json"]`
+- **Invocation:** `["services", "--json"]`
 - **Expected exit codes:** `0` (ok), `3` (partial)
 - **Fields consumed by UI:**
   - `data.items[]`:
@@ -172,11 +175,12 @@ Only the following 9 subcommands are in the Swift allowlist. Each subcommand is 
   - `data.protection_counts` (`[String: Int]`): Protection distribution.
   - `data.limitations` (`[String]`): Shown in Popover Services tab.
 
-### 5. `plan --dry-run --json`
-- **Invocation:** `["-m", "mmo", "plan", "--dry-run", "--json"]`
+### 5. `plan --dry-run [--keep LABEL]... --json` and `plan --apply`
+- **Invocation:** `["plan", "--dry-run", "--json"]`
 - **Expected exit codes:** `0` (ok), `3` (partial)
 - **Fields consumed by UI:**
-  - `data.dry_run` (`Bool`), `data.apply_available` (`Bool`), `data.apply_status` (`String`): Plan diagnostics and locked Apply footer (`APPLY_SHIPPED=False, exit 4`).
+  - `data.dry_run` (`Bool`), `data.apply_available` (`Bool`), `data.apply_status` (`String`): Plan diagnostics and the Apply bar.
+  - `data.confirmation` (`token`, `valid_s`, or null): Unlocks `Run M2 (10 min)` and `Apply…`.
   - `data.domain` (`String`): User session domain (`gui/<uid>`); `system` is never planned.
   - `data.graph_complete` (`Bool`): Popover plan strip and Plan limits banner.
   - `data.items[]`:
@@ -184,12 +188,14 @@ Only the following 9 subcommands are in the Swift allowlist. Each subcommand is 
     - `initial_state` (`override`, `effective_policy`, `loaded`, `running`, `plist_path`)
     - `change.override` (`from`, `to`), `change.running_process`
     - `risk` (`String`), `recovery` (`method`, `exact_rollback`), `state_fingerprint` (`String`)
-    - UI `--keep` switches update only the local previewed CLI string (`mmo plan --dry-run --keep ...`) and status pills (`DISABLE` / `USER_KEEP`); user input is never forwarded into `Process` arguments.
+    - UI `--keep` switches update the shown command, the status pills (`DISABLE` / `USER_KEEP`) and the preview that `Apply…` takes. Only labels returned by the CLI are sent, after a format check.
   - `data.excluded[]` (`domain`, `label`, `reason`): Exclusion breakdown summary and exclusion example chips in `mmo explain` inspector.
   - `data.limitations` (`[String]`).
 
+- **Apply:** `["plan", "--apply", "--yes", "--token", token, "--journal", path, "--keep", label..., "--json"]`. Fields: `data.items[].state` (`changed`, `failed`, `not_attempted`), `data.changed`, `data.verification` (`verified`, `problems`), `data.journal`. Exit codes: `0` all changed and verified, `3` partly, `4` refused, `5` nothing changed.
+
 ### 6. `explain <domain> <label> --json`
-- **Invocation:** `["-m", "mmo", "explain", domain, label, "--json"]`
+- **Invocation:** `["explain", domain, label, "--json"]`
 - **Security rule:** `domain` and `label` are taken **exclusively** from previously parsed CLI `services`/`plan` output and validated against `^(system|gui/\d{1,10})$` and `^[A-Za-z0-9][A-Za-z0-9._@\-]{0,254}$` (no leading `-`). No free-text user input ever enters `argv`.
 - **Expected exit codes:** `0` (ok), `3` (partial), `2` (invalid_request)
 - **Fields consumed by UI:**
@@ -203,14 +209,14 @@ Only the following 9 subcommands are in the Swift allowlist. Each subcommand is 
   - `data.graph_complete` (`Bool`), `data.limitations` (`[String]`), `data.evidence` (`[String]`).
 
 ### 7. `measure --samples 2 --interval 10 --json` (short preview window)
-- **Invocation:** `["-m", "mmo", "measure", "--samples", "2", "--interval", "10", "--json"]` (default preview in `CLIBridge.fetchAdmissionPreview` / `AppState`; bounds enforced as `samples` 1..6, `interval` 1..10, `(samples - 1) * interval <= 12` s to fit inside the 20 s timeout; full `61 × 10 s` M2 window is locked behind the disabled `Run M2 (10 min)` control).
+- **Invocation:** `["measure", "--samples", "2", "--interval", "10", "--json"]` (default preview in `CLIBridge.fetchAdmissionPreview` / `AppState`; bounds enforced as `samples` 1..6, `interval` 1..10, `(samples - 1) * interval <= 12` s to fit inside the 20 s timeout). The full window is `["measure", "--samples", "61", "--interval", "10", "--json"]`, started only by `Run M2 (10 min)`.
 - **Expected exit codes:** `3` (partial — incomplete window by design for short probe), `0` (ok for complete valid 61-sample window)
 - **Fields consumed by UI:**
   - `data.series[]`, `data.summary`, `data.sys_footprint[]`, `data.window_problems[]`
   - Written to an app-owned temporary file outside the repo (mode `0600`) to feed `admission --input`.
 
 ### 8. `admission --input <temp_measure_json> --json`
-- **Invocation:** `["-m", "mmo", "admission", "--input", tempPath, "--json"]`
+- **Invocation:** `["admission", "--input", tempPath, "--json"]`
 - **Expected exit codes:** `0` (ok — complete valid window and non-UNKNOWN decision), `3` (partial — incomplete/invalid window or UNKNOWN)
 - **Fields consumed by UI:**
   - `data.decision` (`String`): `"ALLOW"`, `"DEFER"`, `"DENY"`, `"UNKNOWN"`.
@@ -223,11 +229,23 @@ Only the following 9 subcommands are in the Swift allowlist. Each subcommand is 
   - `admission_permits()`: `schema_version == 1 && exit_code == 0 && data.decision == "ALLOW"`.
 
 ### 9. `collect --log-dir <dir> --count 1 --interval 1 --keep-days 1 --json`
-- **Invocation (public `MMOCore` API `CLIBridge.runCollectProbe(...)`, not called by the `MMOApp` UI):** `["-m", "mmo", "collect", "--log-dir", dir, "--count", "1", "--interval", "1", "--keep-days", "1", "--json"]` (strictly outside the repository).
+- **Invocation (public `MMOCore` API `CLIBridge.runCollectProbe(...)`, not called by the `MMOApp` UI):** `["collect", "--log-dir", dir, "--count", "1", "--interval", "1", "--keep-days", "1", "--json"]` (strictly outside the repository).
 - **Side effects (file writes & rotation):** Unlike passive `JSONLTail` reading, `runCollectProbe()` runs `mmo collect`, which **writes** a daily `mmo-YYYYMMDD.jsonl` record into `logDir` and **rotates** (deletes) older `mmo-YYYYMMDD.jsonl` files in `logDir` beyond `keepDays` (default `1` in `runCollectProbe()`). Do not point `runCollectProbe()` with `keepDays: 1` at a directory whose older `mmo-YYYYMMDD.jsonl` logs you want to preserve. The `MMOApp` UI does not invoke `runCollectProbe()` and only tails existing logs passively via `JSONLTail`.
 - **Expected exit codes:** `0` (ok), `2` (invalid_request), `5` (error)
 - **Fields decoded in `MMOCore` (`CollectData`):**
   - `data.log_dir`, `data.records_written`, `data.files`, `data.interrupted`, `data.keep_days`.
+
+### 10. `admit [MODEL] [--context N] --input <temp_measure_json> --json`
+- **Invocation:** `["admit", "--input", tempPath, "--json"]` after the full M2 window. Without a model only the conditions are judged; `CLIBridge.runFullWindow(model:contextTokens:)` accepts one, but the UI has no field for it yet.
+- **Expected exit codes:** `0` (ok), `3` (partial)
+- **Fields consumed by UI:** `data.free_memory.summary` and `data.free_memory.consumers[]` (`name`, `pids`, `footprint`, `remote_access`): the card "What to free" in the plan window. The app closes nothing.
+- **Also decoded:** `decision`, `reason`, `answer`, `explanation`, `window_valid`, `problems`, `estimate`.
+- **Data class (optional in `estimate`, `admit`, `matrix`):** `evidence_class`, `evidence_note`, `risk_peak_lower_bound`, `interrupted_runs` (not in top-level `admit`); shown on the “What to free” card only. `matrix` is decoded (`MatrixData`) but not called.
+
+### 11. `estimate MODEL [--context N] --json`
+- **Invocation (public `MMOCore` API `CLIBridge.fetchEstimate(...)`, not called by the `MMOApp` UI yet):** `["estimate", model, "--json"]`. The model name must match the character set of the CLI (`name:tag`, `user/name:tag`).
+- **Expected exit codes:** `0` (ok), `2` (invalid_request), `3` (partial), `5` (error)
+- **Fields decoded:** `data.fit`, `required`, `weights`, `kv_cache`, `engine_overhead`, `engine_overhead_calibrated`, `inputs`.
 
 ---
 

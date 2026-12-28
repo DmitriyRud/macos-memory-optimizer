@@ -3,51 +3,103 @@
   "command": "plan",
   "status": "ok",
   "exit_code": 0,
-  "collected_at": "2026-12-19T22:58:13.000Z",
-  "build": "25G342",
+  "collected_at": "2026-12-18T12:37:06.000Z",
+  "build": "25G450",
   "samples": 1,
   "window_s": 0,
   "data": {
     "dry_run": true,
-    "apply_available": false,
-    "apply_status": "NOT_SHIPPED_IN_MVP",
+    "apply_available": true,
+    "apply_status": "CONFIRMATION_REQUIRED",
+    "confirmation": {
+      "token": "6b2528f2-baad00e898557235be31",
+      "valid_s": 600
+    },
     "rule": "S1 (revised by owner): third-party background launch mechanisms are planned for disabling by default; --keep LABEL keeps one enabled",
     "domain": "gui/501",
     "requires_per_run_confirmation": true,
     "graph_complete": false,
     "limitations": [
-      "graph_complete=false: IPC consumers are unknown; links by name are presumptive."
+      "graph_complete=false: IPC consumers are unknown; links by name are presumptive.",
+      "BTM (Background Task Management) is UNKNOWN without the consented read-only root mode, which is not shipped in this MVP.",
+      "LoginItems, SMAppService helpers, PlugInKit/ExtensionKit extensions, LaunchAngels and XPC services inside bundles are not inventoried in this MVP.",
+      "A loaded job without a PID may be waiting for a trigger; that is an inference, not proof that it is disabled."
     ],
     "items": [
       {
         "domain": "gui/501",
-        "label": "com.example.updater",
+        "label": "com.[REDACTED].agent",
         "action": "DISABLE_BACKGROUND_LAUNCH",
         "initial_state": {
           "override": "ABSENT",
           "effective_policy": "ENABLED_BY_DEFAULT",
           "loaded": false,
           "running": "NOT_RUNNING",
-          "plist_path": "<HOME>/Library/LaunchAgents/com.example.updater.plist"
+          "plist_path": "/Library/LaunchAgents/com.[REDACTED].agent.plist"
         },
         "change": {
-          "override": {"from": "ABSENT", "to": "EXPLICIT_DISABLED"},
+          "override": {
+            "from": "ABSENT",
+            "to": "EXPLICIT_DISABLED"
+          },
           "running_process": "not touched: no signal, no unload"
         },
         "risk": "Background feature of this application stops launching automatically; the application itself keeps working when opened by the user.",
         "limitations": [
-          "Restoring sets an EXPLICIT_ENABLED override: functional equivalence, not an exact rollback to ABSENT."
+          "Restoring sets an EXPLICIT_ENABLED override: functional equivalence, not an exact rollback to ABSENT (no confirmed way to delete a new override, launchcontrol.md).",
+          "Original overrides of unknown origin are kept as facts and never rewritten.",
+          "Memory savings from disabling services are not established by any experiment.",
+          "Applying needs the token of a preview not older than 10 minutes, a separate confirmation for every run and an unchanged initial state. The running process is not stopped."
         ],
         "recovery": {
           "method": "override EXPLICIT_ENABLED (functional equivalence)",
           "exact_rollback": false
         },
-        "state_fingerprint": "8a128a2ea81aad2196eb16680260a181a137000267c3a637237ed240d4be336c"
+        "state_fingerprint": "99bfe31d8e09021ad565fc9ea6ceb4f14f7be9b658d2ca2088853b044d02cf1a"
+      },
+      {
+        "domain": "gui/501",
+        "label": "com.vendor.updater",
+        "action": "DISABLE_BACKGROUND_LAUNCH",
+        "initial_state": {
+          "override": "ABSENT",
+          "effective_policy": "ENABLED_BY_DEFAULT",
+          "loaded": false,
+          "running": "NOT_RUNNING",
+          "plist_path": "/Library/LaunchAgents/com.vendor.updater.plist"
+        },
+        "change": {
+          "override": {
+            "from": "ABSENT",
+            "to": "EXPLICIT_DISABLED"
+          },
+          "running_process": "not touched: no signal, no unload"
+        },
+        "risk": "Background feature of this application stops launching automatically; the application itself keeps working when opened by the user.",
+        "limitations": [
+          "Restoring sets an EXPLICIT_ENABLED override: functional equivalence, not an exact rollback to ABSENT (no confirmed way to delete a new override, launchcontrol.md).",
+          "Original overrides of unknown origin are kept as facts and never rewritten.",
+          "Memory savings from disabling services are not established by any experiment.",
+          "Applying needs the token of a preview not older than 10 minutes, a separate confirmation for every run and an unchanged initial state. The running process is not stopped."
+        ],
+        "recovery": {
+          "method": "override EXPLICIT_ENABLED (functional equivalence)",
+          "exact_rollback": false
+        },
+        "state_fingerprint": "2cd684f50d1ce5626c3d920c9075d2db9b2f8effd717278b5bec603df38bdae7"
       }
     ],
     "excluded": [
-      {"domain": "gui/501", "label": "com.apple.Finder", "reason": "PROTECTED"},
-      {"domain": "gui/501", "label": "com.example.custom", "reason": "ORIGINAL_OVERRIDE"}
+      {
+        "domain": "gui/501",
+        "label": "com.teamviewer.teamviewer",
+        "reason": "NEEDS_VERIFICATION"
+      },
+      {
+        "domain": "gui/501",
+        "label": "local.mmo.collect",
+        "reason": "OWN_SERVICE"
+      }
     ],
     "keep": []
   },

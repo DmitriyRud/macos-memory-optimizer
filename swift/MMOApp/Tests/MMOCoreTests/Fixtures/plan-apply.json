@@ -1,0 +1,58 @@
+{
+  "schema_version": 1,
+  "command": "plan",
+  "status": "ok",
+  "exit_code": 0,
+  "collected_at": "2026-12-18T12:37:06.000Z",
+  "build": "25G450",
+  "samples": 1,
+  "window_s": 0,
+  "data": {
+    "dry_run": false,
+    "kind": "apply",
+    "domain": "gui/501",
+    "transaction": "6b2528f2-baad00e898557235be31",
+    "journal": "<HOME>/Library/Logs/mmo/changes.jsonl",
+    "items": [
+      {
+        "domain": "gui/501",
+        "label": "com.[REDACTED].agent",
+        "action": "DISABLE_BACKGROUND_LAUNCH",
+        "state": "changed",
+        "change": {
+          "override": {
+            "from": "ABSENT",
+            "to": "EXPLICIT_DISABLED"
+          },
+          "running_process": "not touched: no signal, no unload"
+        }
+      },
+      {
+        "domain": "gui/501",
+        "label": "com.vendor.updater",
+        "action": "DISABLE_BACKGROUND_LAUNCH",
+        "state": "changed",
+        "change": {
+          "override": {
+            "from": "ABSENT",
+            "to": "EXPLICIT_DISABLED"
+          },
+          "running_process": "not touched: no signal, no unload"
+        }
+      }
+    ],
+    "changed": 2,
+    "verification": {
+      "verified": true,
+      "problems": []
+    },
+    "limitations": [
+      "graph_complete=false: IPC consumers are unknown; links by name are presumptive.",
+      "BTM (Background Task Management) is UNKNOWN without the consented read-only root mode, which is not shipped in this MVP.",
+      "LoginItems, SMAppService helpers, PlugInKit/ExtensionKit extensions, LaunchAngels and XPC services inside bundles are not inventoried in this MVP.",
+      "A loaded job without a PID may be waiting for a trigger; that is an inference, not proof that it is disabled."
+    ]
+  },
+  "warnings": [],
+  "errors": []
+}

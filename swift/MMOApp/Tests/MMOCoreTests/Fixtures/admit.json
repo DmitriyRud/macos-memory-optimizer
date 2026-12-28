@@ -1,0 +1,643 @@
+{
+  "schema_version": 1,
+  "command": "admit",
+  "status": "ok",
+  "exit_code": 0,
+  "collected_at": "2026-12-18T12:47:06.000Z",
+  "build": "25G342",
+  "samples": 61,
+  "window_s": 600.0,
+  "data": {
+    "decision": "DEFER",
+    "reason": "NOT_ENOUGH_FREE_MEMORY",
+    "answer": "нельзя",
+    "explanation": "не влезает: нужно 5.93 GiB, лимит GPU 11.84 GiB, доступно сейчас 4.58 GiB; превышает (free + file_backed) × page_size (вытеснение анонимной памяти); условия: давление NORMAL, роста swap, Pageouts и Swapouts нет",
+    "model": "qwen3.5:4b",
+    "window_valid": true,
+    "problems": [],
+    "source": "fresh_window",
+    "policy_config": {
+      "pageouts_max_growth_pages": 0,
+      "boot_time_tolerance_s": 5,
+      "qwen3_5_4b_overhead_mib": 2176,
+      "allowed_os_builds": [],
+      "os_calibration": null,
+      "source": "defaults"
+    },
+    "os_build": {
+      "build": "25G342",
+      "status": "VERIFIED",
+      "reason": "сборка проверена"
+    },
+    "false_allow_criteria": [
+      "PRESSURE_WARN",
+      "SWAP_GROWTH",
+      "SWAPOUTS_GROWTH",
+      "MODEL_FAILURE"
+    ],
+    "free_memory": {
+      "summary": "не хватает 1.35 GiB, с запасом 15% — 2.40 GiB",
+      "missing_to_fit": {
+        "value": 1454461000,
+        "unit": "bytes",
+        "kind": "gauge",
+        "source": "нужный объём − min(free + file_backed, usable − wired)",
+        "provenance": "COMPUTED",
+        "reason": null
+      },
+      "missing_to_allow": {
+        "value": 2578518824,
+        "unit": "bytes",
+        "kind": "gauge",
+        "source": "нужный объём − min(free + file_backed, usable − wired)",
+        "provenance": "COMPUTED",
+        "reason": null
+      },
+      "permanent_limit": null,
+      "consumers": [
+        {
+          "name": "Google Chrome",
+          "pids": [
+            10,
+            11
+          ],
+          "processes": 2,
+          "footprint": {
+            "value": 1677721600,
+            "unit": "bytes",
+            "kind": "gauge",
+            "source": "proc_pid_rusage ri_phys_footprint",
+            "provenance": "APPROXIMATE",
+            "reason": null
+          },
+          "remote_access": false
+        },
+        {
+          "name": "OrbStack",
+          "pids": [
+            20
+          ],
+          "processes": 1,
+          "footprint": {
+            "value": 1269825536,
+            "unit": "bytes",
+            "kind": "gauge",
+            "source": "proc_pid_rusage ri_phys_footprint",
+            "provenance": "MEASURED",
+            "reason": null
+          },
+          "remote_access": false
+        },
+        {
+          "name": "[REDACTED]-tool",
+          "pids": [
+            30
+          ],
+          "processes": 1,
+          "footprint": {
+            "value": 52428800,
+            "unit": "bytes",
+            "kind": "gauge",
+            "source": "proc_pid_rusage ri_phys_footprint",
+            "provenance": "MEASURED",
+            "reason": null
+          },
+          "remote_access": false
+        }
+      ],
+      "system_components": {
+        "processes": 1,
+        "footprint": {
+          "value": 5368709120,
+          "unit": "bytes",
+          "kind": "gauge",
+          "source": "proc_pid_rusage ri_phys_footprint",
+          "provenance": "MEASURED",
+          "reason": null
+        }
+      },
+      "coverage": {
+        "processes": 6,
+        "footprint_available": 5
+      },
+      "automatic": false,
+      "notes": [
+        "mmo ничего не закрывает и не выгружает: решение и действие за пользователем.",
+        "Возврат всего footprint после закрытия программы не доказан: общая и сжатая память может освободиться частично."
+      ]
+    },
+    "estimate": {
+      "model": "qwen3.5:4b",
+      "fit": {
+        "status": "DOES_NOT_FIT",
+        "label": "не влезает",
+        "reason": "не влезает: нужно 5.93 GiB, лимит GPU 11.84 GiB, доступно сейчас 4.58 GiB; превышает (free + file_backed) × page_size (вытеснение анонимной памяти)",
+        "reason_codes": [
+          "AVAILABLE_MEMORY_EXCEEDED"
+        ],
+        "limiting_factor": "mmo_memory",
+        "gpu_check": "FITS",
+        "memory_check": "DOES_NOT_FIT",
+        "caveats": []
+      },
+      "required": {
+        "value": 6369661000,
+        "unit": "bytes",
+        "kind": "gauge",
+        "source": "веса + KV-кэш + оверхед движка",
+        "provenance": "COMPUTED",
+        "reason": null
+      },
+      "required_lower_bound": {
+        "value": 6369661000,
+        "unit": "bytes",
+        "kind": "gauge",
+        "source": "сумма известных частей",
+        "provenance": "COMPUTED",
+        "reason": null
+      },
+      "weights": {
+        "value": 3953741896,
+        "unit": "bytes",
+        "kind": "gauge",
+        "source": "локальный манифест Ollama: сумма слоёв-тензоров",
+        "provenance": "COMPUTED",
+        "reason": null
+      },
+      "kv_cache": {
+        "value": 134217728,
+        "unit": "bytes",
+        "kind": "gauge",
+        "source": "GQA: 2 × KV-головы × размер головы × слои × токены × batch × бит ÷ 8; 24 рекуррентных слоёв учтены как O(1) состояние; layer_types из config.json (без масштабов квантования)",
+        "provenance": "COMPUTED",
+        "reason": null
+      },
+      "engine_overhead": {
+        "value": 2281701376,
+        "unit": "bytes",
+        "kind": "gauge",
+        "source": "оверхед процесса qwen3.5:4b: [admission] qwen3_5_4b_overhead_mib",
+        "provenance": "COMPUTED",
+        "reason": null
+      },
+      "engine_overhead_calibrated": true,
+      "parameters": {
+        "value": null,
+        "unit": "count",
+        "kind": "gauge",
+        "source": "заголовки тензоров, config.json или --params",
+        "provenance": "UNKNOWN",
+        "reason": "число параметров неизвестно"
+      },
+      "inputs": {
+        "context_tokens": 4096,
+        "context_source": "assumed",
+        "batch": 1,
+        "kv_bits": 16,
+        "weight_bits": null,
+        "engine": null
+      },
+      "limits": {
+        "gpu_limit": {
+          "value": 12713115648,
+          "unit": "bytes",
+          "kind": "gauge",
+          "source": "Metal recommendedMaxWorkingSetSize",
+          "provenance": "MEASURED",
+          "reason": null
+        },
+        "usable_memory": {
+          "value": 16321478656,
+          "unit": "bytes",
+          "kind": "gauge",
+          "source": "sysctl hw.memsize_usable",
+          "provenance": "MEASURED",
+          "reason": null
+        },
+        "available_memory": {
+          "value": 4915200000,
+          "unit": "bytes",
+          "kind": "gauge",
+          "source": "(free + file_backed) * page_size",
+          "provenance": "COMPUTED",
+          "reason": null
+        },
+        "pressure_state": {
+          "value": "NORMAL",
+          "unit": "category",
+          "kind": "category",
+          "source": "sysctl kern.memorystatus_vm_pressure_level",
+          "provenance": "COMPUTED",
+          "reason": null
+        }
+      },
+      "borderline_ratio": 0.85,
+      "recommendations": [
+        {
+          "code": "LOWER_WEIGHT_QUANT",
+          "action": "Взять файл весов с меньшей разрядностью",
+          "applicable": true,
+          "estimate": true,
+          "target": null,
+          "savings": {
+            "value": null,
+            "unit": "bytes",
+            "kind": "gauge",
+            "source": "оценка по формуле, не измерено",
+            "provenance": "UNKNOWN",
+            "reason": "число параметров модели неизвестно (можно задать --params)"
+          },
+          "savings_scope": "total_memory",
+          "required_after": {
+            "value": null,
+            "unit": "bytes",
+            "kind": "gauge",
+            "source": "оценка по формуле, не измерено",
+            "provenance": "UNKNOWN",
+            "reason": "число параметров модели неизвестно (можно задать --params)"
+          },
+          "fit_after": null,
+          "caveat": "нужен другой файл весов; качество ответов может снизиться; эмбеддинги и зрение в расчёте не меняются"
+        },
+        {
+          "code": "REDUCE_CONTEXT",
+          "action": "Уменьшить контекст с 4096 до 2048 токенов",
+          "applicable": true,
+          "estimate": true,
+          "target": {
+            "context_tokens": 2048
+          },
+          "savings": {
+            "value": 67108864,
+            "unit": "bytes",
+            "kind": "gauge",
+            "source": "оценка по формуле, не измерено",
+            "provenance": "APPROXIMATE",
+            "reason": null
+          },
+          "savings_scope": "total_memory",
+          "required_after": {
+            "value": 6302552136,
+            "unit": "bytes",
+            "kind": "gauge",
+            "source": "оценка по формуле, не измерено",
+            "provenance": "APPROXIMATE",
+            "reason": null
+          },
+          "fit_after": "DOES_NOT_FIT",
+          "caveat": "модель будет помнить меньше текста диалога и документов"
+        },
+        {
+          "code": "QUANTIZE_KV_CACHE",
+          "action": "Хранить KV-кэш в 4 битах вместо 16",
+          "applicable": true,
+          "estimate": true,
+          "target": {
+            "kv_bits": 4
+          },
+          "savings": {
+            "value": 96468992,
+            "unit": "bytes",
+            "kind": "gauge",
+            "source": "оценка по формуле, не измерено",
+            "provenance": "APPROXIMATE",
+            "reason": null
+          },
+          "savings_scope": "total_memory",
+          "required_after": {
+            "value": 6273192008,
+            "unit": "bytes",
+            "kind": "gauge",
+            "source": "оценка по формуле, не измерено",
+            "provenance": "APPROXIMATE",
+            "reason": null
+          },
+          "fit_after": "DOES_NOT_FIT",
+          "caveat": "поддержка зависит от движка и архитектуры; точность длинных контекстов может снизиться"
+        },
+        {
+          "code": "OFFLOAD_LAYERS",
+          "action": "Выгрузка слоёв на CPU сейчас не нужна: лимит GPU не превышен; указана экономия на один слой",
+          "applicable": false,
+          "estimate": true,
+          "target": {
+            "layers_on_cpu": 1,
+            "layers_total": 32
+          },
+          "savings": {
+            "value": 127748738,
+            "unit": "bytes",
+            "kind": "gauge",
+            "source": "оценка по формуле, не измерено",
+            "provenance": "APPROXIMATE",
+            "reason": null
+          },
+          "savings_scope": "gpu_limit_only",
+          "required_after": {
+            "value": 6369661000,
+            "unit": "bytes",
+            "kind": "gauge",
+            "source": "оценка по формуле, не измерено",
+            "provenance": "APPROXIMATE",
+            "reason": null
+          },
+          "fit_after": null,
+          "caveat": "снижает только нагрузку на лимит GPU: общая память Mac не освобождается, генерация заметно медленнее; нужна поддержка движка (llama.cpp, GGUF в Ollama)"
+        }
+      ],
+      "limitations": [
+        "Оценка размера, а не замер: пиковое потребление движка может быть выше.",
+        "Экономия в recommendations рассчитана по формулам и не измерена."
+      ]
+    },
+    "window": {
+      "decision": "ALLOW",
+      "reason": "STABLE",
+      "window_valid": true,
+      "problems": [],
+      "pressure_levels": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "trends": {
+        "swap_used": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "pageouts": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "swapouts": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "policy": "M2 (calibrated with qwen3.5:4b only, 12 pairs on one machine; not confirmed for other models)",
+      "policy_config": {
+        "pageouts_max_growth_pages": 0,
+        "boot_time_tolerance_s": 5,
+        "qwen3_5_4b_overhead_mib": 2176,
+        "allowed_os_builds": [],
+        "os_calibration": null,
+        "source": "defaults"
+      },
+      "limitations": [
+        "Admission describes conditions; it does not guarantee that a model fits.",
+        "Required bytes for a model are UNKNOWN without model, context and parallelism data.",
+        "System-wide pressure is not attributed to any single application."
+      ]
+    }
+  },
+  "warnings": [
+    {
+      "code": "layer2_mismatch",
+      "field": "levels.2",
+      "message": "pageable 750000 != file_backed + anonymous 550000"
+    },
+    {
+      "code": "recurrent_state_unknown",
+      "field": "kv_cache",
+      "message": "состояние рекуррентных слоёв не учтено (не растёт с контекстом)"
+    },
+    {
+      "code": "inputs_assumed",
+      "field": "inputs",
+      "message": "значения по умолчанию, движок не проверялся: --context, --batch, --kv-bits"
+    }
+  ],
+  "errors": []
+}

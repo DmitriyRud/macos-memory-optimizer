@@ -77,7 +77,7 @@ public struct PlanView: View {
                 .font(textSize.font(size: 13.5, weight: .bold))
                 .foregroundStyle(p.text1)
 
-            PillBadge("MVP 0.1.0 · preview only", variant: .neutral, palette: p)
+            PillBadge("preview first", variant: .neutral, palette: p)
 
             Spacer(minLength: 8)
 
@@ -134,7 +134,7 @@ public struct PlanView: View {
                 }
             }
             Spacer(minLength: 8)
-            Text("Disabling services has no proven or guaranteed memory benefit · apply always exit 4")
+            Text("Disabling services has no proven or guaranteed memory benefit")
                 .font(textSize.font(size: 11.5, weight: .medium))
                 .foregroundStyle(p.warnText)
                 .lineLimit(1)
@@ -333,7 +333,7 @@ public struct PlanView: View {
                     diagCard(
                         title: "Admission calibration M1 (F-01)",
                         badge: PillBadge(l1 != nil ? "owner decision pending" : "no F-01 in window", variant: l1 != nil ? .warn : .neutral, palette: p),
-                        body: "Pressure levels in the window: \(lvStr.isEmpty ? MMOFormat.noData : lvStr); growth of swap/pageouts/swapouts: \(anyGrowth ? "yes" : "none"). The preview window is short (\(state.admissionWindowNote)), so M2 returns \(ad.decision) / \(ad.reason). The full 61 × 10 s window is the locked “Run M2” action."
+                        body: "Pressure levels in the window: \(lvStr.isEmpty ? MMOFormat.noData : lvStr); growth of swap/pageouts/swapouts: \(anyGrowth ? "yes" : "none"). The preview window is short (\(state.admissionWindowNote)), so M2 returns \(ad.decision) / \(ad.reason). The full 61 × 10 s window is the “Run M2” action in the menu bar popover."
                     )
                 }
 
@@ -342,6 +342,20 @@ public struct PlanView: View {
                     badge: PillBadge("policy M2", variant: .neutral, palette: p),
                     body: "Even with ALLOW the verdict only describes pressure during this window and cannot guarantee that a particular LOCAL_AI model will fit without knowing its size, context and concurrency."
                 )
+
+                if let admit = state.fullWindowResult?.admit.data, let advice = admit.freeMemory {
+                    let evidence = evidenceText(admit)
+                    let top = advice.consumers.prefix(5).map { item in
+                        let name = item.name ?? "pid \(item.pids.first.map(String.init) ?? "?")"
+                        let size = item.footprint.resolvedValue.map { MMOFormat.bytes($0) } ?? "UNKNOWN"
+                        return "\(name) \(size)\(item.remoteAccess ? " (remote access: closing it ends the session)" : "")"
+                    }.joined(separator: " · ")
+                    diagCard(
+                        title: "What to free (full M2 window)",
+                        badge: PillBadge("nothing is closed for you", variant: .neutral, palette: p),
+                        body: "\(advice.summary). Largest programs: \(top.isEmpty ? "UNKNOWN" : top).\(evidence)"
+                    )
+                }
 
                 if let cov = procs?.coverage {
                     let pct = cov.percent.resolvedValue.map { String(format: "%.1f%%", $0) } ?? MMOFormat.noData
@@ -355,9 +369,9 @@ public struct PlanView: View {
 
                 if let plan {
                     diagCard(
-                        title: "Safety and read-only mode",
+                        title: "Safety of changes",
                         badge: PillBadge("apply_available = \(String(plan.applyAvailable))", variant: .ok, palette: p),
-                        body: "apply_status \(plan.applyStatus). Domain system, PROTECTED, IDENTITY_MISMATCH and original override never enter the plan. Write and privileged root flags are rejected with exit 4 and the app never invokes them."
+                        body: "apply_status \(plan.applyStatus). Domain system, PROTECTED, IDENTITY_MISMATCH and original override never enter the plan. The only change is turning off a background launch after your confirmation; root flags are never used."
                     )
                 }
             }
@@ -371,6 +385,20 @@ public struct PlanView: View {
                 .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).strokeBorder(p.border, lineWidth: 1))
         )
         .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+    }
+
+    /// Data class and peak lower bound of an `admit` answer; empty for answers without them.
+    private func evidenceText(_ admit: AdmitData) -> String {
+        var lines: [String] = []
+        if let cls = admit.evidenceClass {
+            let note = admit.evidenceNote.map { " — \($0)" } ?? ""
+            lines.append("Data class: \(cls.rawValue)\(note)")
+        }
+        let peak = admit.riskPeakLowerBound ?? admit.estimate?.riskPeakLowerBound
+        if let bytes = peak?.resolvedValue {
+            lines.append("Peak lower bound (interrupted runs, not a calibration): \(MMOFormat.bytes(bytes))")
+        }
+        return lines.map { "\n" + $0 }.joined()
     }
 
     private func diagCard(title: String, badge: PillBadge, body: String) -> some View {
@@ -406,6 +434,25 @@ public struct PlanView: View {
             serviceInspectorCard
                 .frame(maxWidth: .infinity)
         }
+    }
+
+    private var applyNote: String {
+        if let error = state.cliErrors["apply"] { return error }
+        if let change = state.changeResult?.data {
+            let problems = change.verification.problems.map { "\($0.label ?? "?"): \($0.reason)" }.joined(separator: "; ")
+            let check = change.verification.verified ? "verified" : "not verified: \(problems)"
+            return "Changed \(change.changed) of \(change.items.count), \(check). Undo: mmo rollback --journal \(change.journal)"
+        }
+        let base = "Apply turns off the background launch of the listed jobs. Running processes are not stopped. Undo sets EXPLICIT_ENABLED (exact_rollback=false)."
+        if state.hasConfirmablePreview { return base }
+        return "Locked: the CLI returned no preview with a confirmation token (\(state.planResult?.data?.applyStatus ?? MMOFormat.noData)). \(base)"
+    }
+
+    /// The whole list, so that nothing is confirmed unseen.
+    private func confirmationText(for preview: CLIDecodedResult<PlanData>) -> String {
+        let labels = (preview.data?.items ?? []).map(\.label)
+        return "\(labels.count) job(s) in \(preview.data?.domain ?? "?"):\n\(labels.joined(separator: "\n"))\n\n"
+            + "Memory savings are not proven. Undo: mmo rollback --journal ~/Library/Logs/mmo/changes.jsonl"
     }
 
     private var planS1Card: some View {
@@ -504,7 +551,7 @@ public struct PlanView: View {
 
                                 PillBadge(isKept ? "USER_KEEP" : "DISABLE", variant: isKept ? .ok : .warn, palette: p)
 
-                                // Local-only --keep switch (updates preview command string, never sent to CLI argv).
+                                // --keep switch: updates the command above and the preview that Apply confirms.
                                 Button {
                                     state.toggleKeep(label: item.label)
                                 } label: {
@@ -568,29 +615,47 @@ public struct PlanView: View {
                     .padding(14)
             }
 
-            // Locked Apply bar — strictly disabled (exit 4)
+            // Apply bar: unlocked only by a preview with a token, then a confirmation dialog.
             HStack(spacing: 10) {
-                Text("Apply is disabled in MVP (APPLY_SHIPPED=False, exit 4). Restore sets EXPLICIT_ENABLED (functional equivalence, exact_rollback=false). --keep toggles only change the previewed command; the app does not pass labels to the CLI plan.")
+                Text(applyNote)
                     .font(textSize.font(size: 10))
-                    .foregroundStyle(p.text3)
+                    .foregroundStyle(state.cliErrors["apply"] == nil ? p.text3 : p.warnText)
                     .fixedSize(horizontal: false, vertical: true)
+                    .textSelection(.enabled)
                 Spacer(minLength: 6)
-                Button(action: {}) {
-                    Text("Apply · locked (exit 4)")
+                Button {
+                    Task { await state.prepareApply() }
+                } label: {
+                    Text(state.isChangingPlan ? "Working…" : state.canApplyPlan ? "Apply…" : "Apply · locked")
                         .font(textSize.font(size: 11.5, weight: .medium))
-                        .foregroundStyle(p.text3)
+                        .foregroundStyle(state.canApplyPlan ? p.text1 : p.text3)
                         .padding(.horizontal, 11)
                         .padding(.vertical, 6)
                         .background(
                             RoundedRectangle(cornerRadius: 7, style: .continuous)
-                                .fill(p.bgInset)
+                                .fill(state.canApplyPlan ? p.bgSurface2 : p.bgInset)
                                 .overlay(RoundedRectangle(cornerRadius: 7, style: .continuous).strokeBorder(p.border, lineWidth: 1))
                         )
                 }
                 .buttonStyle(.plain)
-                .disabled(true)
-                .opacity(0.78)
-                .help("Apply unavailable in read-only MVP (exit 4)")
+                .disabled(!state.canApplyPlan)
+                .opacity(state.canApplyPlan ? 1.0 : 0.78)
+                .help("Shows the exact list and asks for a confirmation; unlocked by a plan preview with a token")
+                .alert(
+                    "Turn off the background launch?",
+                    isPresented: Binding(
+                        get: { state.pendingApply != nil },
+                        set: { if !$0 { state.pendingApply = nil } }
+                    ),
+                    presenting: state.pendingApply
+                ) { preview in
+                    Button("Turn off", role: .destructive) {
+                        Task { await state.confirmApply(preview) }
+                    }
+                    Button("Cancel", role: .cancel) {}
+                } message: { preview in
+                    Text(confirmationText(for: preview))
+                }
             }
             .padding(.horizontal, 12)
             .padding(.vertical, 9)

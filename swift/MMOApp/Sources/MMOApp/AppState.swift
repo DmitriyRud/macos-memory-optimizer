@@ -28,7 +28,8 @@ public final class AppState {
     public var selectedHistoryRange: HistoryRange = .twoHours
     public var focusedTrack: HistoryTrack = .pressure
 
-    // MARK: - Plan S1 local preview state (never sent as CLI argv)
+    // MARK: - Plan S1 state
+    /// Labels from the CLI plan the user wants to keep; sent as --keep with the final preview.
     public var keepLabels: Set<String> = []
     public var selectedServiceKey: ServiceKey?
     public var copiedCommandFeedback: Bool = false
@@ -39,10 +40,18 @@ public final class AppState {
     public var processesResult: CLIDecodedResult<ProcessesData>?
     public var servicesResult: CLIDecodedResult<ServicesData>?
     public var planResult: CLIDecodedResult<PlanData>?
-    public var admissionResult: CLIDecodedResult<AdmissionData>?
+    public var admissionPreviewResult: CLIDecodedResult<AdmissionData>?
+    public var fullWindowResult: FullWindowResult?
     public var explainCache: [ServiceKey: CLIDecodedResult<ExplainData>] = [:]
     public var explainLoadingKey: ServiceKey?
     public var explainErrors: [ServiceKey: String] = [:]
+
+    // MARK: - Full M2 window and apply (both need a plan preview with a token)
+    public private(set) var fullWindowStartedAt: Date?
+    /// The preview shown in the confirmation dialog; applying uses exactly this one.
+    public var pendingApply: CLIDecodedResult<PlanData>?
+    public private(set) var isChangingPlan: Bool = false
+    public var changeResult: CLIDecodedResult<PlanChangeData>?
 
     // MARK: - Errors & Status
     public var isRefreshing: Bool = false
@@ -128,7 +137,9 @@ public final class AppState {
             _ = await (profTask, svcTask, planTask)
 
             // Admission preview runs a short 2 x 10 s measure window in background.
-            await loadAdmissionPreview()
+            if !isRunningFullWindow {
+                await loadAdmissionPreview()
+            }
 
             // Preload explain for the currently selected item (from CLI output only).
             if let key = selectedServiceKey {
@@ -182,7 +193,7 @@ public final class AppState {
 
     private func loadPlan() async {
         do {
-            let res = try await bridge.fetchPlanDryRun()
+            let res = try await bridge.fetchPlanPreview()
             planResult = res
             cliErrors["plan"] = nil
             if selectedServiceKey == nil, let first = res.data?.items.first {
@@ -196,11 +207,94 @@ public final class AppState {
     private func loadAdmissionPreview() async {
         do {
             let res = try await bridge.fetchAdmissionPreview(samples: 2, intervalSeconds: 10)
-            admissionResult = res
+            admissionPreviewResult = res
             cliErrors["admission"] = nil
         } catch {
             cliErrors["admission"] = error.localizedDescription
         }
+    }
+
+    // MARK: - Full M2 Window
+
+    /// The full window for as long as the CLI itself accepts a saved one, then the short preview.
+    public var admissionResult: CLIDecodedResult<AdmissionData>? {
+        if let full = fullWindowResult?.admission, let end = full.envelope.collectedDate,
+           Date().timeIntervalSince(end) < Self.fullWindowMaxAgeSeconds {
+            return full
+        }
+        return admissionPreviewResult
+    }
+
+    private static let fullWindowMaxAgeSeconds: TimeInterval = 300  // default --max-age of the CLI
+
+    public var isRunningFullWindow: Bool { fullWindowStartedAt != nil }
+
+    /// True while the last plan preview carries a token the CLI still accepts.
+    public var hasConfirmablePreview: Bool {
+        planResult?.usableConfirmation() != nil
+    }
+
+    public var canRunFullWindow: Bool {
+        hasConfirmablePreview && !isRunningFullWindow && !isChangingPlan
+    }
+
+    public func runFullWindow() async {
+        guard canRunFullWindow else { return }
+        fullWindowStartedAt = Date()
+        defer { fullWindowStartedAt = nil }
+        do {
+            fullWindowResult = try await bridge.runFullWindow()
+            cliErrors["admission"] = nil
+        } catch {
+            cliErrors["admission"] = error.localizedDescription
+        }
+    }
+
+    // MARK: - Apply (explicit confirmation for every run)
+
+    public var canApplyPlan: Bool {
+        guard hasConfirmablePreview, !isChangingPlan, !isRunningFullWindow else { return false }
+        return planResult?.data?.items.contains { !keepLabels.contains($0.label) } ?? false
+    }
+
+    /// Step 1: a fresh preview with the current --keep labels. Changes nothing.
+    public func prepareApply() async {
+        guard canApplyPlan else { return }
+        isChangingPlan = true
+        defer { isChangingPlan = false }
+        changeResult = nil
+        cliErrors["apply"] = nil
+        do {
+            let kept = (planResult?.data?.items ?? []).map(\.label).filter { keepLabels.contains($0) }
+            let preview = try await bridge.fetchPlanPreview(keep: kept)
+            guard preview.usableConfirmation() != nil else {
+                cliErrors["apply"] = "The CLI returned no confirmation token (\(preview.data?.applyStatus ?? "no data"))"
+                return
+            }
+            pendingApply = preview
+        } catch {
+            cliErrors["apply"] = error.localizedDescription
+        }
+    }
+
+    /// Step 2: runs only from the confirmation dialog, for exactly the items it showed.
+    public func confirmApply(_ preview: CLIDecodedResult<PlanData>) async {
+        pendingApply = nil
+        guard !isChangingPlan else { return }
+        isChangingPlan = true
+        do {
+            let result = try await bridge.applyPlan(preview)
+            changeResult = result
+            cliErrors["apply"] = result.data == nil
+                ? result.envelope.errors.map { "\($0.code): \($0.message)" }.joined(separator: "; ")
+                : nil
+        } catch {
+            cliErrors["apply"] = "\(error.localizedDescription). Look into the journal before the next run."
+        }
+        isChangingPlan = false
+        explainCache.removeAll()
+        await loadPlan()
+        await loadServices()
     }
 
     /// Loads `mmo explain <domain> <label> --json` for an already-observed CLI service key.
@@ -340,7 +434,7 @@ public final class AppState {
         } else {
             buildStr = "build \(MMOFormat.noData)"
         }
-        return "\(memStr) · \(buildStr) · read-only"
+        return "\(memStr) · \(buildStr)"
     }
 
     public var dataSourceStatusText: String {
@@ -371,7 +465,7 @@ public final class AppState {
         return bits.joined(separator: " · ")
     }
 
-    /// Preview CLI command string reflecting local `--keep` toggles (read-only preview only).
+    /// CLI command of the preview that Apply would confirm (with the current `--keep` toggles).
     public var previewPlanCommand: String {
         let items = planResult?.data?.items ?? []
         let kept = items.map(\.label).filter { keepLabels.contains($0) }

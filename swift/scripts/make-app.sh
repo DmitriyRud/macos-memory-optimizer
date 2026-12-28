@@ -49,6 +49,16 @@ if [[ -f "${RESOURCES_DIR}/AppIcon-1024.png" ]]; then
     cp "${RESOURCES_DIR}/AppIcon-1024.png" "${BUNDLE_RESOURCES_DIR}/AppIcon-1024.png"
 fi
 
+# The CLI travels with the app: the app looks here and never searches for a source checkout.
+CLI_SOURCE="$(cd "${SWIFT_DIR}/.." && pwd)/src/mmo"
+CLI_TARGET="${BUNDLE_RESOURCES_DIR}/mmo-cli/mmo"
+if [[ ! -f "${CLI_SOURCE}/__main__.py" ]]; then
+    echo "Error: mmo package not found at ${CLI_SOURCE}" >&2
+    exit 1
+fi
+mkdir -p "${CLI_TARGET}"
+cp "${CLI_SOURCE}"/*.py "${CLI_TARGET}/"
+
 # Copy SwiftPM resource bundle next to Contents/ so Bundle.module resolves inside the .app bundle.
 if [[ -d "${RESOURCE_BUNDLE_PATH}" ]]; then
     cp -R "${RESOURCE_BUNDLE_PATH}" "${APP_BUNDLE}/MMOApp_MMOApp.bundle"
