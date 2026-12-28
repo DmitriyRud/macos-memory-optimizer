@@ -2,7 +2,9 @@
 
 measure/admission block in the foreground for the whole window (~600 s for
 61 points at 10 s). Sample times follow an absolute schedule so a slow call
-does not accumulate drift.
+does not accumulate drift. The schedule runs on the monotonic clock: a correction of the
+wall clock neither stretches the window nor fires the points in a burst. Timestamps of the
+points stay wall-clock times.
 """
 
 from __future__ import annotations
@@ -35,7 +37,9 @@ class Collector:
     runner: Runner
     clock: Callable[[], float] = time.time
     sleep: Callable[[float], None] = time.sleep
+    monotonic: Callable[[], float] = time.monotonic  # intervals only, never a timestamp
     warnings: list[dict[str, str]] = field(default_factory=list)
+    tolerance: tuple[int, int] | None = None  # for a build allowed by the configuration
 
     def build_info(self) -> BuildInfo:
         res = self.runner.run(["sw_vers"])
@@ -79,6 +83,7 @@ class Collector:
             vm_stat_text=vm.stdout if vm.returncode == 0 else None,
             build=build,
             sys_footprint=footprint,
+            tolerance=self.tolerance,
         )
 
     def snapshot(self, build: str | None, with_footprint: bool = False) -> dict[str, Any]:
@@ -87,11 +92,11 @@ class Collector:
         return point
 
     def series(self, build: str | None, count: int, interval_s: float) -> list[dict[str, Any]]:
-        start = self.clock()
+        start = self.monotonic()
         points: list[dict[str, Any]] = []
         for i in range(count):
             target = start + i * interval_s
-            delay = target - self.clock()
+            delay = target - self.monotonic()
             if delay > 0:
                 self.sleep(delay)
             points.append(self.snapshot(build, with_footprint=i in FOOTPRINT_INDICES))

@@ -20,6 +20,8 @@ from mmo.recommend import Situation, recommend
 DEFAULT_CONTEXT = 4096
 DEFAULT_BATCH = 1
 DEFAULT_KV_BITS = 16
+# Where the context of the estimate comes from.
+CONTEXT_ARGUMENT, CONTEXT_OLLAMA, CONTEXT_ASSUMED = "argument", "ollama_params", "assumed"
 
 
 @dataclass(frozen=True)
@@ -31,11 +33,11 @@ class ModelRequest:
     params: int | None = None
     weight_bits: int | None = None
     context: int = DEFAULT_CONTEXT
+    context_source: str = CONTEXT_ARGUMENT
     batch: int = DEFAULT_BATCH
     kv_bits: int = DEFAULT_KV_BITS
     engine: str | None = None
-    runs_dir: Path | None = None
-    measured_overhead: dict[str, Any] | None = None  # set by `mmo admit` (mmo.verdict)
+    overhead: dict[str, Any] | None = None  # from mmo.overhead; None: calibrated from the runs
 
 
 @dataclass(frozen=True)
@@ -80,19 +82,30 @@ def _weights(
     return le.size(None, None, f"{reason}{hint}"), req.params, None
 
 
+def resolve_context(ref: str, models_dir: Path, given: int | None) -> tuple[int, str]:
+    """(tokens, source): the argument, then num_ctx of the local Ollama model, then the default."""
+    if given is not None:
+        return given, CONTEXT_ARGUMENT
+    manifest, _ = ms.read_manifest(ref, models_dir)
+    num_ctx = ms.ollama_num_ctx(manifest, models_dir)
+    if num_ctx is not None:
+        return num_ctx, CONTEXT_OLLAMA
+    return DEFAULT_CONTEXT, CONTEXT_ASSUMED
+
+
 def size_model(req: ModelRequest) -> ModelSize:
     manifest, _ = ms.read_manifest(req.ref, req.models_dir)
     config = req.config or ms.ollama_config(manifest, req.models_dir)
     if config is None and req.safetensors is not None:
         folder = req.safetensors if req.safetensors.is_dir() else req.safetensors.parent
         config = le.read_config_json(folder / ms.CONFIG_LAYER)
+    if config is None and req.safetensors is None:
+        config = ms.ollama_gguf(manifest, req.models_dir)
     weights, params, info = _weights(req, manifest, config)
     kv = le.estimate_kv_cache(config, req.context, req.batch, req.kv_bits)
-    overhead = le.calibrate_engine_overhead(req.runs_dir, model=req.ref, engine=req.engine)
-    measured = req.measured_overhead
-    # Runs of this very model win only when they show more; a wrong ALLOW is the worse error.
-    if measured and not (overhead["calibrated"] and overhead["bytes"] > measured["bytes"]):
-        overhead = measured
+    overhead = req.overhead or le.calibrate_engine_overhead(
+        model=req.ref, engine=req.engine, context_tokens=req.context, batch=req.batch
+    )
     known = [part for part in (weights, kv, overhead) if part["bytes"] is not None]
     known_sum = sum(part["bytes"] for part in known)
     missing = [
@@ -169,7 +182,20 @@ def size_metric(size: dict[str, Any], source: str) -> dict[str, Any]:
     return metric(size["bytes"], "bytes", "gauge", size["source"], size["provenance"])
 
 
-def _limit_metrics(limits: dict[str, Any]) -> dict[str, Any]:
+def risk_peak_metric(overhead: dict[str, Any]) -> dict[str, Any] | None:
+    """Interrupted run peak as a separate lower-bound risk metric (never calibrates overhead)."""
+    peak = overhead.get("risk_peak_lower_bound_bytes")
+    if peak is None:
+        return None
+    count = overhead.get("interrupted_count") or 0
+    source = (
+        f"пик прерванного прогона (прервано: {count}; "
+        "только нижняя граница риска, не калибрует оверхед)"
+    )
+    return metric(peak, "bytes", "gauge", source, le.MEASURED)
+
+
+def limit_metrics(limits: dict[str, Any]) -> dict[str, Any]:
     reason = limits["snapshot_reason"] or "недоступно"
 
     def memory(key: str, source: str, provenance: str = le.COMPUTED) -> dict[str, Any]:
@@ -209,6 +235,9 @@ def warnings_for(model: ModelSize, fit: dict[str, Any]) -> list[dict[str, str]]:
         out.append(issue("engine_overhead_unknown", "engine_overhead", overhead["reason"]))
     elif not overhead["calibrated"]:
         out.append(issue("engine_overhead_uncalibrated", "engine_overhead", overhead["note"]))
+    if overhead.get("config_ignored"):
+        out.append(issue("engine_overhead_config_ignored", "policy_config.qwen3_5_4b_overhead_mib",
+                         overhead["config_ignored"]))
     if model.weights["provenance"] == le.APPROXIMATE:
         out.append(issue("weights_approximate", "weights", model.weights["source"]))
     if fit["gpu_limit_check"] == le.FIT_UNKNOWN and model.total["bytes"] is not None:
@@ -219,6 +248,10 @@ def warnings_for(model: ModelSize, fit: dict[str, Any]) -> list[dict[str, str]]:
                 "лимит GPU неизвестен: статус не выше TIGHT",
             )
         )
+    limit = le.model_context_limit(model.config)
+    if limit is not None and model.request.context > limit:
+        out.append(issue("context_above_model_limit", "inputs.context_tokens",
+                         f"контекст {model.request.context} больше предела модели {limit}"))
     details = model.kv.get("details") or {}
     if details.get("recurrent_layers"):
         out.append(
@@ -246,6 +279,10 @@ def build_report(model: ModelSize, limits: dict[str, Any], fit: dict[str, Any]) 
     params_source = "заголовки тензоров, config.json или --params"
     return {
         "model": req.ref,
+        "evidence_class": model.overhead["evidence_class"],
+        "evidence_note": model.overhead["evidence_note"],
+        "interrupted_runs": model.overhead["interrupted_count"],
+        "risk_peak_lower_bound": risk_peak_metric(model.overhead),
         "fit": {
             "status": fit["code"],
             "label": fit["status"],
@@ -269,12 +306,13 @@ def build_report(model: ModelSize, limits: dict[str, Any], fit: dict[str, Any]) 
         ),
         "inputs": {
             "context_tokens": req.context,
+            "context_source": req.context_source,
             "batch": req.batch,
             "kv_bits": req.kv_bits,
             "weight_bits": req.weight_bits,
             "engine": req.engine,
         },
-        "limits": _limit_metrics(limits),
+        "limits": limit_metrics(limits),
         "borderline_ratio": le.DEFAULT_BORDERLINE_RATIO,
         "recommendations": recommend(_situation(model, limits)) if needs_advice else [],
         "limitations": [

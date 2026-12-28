@@ -19,7 +19,7 @@ sys.path.insert(0, str(ROOT / "src"))
 from mmo.cli import Context, main  # noqa: E402
 from mmo.metrics import SYSCTL_NAMES, RawSnapshot, compute_snapshot, split_warnings  # noqa: E402
 from mmo.redact import Redactor  # noqa: E402
-from mmo.runner import Result, check_argv  # noqa: E402
+from mmo.runner import Result, check_argv, check_change_argv  # noqa: E402
 
 FIXTURES = ROOT / "tests" / "fixtures" / "research"
 BUILD = "25G342"
@@ -148,14 +148,21 @@ class RecordingRunner:
 
 
 class FakeClock:
+    """Wall clock (call it or set `now`) and a monotonic one that only sleep() moves."""
+
     def __init__(self, start: float = T0) -> None:
         self.now = start
+        self.elapsed = 0.0
 
     def __call__(self) -> float:
         return self.now
 
+    def monotonic(self) -> float:
+        return self.elapsed
+
     def sleep(self, seconds: float) -> None:
         self.now += seconds
+        self.elapsed += seconds
 
 
 class FakeFS:
@@ -225,6 +232,34 @@ class SystemState:
         return None
 
 
+class FakeChanger:
+    """Replaces LaunchctlChanger: changes only the overrides of a SystemState.
+
+    Enforces the production allowlist. `codes` gives the exit code of the n-th call.
+    """
+
+    def __init__(self, state: SystemState | None = None, codes: Sequence[int] = ()) -> None:
+        self.state = state
+        self.codes = list(codes)
+        self.calls: list[list[str]] = []
+
+    def run(self, argv: Sequence[str]) -> Result:
+        argv = list(argv)
+        self.calls.append(argv)
+        check_change_argv(argv, 501)
+        if self.state is None:
+            raise AssertionError(f"a change was not expected: {argv}")
+        code = self.codes.pop(0) if self.codes else 0
+        if code == 0:
+            domain, label = argv[2].rsplit("/", 1)
+            lines = [line for line in self.state.print_disabled[domain].splitlines()
+                     if f'"{label}"' not in line]
+            word = "disabled" if argv[1] == "disable" else "enabled"
+            lines.insert(2, f'\t\t"{label}" => {word}')
+            self.state.print_disabled[domain] = "\n".join(lines) + "\n"
+        return Result(code, "", "" if code == 0 else "x")
+
+
 def spiking_state(residuals: dict[int, int]) -> SystemState:
     """State whose n-th vm_stat call reports residuals[n]; other calls stay balanced."""
     state = SystemState()
@@ -242,15 +277,19 @@ def run_cli(argv: list[str], state: SystemState | None = None, *, fs: FakeFS | N
             clock: FakeClock | None = None,
             footprint_fn: Callable[[int], tuple[int | None, str | None]] | None = None,
             gpu_limit: tuple[int | None, str | None] = (None, "not queried in tests"),
+            process_paths: dict[int, str] | None = None,
+            changer: FakeChanger | None = None,
             ) -> tuple[int, str, str, RecordingRunner]:
     state = state or SystemState()
     runner = RecordingRunner(state.handle)
     clock = clock or FakeClock()
     out, err = io.StringIO(), io.StringIO()
-    ctx = Context(runner=runner, clock=clock, sleep=clock.sleep,
-                  redactor=Redactor(FAKE_HOME, FAKE_USER), uid=501, home=FAKE_HOME,
-                  fs=fs or FakeFS(), footprint_fn=footprint_fn or (lambda pid: (None, "denied")),
-                  gpu_limit_fn=lambda: gpu_limit, self_pid=4242, stdout=out, stderr=err)
+    ctx = Context(runner=runner, changer=changer or FakeChanger(), clock=clock, sleep=clock.sleep,
+                  monotonic=clock.monotonic, redactor=Redactor(FAKE_HOME, FAKE_USER),
+                  uid=501, home=FAKE_HOME, fs=fs or FakeFS(),
+                  footprint_fn=footprint_fn or (lambda pid: (None, "denied")),
+                  gpu_limit_fn=lambda: gpu_limit, process_path_fn=(process_paths or {}).get,
+                  self_pid=4242, stdout=out, stderr=err)
     code = main(argv, ctx)
     return code, out.getvalue(), err.getvalue(), runner
 

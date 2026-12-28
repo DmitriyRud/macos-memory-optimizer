@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "macos-memory-optimizer"
 version = "0.1.0"
-description = "Read-only macOS memory pressure metrics, launchd inventory and LOCAL_AI admission (MVP)"
+description = "macOS memory pressure metrics, LLM size estimates, launchd inventory and LOCAL_AI admission"
 readme = "README.md"
 license = { text = "MIT" }
 requires-python = ">=3.11"

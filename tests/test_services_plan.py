@@ -3,7 +3,6 @@
 import unittest
 
 from helpers import BUILD, FAKE_HOME, FIXTURES
-from mmo import plan as plan_mod
 from mmo.metrics import VERIFIED_BUILDS
 from mmo.parsers import ProcessRow, Signature, parse_print_disabled
 from mmo.plan import ALLOWED_ACTIONS, build_plan, recheck
@@ -216,6 +215,51 @@ class Plan(unittest.TestCase):
         self.assertEqual(reasons["com.orig.enabled"], "ORIGINAL_OVERRIDE")
         self.assertEqual(reasons["com.orig.disabled"], "ALREADY_DISABLED_BY_ORIGINAL_OVERRIDE")
 
+    def test_remote_access_and_own_collector_are_never_planned(self):
+        vnc = [f"com.realvnc.vncserver.{name}" for name in ("peruser", "prelogin")]
+        own = "local.mmo.collect"
+        defs = [defn(label, f"/Library/LaunchAgents/{label}.plist", exe="/Library/vnc/vncagent")
+                for label in vnc]
+        defs += [defn(own, f"{FAKE_HOME}/Library/LaunchAgents/{own}.plist",
+                      exe="/opt/homebrew/bin/python3.12"),
+                 defn("com.vendor.agent", USER_AGENT)]
+        # An entry of the knowledge base is CRITICAL only on the build it was verified on.
+        for build, reason in (("25G450", "CRITICAL"), ("25G429", "NEEDS_VERIFICATION"),
+                              (BUILD, "NEEDS_VERIFICATION")):
+            with self.subTest(build=build):
+                p = build_plan(inventory(defs, build=build), domain="gui/501")
+                self.assertEqual([i["label"] for i in p["items"]], ["com.vendor.agent"])
+                self.assertEqual({e["label"]: e["reason"] for e in p["excluded"]},
+                                 {vnc[0]: reason, vnc[1]: reason, own: "OWN_SERVICE"})
+
+    def test_known_remote_access_programs_are_never_planned_on_any_build(self):
+        known = {
+            "com.teamviewer.teamviewer": "/Applications/TeamViewer.app/Contents/MacOS/TeamViewer",
+            "com.philandro.anydesk.Frontend": "/Applications/AnyDesk.app/Contents/MacOS/AnyDesk",
+            "com.anydesk.helper": "/opt/x",
+            "com.realvnc.vncserver.peruser": "/Library/vnc/vncagent",
+            "org.chromium.chromoting": "/Library/PrivilegedHelperTools/ChromeRemoteDesktopHost",
+            "com.edovia.screens.connect": "/opt/x",
+            # Unknown labels of the same kind of program, recognised by the program path.
+            "com.helper.one": "/Applications/Screens 5.app/Contents/MacOS/Screens 5",
+            "com.helper.two": "/Applications/RustDesk.app/Contents/MacOS/RustDesk",
+        }
+        defs = [defn(label, f"/Library/LaunchAgents/{label}.plist", exe=exe)
+                for label, exe in known.items()]
+        # Similar names that are not remote access.
+        plain = {"com.vendor.agent": "/opt/agent",
+                 "com.vendor.screens": "/Applications/Screensaver.app/Contents/MacOS/s"}
+        defs += [defn(label, f"/Library/LaunchAgents/{label}.plist", exe=exe)
+                 for label, exe in plain.items()]
+        for build in sorted(VERIFIED_BUILDS):
+            with self.subTest(build=build):
+                records = inventory(defs, build=build)
+                classes = {r["label"]: r["protection"]["class"] for r in records}
+                for label in known:
+                    self.assertIn(classes[label], ("CRITICAL", "NEEDS_VERIFICATION"), label)
+                p = build_plan(records, domain="gui/501")
+                self.assertEqual(sorted(i["label"] for i in p["items"]), sorted(plain))
+
     def test_needs_verification_excluded_on_unverified_build(self):
         recs = inventory(self.defs, build="26A001")
         p = build_plan(recs, domain="gui/501")
@@ -230,11 +274,11 @@ class Plan(unittest.TestCase):
         self.assertEqual(p["items"], [])
         self.assertEqual(p["excluded"][0]["reason"], "SYSTEM_DOMAIN")
 
-    def test_plan_is_dry_run_without_apply_and_without_commands(self):
+    def test_plan_is_a_preview_without_token_and_without_commands(self):
         p = build_plan(self.records, domain="gui/501")
         self.assertTrue(p["dry_run"])
-        self.assertFalse(p["apply_available"])
-        self.assertFalse(plan_mod.APPLY_SHIPPED)
+        self.assertFalse(p["apply_available"])  # the CLI allows it only with a token
+        self.assertIsNone(p["confirmation"])
         self.assertTrue(p["requires_per_run_confirmation"])
         self.assertFalse(p["graph_complete"])
         for item in p["items"]:

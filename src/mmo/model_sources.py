@@ -11,6 +11,7 @@ import re
 from pathlib import Path
 from typing import Any
 
+from mmo import gguf
 from mmo import llm_estimate as le
 from mmo.packed import config_quant
 
@@ -19,7 +20,10 @@ MODEL_REF_RE = re.compile(
 )
 _DIGEST_RE = re.compile(r"^sha256:[0-9a-f]{64}$")
 CONFIG_LAYER = "config.json"
+GGUF_LAYER = "application/vnd.ollama.image.model"
+PARAMS_LAYER = "application/vnd.ollama.image.params"  # PARAMETER lines of the Modelfile
 MAX_CONFIG_BYTES = 8 * 1024 * 1024
+MAX_CONTEXT = 10**8
 # Group scales stored next to quantised weights: at most 8 bits per group of 16 weights.
 QUANT_SCALE_BITS = 0.5
 FLOAT_BITS = {"bfloat16": 16, "float16": 16, "float32": 32}
@@ -50,16 +54,43 @@ def _layers(manifest: dict[str, Any] | None) -> list[dict[str, Any]]:
     return [x for x in layers if isinstance(x, dict)] if isinstance(layers, list) else []
 
 
+def _small_json(layer: dict[str, Any], models_dir: Path) -> dict[str, Any] | None:
+    path = _blob_path(layer, models_dir)
+    try:
+        if path is not None and path.stat().st_size <= MAX_CONFIG_BYTES:
+            return le.read_config_json(path)
+    except OSError:
+        pass
+    return None
+
+
 def ollama_config(manifest: dict[str, Any] | None, models_dir: Path) -> dict[str, Any] | None:
     """config.json stored as a layer of the manifest (safetensors models only)."""
     for layer in _layers(manifest):
         if layer.get("name") == CONFIG_LAYER:
-            path = _blob_path(layer, models_dir)
-            try:
-                if path is not None and path.stat().st_size <= MAX_CONFIG_BYTES:
-                    return le.read_config_json(path)
-            except OSError:
-                return None
+            return _small_json(layer, models_dir)
+    return None
+
+
+def ollama_gguf(manifest: dict[str, Any] | None, models_dir: Path) -> dict[str, Any] | None:
+    """{"gguf": geometry} in place of config.json, {"gguf": {"reason": ...}} when the header
+    is not recognised, None when the model is not stored as GGUF."""
+    for layer in _layers(manifest):
+        if layer.get("mediaType") != GGUF_LAYER:
+            continue
+        path = _blob_path(layer, models_dir)
+        found, reason = (gguf.read_geometry(path) if path is not None
+                         else (None, "в манифесте некорректный digest файла весов"))
+        return {"gguf": found if found is not None else {"reason": reason}}
+    return None
+
+
+def ollama_num_ctx(manifest: dict[str, Any] | None, models_dir: Path) -> int | None:
+    """num_ctx from the Modelfile parameters, which Ollama stores as a JSON layer."""
+    for layer in _layers(manifest):
+        if layer.get("mediaType") == PARAMS_LAYER:
+            value = (_small_json(layer, models_dir) or {}).get("num_ctx")
+            return value if type(value) is int and 0 < value <= MAX_CONTEXT else None
     return None
 
 

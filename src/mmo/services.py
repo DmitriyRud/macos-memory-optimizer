@@ -181,10 +181,13 @@ class KBEntry:
     pattern: str  # fnmatch pattern over Label
     classification: str  # CRITICAL
     note: str
-    last_verified_build: str
+    last_verified_build: str | None  # None: the labels were never seen on a live system
 
 
-# Conservative: third-party security and device-management agents are never planned.
+# Conservative: third-party security, device-management and remote-access agents are never
+# planned. Losing remote access can lock the owner out of the machine (owner decision, Q3).
+# Only RealVNC was seen on the owner's machine. The labels of the other programs come from
+# their public names, so they give NEEDS_VERIFICATION on every build, never CRITICAL.
 KNOWLEDGE_BASE: tuple[KBEntry, ...] = (
     KBEntry("com.crowdstrike.*", "CRITICAL", "endpoint security", "25G342"),
     KBEntry("com.sentinelone.*", "CRITICAL", "endpoint security", "25G342"),
@@ -193,7 +196,32 @@ KNOWLEDGE_BASE: tuple[KBEntry, ...] = (
     KBEntry("com.kandji.*", "CRITICAL", "device management", "25G342"),
     KBEntry("com.objective-see.*", "CRITICAL", "security tool", "25G342"),
     KBEntry("com.malwarebytes.*", "CRITICAL", "security tool", "25G342"),
+    KBEntry("com.realvnc.*", "CRITICAL", "remote access", "25G450"),
+    KBEntry("com.teamviewer.*", "CRITICAL", "remote access", None),
+    KBEntry("com.philandro.anydesk*", "CRITICAL", "remote access", None),
+    KBEntry("com.anydesk*", "CRITICAL", "remote access", None),
+    KBEntry("org.chromium.chromoting*", "CRITICAL", "remote access", None),
+    KBEntry("com.google.chromeremotedesktop*", "CRITICAL", "remote access", None),
+    KBEntry("com.edovia.*", "CRITICAL", "remote access", None),  # Screens, Screens Connect
 )
+
+# Second line of defence: a remote-access program under a label the table does not know.
+# It looks at the label and the program path; a false match only keeps one more job enabled.
+REMOTE_ACCESS_RE = re.compile(
+    r"teamviewer|anydesk|vnc|chromoting|remote[ ._-]?desktop|screens[ ._-]?connect|edovia"
+    r"|/screens[ 0-9]*\.app/|rustdesk|splashtop|nomachine|logmein|jump[ ._-]?desktop|parsec"
+    r"|screen[ ._-]?sharing",
+    re.IGNORECASE,
+)
+
+# The LaunchAgent of `mmo collect` (README, "Optional manual scheduling"). It is not protected,
+# but a plan that turns off the measurements it is based on makes no sense.
+OWN_LABELS = frozenset({"local.mmo.collect"})
+
+
+def is_remote_access(label: str, executable: str | None) -> bool:
+    return bool(REMOTE_ACCESS_RE.search(label) or REMOTE_ACCESS_RE.search(executable or ""))
+
 
 SECURITY_COMPONENT_RE = re.compile(r"(xprotect|\bmrt\b|com\.apple\.mrt)", re.IGNORECASE)
 
@@ -241,10 +269,15 @@ def classify(label: str, defs: list[Definition], signature: Signature | None,
         return Protection("PROTECTED", ["apple_platform_binary"])
     for entry in kb:
         if fnmatch.fnmatchcase(label, entry.pattern):
+            if entry.last_verified_build is None:
+                return Protection("NEEDS_VERIFICATION",
+                                  [f"kb:{entry.note} (label not verified on a live system)"])
             if entry.last_verified_build == build:
                 return Protection(entry.classification, [f"kb:{entry.note}"])
             return Protection("NEEDS_VERIFICATION",
                               [f"kb entry verified on {entry.last_verified_build}, not {build}"])
+    if is_remote_access(label, defn.executable):
+        return Protection("NEEDS_VERIFICATION", ["remote access by label or program path"])
     if build not in verified_builds:
         return Protection("NEEDS_VERIFICATION", [f"unverified build {build}"])
     return Protection("UNPROTECTED", ["third-party background job"])

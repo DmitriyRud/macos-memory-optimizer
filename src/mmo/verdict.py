@@ -10,10 +10,12 @@ Rules are applied top to bottom; a wrong ALLOW is worse than a wrong DEFER:
   window UNKNOWN                               -> UNKNOWN / INVALID_WINDOW
   model size, memory state or GPU limit unknown -> UNKNOWN / ..._UNKNOWN
   fits with less than the reserve              -> DEFER / MODEL_TIGHT
+  overhead not measured for this request       -> UNKNOWN / ENGINE_OVERHEAD_UNCALIBRATED
   otherwise                                    -> ALLOW / FITS_AND_STABLE
 
-The size of qwen3.5:4b includes its measured process overhead (mmo.config); other models
-have no such measurement, so their answer is marked as not calibrated.
+The size of a model includes its measured process overhead (mmo.overhead). A model without
+such a measurement needs more memory than its known size by an unknown amount: that can
+still prove "no", but never ALLOW.
 
 Nothing is started, stopped or unloaded: the caller acts on the answer.
 """
@@ -45,11 +47,6 @@ WINDOW_TEXT = {
 # Owner decision: what makes an ALLOW wrong after the fact. Pageouts alone do not.
 FALSE_ALLOW_CRITERIA = ("PRESSURE_WARN", "SWAP_GROWTH", "SWAPOUTS_GROWTH", "MODEL_FAILURE")
 
-# The only model with a measured process overhead, and the conditions of that measurement.
-CALIBRATED_MODEL = "qwen3.5:4b"
-CALIBRATED_CONTEXT = 4096
-CALIBRATED_BATCH = 1
-
 
 @dataclass(frozen=True)
 class Verdict:
@@ -58,36 +55,8 @@ class Verdict:
     explanation: str
     answer: str
     exit_code: int
-
-
-def measured_overhead(
-    model_ref: str, context: int, batch: int, policy: Policy = DEFAULT_POLICY
-) -> dict[str, Any] | None:
-    """Configured overhead of the calibrated model; None for every other model.
-
-    `calibrated` is False, with a reason in `note`, when the value does not cover the request.
-    """
-    # The Ollama store resolves both spellings to the same manifest (APFS ignores case).
-    if model_ref.lower().removeprefix("library/") != CALIBRATED_MODEL:
-        return None
-    mib = policy.qwen3_5_4b_overhead_mib
-    notes = []
-    if context > CALIBRATED_CONTEXT or batch > CALIBRATED_BATCH:
-        notes.append(
-            f"оверхед {CALIBRATED_MODEL} измерен при контексте {CALIBRATED_CONTEXT} и batch "
-            f"{CALIBRATED_BATCH}; для большего запроса он может быть выше"
-        )
-    if mib < DEFAULT_POLICY.qwen3_5_4b_overhead_mib:
-        notes.append(
-            f"оверхед из конфигурации ({mib} MiB) ниже измеренного "
-            f"({DEFAULT_POLICY.qwen3_5_4b_overhead_mib} MiB)"
-        )
-    source = f"оверхед процесса {CALIBRATED_MODEL}: policy_config.qwen3_5_4b_overhead_mib"
-    return {
-        **le.size(mib * le.MIB, source, None),
-        "calibrated": not notes,
-        "note": "; ".join(notes) or None,
-    }
+    evidence_class: str = le.EVIDENCE_ADVISORY
+    evidence_note: str = le.EVIDENCE_NOTES[le.EVIDENCE_ADVISORY]
 
 
 def is_too_large(fit: dict[str, Any]) -> bool:
@@ -95,7 +64,90 @@ def is_too_large(fit: dict[str, Any]) -> bool:
     return fit["code"] == "DOES_NOT_FIT" and bool(PERMANENT_LIMITS & set(fit["reason_codes"]))
 
 
-def _decide(window: AdmissionResult | None, fit: dict[str, Any]) -> tuple[str, str]:
+PROFILE_REQUIRED_FIELDS = ("engine", "engine_version", "weights_id", "prefill_block", "mtp")
+INCOMPLETE_PROFILE_REASON = "профиль калибровки не полный"
+
+
+def _profile_incomplete(overhead: dict[str, Any]) -> bool:
+    """True when the measurement is legacy or has any unknown/missing profile field."""
+    if overhead.get("legacy") is True:
+        return True
+    profile = overhead.get("profile")
+    if not isinstance(profile, dict):
+        return False
+    for key in PROFILE_REQUIRED_FIELDS:
+        value = profile.get(key)
+        if value is None or (isinstance(value, str) and value.strip().lower() in ("", "unknown")):
+            return True
+    return False
+
+
+def evidence_of(overhead: dict[str, Any] | None) -> tuple[str, str]:
+    """Return (evidence_class, evidence_note) for an overhead measurement or its absence."""
+    if overhead is None:
+        return le.EVIDENCE_ADVISORY, le.EVIDENCE_NOTES[le.EVIDENCE_ADVISORY]
+    raw_cls = overhead.get("evidence_class")
+    interrupted_count = overhead.get("interrupted_count") or 0
+    peak = overhead.get("risk_peak_lower_bound_bytes")
+    if raw_cls == le.EVIDENCE_INTERRUPTED or (
+        overhead.get("bytes") is None and interrupted_count > 0
+    ):
+        note = overhead.get("evidence_note")
+        if not note:
+            peak_text = (
+                f": пик {peak / le.GIB:.2f} GiB — только нижняя граница риска" if peak else ""
+            )
+            note = (
+                f"прерванные прогоны ({interrupted_count}){peak_text}; "
+                "не калибрует оверхед и не даёт ALLOW"
+            )
+        return le.EVIDENCE_INTERRUPTED, note
+    if _profile_incomplete(overhead):
+        note = overhead.get("evidence_note") or (
+            f"{INCOMPLETE_PROFILE_REASON}: аналитический ориентир (advisory), не даёт ALLOW"
+        )
+        return le.EVIDENCE_ADVISORY, note
+    if raw_cls == le.EVIDENCE_ADVISORY:
+        return (
+            le.EVIDENCE_ADVISORY,
+            overhead.get("evidence_note") or le.EVIDENCE_NOTES[le.EVIDENCE_ADVISORY],
+        )
+    if (
+        overhead.get("bytes") is not None
+        and overhead.get("calibrated") is True
+        and raw_cls in (None, le.EVIDENCE_MEASURED)
+    ):
+        return (
+            le.EVIDENCE_MEASURED,
+            overhead.get("evidence_note") or le.EVIDENCE_NOTES[le.EVIDENCE_MEASURED],
+        )
+    return (
+        le.EVIDENCE_ADVISORY,
+        overhead.get("evidence_note") or le.EVIDENCE_NOTES[le.EVIDENCE_ADVISORY],
+    )
+
+
+def overhead_gap(overhead: dict[str, Any] | None) -> str | None:
+    """Why the engine overhead cannot support an ALLOW; None only for measured evidence."""
+    ev_class, ev_note = evidence_of(overhead)
+    if ev_class == le.EVIDENCE_MEASURED:
+        return None
+    if overhead is not None and _profile_incomplete(overhead):
+        detail = overhead.get("note")
+        if detail and INCOMPLETE_PROFILE_REASON in detail:
+            return detail
+        if detail:
+            return f"{INCOMPLETE_PROFILE_REASON}; {detail}"
+        return INCOMPLETE_PROFILE_REASON
+    if ev_class == le.EVIDENCE_INTERRUPTED:
+        return f"оверхед движка не измерен: {ev_note}"
+    detail = overhead and overhead.get("note")
+    return detail or "оверхед движка для этой модели не измерен, реальный расход выше оценки"
+
+
+def _decide(
+    window: AdmissionResult | None, fit: dict[str, Any], overhead_measured: bool
+) -> tuple[str, str]:
     if is_too_large(fit):
         return "DENY", "MODEL_TOO_LARGE"
     if window is None:
@@ -113,6 +165,8 @@ def _decide(window: AdmissionResult | None, fit: dict[str, Any]) -> tuple[str, s
         return "UNKNOWN", "GPU_LIMIT_UNKNOWN"
     if fit["code"] == "TIGHT":
         return "DEFER", "MODEL_TIGHT"
+    if not overhead_measured:
+        return "UNKNOWN", "ENGINE_OVERHEAD_UNCALIBRATED"
     return "ALLOW", "FITS_AND_STABLE"
 
 
@@ -121,19 +175,35 @@ def combine(
     fit: dict[str, Any] | None,
     fit_text: str = "",
     fit_complete: bool = False,
+    overhead: dict[str, Any] | None = None,
 ) -> Verdict:
-    """Join the window with the fit of a model; `fit` is None when no model was named."""
+    """Join the window with the fit of a model; `fit` is None when no model was named.
+
+    `overhead` is the engine overhead inside `fit`; without a measured one there is no ALLOW.
+    """
     if fit is None:
         assert window is not None
         text = f"модель не указана, размер не проверялся; условия: {WINDOW_TEXT[window.reason]}"
-        return Verdict(window.decision, window.reason, text, UNKNOWN_ANSWER, window.exit_code)
-    decision, reason = _decide(window, fit)
+        return Verdict(
+            window.decision,
+            window.reason,
+            text,
+            UNKNOWN_ANSWER,
+            window.exit_code,
+            le.EVIDENCE_ADVISORY,
+            "модель не указана: оценены только условия окна M2, допуск запуска модели не выдан",
+        )
+    ev_class, ev_note = evidence_of(overhead)
+    gap = overhead_gap(overhead)
+    decision, reason = _decide(window, fit, gap is None)
     parts = [fit_text] if fit_text else []
     parts.append(
         f"условия: {WINDOW_TEXT[window.reason]}"
         if window is not None
         else "окно не собиралось: модель не поместится при любых условиях"
     )
+    if gap is not None and reason == "ENGINE_OVERHEAD_UNCALIBRATED":
+        parts.append(gap)
     window_ok = window is None or window.exit_code == EXIT_OK
     complete = decision != "UNKNOWN" and window_ok and fit_complete
     return Verdict(
@@ -142,6 +212,8 @@ def combine(
         "; ".join(parts),
         ANSWERS[decision],
         EXIT_OK if complete else EXIT_PARTIAL,
+        ev_class,
+        ev_note,
     )
 
 

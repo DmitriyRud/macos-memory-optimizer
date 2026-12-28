@@ -23,13 +23,13 @@ from mmo.parsers import (
 # checked on live read-only output.
 VERIFIED_BUILDS = frozenset({"25G342", "25G429", "25G450"})
 # Assumption M1: calibrated residual tolerance range (min, max) in pages per build.
-# A build that is not listed here stays UNKNOWN. The count of three clean windows
-# (no out-of-range points) is not stored on disk and nothing here tracks it: after
-# three clean windows the new build is added to this table by hand.
+# A build that is not listed here stays UNKNOWN unless the configuration allows it with a
+# report of three clean windows (mmo.os_build): then the same range applies.
+CALIBRATED_RESIDUAL_RANGE = (100, 700)
 RESIDUAL_TOLERANCE_PAGES: dict[str, tuple[int, int]] = {
-    "25G342": (100, 700),
-    "25G429": (100, 700),
-    "25G450": (100, 700),
+    "25G342": CALIBRATED_RESIDUAL_RANGE,
+    "25G429": CALIBRATED_RESIDUAL_RANGE,
+    "25G450": CALIBRATED_RESIDUAL_RANGE,
 }
 # Hard inconsistency threshold: |residual| > 1% of usable_pages (~9960 pages on 16 GiB).
 RESIDUAL_HARD_LIMIT_DIVISOR = 100
@@ -73,6 +73,8 @@ class RawSnapshot:
     build: str | None = None
     boot_time: int | None = None  # overrides sysctl kern.boottime when set
     sys_footprint: dict[str, int] | None = None
+    # Residual range for a build outside RESIDUAL_TOLERANCE_PAGES (mmo.os_build).
+    tolerance: tuple[int, int] | None = None
 
 
 def _m_pages(counters: dict[str, int], key: str, source: str, kind: str = "gauge") -> dict:
@@ -180,7 +182,7 @@ def compute_snapshot(raw: RawSnapshot) -> dict[str, Any]:
         layer1[key] = (_m_pages(counters, key, src_vm) if not vm_error
                        else unknown("pages", "gauge", src_vm, vm_error))
     missing = [k for k in LAYER1_PARTS if k not in counters]
-    tolerance = RESIDUAL_TOLERANCE_PAGES.get(raw.build or "")
+    tolerance = RESIDUAL_TOLERANCE_PAGES.get(raw.build or "", raw.tolerance)
     reconciliation_reason: str | None = None
     out_of_range = False
     if missing or vm_error:

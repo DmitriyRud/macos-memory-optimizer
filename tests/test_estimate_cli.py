@@ -7,6 +7,7 @@ import tempfile
 import unittest
 from pathlib import Path
 from typing import Any
+from unittest.mock import patch
 
 from helpers import BUILD, SystemState, balanced_counters, parse_stdout, run_cli
 from llm_helpers import (
@@ -25,9 +26,12 @@ from llm_helpers import (
 )
 from mmo import llm_estimate as le
 from mmo.envelope import validate_envelope
+from mmo.overhead import CALIBRATION_PROFILE
 
 GPU = (12_713_115_648, None)  # 11.84 GiB
 KV_4096 = 134_217_728
+OVERHEAD_4B = 3446 * le.MIB  # 8K covers 4K, rounded up to whole MiB
+UNMEASURED = "other:4b"  # the files of qwen3.5:4b under a name without a measured overhead
 CODES = ["LOWER_WEIGHT_QUANT", "REDUCE_CONTEXT", "QUANTIZE_KV_CACHE", "OFFLOAD_LAYERS"]
 
 
@@ -70,7 +74,10 @@ class EstimateCase(unittest.TestCase):
 
 class Sources(EstimateCase):
     def test_4b_and_9b_from_the_ollama_manifest(self):
-        for ref, disk, config in ((QWEN_4B, DISK_4B, config_4b()), (QWEN_9B, DISK_9B, config_9b())):
+        for ref, disk, config, overhead in (
+            (QWEN_4B, DISK_4B, config_4b(), OVERHEAD_4B),
+            (QWEN_9B, DISK_9B, config_9b(), 0),
+        ):
             with self.subTest(model=ref):
                 write_store(self.root, ref, disk, config)
                 code, env = self.estimate(ref)
@@ -78,7 +85,7 @@ class Sources(EstimateCase):
                 self.assertEqual((code, env["command"], env["build"]), (0, "estimate", BUILD))
                 self.assertEqual(data["weights"]["value"], disk)
                 self.assertEqual(data["kv_cache"]["value"], KV_4096)
-                self.assertEqual(data["required"]["value"], disk + KV_4096)
+                self.assertEqual(data["required"]["value"], disk + KV_4096 + overhead)
                 self.assertEqual(data["required"]["provenance"], "COMPUTED")
                 self.assertEqual(data["fit"]["status"], "FITS")
                 self.assertEqual(data["recommendations"], [])
@@ -102,9 +109,10 @@ class Sources(EstimateCase):
         code, env = self.estimate(QWEN_4B)
         self.assertEqual((code, env["status"]), (3, "partial"))
         self.assertEqual(env["data"]["kv_cache"]["provenance"], "UNKNOWN")
-        self.assertEqual(env["data"]["required_lower_bound"]["value"], DISK_4B)
+        self.assertEqual(env["data"]["required_lower_bound"]["value"], DISK_4B + OVERHEAD_4B)
         code, env = self.estimate(QWEN_4B, "--config", str(QWEN_4B_CONFIG))
-        self.assertEqual((code, env["data"]["required"]["value"]), (0, DISK_4B + KV_4096))
+        self.assertEqual(code, 0)
+        self.assertEqual(env["data"]["required"]["value"], DISK_4B + KV_4096 + OVERHEAD_4B)
 
     def test_safetensors_directory_brings_its_own_config(self):
         folder = self.root / "model"
@@ -129,6 +137,53 @@ class Sources(EstimateCase):
         self.assertNotIn("--context", assumed[0])
         self.assertIn("--kv-bits", assumed[0])
         self.assertEqual(env["data"]["inputs"]["context_tokens"], 8192)
+
+    def test_4b_filled_profile_fields_match_files_and_packaged_for_4096_and_8192(self):
+        write_store(self.root, QWEN_4B, DISK_4B, config_4b())
+        profile_args = (
+            "--engine", CALIBRATION_PROFILE["engine"],
+            "--engine-version", CALIBRATION_PROFILE["engine_version"],
+            "--weights-id", CALIBRATION_PROFILE["weights_id"],
+            "--prefill-block", str(CALIBRATION_PROFILE["prefill_block"]),
+            "--mtp", "false",
+        )
+        for ctx in ("4096", "8192"):
+            with self.subTest(context=ctx):
+                code, from_files = self.estimate(QWEN_4B, "--context", ctx, *profile_args)
+                self.assertEqual(code, 0)
+                self.assertTrue(from_files["data"]["engine_overhead_calibrated"])
+                self.assertEqual(from_files["data"]["engine_overhead"]["value"], OVERHEAD_4B)
+                with patch.object(le, "default_llm_runs_dir", return_value=Path("/nonexistent")):
+                    code_pkg, packaged = self.estimate(QWEN_4B, "--context", ctx, *profile_args)
+                self.assertEqual(code_pkg, 0)
+                self.assertEqual(
+                    packaged["data"]["engine_overhead"]["value"],
+                    from_files["data"]["engine_overhead"]["value"],
+                )
+                self.assertEqual(
+                    packaged["data"]["engine_overhead_calibrated"],
+                    from_files["data"]["engine_overhead_calibrated"],
+                )
+
+    def test_legacy_run_is_uncalibrated_in_estimate_cli(self):
+        write_store(self.root, UNMEASURED, DISK_4B, config_4b())
+        legacy_run = {
+            "model": UNMEASURED,
+            "engine": "mlx",
+            "engine_version": "Ollama 0.40.23",
+            "ctx": 4096,
+            "batch": 1,
+            "measured_overhead_bytes": 500_000_000,
+        }
+        with tempfile.TemporaryDirectory() as tmp, patch.object(
+            le, "default_llm_runs_dir", return_value=Path(tmp)
+        ):
+            (Path(tmp) / "run.json").write_text(json.dumps(legacy_run), encoding="utf-8")
+            _, env = self.estimate(UNMEASURED, "--context", "4096")
+        self.assertFalse(env["data"]["engine_overhead_calibrated"])
+        self.assertEqual(env["data"]["engine_overhead"]["provenance"], "APPROXIMATE")
+        warn = next(w for w in env["warnings"] if w["code"] == "engine_overhead_uncalibrated")
+        self.assertIn("профиль калибровки не полный", warn["message"])
 
 
 class ExitCodes(EstimateCase):
@@ -173,12 +228,45 @@ class ExitCodes(EstimateCase):
         _, out, _, _ = run_cli(argv, gpu_limit=(6 * le.GIB, None))
         self.assertIn("не влезает", out)
         self.assertIn("экономия (оценка)", out)
+        self.assertIn("класс данных: interrupted", out)
+        self.assertIn("нижняя граница пика", out)
+
+    def test_evidence_class_in_estimate_json_and_text_for_all_three_classes(self):
+        write_store(self.root, QWEN_4B, DISK_4B, config_4b())
+        write_store(self.root, QWEN_9B, DISK_9B, config_9b())
+        write_store(self.root, UNMEASURED, DISK_4B, config_4b())
+
+        cases = (
+            (QWEN_4B, (), "measured", None, 0),
+            (QWEN_4B, ("--context", "16384"), "advisory", None, 0),
+            (UNMEASURED, (), "advisory", None, 0),
+            (QWEN_9B, (), "interrupted", 11_880_536_712, 3),
+        )
+        for ref, extra, expected_cls, expected_peak, expected_runs in cases:
+            with self.subTest(model=ref, extra=extra):
+                _, env = self.estimate(ref, *extra)
+                data = env["data"]
+                self.assertEqual(data["evidence_class"], expected_cls)
+                self.assertTrue(data["evidence_note"])
+                self.assertEqual(data["interrupted_runs"], expected_runs)
+                if expected_peak is None:
+                    self.assertIsNone(data["risk_peak_lower_bound"])
+                else:
+                    self.assertEqual(data["risk_peak_lower_bound"]["value"], expected_peak)
+                _, out, _, _ = run_cli(
+                    ["estimate", ref, *extra, "--models-dir", str(self.root)],
+                    roomy(),
+                    gpu_limit=GPU,
+                )
+                self.assertIn(f"класс данных: {expected_cls}", out)
+                if expected_peak is not None:
+                    self.assertIn("нижняя граница пика", out)
 
 
 class Recommendations(EstimateCase):
     def recs(self, *args: str, gpu: int = 6 * le.GIB) -> tuple[dict[str, Any], dict[str, Any]]:
-        write_store(self.root, QWEN_4B, DISK_4B, config_4b(), header_4b())
-        _, env = self.estimate(QWEN_4B, *args, gpu=(gpu, None))
+        write_store(self.root, UNMEASURED, DISK_4B, config_4b(), header_4b())
+        _, env = self.estimate(UNMEASURED, *args, gpu=(gpu, None))
         data = env["data"]
         self.assertEqual([r["code"] for r in data["recommendations"]], CODES)
         return data, {r["code"]: r for r in data["recommendations"]}
@@ -241,15 +329,15 @@ class Recommendations(EstimateCase):
         self.assertIn("не освобождается", rec["caveat"])
         # 8.25 GB in total against 8.19 GB available: offload does not help the memory.
         gpu = (6 * le.GIB, None)
-        _, env = self.estimate(QWEN_4B, "--context", "131072", state=SystemState(), gpu=gpu)
+        _, env = self.estimate(UNMEASURED, "--context", "131072", state=SystemState(), gpu=gpu)
         rec = env["data"]["recommendations"][3]
         self.assertEqual((rec["code"], rec["fit_after"]), ("OFFLOAD_LAYERS", "DOES_NOT_FIT"))
 
     def test_offload_is_not_advised_when_only_free_memory_is_short(self):
         state = SystemState()
         state.counters = balanced_counters(free=10000, active=490000, file_backed=200000)
-        write_store(self.root, QWEN_4B, DISK_4B, config_4b(), header_4b())
-        _, env = self.estimate(QWEN_4B, state=state)
+        write_store(self.root, UNMEASURED, DISK_4B, config_4b(), header_4b())
+        _, env = self.estimate(UNMEASURED, state=state)
         data = env["data"]
         self.assertEqual(data["fit"]["reason_codes"], ["AVAILABLE_MEMORY_EXCEEDED"])
         recs = {r["code"]: r for r in data["recommendations"]}

@@ -225,6 +225,7 @@ class CollectCommandTests(unittest.TestCase):
                 runner=runner,
                 clock=clock,
                 sleep=interrupt_on_sleep,
+                monotonic=clock.monotonic,
                 redactor=Redactor(FAKE_HOME, FAKE_USER),
                 uid=501,
                 home=FAKE_HOME,
@@ -290,6 +291,36 @@ class CollectCommandTests(unittest.TestCase):
             env = parse_stdout(out)
             # t=0 (seq 1), t=5 (seq 2), t=10 (seq 3 -> elapsed >= 10, stop)
             self.assertEqual(env["data"]["records_written"], 3)
+
+    def test_wall_clock_corrections_do_not_move_the_schedule(self):
+        for shift, problem in ((-3600, "discontinuity"), (3600, "step_out_of_range")):
+            clock = FakeClock()
+            pauses: list[float] = []
+            real_sleep = clock.sleep
+
+            def sleep(seconds: float, clock=clock, pauses=pauses, real=real_sleep,
+                      shift=shift) -> None:
+                pauses.append(seconds)
+                real(seconds)
+                if len(pauses) == 2:
+                    clock.now += shift  # the system sets the clock during the run
+
+            clock.sleep = sleep  # type: ignore[method-assign]
+            with self.subTest(command="measure", shift=shift):
+                code, out, _, _ = run_cli(["measure", "--json"], clock=clock)
+                self.assertEqual(pauses, [10.0] * 60)
+                data = parse_stdout(out)["data"]
+                self.assertEqual((code, len(data["series"])), (3, 61))
+                self.assertIn(problem, [p["code"] for p in data["window_problems"]])
+            pauses.clear()
+            with self.subTest(command="collect", shift=shift), \
+                    tempfile.TemporaryDirectory() as tmp:
+                _, out, _, _ = run_cli(["collect", "--log-dir", tmp, "--interval", "10",
+                                        "--duration", "40", "--json"],
+                                       self._state_with_procs(), clock=clock)
+                env = parse_stdout(out)
+                self.assertEqual(pauses, [10.0] * 4)
+                self.assertEqual((env["data"]["records_written"], env["window_s"]), (5, 40))
 
     def test_bad_arguments_exit_2(self):
         with tempfile.TemporaryDirectory() as tmp:

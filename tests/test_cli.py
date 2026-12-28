@@ -329,13 +329,13 @@ class ServicesAndPlan(unittest.TestCase):
         self.assertEqual(code, 3)
         self.assertIsNone(parse_stdout(out)["data"]["service"])
 
-    def test_plan_is_dry_run_and_apply_is_refused(self):
+    def test_plan_is_dry_run_and_unconfirmed_apply_is_refused(self):
         state, fs = self.state_and_fs()
         code, out, _, runner = run_cli(["plan", "--json"], state, fs=fs)
         env = parse_stdout(out)
         self.assertEqual(code, 0)
         self.assertTrue(env["data"]["dry_run"])
-        self.assertFalse(env["data"]["apply_available"])
+        self.assertEqual(env["data"]["apply_status"], "CONFIRMATION_REQUIRED")
         self.assertEqual([i["label"] for i in env["data"]["items"]], ["com.[REDACTED].agent"])
         reasons = {e["label"]: e["reason"] for e in env["data"]["excluded"]}
         self.assertEqual(reasons["com.orig.enabled"], "ORIGINAL_OVERRIDE")

@@ -30,10 +30,15 @@ Quantization x Context matrix:
   recommendedMaxWorkingSetSize. Without a limit no cell is above "на грани".
 
 Engine overhead:
-- Calibrated only from measured run files under docs/research/llm-runs.
-- When no measured runs exist, remains UNKNOWN with an explicit reason; no
+- Calibrated here only from machine-readable run files under docs/research/llm-runs.
+  Runs of one engine build, weight artifact, prefill block and MTP mode are compared
+  by context and batch. Interrupted runs only give a lower bound on the process peak.
+- When no such runs exist, remains UNKNOWN with an explicit reason; no
   constant is silently substituted.
-- Runs that do not name the model give a value marked as not calibrated.
+- Runs that do not name the model, or were made at a smaller context or batch, give a
+  value marked as not calibrated.
+- mmo.overhead decides between this measurement and the configuration. `mmo estimate`,
+  `mmo admit` and `mmo matrix` all take the result from there.
 
 Units are explicit: GB = 10**9 bytes, GiB = 2**30 bytes, MiB = 2**20 bytes.
 Reads local files and read-only allowlisted tools only; no network access.
@@ -50,6 +55,7 @@ import re
 import statistics
 import struct
 from collections.abc import Callable, Iterable, Sequence
+from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Any
 
@@ -69,6 +75,25 @@ APPROXIMATE = "APPROXIMATE"
 UNKNOWN = "UNKNOWN"
 # From the strongest to the weakest evidence.
 PROVENANCE_ORDER = (MEASURED, COMPUTED, APPROXIMATE, UNKNOWN)
+
+EVIDENCE_ADVISORY = "advisory"
+EVIDENCE_INTERRUPTED = "interrupted"
+EVIDENCE_MEASURED = "measured"
+EVIDENCE_CLASSES = (EVIDENCE_ADVISORY, EVIDENCE_INTERRUPTED, EVIDENCE_MEASURED)
+EVIDENCE_NOTES: dict[str, str] = {
+    EVIDENCE_ADVISORY: (
+        "аналитическая оценка без подтверждённого замера под этот запрос; "
+        "может давать только советы, DEFER или UNKNOWN, но не ALLOW"
+    ),
+    EVIDENCE_INTERRUPTED: (
+        "прерванные прогоны (WARN/CRITICAL/отмена/рост swap); "
+        "пик — только нижняя граница риска, не калибрует оверхед и не даёт ALLOW"
+    ),
+    EVIDENCE_MEASURED: (
+        "подтверждённый завершённый замер с полным профилем; "
+        "калибрует оверхед и может обосновать ALLOW при допустимых условиях"
+    ),
+}
 
 TENSOR_MEDIA_TYPES = frozenset({
     "application/vnd.ollama.image.tensor",
@@ -121,6 +146,8 @@ HYBRID_HINT_KEYS = (
 )
 
 OVERHEAD_REASON = "накладные расходы движка не измерены (буферы графа, рантайм)"
+LEGACY_PROFILE_NOTE = "профиль калибровки не полный"
+PROFILE_FIELDS = ("engine", "engine_version", "weights_id", "prefill_block", "mtp")
 IOGPU_DEFAULT_LABEL = "default = recommendedMaxWorkingSetSize"
 
 # Official safetensors dtypes in bits per element.
@@ -305,6 +332,31 @@ _MD_MEASURED_OVERHEAD_RE = re.compile(
     r"(\d+(?:\.\d+)?)\s*(bytes|B|KB|KiB|MB|MiB|GB|GiB)\b",
     re.IGNORECASE,
 )
+_MD_CONDITION_RE = re.compile(r"(\w+)\s*=\s*`?([^;,`]+?)(?=[;,`]|$|\s+\w+\s*=)")
+_MD_CONDITION_KEYS = {
+    "модель": "model",
+    "model": "model",
+    "движок": "engine",
+    "engine": "engine",
+    "контекст": "context_tokens",
+    "context_tokens": "context_tokens",
+    "ctx": "context_tokens",
+    "batch": "batch",
+    "engine_version": "engine_version",
+    "weights_id": "weights_id",
+    "prefill_block": "prefill_block",
+    "mtp": "mtp",
+    "status": "status",
+    "outcome": "outcome",
+    "pressure": "pressure",
+    "pressure_level": "pressure_level",
+    "stop_reason": "stop_reason",
+    "done": "done",
+    "peak": "peak",
+    "evidence_class": "evidence_class",
+    "swap_growth": "swap_growth",
+    "swapouts_growth": "swapouts_growth",
+}
 _UNIT_MULTIPLIERS: dict[str, int] = {
     "bytes": 1,
     "b": 1,
@@ -1048,10 +1100,39 @@ def head_dim_of(cfg: dict[str, Any]) -> tuple[int | None, bool]:
     return None, False
 
 
+def _gguf_profile(found: dict[str, Any]) -> tuple[dict[str, Any] | None, str | None]:
+    if found.get("reason"):
+        return None, found["reason"]
+    return {
+        "layers": found["layers"],
+        "full_attention_layers": found["attention_layers"],
+        "sliding_attention_layers": 0,
+        "recurrent_layers": found["layers"] - found["attention_layers"],
+        "sliding_window": None,
+        "attention_mode": "gguf",
+        "architecture": found["architecture"],
+        "elements_per_token": found["elements_per_token"],
+        "notes": found["notes"],
+    }, None
+
+
+def model_context_limit(config: Any) -> int | None:
+    """The longest context the model was made for, when its files name it."""
+    if not isinstance(config, dict):
+        return None
+    if isinstance(config.get("gguf"), dict):
+        value = config["gguf"].get("context_length")
+    else:
+        value = _text_cfg(config).get("max_position_embeddings")
+    return value if _is_pos_int(value) else None
+
+
 def attention_profile(config: Any) -> tuple[dict[str, Any] | None, str | None]:
     """Extract attention & layer profile (GQA, MLA, sliding window, recurrent O(1))."""
     if not isinstance(config, dict):
         return None, "config.json не задан или не читается"
+    if isinstance(config.get("gguf"), dict):  # mmo.model_sources.ollama_gguf
+        return _gguf_profile(config["gguf"])
     cfg = _text_cfg(config)
     layers_info, reason = _classify_layer_types(cfg)
     if layers_info is None:
@@ -1135,6 +1216,13 @@ def estimate_kv_cache(
             "только рекуррентные/linear-attention слои (O(1) состояние, "
             "растущего по контексту KV-кэша нет)"
         )
+    elif mode == "gguf":
+        total_bits = profile["elements_per_token"] * context_tokens * batch * kv_bits
+        source = "; ".join([
+            f"заголовок GGUF ({profile['architecture']}): KV-головы × (key_length + value_length) "
+            "по слоям × токены × batch × бит ÷ 8",
+            *profile["notes"],
+        ]) + " (без масштабов квантования)"
     elif mode == "mla":
         per_token_elems = profile["kv_lora_rank"] + profile["qk_rope_head_dim"]
         full_tokens = full_layers * context_tokens
@@ -1191,7 +1279,8 @@ def estimate_kv_cache(
         else None
     )
 
-    provenance = APPROXIMATE if profile.get("head_dim_derived") else COMPUTED
+    guessed = profile.get("head_dim_derived") or profile.get("notes")
+    provenance = APPROXIMATE if guessed else COMPUTED
     result = size(math.ceil(total_bits / 8), source, None, provenance=provenance)
     result["details"] = {
         "attention_mode": mode,
@@ -1209,15 +1298,165 @@ def estimate_kv_cache(
 # -------------------------------------------- 5. Engine overhead calibration
 
 
+_SWAP_SIZE_RE = re.compile(r"^\s*(\d+(?:\.\d+)?)\s*([kmgt]?i?b?)\s*$", re.IGNORECASE)
+_SWAP_UNITS: dict[str, int] = {
+    "": 1,
+    "b": 1,
+    "k": 1024,
+    "kb": 1000,
+    "kib": 1024,
+    "m": MIB,
+    "mb": 10**6,
+    "mib": MIB,
+    "g": GIB,
+    "gb": GB,
+    "gib": GIB,
+    "t": 1024**4,
+    "tb": 10**12,
+    "tib": 1024**4,
+}
+
+
+def _parse_swap_bytes(value: Any) -> float | None:
+    if isinstance(value, (int, float)) and not isinstance(value, bool) and math.isfinite(value):
+        return float(value)
+    if not isinstance(value, str):
+        return None
+    match = _SWAP_SIZE_RE.match(value)
+    if match is None:
+        return None
+    mult = _SWAP_UNITS.get(match.group(2).lower())
+    if mult is None:
+        return None
+    return float(match.group(1)) * mult
+
+
+def _num_not_bool(value: Any) -> float | None:
+    if isinstance(value, (int, float)) and not isinstance(value, bool):
+        return float(value)
+    return None
+
+
+def _before_after_interrupted(entry: dict[str, Any]) -> bool:
+    """Detect swap/swapouts growth or WARN/CRITICAL pressure in before/after snapshots."""
+    before = entry.get("before")
+    if not isinstance(before, (list, tuple)) or len(before) < 4:
+        return False
+    b_swapouts = _num_not_bool(before[1])
+    b_swap = _parse_swap_bytes(before[2])
+    for key in ("after", "final_after_unload"):
+        snap = entry.get(key)
+        if not isinstance(snap, (list, tuple)) or len(snap) < 4:
+            continue
+        if str(snap[3]).strip() in ("2", "4"):
+            return True
+        a_swapouts = _num_not_bool(snap[1])
+        if b_swapouts is not None and a_swapouts is not None and a_swapouts > b_swapouts:
+            return True
+        a_swap = _parse_swap_bytes(snap[2])
+        if b_swap is not None and a_swap is not None and a_swap > b_swap:
+            return True
+    return False
+
+
+def _interrupted(entry: dict[str, Any]) -> bool:
+    """A partial peak cannot establish an upper bound, even with a numeric overhead."""
+    if str(entry.get("evidence_class") or "").strip().lower() == EVIDENCE_INTERRUPTED:
+        return True
+    if ("done" in entry and entry["done"] is not True) or entry.get("error"):
+        return True
+    flags = (
+        "aborted",
+        "interrupted",
+        "cancelled",
+        "canceled",
+        "stopped_by_pressure",
+        "stopped_on_pressure",
+        "pressure_stop",
+        "swap_growth",
+        "swapouts_growth",
+    )
+    if any(entry.get(k) is True for k in flags):
+        return True
+    for key in ("swap_delta_bytes", "swap_growth_bytes", "swapouts_delta", "swapouts_growth_count"):
+        val = entry.get(key)
+        if isinstance(val, (int, float)) and not isinstance(val, bool) and val > 0:
+            return True
+    if _before_after_interrupted(entry):
+        return True
+    for key in ("status", "outcome", "stop_reason", "pressure", "pressure_level"):
+        value = str(entry.get(key, "")).lower()
+        if key.startswith("pressure") and value in ("2", "4"):
+            return True
+        words = set(re.findall("[a-z]+", value))
+        if words & {"warn", "warning", "critical", "aborted", "interrupted",
+                    "canceled", "cancelled", "failed", "error"}:
+            return True
+        if "pressure" in words and "normal" not in words:
+            return True
+        if words & {"swap", "swapouts"} and not (words & {"no", "none", "zero", "normal"}):
+            return True
+    return False
+
+
+def _profile_text(value: Any) -> str | None:
+    if isinstance(value, str) and value.strip().lower() not in ("", "unknown"):
+        return value.strip()
+    return None
+
+
+@dataclass(frozen=True)
+class CalibrationProfile:
+    engine: str | None = None
+    engine_version: str | None = None
+    weights_id: str | None = None
+    prefill_block: int | None = None
+    mtp: bool | None = None
+
+    @classmethod
+    def from_entry(cls, entry: dict[str, Any]) -> CalibrationProfile:
+        block, mtp = entry.get("prefill_block"), entry.get("mtp")
+        return cls(
+            _profile_text(entry.get("engine")),
+            _profile_text(entry.get("engine_version")),
+            _profile_text(entry.get("weights_id")),
+            block if _is_pos_int(block) else None,
+            mtp if isinstance(mtp, bool) else None,
+        )
+
+    @property
+    def missing_fields(self) -> tuple[str, ...]:
+        return tuple(name for name in PROFILE_FIELDS if getattr(self, name) is None)
+
+    @property
+    def legacy(self) -> bool:
+        return bool(self.missing_fields)
+
+    def matches(self, requested: CalibrationProfile, *, risk: bool = False) -> bool:
+        # Missing metadata cannot prove coverage, nor can it rule out a pressure incident.
+        for key, wanted in vars(requested).items():
+            actual = getattr(self, key)
+            if wanted is not None and actual != wanted and not (risk and actual is None):
+                return False
+        return True
+
+
+# (bytes, provenance) of one run, or None when it holds no usable measurement
 def _extract_overhead_from_run_dict(
     entry: dict[str, Any],
     *,
     model: str | None,
     engine: str | None,
 ) -> tuple[int, str] | None:
-    if entry.get("measured") is False or entry.get("advisory") is True:
+    raw_cls = str(entry.get("evidence_class") or "").strip().lower()
+    if (
+        _interrupted(entry)
+        or entry.get("measured") is False
+        or entry.get("advisory") is True
+        or raw_cls in (EVIDENCE_ADVISORY, EVIDENCE_INTERRUPTED)
+    ):
         return None
-    if model is not None and entry.get("model") not in (None, model):
+    if model is not None and not same_model(entry.get("model", model), model):
         return None
     if engine is not None and entry.get("engine") not in (None, engine):
         return None
@@ -1256,91 +1495,362 @@ def _extract_overhead_from_run_dict(
     return None
 
 
-def _measured_for(entry: dict[str, Any], *, model: str | None, engine: str | None) -> bool:
-    """True only when the run names exactly this model (and this engine, if one is asked)."""
-    return (
+def normalize_model_ref(ref: str) -> str:
+    """The Ollama store resolves both spellings to the same manifest (APFS ignores case)."""
+    return ref.lower().removeprefix("library/")
+
+
+def same_model(left: Any, right: Any) -> bool:
+    if not isinstance(left, str) or not isinstance(right, str):
+        return left is None  # a run without a model name is not a run of another model
+    return normalize_model_ref(left) == normalize_model_ref(right)
+
+
+def classify_run_entry(entry: dict[str, Any]) -> str:
+    """Classify a single run record from docs/research/llm-runs into the three categories."""
+    if _interrupted(entry):
+        return EVIDENCE_INTERRUPTED
+    raw_cls = str(entry.get("evidence_class") or "").strip().lower()
+    if (
+        raw_cls == EVIDENCE_ADVISORY
+        or entry.get("measured") is False
+        or entry.get("advisory") is True
+    ):
+        return EVIDENCE_ADVISORY
+    if _extract_overhead_from_run_dict(entry, model=None, engine=None) is None:
+        return EVIDENCE_ADVISORY
+    if CalibrationProfile.from_entry(entry).legacy:
+        return EVIDENCE_ADVISORY
+    return EVIDENCE_MEASURED
+
+
+@dataclass(frozen=True)
+class RunSample:
+    """One measured overhead with the conditions it was measured under (None: not stated)."""
+
+    num_bytes: int
+    provenance: str
+    own: bool  # the run names the requested model (and engine, if one was asked for)
+    context: int | None
+    batch: int | None
+    profile: CalibrationProfile = CalibrationProfile()
+    evidence_class: str = EVIDENCE_MEASURED
+
+    def covers(self, context: int | None, batch: int | None) -> bool:
+        """A run at a larger context and batch is an upper bound for a smaller request."""
+        return all(
+            wanted is None or (stated is not None and stated >= wanted)
+            for wanted, stated in ((context, self.context), (batch, self.batch))
+        )
+
+
+def _sample(entry: dict[str, Any], *, model: str | None, engine: str | None) -> RunSample | None:
+    found = _extract_overhead_from_run_dict(entry, model=model, engine=engine)
+    if found is None:
+        return None
+    named = entry.get("model")
+    own = (
         model is not None
-        and entry.get("model") == model
-        and (engine is None or entry.get("engine") == engine)
+        and isinstance(named, str)
+        and same_model(named, model)
+        and (engine is None or entry.get("engine") in (None, engine))
+    )
+    context = next((entry[k] for k in ("context_tokens", "ctx") if _is_pos_int(entry.get(k))), None)
+    batch = entry["batch"] if _is_pos_int(entry.get("batch")) else None
+    profile = CalibrationProfile.from_entry(entry)
+    ev_class = EVIDENCE_MEASURED if not profile.legacy else EVIDENCE_ADVISORY
+    return RunSample(
+        *found,
+        own=own,
+        context=context,
+        batch=batch,
+        profile=profile,
+        evidence_class=ev_class,
     )
 
 
-# (bytes, provenance, measured for the requested model)
-Sample = tuple[int, str, bool]
+def _run_entries_json(text: str) -> list[Any]:
+    return _json_entries(json.loads(text))
 
 
-def _parse_run_json_file(
-    path: Path,
-    *,
-    model: str | None,
-    engine: str | None,
-) -> list[Sample]:
-    try:
-        data = json.loads(path.read_text(encoding="utf-8"))
-    except (OSError, ValueError):
-        return []
-    entries: list[dict[str, Any]] = []
+def _json_entries(data: Any) -> list[Any]:
     if isinstance(data, dict):
-        if isinstance(data.get("runs"), list):
-            entries = [e for e in data["runs"] if isinstance(e, dict)]
-        elif "architectures" not in data and "text_config" not in data:
-            entries = [data]
-    elif isinstance(data, list):
-        entries = [e for e in data if isinstance(e, dict)]
-    out: list[Sample] = []
-    for entry in entries:
-        sample = _extract_overhead_from_run_dict(entry, model=model, engine=engine)
-        if sample is not None:
-            out.append((*sample, _measured_for(entry, model=model, engine=engine)))
-    return out
+        if isinstance(data.get("runs"), list) or isinstance(data.get("samples"), list):
+            # Raw samples are evidence of risk only. Successful repeats are summarized in runs.
+            runs = data["runs"] if isinstance(data.get("runs"), list) else []
+            raw = data["samples"] if isinstance(data.get("samples"), list) else []
+            if _interrupted(data):
+                return [dict(e, interrupted=True) for e in (*runs, *raw) if isinstance(e, dict)]
+            advisory_parent = (
+                data.get("advisory") is True
+                or str(data.get("evidence_class") or "").strip().lower() == EVIDENCE_ADVISORY
+            )
+            out_runs = [
+                dict(e, advisory=True) if advisory_parent and not _interrupted(e) else e
+                for e in runs
+                if isinstance(e, dict)
+            ]
+            return [*out_runs, *(e for e in raw if isinstance(e, dict) and _interrupted(e))]
+        return [] if "architectures" in data or "text_config" in data else [data]
+    return data if isinstance(data, list) else []
 
 
-def _parse_run_jsonl_file(
-    path: Path,
-    *,
-    model: str | None,
-    engine: str | None,
-) -> list[Sample]:
-    try:
-        lines = path.read_text(encoding="utf-8").splitlines()
-    except OSError:
-        return []
-    out: list[Sample] = []
-    for line in lines:
-        line = line.strip()
-        if not line:
-            continue
+def _run_entries_jsonl(text: str) -> list[Any]:
+    entries = []
+    for line in filter(str.strip, text.splitlines()):
         try:
-            obj = json.loads(line)
+            entries.extend(_run_entries_json(line))
         except ValueError:
             continue
-        if isinstance(obj, dict):
-            sample = _extract_overhead_from_run_dict(obj, model=model, engine=engine)
-            if sample is not None:
-                out.append((*sample, _measured_for(obj, model=model, engine=engine)))
-    return out
+    return entries
 
 
-def _parse_run_markdown_file(path: Path) -> list[Sample]:
-    """Extract only explicitly [Измерено]/[MEASURED] overhead values from Markdown.
+def _run_entries_markdown(text: str) -> list[Any]:
+    """Lines explicitly marked [Измерено]/[MEASURED], in the format of protocol.md.
 
-    A Markdown line does not name its model, so it never counts as measured for one.
+    `- Накладные расходы движка [Измерено]: 100 MiB; модель=a:1b; движок=mlx; ctx=4096; batch=1`
+    The conditions after the value are optional: without a model the run belongs to no model.
     """
-    try:
-        text = path.read_text(encoding="utf-8")
-    except OSError:
-        return []
-    out: list[Sample] = []
+    entries = []
     for line in text.splitlines():
         if "[UNKNOWN]" in line or "не измерены" in line or "недоступно" in line:
             continue
         match = _MD_MEASURED_OVERHEAD_RE.search(line)
-        if match:
-            amount = float(match.group(1))
-            mult = _UNIT_MULTIPLIERS[match.group(2).lower()]
-            if math.isfinite(amount) and amount >= 0:
-                out.append((round(amount * mult), MEASURED, False))
-    return out
+        if match is None:
+            continue
+        amount = float(match.group(1)) * _UNIT_MULTIPLIERS[match.group(2).lower()]
+        if not math.isfinite(amount):
+            continue
+        entry: dict[str, Any] = {"measured_overhead_bytes": round(amount)}
+        for name, value in _MD_CONDITION_RE.findall(line[match.end() :]):
+            key = _MD_CONDITION_KEYS.get(name.lower())
+            value = value.strip()
+            if key in ("context_tokens", "batch", "prefill_block", "peak"):
+                entry[key] = parse_int(value)
+            elif key in ("mtp", "done", "swap_growth", "swapouts_growth"):
+                entry[key] = {"true": True, "false": False}.get(value.lower())
+            elif key is not None:
+                entry[key] = value
+        entries.append(entry)
+    return entries
+
+
+def _read_samples(
+    runs_dir: Path, *, model: str | None, requested: CalibrationProfile
+) -> tuple[list[RunSample], list[str], list[int | None]]:
+    """Return measurements, files checked and interrupted peaks, kept strictly separate."""
+    samples: list[RunSample] = []
+    interrupted: list[int | None] = []
+    checked: list[str] = []
+    companions: set[Path] = set()
+    for path in sorted(runs_dir.rglob("*")):
+        if not path.is_file() or path.name.startswith("."):
+            continue
+        suffix = path.suffix.lower()
+        if suffix not in (".json", ".jsonl", ".md") or path in companions:
+            continue
+        if path.name.lower() in _IGNORED_RUN_FILENAMES:
+            continue
+        checked.append(str(path.relative_to(runs_dir)))
+        try:
+            text = path.read_text(encoding="utf-8")
+            if suffix == ".json":
+                data = json.loads(text)
+                entries = _json_entries(data)
+                # A paired report can repeat the peak in Markdown without its profile or status.
+                md = path.with_suffix(".md")
+                if (isinstance(data, dict) and isinstance(data.get("runs"), list)
+                        and data.get("source") == md.name):
+                    companions.add(md)
+            elif suffix == ".jsonl":
+                entries = _run_entries_jsonl(text)
+            else:
+                entries = _run_entries_markdown(text)
+        except (OSError, ValueError):
+            continue
+        for entry in entries:
+            if not isinstance(entry, dict):
+                continue
+            if _interrupted(entry):
+                if model is not None and not same_model(entry.get("model"), model):
+                    continue
+                if not CalibrationProfile.from_entry(entry).matches(requested, risk=True):
+                    continue
+                keys = ("peak", "peak_footprint_bytes", "measured_peak_bytes", "peak_bytes")
+                interrupted.append(max((entry[k] for k in keys if _is_pos_int(entry.get(k))),
+                                       default=None))
+            elif (sample := _sample(entry, model=model, engine=requested.engine)) is not None:
+                samples.append(sample)
+    return samples, checked, interrupted
+
+
+def _closest(own: list[RunSample], context: int | None, batch: int | None) -> list[RunSample]:
+    """Keep all covering runs of one profile, plus the safety floor from smaller runs."""
+    covering = [s for s in own if s.covers(context, batch)]
+    if not covering:
+        return []
+    # A non-covering run is already smaller on at least one axis. On the other
+    # axis it must be no larger than some covering run to count toward the floor.
+    max_context = max(s.context or 0 for s in covering)
+    max_batch = max(s.batch or 0 for s in covering)
+    return [s for s in own if (s.context or 0) <= max_context and (s.batch or 0) <= max_batch]
+
+
+def _conditions_note(own: list[RunSample], context: int | None, batch: int | None) -> str:
+    stated = [s for s in own if s.context is not None and s.batch is not None]
+    if not stated:
+        return "в замерах этой модели не указаны контекст и batch, к запросу они не привязаны"
+    seen = "; ".join(sorted({f"контексте {s.context} и batch {s.batch}" for s in stated}))
+    return (
+        f"оверхед измерен при {seen}; для запроса с контекстом {context} и batch {batch} "
+        "он может быть выше"
+    )
+
+
+def _no_overhead(reason: str, files_checked: list[str], *,
+                 interrupted: Sequence[int | None] = (),
+                 profile_conflict: bool = False) -> dict[str, Any]:
+    peak = max((p for p in interrupted if p is not None), default=None)
+    if interrupted:
+        reason += f". Прервано прогонов: {len(interrupted)}"
+        if peak is not None:
+            reason += f", нижняя граница пика процесса: {peak} байт"
+        ev_class = EVIDENCE_INTERRUPTED
+        peak_text = (
+            f": пик {peak / GIB:.2f} GiB — только нижняя граница риска"
+            if peak is not None
+            else ""
+        )
+        ev_note = (
+            f"прерванные прогоны ({len(interrupted)}){peak_text}; "
+            "не калибрует оверхед и не даёт ALLOW"
+        )
+    else:
+        ev_class = EVIDENCE_ADVISORY
+        ev_note = (
+            "конфликт профилей калибровки: аналитическая оценка без подтверждённого замера; "
+            "не даёт ALLOW"
+            if profile_conflict
+            else EVIDENCE_NOTES[EVIDENCE_ADVISORY]
+        )
+    return {
+        **size(None, None, reason),
+        "evidence_class": ev_class,
+        "evidence_note": ev_note,
+        "interrupted_count": len(interrupted),
+        "risk_peak_lower_bound_bytes": peak,
+        "profile": None,
+        "profile_conflict": profile_conflict,
+        "legacy": None,
+        "calibrated": False,
+        "note": None,
+        "sample_count": 0,
+        "unattributed_count": 0,
+        "min_bytes": None,
+        "median_bytes": None,
+        "max_bytes": None,
+        "files_checked": files_checked,
+    }
+
+
+def _legacy_note(profile: CalibrationProfile) -> str:
+    missing = ", ".join(profile.missing_fields)
+    return f"{LEGACY_PROFILE_NOTE} (legacy, не указаны: {missing})"
+
+
+def _summarize_samples(
+    samples: Sequence[RunSample],
+    *,
+    model: str | None,
+    requested: CalibrationProfile,
+    context_tokens: int | None,
+    batch: int | None,
+    interrupted: Sequence[int | None] = (),
+    files_checked: list[str] | None = None,
+    source_label: str = "по замерам в docs/research/llm-runs",
+) -> dict[str, Any]:
+    checked = list(files_checked or [])
+    # Select a unique profile before calculating any statistics, including the safety floor.
+    matching = [s for s in samples if s.profile.matches(requested)]
+    profiles = {s.profile for s in matching if s.own} or {s.profile for s in matching}
+    profiles = {p for p in profiles if not p.legacy} or profiles
+    if len(profiles) != 1:
+        problem = "несколько профилей калибровки" if profiles else "нет подходящего профиля"
+        return _no_overhead(f"{OVERHEAD_REASON}; {problem}, уточните параметры замера",
+                            checked, interrupted=interrupted, profile_conflict=True)
+    profile = profiles.pop()
+    profile_samples = [s for s in matching if s.profile == profile]
+    own = [s for s in profile_samples if s.own]
+    foreign = [s for s in profile_samples if not s.own]
+    deciding = _closest(own, context_tokens, batch)
+    covered = bool(deciding)
+    calibrated = covered and not profile.legacy
+    # Runs of an unnamed model stay in: a larger value of theirs is the safe side.
+    used = (deciding or own) + foreign
+    top = max(used, key=lambda s: (s.num_bytes, s.own))
+    if not calibrated or not top.own:
+        prov = APPROXIMATE  # not a calibrated measurement of this request
+    elif len(used) == 1 and top.provenance == MEASURED:
+        prov = MEASURED
+    else:
+        prov = COMPUTED
+    notes: list[str] = []
+    if profile.legacy:
+        notes.append(_legacy_note(profile))
+    if own and not covered:
+        notes.append(_conditions_note(own, context_tokens, batch))
+    elif not covered:
+        notes.append(
+            f"накладные расходы не откалиброваны для {model or 'этой модели'}: "
+            "замеры не указывают модель и взяты как ориентир"
+        )
+    elif foreign:
+        notes.append(f"замеров без указания модели: {len(foreign)} из {len(used)}")
+    note = "; ".join(notes) or None
+    source = (
+        f"{'калибровка' if calibrated else 'неоткалиброванный ориентир'} {source_label} "
+        f"(замеров: {len(used)}, берётся консервативный максимум)"
+        + (" [legacy]" if profile.legacy else "")
+    )
+    values = [s.num_bytes for s in used]
+    ev_class = EVIDENCE_MEASURED if calibrated else EVIDENCE_ADVISORY
+    if calibrated:
+        ev_note = EVIDENCE_NOTES[EVIDENCE_MEASURED]
+        if interrupted:
+            ev_note += (
+                f" (также зафиксированы прерванные прогоны: {len(interrupted)}, пик — отдельно)"
+            )
+    elif profile.legacy:
+        ev_note = (
+            f"{LEGACY_PROFILE_NOTE} (legacy): аналитический ориентир (advisory), "
+            "не калибрует оверхед и не даёт ALLOW"
+        )
+    elif own and not covered:
+        ev_note = (
+            "запрос выходит за измеренные контекст или batch: экстраполяция (advisory), "
+            "не даёт ALLOW"
+        )
+    else:
+        ev_note = (
+            "замеры без привязки к модели: аналитический ориентир (advisory), не даёт ALLOW"
+        )
+    return {
+        **size(top.num_bytes, source, None, provenance=prov),
+        "evidence_class": ev_class,
+        "evidence_note": ev_note,
+        "calibrated": calibrated,
+        "profile": asdict(profile),
+        "legacy": profile.legacy,
+        "interrupted_count": len(interrupted),
+        "risk_peak_lower_bound_bytes": max((p for p in interrupted if p is not None), default=None),
+        "note": note,
+        "sample_count": len(used),
+        "unattributed_count": len(foreign),
+        "min_bytes": min(values),
+        "median_bytes": round(statistics.median(values)),
+        "max_bytes": max(values),
+        "files_checked": checked,
+    }
 
 
 def calibrate_engine_overhead(
@@ -1348,106 +1858,51 @@ def calibrate_engine_overhead(
     *,
     model: str | None = None,
     engine: str | None = None,
+    engine_version: str | None = None,
+    weights_id: str | None = None,
+    prefill_block: int | None = None,
+    mtp: bool | None = None,
+    context_tokens: int | None = None,
+    batch: int | None = None,
 ) -> dict[str, Any]:
-    """Calibrate engine overhead from measured runs in docs/research/llm-runs.
+    """Engine overhead from the measured runs in docs/research/llm-runs.
 
     Never silently falls back to a constant when no measured runs exist. Runs of other
-    models are ignored. Runs without a model name are used, but the result counts as
-    calibrated only when at least one run belongs to the requested model; otherwise it is
-    APPROXIMATE with calibrated=False and an explanation in `note`.
+    models are ignored. The result is calibrated only when a run has a complete profile,
+    names the requested model and was made at the requested context and batch or above;
+    otherwise the value is a guide: APPROXIMATE with calibrated=False and an explanation
+    in `note`. Legacy runs never calibrate ALLOW. mmo.overhead joins this measurement with
+    the configuration.
     """
     target_dir = runs_dir if runs_dir is not None else default_llm_runs_dir()
     if not target_dir.is_dir():
-        reason = (
+        return _no_overhead(
             f"{OVERHEAD_REASON}; каталог замеров docs/research/llm-runs не найден, "
-            "константа не подставляется"
+            "константа не подставляется",
+            [],
         )
-        return {
-            **size(None, None, reason),
-            "calibrated": False,
-            "note": None,
-            "sample_count": 0,
-            "unattributed_count": 0,
-            "min_bytes": None,
-            "median_bytes": None,
-            "max_bytes": None,
-            "files_checked": [],
-        }
-
-    files_checked: list[str] = []
-    samples: list[dict[str, Any]] = []
-    for path in sorted(target_dir.rglob("*")):
-        if not path.is_file() or path.name.startswith("."):
-            continue
-        if path.name.lower() in _IGNORED_RUN_FILENAMES:
-            continue
-        suffix = path.suffix.lower()
-        if suffix not in (".json", ".jsonl", ".md"):
-            continue
-        rel_name = str(path.relative_to(target_dir))
-        files_checked.append(rel_name)
-        if suffix == ".json":
-            found = _parse_run_json_file(path, model=model, engine=engine)
-        elif suffix == ".jsonl":
-            found = _parse_run_jsonl_file(path, model=model, engine=engine)
-        else:
-            found = _parse_run_markdown_file(path)
-        for val_bytes, prov, own in found:
-            samples.append({"bytes": val_bytes, "provenance": prov, "own": own})
-
+    requested = CalibrationProfile(engine, engine_version, weights_id, prefill_block, mtp)
+    samples, files_checked, interrupted = _read_samples(
+        target_dir, model=model, requested=requested
+    )
     if not samples:
         checked_desc = ", ".join(files_checked) if files_checked else "файлов замеров нет"
-        reason = (
-            f"{OVERHEAD_REASON}; в docs/research/llm-runs нет фактических замеров прогонов "
-            f"(проверено: {checked_desc}), константа не подставляется"
+        return _no_overhead(
+            f"{OVERHEAD_REASON}; в docs/research/llm-runs нет замеров "
+            f"{model or 'модели'} в читаемом формате (проверено: {checked_desc}), "
+            "константа не подставляется",
+            files_checked,
+            interrupted=interrupted,
         )
-        return {
-            **size(None, None, reason),
-            "calibrated": False,
-            "note": None,
-            "sample_count": 0,
-            "unattributed_count": 0,
-            "min_bytes": None,
-            "median_bytes": None,
-            "max_bytes": None,
-            "files_checked": files_checked,
-        }
-
-    values = [s["bytes"] for s in samples]
-    min_b = min(values)
-    med_b = round(statistics.median(values))
-    max_b = max(values)
-    unattributed = sum(1 for s in samples if not s["own"])
-    calibrated = unattributed < len(samples)
-    if not any(s["own"] for s in samples if s["bytes"] == max_b):
-        prov = APPROXIMATE  # the value itself comes from a run of an unnamed model
-    elif len(samples) == 1 and samples[0]["provenance"] == MEASURED:
-        prov = MEASURED
-    else:
-        prov = COMPUTED
-    note = None
-    if not calibrated:
-        note = (
-            f"накладные расходы не откалиброваны для {model or 'этой модели'}: "
-            "замеры не указывают модель и взяты как ориентир"
-        )
-    elif unattributed:
-        note = f"замеров без указания модели: {unattributed} из {len(samples)}"
-    source = (
-        f"{'калибровка' if calibrated else 'неоткалиброванный ориентир'} по замерам в "
-        f"docs/research/llm-runs (замеров: {len(samples)}, берётся консервативный максимум)"
+    return _summarize_samples(
+        samples,
+        model=model,
+        requested=requested,
+        context_tokens=context_tokens,
+        batch=batch,
+        interrupted=interrupted,
+        files_checked=files_checked,
     )
-    return {
-        **size(max_b, source, None, provenance=prov),
-        "calibrated": calibrated,
-        "note": note,
-        "sample_count": len(samples),
-        "unattributed_count": unattributed,
-        "min_bytes": min_b,
-        "median_bytes": med_b,
-        "max_bytes": max_b,
-        "files_checked": files_checked,
-    }
 
 
 # -------------------------------- 4. Memory state, iogpu limit & matrix
@@ -1792,6 +2247,7 @@ def build_quant_context_matrix(
     runs_dir: Path | None = None,
     engine: str | None = None,
     borderline_ratio: float = DEFAULT_BORDERLINE_RATIO,
+    overhead_at: Callable[[int], dict[str, Any]] | None = None,
 ) -> dict[str, Any]:
     """Build a quantization x context advisory memory matrix.
 
@@ -1799,6 +2255,8 @@ def build_quant_context_matrix(
     weights_on_disk), a first row "disk" describes them as they are, and no other
     row is lower than that size: a smaller nominal value belongs to another file
     and is only reported in `nominal_weights`.
+    `overhead_at` gives the engine overhead for a context (mmo.overhead); by default it is
+    calibrated from the runs in `runs_dir`.
     """
     effective_params = params
     params_source = "переданное число параметров" if _is_pos_int(params) else None
@@ -1833,10 +2291,15 @@ def build_quant_context_matrix(
             gpu_wired_limit = read_iogpu_wired_limit(runner)
 
     limits = extract_memory_limits(memory_snapshot, gpu_wired_limit)
-    overhead = calibrate_engine_overhead(runs_dir, model=model_ref, engine=engine)
-    overhead_bytes = overhead["bytes"]
-
     context_list = list(contexts)
+    if overhead_at is None:
+
+        def overhead_at(tokens: int) -> dict[str, Any]:
+            return calibrate_engine_overhead(
+                runs_dir, model=model_ref, engine=engine, context_tokens=tokens, batch=batch
+            )
+
+    overhead_by_context = {ctx: overhead_at(ctx) for ctx in context_list}
     kv_by_context = {
         ctx: estimate_kv_cache(config, ctx, batch, kv_bits) for ctx in context_list
     }
@@ -1875,6 +2338,8 @@ def build_quant_context_matrix(
         cells: list[dict[str, Any]] = []
         for ctx in context_list:
             kv = kv_by_context[ctx]
+            overhead = overhead_by_context[ctx]
+            overhead_bytes = overhead["bytes"]
             if w_size["bytes"] is not None and kv["bytes"] is not None:
                 base_bytes = w_size["bytes"] + kv["bytes"]
                 w_plus_kv = size(
@@ -1916,12 +2381,24 @@ def build_quant_context_matrix(
                 overhead_note=overhead["note"],
                 borderline_ratio=borderline_ratio,
             )
+            if q_name == DISK_ROW:
+                cell_ev_class = overhead["evidence_class"]
+                cell_ev_note = overhead["evidence_note"]
+            else:
+                cell_ev_class = EVIDENCE_ADVISORY
+                cell_ev_note = (
+                    "аналитический сценарий для другой разрядности весов (advisory); "
+                    "не калибрует оверхед и не даёт ALLOW"
+                )
             cells.append({
                 "context_tokens": ctx,
                 "context_label": _context_label(ctx),
+                "evidence_class": cell_ev_class,
+                "evidence_note": cell_ev_note,
                 "weights": w_size,
                 "kv_cache": kv,
                 "weights_plus_kv": w_plus_kv,
+                "engine_overhead": overhead,
                 "total_with_overhead": total_with_overhead,
                 "fit": fit,
             })
@@ -1936,9 +2413,34 @@ def build_quant_context_matrix(
             "cells": cells,
         })
 
+    risk_peak = max(
+        (
+            ov["risk_peak_lower_bound_bytes"]
+            for ov in overhead_by_context.values()
+            if ov.get("risk_peak_lower_bound_bytes") is not None
+        ),
+        default=None,
+    )
+    interrupted_total = max(
+        (ov.get("interrupted_count", 0) for ov in overhead_by_context.values()),
+        default=0,
+    )
+    matrix_note = (
+        "справочная таблица сценариев (advisory): не даёт ALLOW; "
+        "класс каждой ячейки указан отдельно"
+    )
+    if risk_peak is not None:
+        matrix_note += (
+            f"; зафиксированы прерванные прогоны ({interrupted_total}), "
+            f"нижняя граница пика {risk_peak / GIB:.2f} GiB"
+        )
     return {
         "advisory": True,
         "affects_admission": False,
+        "evidence_class": EVIDENCE_ADVISORY,
+        "evidence_note": matrix_note,
+        "interrupted_count": interrupted_total,
+        "risk_peak_lower_bound_bytes": risk_peak,
         "model": model_ref,
         "params": effective_params,
         "params_source": params_source,
@@ -1949,7 +2451,7 @@ def build_quant_context_matrix(
         "quant_levels": [dict(q) for q in quant_levels],
         "rows": rows,
         "memory_limits": limits,
-        "engine_overhead": overhead,
+        "engine_overhead": overhead_by_context[context_list[-1]],  # the largest request shown
         "weight_roles": role_summary,
     }
 
@@ -1960,6 +2462,7 @@ def render_quant_context_matrix(matrix: dict[str, Any]) -> str:
     lines = [
         f"### Матрица памяти «квантование × контекст» (справочная): {matrix['model']}",
         "Не влияет на решение ALLOW/DEFER/DENY и не используется в admission.",
+        f"- Класс данных: {matrix['evidence_class']} — {matrix['evidence_note']}",
     ]
     limits = matrix["memory_limits"]
     gpu = limits["gpu_wired_limit"]
@@ -1986,7 +2489,17 @@ def render_quant_context_matrix(matrix: dict[str, Any]) -> str:
     if overhead["bytes"] is not None:
         lines.append(_overhead_line(overhead))
     else:
-        lines.append(f"- Накладные расходы движка [UNKNOWN]: {overhead['reason']}")
+        lines.append(
+            f"- Накладные расходы движка [UNKNOWN] ({overhead['evidence_class']}): "
+            f"{overhead['reason']}"
+        )
+    if matrix.get("risk_peak_lower_bound_bytes") is not None:
+        peak = matrix["risk_peak_lower_bound_bytes"]
+        count = matrix.get("interrupted_count", 0)
+        lines.append(
+            f"- Нижняя граница пика по прерванным прогонам [{EVIDENCE_INTERRUPTED}, n={count}]: "
+            f"{peak / GB:.2f} GB ({peak / GIB:.2f} GiB) — не калибрует оверхед и не даёт ALLOW"
+        )
 
     lines.append("")
     header = "| Квантование (Б/парам) | " + " | ".join(ctx_headers) + " |"
@@ -2005,10 +2518,13 @@ def render_quant_context_matrix(matrix: dict[str, Any]) -> str:
                 else cell["weights_plus_kv"]
             )
             status = cell["fit"]["status"]
+            ev_cls = cell["evidence_class"]
             if val_obj["bytes"] is None:
-                cols.append(f"недоступно [{status}]")
+                cols.append(f"недоступно [{status}, {ev_cls}]")
             else:
-                cols.append(f"{val_obj['gb']:.2f} GB ({val_obj['gib']:.2f} GiB) — {status}")
+                cols.append(
+                    f"{val_obj['gb']:.2f} GB ({val_obj['gib']:.2f} GiB) — {status} [{ev_cls}]"
+                )
         lines.append(f"| {label} | " + " | ".join(cols) + " |")
     if any(row["raised_to_disk_size"] for row in matrix["rows"]):
         lines.append("")
@@ -2067,11 +2583,17 @@ def estimate_model_memory(
             parts.append(f"KV-кэш: {kv['reason']}")
         total = size(None, None, "; ".join(parts))
 
-    overhead = calibrate_engine_overhead(runs_dir, model=model_ref, engine=engine)
+    overhead = calibrate_engine_overhead(
+        runs_dir, model=model_ref, engine=engine, context_tokens=context_tokens, batch=batch
+    )
     return {
         "advisory": True,
         "affects_admission": False,
+        "evidence_class": overhead["evidence_class"],
+        "evidence_note": overhead["evidence_note"],
+        "risk_peak_lower_bound_bytes": overhead["risk_peak_lower_bound_bytes"],
         "model": model_ref,
+        "inputs": {"context_tokens": context_tokens, "batch": batch, "kv_bits": kv_bits},
         "weights": weights,
         "weight_roles": weight_roles,
         "kv_cache": kv,
@@ -2100,14 +2622,22 @@ def _fmt(size: dict[str, Any]) -> str:
 
 def _overhead_line(overhead: dict[str, Any]) -> str:
     kind = "Измерено" if overhead["calibrated"] else "Не откалибровано"
-    line = f"- Накладные расходы движка [{kind}, n={overhead['sample_count']}]: {_fmt(overhead)}"
+    ev_cls = overhead.get("evidence_class")
+    suffix = f" ({ev_cls})" if ev_cls else ""
+    line = (
+        f"- Накладные расходы движка [{kind}, n={overhead['sample_count']}]{suffix}: "
+        f"{_fmt(overhead)}"
+    )
     return f"{line}; {overhead['note']}" if overhead["note"] else line
 
 
 def render_protocol_block(estimate: dict[str, Any]) -> str:
     overhead = estimate["engine_overhead"]
     if overhead["bytes"] is None:
-        overhead_line = f"- Накладные расходы движка [UNKNOWN]: {overhead['reason']}"
+        overhead_line = (
+            f"- Накладные расходы движка [UNKNOWN] ({overhead['evidence_class']}): "
+            f"{overhead['reason']}"
+        )
     else:
         overhead_line = _overhead_line(overhead)
 
@@ -2122,16 +2652,26 @@ def render_protocol_block(estimate: dict[str, Any]) -> str:
     else:
         kv_label = "KV-кэш, только слои с полным вниманием"
 
+    inputs = {k: "не задано" if v is None else v for k, v in estimate["inputs"].items()}
     lines = [
         "### Оценка памяти модели (справочная)",
         "Не влияет на решение ALLOW/DEFER/DENY и не используется в admission.",
+        f"- Класс данных: {estimate['evidence_class']} — {estimate['evidence_note']}",
         f"- Модель: {estimate['model']}",
+        f"- Условия: ctx={inputs['context_tokens']}; batch={inputs['batch']}; "
+        f"KV {inputs['kv_bits']} бит",
         f"- Веса, размер на диске {_tag(estimate['weights'])}: {_fmt(estimate['weights'])}",
         f"- {kv_label} {_tag(kv)}: {_fmt(kv)}",
         f"- Веса + KV-кэш {_tag(estimate['weights_plus_kv'])}: "
         f"{_fmt(estimate['weights_plus_kv'])}",
         overhead_line,
     ]
+    if estimate.get("risk_peak_lower_bound_bytes") is not None:
+        peak = estimate["risk_peak_lower_bound_bytes"]
+        lines.append(
+            f"- Нижняя граница пика по прерванным прогонам [{EVIDENCE_INTERRUPTED}]: "
+            f"{peak / GB:.2f} GB ({peak / GIB:.2f} GiB)"
+        )
     roles = estimate.get("weight_roles")
     if isinstance(roles, dict) and roles.get("provenance") == COMPUTED:
         role_parts = [

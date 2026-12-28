@@ -1,8 +1,9 @@
 """Command-line interface, contract in docs/spec/CLI-Specification.md.
 
-All commands only read. Checks run in this order: arguments, permission,
-result. With --json, stdout carries exactly one JSON v1 object (also for
-handled errors); hints and sanitised diagnostics go to stderr.
+All commands only read, except `plan --apply` and `rollback --apply`: after a preview and a
+confirmation they turn the background launch of third-party jobs off or on (mmo.executor).
+Checks run in this order: arguments, permission, result. With --json, stdout carries exactly
+one JSON v1 object (also for handled errors); hints and sanitised diagnostics go to stderr.
 """
 
 from __future__ import annotations
@@ -20,9 +21,20 @@ from pathlib import Path
 from typing import Any, TextIO
 
 from mmo import admission as adm
-from mmo import history, llm_estimate, llm_fit, model_sources, procinfo, verdict
+from mmo import (
+    advice,
+    history,
+    llm_estimate,
+    llm_fit,
+    matrix,
+    model_sources,
+    os_build,
+    procinfo,
+    verdict,
+)
+from mmo import executor as ex
 from mmo.collect import FOOTPRINT_INDICES, Collector
-from mmo.config import ConfigError, Policy, load_policy
+from mmo.config import ConfigError, Policy, load_policy, valid_build
 from mmo.envelope import (
     EXIT_ERROR,
     EXIT_INVALID,
@@ -40,6 +52,7 @@ from mmo.envelope import (
     validate_envelope,
 )
 from mmo.metrics import REQUIRED_PATHS, RESIDUAL_TOLERANCE_PAGES, VERIFIED_BUILDS
+from mmo.overhead import engine_overhead
 from mmo.parsers import (
     ProcessRow,
     Signature,
@@ -48,9 +61,9 @@ from mmo.parsers import (
     parse_print_domain,
     parse_ps,
 )
-from mmo.plan import build_plan
+from mmo.plan import build_plan, confirmation, forbidden_items, recheck, token_problem
 from mmo.redact import Redactor
-from mmo.runner import PS_ARGV, PolicyViolation, Runner, SubprocessRunner
+from mmo.runner import PS_ARGV, LaunchctlChanger, PolicyViolation, Runner, SubprocessRunner
 from mmo.series import same_boot, summarize
 from mmo.services import (
     LIMITATIONS,
@@ -62,7 +75,7 @@ from mmo.services import (
 )
 
 COMMANDS = ("profile", "memory", "processes", "services", "explain", "measure", "admission",
-            "plan", "collect", "estimate", "admit")
+            "plan", "rollback", "collect", "estimate", "admit", "matrix", "calibrate-os")
 LABEL_RE = re.compile(r"^[A-Za-z0-9._@\-]+$")
 MAX_INPUT_BYTES = 8 * 1024 * 1024
 DEFAULT_MAX_AGE_S = 300
@@ -71,14 +84,17 @@ DEFAULT_MAX_AGE_S = 300
 @dataclass
 class Context:
     runner: Runner = field(default_factory=SubprocessRunner)
+    changer: Runner = field(default_factory=LaunchctlChanger)  # used by mmo.executor only
     clock: Callable[[], float] = time.time
     sleep: Callable[[float], None] = time.sleep
+    monotonic: Callable[[], float] = time.monotonic  # intervals only, never a timestamp
     redactor: Redactor = field(default_factory=Redactor.from_environment)
     uid: int = field(default_factory=os.getuid)
     home: str | None = field(default_factory=lambda: os.path.expanduser("~"))
     fs: FileSystem = field(default_factory=RealFileSystem)
     footprint_fn: Callable[[int], tuple[int | None, str | None]] = procinfo.phys_footprint
     gpu_limit_fn: Callable[[], tuple[int | None, str | None]] = procinfo.metal_working_set_bytes
+    process_path_fn: Callable[[int], str | None] = procinfo.executable_path
     self_pid: int = field(default_factory=os.getpid)
     stdout: TextIO = field(default_factory=lambda: sys.stdout)
     stderr: TextIO = field(default_factory=lambda: sys.stderr)
@@ -118,7 +134,7 @@ class _Parser(argparse.ArgumentParser):
 
 # Options that make sense only together with MODEL.
 MODEL_OPTIONS = ("config", "safetensors", "params", "weight_bits", "context", "batch", "kv_bits",
-                 "engine", "models_dir")
+                 "engine", "engine_version", "weights_id", "prefill_block", "mtp", "models_dir")
 
 
 def _add_policy_option(parser: argparse.ArgumentParser) -> None:
@@ -134,27 +150,49 @@ def _add_window_options(parser: argparse.ArgumentParser) -> None:
     _add_policy_option(parser)
 
 
-def _add_model_options(parser: argparse.ArgumentParser) -> None:
+def _add_model_options(parser: argparse.ArgumentParser, table: bool = False) -> None:
+    """`table`: contexts and weight widths are the axes of `matrix`, not options of one size."""
     parser.add_argument("--config", metavar="FILE",
                         help="config.json of the model (default: from the Ollama manifest)")
     parser.add_argument("--safetensors", metavar="PATH",
                         help="weights: a .safetensors file, its index or the model directory")
     parser.add_argument("--params", type=int, help="number of parameters")
-    parser.add_argument("--weight-bits", type=int, choices=(3, 4, 5, 6, 8, 16, 32),
-                        help="bits per weight when the weights are not on disk")
-    parser.add_argument("--context", type=int,
-                        help=f"context in tokens (default {llm_fit.DEFAULT_CONTEXT})")
+    if table:
+        parser.set_defaults(weight_bits=None)
+        parser.add_argument("--contexts", metavar="N,N,...",
+                            default=",".join(map(str, matrix.DEFAULT_CONTEXTS)),
+                            help="columns of the table in tokens (default %(default)s)")
+    else:
+        parser.add_argument("--weight-bits", type=int, choices=(3, 4, 5, 6, 8, 16, 32),
+                            help="bits per weight when the weights are not on disk")
+        parser.add_argument("--context", type=int,
+                            help="context in tokens (default: num_ctx of the local Ollama "
+                                 f"model, else {llm_fit.DEFAULT_CONTEXT})")
     parser.add_argument("--batch", type=int,
                         help=f"parallel requests (default {llm_fit.DEFAULT_BATCH})")
     parser.add_argument("--kv-bits", type=int, choices=(4, 8, 16, 32),
                         help=f"bits per KV cache value (default {llm_fit.DEFAULT_KV_BITS})")
     parser.add_argument("--engine", help="engine name for the measured overhead")
+    parser.add_argument("--engine-version", help="engine build of the calibration run")
+    parser.add_argument("--weights-id", help="weights digest or artifact ID of the calibration run")
+    parser.add_argument("--prefill-block", type=int, help="prefill block size in tokens")
+    parser.add_argument("--mtp", choices=("true", "false"), help="MTP mode of the calibration run")
     parser.add_argument("--models-dir", metavar="DIR",
                         help="Ollama store (default: $OLLAMA_MODELS or ~/.ollama/models)")
 
 
+def _add_change_options(parser: argparse.ArgumentParser, action: str) -> None:
+    parser.add_argument("--dry-run", action="store_true", help="preview only (the default)")
+    parser.add_argument("--apply", action="store_true",
+                        help=f"{action}; needs --yes, --token and --journal")
+    parser.add_argument("--yes", action="store_true", help="confirm this very run")
+    parser.add_argument("--token", metavar="TOKEN", help="token printed by a fresh preview")
+    parser.add_argument("--journal", metavar="FILE",
+                        help="JSON Lines journal of the changes (must be outside the repository)")
+
+
 def _build_parser() -> _Parser:
-    parser = _Parser(prog="mmo", description="Read-only macOS memory and service observer (MVP).")
+    parser = _Parser(prog="mmo", description="macOS memory and service observer.")
     sub = parser.add_subparsers(dest="command", parser_class=_Parser)
     sub.add_parser("profile", help="OS build, page size, usable memory, source availability")
     sub.add_parser("memory", help="one snapshot of layers 0-5 (no admission)")
@@ -175,17 +213,24 @@ def _build_parser() -> _Parser:
     es = sub.add_parser("estimate", help="does a local LLM fit: size, limits, recommendations")
     es.add_argument("model", metavar="MODEL", help="Ollama name (qwen3.5:4b) or any label")
     _add_model_options(es)
+    _add_policy_option(es)
     ad = sub.add_parser("admit", help="one answer: may this model be started now")
     ad.add_argument("model", metavar="MODEL", nargs="?",
                     help="model to check; without it only the conditions are judged")
     _add_model_options(ad)
     _add_window_options(ad)
-    pl = sub.add_parser("plan", help="dry-run disable plan under rule S1 (never applied)")
-    pl.add_argument("--dry-run", action="store_true", default=True,
-                    help="preview only (default and the only mode in this MVP)")
-    pl.add_argument("--apply", action="store_true", help="refused: no apply path in this MVP")
+    mx = sub.add_parser("matrix", help="sizes of a local LLM by weight width and context")
+    mx.add_argument("model", metavar="MODEL", help="Ollama name (qwen3.5:4b) or any label")
+    _add_model_options(mx, table=True)
+    _add_policy_option(mx)
+    pl = sub.add_parser("plan", help="disable plan under rule S1 (a preview by default)")
     pl.add_argument("--keep", action="append", default=[], metavar="LABEL",
                     help="keep this job enabled (opt-out of S1); repeatable")
+    _add_change_options(pl, "turn off the background launch of the listed jobs")
+    rb = sub.add_parser("rollback", help="turn on again what 'plan --apply' turned off")
+    rb.add_argument("--label", action="append", default=[], metavar="LABEL",
+                    help="only this job; repeatable (default: every job in the journal)")
+    _add_change_options(rb, "turn on the background launch of the listed jobs")
     c = sub.add_parser("collect", help="foreground JSONL history collector (read-only)")
     c.add_argument("--log-dir", required=True,
                    help="directory for mmo-YYYYMMDD.jsonl files (must be outside repo)")
@@ -197,6 +242,11 @@ def _build_parser() -> _Parser:
                    help="top N processes by footprint (default 15)")
     c.add_argument("--keep-days", type=int, default=history.DEFAULT_KEEP_DAYS,
                    help="keep at most N daily mmo-*.jsonl files (default 14)")
+    co = sub.add_parser("calibrate-os",
+                        help="count clean windows of a macOS build in the collected history")
+    co.add_argument("--log-dir", required=True, help="directory written by 'mmo collect'")
+    co.add_argument("--build", help="macOS build such as 26A100 (default: the current one)")
+    _add_policy_option(co)
     return parser
 
 
@@ -212,6 +262,10 @@ def _dedupe(entries: list[dict[str, str]]) -> list[dict[str, str]]:
             seen.add(key)
             out.append(e)
     return out
+
+
+def _collector(ctx: Context) -> Collector:
+    return Collector(ctx.runner, ctx.clock, ctx.sleep, ctx.monotonic)
 
 
 def _gui_domain(ctx: Context) -> str:
@@ -295,7 +349,7 @@ def _refuse_sudo() -> Outcome:
 
 
 def cmd_profile(ctx: Context, args: argparse.Namespace) -> Outcome:
-    col = Collector(ctx.runner, ctx.clock, ctx.sleep)
+    col = _collector(ctx)
     info = col.build_info()
     sysctl = col.sysctl(("hw.memsize", "hw.memsize_usable", "hw.pagesize", "kern.boottime"))
     point = col.snapshot(info.build, with_footprint=True)
@@ -337,8 +391,9 @@ def cmd_profile(ctx: Context, args: argparse.Namespace) -> Outcome:
                               + ", ".join(sorted(VERIFIED_BUILDS))))
     if info.build not in RESIDUAL_TOLERANCE_PAGES:
         warnings.append(issue("unverified_tolerance", "levels.1.tolerance",
-                              "no layer 1 residual tolerance for this build; "
-                              "admission cannot return ALLOW"))
+                              "no layer 1 residual tolerance for this build; admission cannot "
+                              "return ALLOW until 'mmo calibrate-os' shows three clean windows "
+                              "and the configuration allows the build"))
     ok = info.build is not None and metric_value(lvl0["page_size"]) is not None \
         and metric_value(lvl0["memsize_usable"]) is not None
     return Outcome(EXIT_OK if ok else EXIT_PARTIAL, data, build=info.build, samples=1,
@@ -359,7 +414,7 @@ def _required_missing(point: dict[str, Any]) -> list[str]:
 
 
 def cmd_memory(ctx: Context, args: argparse.Namespace) -> Outcome:
-    col = Collector(ctx.runner, ctx.clock, ctx.sleep)
+    col = _collector(ctx)
     info = col.build_info()
     point = col.snapshot(info.build, with_footprint=True)
     warnings = list(col.warnings)
@@ -507,8 +562,9 @@ def _window_seconds(points: list[dict[str, Any]]) -> float:
     if len(points) < 2:
         return 0
     try:
-        return round(parse_rfc3339(points[-1]["timestamp"]) - parse_rfc3339(points[0]["timestamp"]),
-                     3)
+        span = parse_rfc3339(points[-1]["timestamp"]) - parse_rfc3339(points[0]["timestamp"])
+        # Negative when the wall clock was set back: the steps of the window show it.
+        return round(max(0.0, span), 3)
     except (KeyError, ValueError):
         return 0
 
@@ -528,8 +584,9 @@ def cmd_measure(ctx: Context, args: argparse.Namespace) -> Outcome:
     if not 1 <= args.interval <= 60:
         raise ArgError("--interval must be between 1 and 60 seconds")
     policy = _load_policy(ctx, args)
-    col = Collector(ctx.runner, ctx.clock, ctx.sleep)
+    col = _collector(ctx)
     info = col.build_info()
+    gate = _trust_build(col, info.build, policy)
     ctx.stderr.write(ctx.redactor.text(
         f"mmo: collecting {args.samples} samples every {args.interval:g} s "
         f"(~{(args.samples - 1) * args.interval:.0f} s, blocking, no background process)\n"))
@@ -538,7 +595,8 @@ def cmd_measure(ctx: Context, args: argparse.Namespace) -> Outcome:
     payload = _series_payload(points)
     payload["self_pid"] = ctx.self_pid
     payload["window_problems"] = result.problems
-    warnings = list(col.warnings) + list(result.warnings)
+    payload["os_build"] = gate.to_data()
+    warnings = list(col.warnings) + list(result.warnings) + _build_warnings(gate)
     if len(payload["sys_footprint"]) < 4:
         warnings.append(issue("sys_footprint_sparse", "sys_footprint",
                               "fewer than 4 sys_footprint points; no series is formed"))
@@ -631,6 +689,20 @@ def _load_policy(ctx: Context, args: argparse.Namespace) -> Policy:
         raise ArgError(str(exc)) from None
 
 
+def _trust_build(col: Collector, build: str | None, policy: Policy) -> os_build.BuildStatus:
+    """Decide once per command whether the page accounting of this build is trusted."""
+    gate = os_build.build_status(build, policy)
+    col.tolerance = gate.tolerance
+    return gate
+
+
+def _build_warnings(gate: os_build.BuildStatus) -> list[dict[str, str]]:
+    if gate.status == os_build.VERIFIED:
+        return []
+    code = "os_build_allowed_by_config" if gate.trusted else "os_build_needs_verification"
+    return [issue(code, "os_build", gate.reason)]
+
+
 def _evaluate_input(ctx: Context, args: argparse.Namespace, col: Collector, build: str | None,
                     policy: Policy) -> tuple[list[dict[str, Any]], adm.AdmissionResult]:
     boot = col.boot_time()
@@ -638,7 +710,11 @@ def _evaluate_input(ctx: Context, args: argparse.Namespace, col: Collector, buil
                                                         policy)
     if fatal or points is None:
         raise InputError(fatal or "unusable input")
-    result = adm.evaluate(points, fresh_problems, policy)
+    gate = os_build.build_status(build, policy)
+    # The file may come from a run with another configuration: the build is judged again here.
+    build_problems = [] if gate.trusted else [
+        {"code": "os_build_needs_verification", "detail": gate.reason}]
+    result = adm.evaluate(points, [*fresh_problems, *build_problems], policy)
     if fresh_problems:
         # H2: a stale or mismatching snapshot is UNKNOWN / INVALID_WINDOW, whatever it shows.
         result.decision, result.reason = "UNKNOWN", "INVALID_WINDOW"
@@ -664,14 +740,16 @@ def _check_max_age(args: argparse.Namespace) -> None:
 def cmd_admission(ctx: Context, args: argparse.Namespace) -> Outcome:
     _check_max_age(args)
     policy = _load_policy(ctx, args)
-    col = Collector(ctx.runner, ctx.clock, ctx.sleep)
+    col = _collector(ctx)
     info = col.build_info()
+    gate = _trust_build(col, info.build, policy)
     points, result = _evaluate_window(ctx, args, col, info.build, policy)
     data = result.to_data()
+    data["os_build"] = gate.to_data()
     data["source"] = "input" if args.input else "fresh_window"
     return Outcome(result.exit_code, data, build=info.build, samples=len(points),
                    window_s=_window_seconds(points),
-                   warnings=list(col.warnings) + list(result.warnings))
+                   warnings=list(col.warnings) + list(result.warnings) + _build_warnings(gate))
 
 
 def _read_model_config(path: str) -> dict[str, Any]:
@@ -698,13 +776,19 @@ def _model_request(args: argparse.Namespace) -> llm_fit.ModelRequest:
         value = getattr(args, option)
         if value is not None and not low <= value <= high:
             raise ArgError(f"--{option} must be between {low} and {high}")
+    if args.prefill_block is not None and args.prefill_block <= 0:
+        raise ArgError("--prefill-block must be positive")
     if args.safetensors is not None and not Path(args.safetensors).exists():
         raise ArgError("--safetensors path does not exist")
-    given = {name: value for name, value in (("context", args.context), ("batch", args.batch),
-                                             ("kv_bits", args.kv_bits)) if value is not None}
+    given = {name: value for name, value in (("batch", args.batch), ("kv_bits", args.kv_bits))
+             if value is not None}
+    models_dir = Path(args.models_dir) if args.models_dir else llm_estimate.default_models_dir()
+    context, context_source = llm_fit.resolve_context(args.model, models_dir, args.context)
     return llm_fit.ModelRequest(
         ref=args.model,
-        models_dir=Path(args.models_dir) if args.models_dir else llm_estimate.default_models_dir(),
+        models_dir=models_dir,
+        context=context,
+        context_source=context_source,
         config=_read_model_config(args.config) if args.config is not None else None,
         safetensors=Path(args.safetensors) if args.safetensors is not None else None,
         params=args.params,
@@ -714,9 +798,12 @@ def _model_request(args: argparse.Namespace) -> llm_fit.ModelRequest:
     )
 
 
-def _assumed_inputs(args: argparse.Namespace) -> list[dict[str, str]]:
+def _assumed_inputs(args: argparse.Namespace, request: llm_fit.ModelRequest
+                    ) -> list[dict[str, str]]:
     names = [f"--{n.replace('_', '-')}" for n in ("context", "batch", "kv_bits")
              if getattr(args, n) is None]
+    if request.context_source == llm_fit.CONTEXT_OLLAMA:
+        names.remove("--context")
     return [issue("inputs_assumed", "inputs",
                   f"значения по умолчанию, движок не проверялся: {', '.join(names)}")
             ] if names else []
@@ -726,16 +813,71 @@ def _gpu_limit(ctx: Context) -> dict[str, Any]:
     return llm_estimate.read_iogpu_wired_limit(ctx.runner, ctx.gpu_limit_fn)
 
 
+def _model_overhead(args: argparse.Namespace, request: llm_fit.ModelRequest,
+                    policy: Policy, context: int) -> dict[str, Any]:
+    return engine_overhead(
+        request.ref, context, request.batch, policy, engine=request.engine,
+        engine_version=args.engine_version, weights_id=args.weights_id,
+        prefill_block=args.prefill_block, mtp=None if args.mtp is None else args.mtp == "true",
+    )
+
+
+def _sized_model(args: argparse.Namespace, policy: Policy) -> llm_fit.ModelSize:
+    """One size for `estimate` and `admit`: both count the same engine overhead."""
+    request = _model_request(args)
+    overhead = _model_overhead(args, request, policy, request.context)
+    return llm_fit.size_model(replace(request, overhead=overhead))
+
+
 def cmd_estimate(ctx: Context, args: argparse.Namespace) -> Outcome:
-    model = llm_fit.size_model(_model_request(args))
-    col = Collector(ctx.runner, ctx.clock, ctx.sleep)
+    model = _sized_model(args, _load_policy(ctx, args))
+    col = _collector(ctx)
     info = col.build_info()
     limits = llm_estimate.extract_memory_limits(col.snapshot(info.build), _gpu_limit(ctx))
     fit = llm_fit.classify(model, limits)
     return Outcome(EXIT_OK if llm_fit.is_complete(fit) else EXIT_PARTIAL,
                    llm_fit.build_report(model, limits, fit), build=info.build, samples=1,
                    warnings=list(col.warnings) + llm_fit.warnings_for(model, fit)
-                   + _assumed_inputs(args))
+                   + _assumed_inputs(args, model.request))
+
+
+def cmd_matrix(ctx: Context, args: argparse.Namespace) -> Outcome:
+    try:
+        contexts = matrix.parse_contexts(args.contexts)
+    except ValueError:
+        raise ArgError(f"--contexts must be 1 to {matrix.MAX_CONTEXTS} different numbers of "
+                       "tokens separated by commas") from None
+    args.context = contexts[0]
+    policy = _load_policy(ctx, args)
+    model = _sized_model(args, policy)
+    request = model.request
+    col = _collector(ctx)
+    info = col.build_info()
+    table = matrix.build(
+        model, contexts, col.snapshot(info.build), _gpu_limit(ctx),
+        lambda tokens: _model_overhead(args, request, policy, tokens))
+    data = matrix.to_data(table, request.engine)
+    data["policy_config"] = policy.to_data()
+    data["table"] = llm_estimate.render_quant_context_matrix(table)
+    return Outcome(EXIT_OK if matrix.is_complete(table) else EXIT_PARTIAL, data,
+                   build=info.build, samples=1,
+                   warnings=list(col.warnings) + matrix.warnings_for(table)
+                   + _assumed_inputs(args, request))
+
+
+def _free_memory(ctx: Context, model: llm_fit.ModelSize | None, limits: dict[str, Any],
+                 window: adm.AdmissionResult | None
+                 ) -> tuple[dict[str, Any], list[dict[str, str]]]:
+    """What to free after a DEFER or DENY. Only reads the process list; closes nothing."""
+    conditions = "окно не собиралось"
+    if window is not None:
+        conditions = f"условия: {verdict.WINDOW_TEXT[window.reason]}"
+    missing = advice.missing_memory(model, limits, conditions)
+    processes = advice.largest_consumers(_processes_fn(ctx), ctx.footprint_fn,
+                                         ctx.process_path_fn, ctx.self_pid)
+    warnings = [] if processes is not None else [issue(
+        "processes_unavailable", "free_memory.consumers", "ps failed; consumers are UNKNOWN")]
+    return advice.build(missing, processes), warnings
 
 
 def cmd_admit(ctx: Context, args: argparse.Namespace) -> Outcome:
@@ -743,14 +885,11 @@ def cmd_admit(ctx: Context, args: argparse.Namespace) -> Outcome:
     policy = _load_policy(ctx, args)
     if args.model is None and any(getattr(args, name) is not None for name in MODEL_OPTIONS):
         raise ArgError("model options need MODEL")
-    model = None
-    if args.model is not None:
-        request = _model_request(args)
-        overhead = verdict.measured_overhead(request.ref, request.context, request.batch, policy)
-        model = llm_fit.size_model(replace(request, measured_overhead=overhead))
-    col = Collector(ctx.runner, ctx.clock, ctx.sleep)
+    model = _sized_model(args, policy) if args.model is not None else None
+    col = _collector(ctx)
     info = col.build_info()
-    warnings: list[dict[str, str]] = []
+    gate = _trust_build(col, info.build, policy)
+    warnings = _build_warnings(gate)
     points: list[dict[str, Any]] = []
     window: adm.AdmissionResult | None = None
     fit: dict[str, Any] | None = None
@@ -773,23 +912,33 @@ def cmd_admit(ctx: Context, args: argparse.Namespace) -> Outcome:
         result = verdict.combine(window, None)
     else:
         report = llm_fit.build_report(model, limits, fit)
-        warnings += llm_fit.warnings_for(model, fit) + _assumed_inputs(args)
+        warnings += llm_fit.warnings_for(model, fit) + _assumed_inputs(args, model.request)
         if model.overhead["bytes"] is None:
             warnings.append(issue("engine_overhead_uncalibrated", "engine_overhead",
                                   "оверхед процесса для этой модели не измерен: "
-                                  "решение не откалибровано"))
-        result = verdict.combine(window, fit, report["fit"]["reason"], llm_fit.is_complete(fit))
+                                  "ответ ALLOW невозможен"))
+        result = verdict.combine(window, fit, report["fit"]["reason"], llm_fit.is_complete(fit),
+                                 model.overhead)
+    free_memory = None
+    if result.decision in ("DEFER", "DENY"):
+        free_memory, advice_warnings = _free_memory(ctx, model, limits, window)
+        warnings += advice_warnings
     data = {
         "decision": result.decision,
         "reason": result.reason,
         "answer": result.answer,
         "explanation": result.explanation,
+        "evidence_class": result.evidence_class,
+        "evidence_note": result.evidence_note,
+        "risk_peak_lower_bound": report["risk_peak_lower_bound"] if report else None,
         "model": args.model,
         "window_valid": window.window_valid if window is not None else None,
         "problems": window.problems if window is not None else [],
         "source": "input" if args.input else "fresh_window" if window is not None else "skipped",
         "policy_config": policy.to_data(),
+        "os_build": gate.to_data(),
         "false_allow_criteria": list(verdict.FALSE_ALLOW_CRITERIA),
+        "free_memory": free_memory,
         "estimate": report,
         "window": window.to_data() if window is not None else None,
     }
@@ -797,24 +946,173 @@ def cmd_admit(ctx: Context, args: argparse.Namespace) -> Outcome:
                    window_s=_window_seconds(points), warnings=list(col.warnings) + warnings)
 
 
+class Refusal(Exception):
+    """A requested change is not allowed; nothing was changed (exit code 4)."""
+
+    def __init__(self, code: str, field_name: str, message: str, build: str | None = None,
+                 warnings: list[dict[str, str]] | None = None) -> None:
+        super().__init__(message)
+        self.outcome = Outcome(EXIT_REFUSED, None, build=build, warnings=warnings or [],
+                               errors=[issue(code, field_name, message)])
+
+
+PlanFn = Callable[[list[dict[str, Any]]], dict[str, Any]]
+
+
+def _check_change_args(ctx: Context, args: argparse.Namespace) -> None:
+    """Arguments first, then the permission; nothing is collected before both are fine."""
+    if args.apply and args.dry_run:
+        raise ArgError("--apply and --dry-run exclude each other")
+    if not args.apply and (args.yes or args.token is not None):
+        raise ArgError("--yes and --token need --apply")
+    if args.journal is not None and history.is_inside_repo(Path(args.journal)):
+        raise ArgError("--journal must not be inside the repository directory")
+    if not args.apply:
+        return
+    if not args.yes or not args.token:
+        raise Refusal("confirmation_required", "--apply",
+                      "Nothing was changed. Run the preview without --apply, read it, then repeat "
+                      "the command with --apply --yes --token TOKEN --journal FILE.")
+    if args.journal is None:
+        raise ArgError("--apply needs --journal FILE: every change is written down first")
+    if ctx.uid == 0:
+        raise Refusal("root_not_allowed", "--apply", "changes are never made as root")
+
+
+def _change_inventory(ctx: Context, build: str | None
+                      ) -> tuple[list[dict[str, Any]], list[dict[str, str]], bool]:
+    # The system domain is never planned.
+    records, warnings, complete, _ = _collect_domain(ctx, _gui_domain(ctx), build)
+    return records, warnings, complete
+
+
+def _preview(ctx: Context, kind: str, plan: dict[str, Any], build: str | None, complete: bool,
+             warnings: list[dict[str, str]]) -> Outcome:
+    """A preview changes nothing. It carries a token only when it could be applied."""
+    if build not in VERIFIED_BUILDS:
+        plan["apply_status"] = "BUILD_NOT_VERIFIED"
+        warnings.append(issue("unverified_build", "build",
+                              "read-only enforced; candidates downgraded to NEEDS_VERIFICATION"))
+    elif not complete:
+        plan["apply_status"] = "INVENTORY_INCOMPLETE"
+    elif plan["items"]:
+        plan.update(apply_available=True, apply_status="CONFIRMATION_REQUIRED",
+                    confirmation=confirmation(kind, plan, build, ctx.clock()))
+    return Outcome(EXIT_OK if complete else EXIT_PARTIAL, plan, build=build, samples=1,
+                   warnings=warnings)
+
+
+def _change(ctx: Context, args: argparse.Namespace, kind: str, build_items: PlanFn,
+            journal: history.ChangeJournal, build: str | None,
+            keep: frozenset[str] = frozenset()) -> Outcome:
+    """Confirmed change: token, second inventory, protections, journal, change, check."""
+    records, warnings, complete = _change_inventory(ctx, build)
+    plan = build_items(records)
+
+    def refuse(code: str, message: str, field_name: str = "--apply") -> Refusal:
+        return Refusal(code, field_name, message, build, warnings)
+
+    if build not in VERIFIED_BUILDS:
+        raise refuse("unverified_build", "read-only is enforced on a build that was not verified")
+    if not complete:
+        raise refuse("inventory_incomplete", "the state of the jobs could not be read completely")
+    problem = token_problem(args.token, kind, plan, build, ctx.clock())
+    if problem is not None:
+        raise refuse(*problem, "--token")
+    if not plan["items"]:
+        raise refuse("nothing_to_apply", "the plan has no items")
+    if args.token in ex.transactions(journal.read()[0]):
+        raise refuse("token_already_used", "one token confirms one run; run the preview again",
+                     "--token")
+    fresh, _, complete = _change_inventory(ctx, build)
+    if kind == ex.APPLY and (found := forbidden_items(plan["items"], fresh, keep)):
+        raise refuse("protected_item", "must not be changed: " + ", ".join(
+            f"{f['label']} ({f['reason']})" for f in found))
+    if not complete or recheck(plan, fresh):
+        raise refuse("state_changed", "the state changed after the preview; run it again")
+
+    report = ex.run_changes(kind, plan, transaction=args.token, build=build, journal=journal,
+                            changer=ctx.changer, clock=ctx.clock)
+    after, _, complete = _change_inventory(ctx, build)
+    check = ex.verify(plan, report, after)
+    if not complete:
+        check["verified"] = False
+        check["problems"].append({"label": None, "reason": "inventory after the change is partial"})
+    errors = [issue("change_failed", item["label"], f"launchctl exit code {code}")
+              for item in plan["items"] if (code := report.returncodes.get(item["label"], 0))]
+    try:
+        journal.append({"kind": kind, "phase": "verify", "transaction": args.token,
+                        "at": rfc3339(ctx.clock()), **check})
+    except history.LogWriteError as exc:
+        report.journal_error = report.journal_error or str(exc)
+    if report.journal_error:
+        errors.append(issue("log_write_failed", "--journal", report.journal_error))
+    if not check["verified"]:
+        warnings.append(issue("change_not_verified", "verification",
+                              f"{len(check['problems'])} difference(s) after the change"))
+    data = {
+        "dry_run": False,
+        "kind": kind,
+        "domain": plan["domain"],
+        "transaction": args.token,
+        "journal": str(journal.path),
+        "items": [{"domain": item["domain"], "label": item["label"], "action": item["action"],
+                   "state": report.states[item["label"]], "change": item["change"]}
+                  for item in plan["items"]],
+        "changed": len(report.changed),
+        "verification": check,
+        "limitations": plan["limitations"],
+    }
+    if not report.changed:
+        code = EXIT_ERROR
+    else:
+        code = EXIT_PARTIAL if errors or not check["verified"] else EXIT_OK
+    return Outcome(code, data, build=build, samples=1, warnings=warnings, errors=errors)
+
+
+def _change_command(ctx: Context, args: argparse.Namespace, kind: str, build_items: PlanFn,
+                    journal: history.ChangeJournal | None,
+                    keep: frozenset[str] = frozenset()) -> Outcome:
+    build = Collector(ctx.runner).build_info().build
+    if args.apply:
+        assert journal is not None
+        return _change(ctx, args, kind, build_items, journal, build, keep)
+    records, warnings, complete = _change_inventory(ctx, build)
+    return _preview(ctx, kind, build_items(records), build, complete, warnings)
+
+
 def cmd_plan(ctx: Context, args: argparse.Namespace) -> Outcome:
     for label in args.keep:
         if not LABEL_RE.match(label):
             raise ArgError("--keep label contains unsupported characters")
-    if args.apply:
-        return Outcome(EXIT_REFUSED, None, errors=[issue(
-            "apply_not_available", "--apply",
-            "There is no apply path in this MVP. Live changes are never applied; "
-            "the plan is a dry-run preview only.")])
-    info = Collector(ctx.runner).build_info()
-    domain = _gui_domain(ctx)  # the system domain is never planned
-    records, warnings, complete, _ = _collect_domain(ctx, domain, info.build)
-    plan = build_plan(records, domain=domain, keep=frozenset(args.keep))
-    if info.build not in VERIFIED_BUILDS:
-        warnings.append(issue("unverified_build", "build",
-                              "read-only enforced; candidates downgraded to NEEDS_VERIFICATION"))
-    return Outcome(EXIT_OK if complete else EXIT_PARTIAL, plan, build=info.build, samples=1,
-                   warnings=warnings)
+    _check_change_args(ctx, args)
+    keep = frozenset(args.keep)
+    journal = history.ChangeJournal(Path(args.journal), ctx.redactor) if args.journal else None
+    return _change_command(ctx, args, ex.APPLY,
+                           lambda records: build_plan(records, domain=_gui_domain(ctx), keep=keep),
+                           journal, keep)
+
+
+def cmd_rollback(ctx: Context, args: argparse.Namespace) -> Outcome:
+    for label in args.label:
+        if not LABEL_RE.match(label):
+            raise ArgError("--label contains unsupported characters")
+    _check_change_args(ctx, args)
+    if args.journal is None:
+        raise ArgError("rollback needs --journal FILE written by 'plan --apply'")
+    if not Path(args.journal).expanduser().is_file():
+        raise ArgError("--journal file does not exist")
+    journal = history.ChangeJournal(Path(args.journal), ctx.redactor)
+    entries, broken = journal.read()
+    outcome = _change_command(
+        ctx, args, ex.ROLLBACK,
+        lambda records: ex.build_rollback(entries, records, domain=_gui_domain(ctx),
+                                          labels=frozenset(args.label)),
+        journal)
+    if broken:
+        outcome.warnings.append(issue("journal_lines_skipped", "--journal",
+                                      f"{broken} unreadable line(s) in the journal"))
+    return outcome
 
 
 def cmd_collect(ctx: Context, args: argparse.Namespace) -> Outcome:
@@ -839,7 +1137,7 @@ def cmd_collect(ctx: Context, args: argparse.Namespace) -> Outcome:
         return Outcome(EXIT_ERROR, None,
                        errors=[issue("log_write_failed", "--log-dir", str(exc))])
 
-    col = Collector(ctx.runner, ctx.clock, ctx.sleep)
+    col = _collector(ctx)
     info = col.build_info()
     profile = history.build_profile_block(col, info)
     base_warnings = list(col.warnings)
@@ -847,7 +1145,7 @@ def cmd_collect(ctx: Context, args: argparse.Namespace) -> Outcome:
     domains = [_gui_domain(ctx), "system"]
 
     def take_and_write(seq: int) -> None:
-        step_col = Collector(ctx.runner, ctx.clock, ctx.sleep)
+        step_col = _collector(ctx)
         point = step_col.snapshot(info.build, with_footprint=True)
         epoch = ctx.clock()
         step_warnings = list(base_warnings) + list(step_col.warnings)
@@ -877,7 +1175,7 @@ def cmd_collect(ctx: Context, args: argparse.Namespace) -> Outcome:
         )
         writer.write_record(record, epoch)
 
-    start = ctx.clock()
+    start = ctx.monotonic()
     seq = 0
     interrupted = False
     try:
@@ -891,10 +1189,10 @@ def cmd_collect(ctx: Context, args: argparse.Namespace) -> Outcome:
                 break
             if args.count is not None and seq >= args.count:
                 break
-            if args.duration is not None and (ctx.clock() - start) >= args.duration:
+            if args.duration is not None and (ctx.monotonic() - start) >= args.duration:
                 break
             target = start + seq * args.interval
-            delay = target - ctx.clock()
+            delay = target - ctx.monotonic()
             if delay > 0:
                 try:
                     ctx.sleep(delay)
@@ -905,7 +1203,7 @@ def cmd_collect(ctx: Context, args: argparse.Namespace) -> Outcome:
                     break
     except history.LogWriteError as exc:
         return Outcome(EXIT_ERROR, None, build=info.build, samples=seq,
-                       window_s=round(max(0.0, ctx.clock() - start), 3),
+                       window_s=round(ctx.monotonic() - start, 3),
                        errors=[issue("log_write_failed", "--log-dir", str(exc))])
 
     data = {
@@ -916,7 +1214,33 @@ def cmd_collect(ctx: Context, args: argparse.Namespace) -> Outcome:
         "keep_days": args.keep_days,
     }
     return Outcome(EXIT_OK, data, build=info.build, samples=seq,
-                   window_s=round(max(0.0, ctx.clock() - start), 3))
+                   window_s=round(ctx.monotonic() - start, 3))
+
+
+def cmd_calibrate_os(ctx: Context, args: argparse.Namespace) -> Outcome:
+    policy = _load_policy(ctx, args)
+    if args.build is not None and not valid_build(args.build):
+        raise ArgError("--build must look like 26A100")
+    log_dir = Path(args.log_dir).expanduser()
+    if not log_dir.is_dir():
+        raise ArgError("--log-dir does not exist")
+    col = _collector(ctx)
+    build = args.build or col.build_info().build
+    if build is None:
+        return Outcome(EXIT_ERROR, None, warnings=col.warnings, errors=[issue(
+            "build_unknown", "build", "the current build is unknown; pass --build")])
+    try:
+        data = os_build.calibrate(log_dir, build, policy.boot_time_tolerance_s)
+    except OSError:
+        return Outcome(EXIT_ERROR, None, build=build, errors=[issue(
+            "log_read_failed", "--log-dir", "the history files cannot be read")])
+    warnings = list(col.warnings)
+    if data["unreadable_lines"]:
+        warnings.append(issue("history_lines_skipped", "--log-dir",
+                              f"{data['unreadable_lines']} unreadable line(s) in the history"))
+    ready = data["status"] != os_build.NEEDS_VERIFICATION
+    return Outcome(EXIT_OK if ready else EXIT_PARTIAL, data, build=build, samples=data["points"],
+                   warnings=warnings)
 
 
 HANDLERS: dict[str, Callable[[Context, argparse.Namespace], Outcome]] = {
@@ -928,9 +1252,12 @@ HANDLERS: dict[str, Callable[[Context, argparse.Namespace], Outcome]] = {
     "measure": cmd_measure,
     "admission": cmd_admission,
     "plan": cmd_plan,
+    "rollback": cmd_rollback,
     "collect": cmd_collect,
     "estimate": cmd_estimate,
     "admit": cmd_admit,
+    "matrix": cmd_matrix,
+    os_build.COMMAND: cmd_calibrate_os,
 }
 
 
@@ -948,13 +1275,53 @@ def _recommendation_lines(estimate: dict[str, Any]) -> list[str]:
             for r in estimate["recommendations"] if r["applicable"]]
 
 
+CONTEXT_TEXT = {
+    llm_fit.CONTEXT_ARGUMENT: "задан --context",
+    llm_fit.CONTEXT_OLLAMA: "num_ctx из манифеста Ollama",
+    llm_fit.CONTEXT_ASSUMED: "допущение: контекст не задан",
+}
+
+
 def _estimate_lines(data: dict[str, Any]) -> list[str]:
-    return [f"{data['model']}: {data['fit']['reason']}",
-            f"  веса: {_gib(data['weights'])}",
-            f"  KV-кэш: {_gib(data['kv_cache'])} "
-            f"(контекст {data['inputs']['context_tokens']})",
-            f"  оверхед движка: {_gib(data['engine_overhead'])}",
-            *_recommendation_lines(data)]
+    lines = [
+        f"{data['model']}: {data['fit']['reason']}",
+        f"  класс данных: {data['evidence_class']} — {data['evidence_note']}",
+        f"  веса: {_gib(data['weights'])}",
+        f"  KV-кэш: {_gib(data['kv_cache'])} "
+        f"(контекст {data['inputs']['context_tokens']}, "
+        f"{CONTEXT_TEXT[data['inputs']['context_source']]})",
+        f"  оверхед движка: {_gib(data['engine_overhead'])}",
+    ]
+    if data.get("risk_peak_lower_bound") is not None:
+        lines.append(
+            f"  нижняя граница пика (прервано прогонов: {data['interrupted_runs']}): "
+            f"{_gib(data['risk_peak_lower_bound'])}"
+        )
+    lines.extend(_recommendation_lines(data))
+    return lines
+
+
+def _change_lines(cmd: str, data: dict[str, Any]) -> list[str]:
+    verb = "disable" if cmd == "plan" else "enable"
+    if not data["dry_run"]:
+        lines = [f"changed: {data['changed']} of {len(data['items'])}. Domain {data['domain']}"]
+        lines += [f"  {item['state']}: {verb} background launch: {item['label']}"
+                  for item in data["items"]]
+        lines += [f"  problem: {p['label']}: {p['reason']}"
+                  for p in data["verification"]["problems"]]
+        lines.append(f"  journal: {data['journal']}")
+        if cmd == "plan":
+            lines.append("  undo: mmo rollback --journal FILE (preview first)")
+        return lines
+    lines = [f"DRY RUN: nothing was changed. Domain {data['domain']}"]
+    lines += [f"  would {verb} background launch: {item['label']}" for item in data["items"]]
+    lines.append(f"  excluded: {len(data['excluded'])}")
+    lines.append(f"  apply: {data['apply_status']}")
+    if data["confirmation"]:
+        lines.append(f"  to apply within {data['confirmation']['valid_s']} s, repeat this command "
+                     f"with --apply --yes --token {data['confirmation']['token']} "
+                     "--journal ~/Library/Logs/mmo/changes.jsonl")
+    return lines
 
 
 def _text(env: dict[str, Any]) -> str:
@@ -976,27 +1343,42 @@ def _text(env: dict[str, Any]) -> str:
                 lines.append(f"  problem: {p['code']} {p['detail']}")
         elif cmd == "estimate":
             lines.extend(_estimate_lines(data))
+        elif cmd == "matrix":
+            lines.append(data["table"])
         elif cmd == "admit":
             lines.append(f"ответ: {data['answer']} ({data['decision']} / {data['reason']})")
             lines.append(f"  {data['explanation']}")
+            lines.append(f"  класс данных: {data['evidence_class']} — {data['evidence_note']}")
+            if data.get("risk_peak_lower_bound") is not None:
+                count = (data.get("estimate") or {}).get("interrupted_runs", 0)
+                lines.append(
+                    f"  нижняя граница пика (прервано прогонов: {count}): "
+                    f"{_gib(data['risk_peak_lower_bound'])}"
+                )
             for p in data["problems"]:
                 lines.append(f"  problem: {p['code']} {p['detail']}")
+            if data["free_memory"]:
+                lines.extend(advice.text_lines(data["free_memory"]))
             if data["estimate"]:
                 lines.extend(_recommendation_lines(data["estimate"]))
         elif cmd == "services":
             lines.append(f"jobs: {len(data['items'])}, graph_complete=false")
             for cls, n in sorted(data["protection_counts"].items()):
                 lines.append(f"  {cls}: {n}")
-        elif cmd == "plan":
-            lines.append(f"DRY RUN ONLY (apply not available). Domain {data['domain']}")
-            for item in data["items"]:
-                lines.append(f"  would disable background launch: {item['label']}")
-            lines.append(f"  excluded: {len(data['excluded'])}")
+        elif cmd in ("plan", "rollback"):
+            lines.extend(_change_lines(cmd, data))
         elif cmd == "explain" and data.get("service"):
             svc = data["service"]
             lines.append(f"{svc['domain']} {svc['label']}: protection "
                          f"{svc['protection']['class']}, override {svc['override']}, "
                          f"loaded {svc['loaded']}, running {svc['running']['state']}")
+        elif cmd == os_build.COMMAND:
+            lines.append(f"build {data['build']}: {data['status']}")
+            lines.append(f"  clean windows: {data['clean_windows']}, in a row: "
+                         f"{data['clean_streak']} of {data['required_clean_windows']}, "
+                         f"with points out of range: {data['dirty_windows']}")
+            lines.append(f"  {data['next_step']}")
+            lines += [f"    {line}" for line in (data["config"] or "").splitlines()]
         elif cmd == "collect":
             lines.append(f"records written: {data['records_written']} "
                          f"(interrupted={data['interrupted']})")
@@ -1064,13 +1446,20 @@ def main(argv: Sequence[str] | None = None, ctx: Context | None = None) -> int:
     except KeyboardInterrupt:
         # F-02: Ctrl-C in a blocking window must still end with one redacted JSON object.
         ctx.stderr.write(ctx.redactor.text("mmo: interrupted; no result\n"))
-        outcome = Outcome(EXIT_ERROR, None, errors=[issue(
-            "interrupted", "command", "interrupted by the user before a result was produced")])
+        message = "interrupted by the user before a result was produced"
+        if getattr(args, "apply", False):
+            message += "; some changes may have been made, see the journal and run a rollback"
+        outcome = Outcome(EXIT_ERROR, None, errors=[issue("interrupted", "command", message)])
     except ArgError as exc:
         outcome = Outcome(EXIT_INVALID, None, errors=[issue("invalid_arguments", "argv", str(exc))])
     except InputError as exc:
         outcome = Outcome(EXIT_ERROR, None,
                           errors=[issue("invalid_input", exc.field_name, str(exc))])
+    except Refusal as exc:
+        outcome = exc.outcome
+    except history.LogWriteError as exc:
+        outcome = Outcome(EXIT_ERROR, None, errors=[issue("log_write_failed", "--journal",
+                                                          f"nothing was changed: {exc}")])
     except PolicyViolation as exc:
         outcome = Outcome(EXIT_REFUSED, None,
                           errors=[issue("policy_violation", "runner", str(exc))])

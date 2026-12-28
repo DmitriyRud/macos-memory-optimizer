@@ -12,6 +12,8 @@ from helpers import ROOT
 
 TENSOR = "application/vnd.ollama.image.tensor"
 JSON_LAYER = "application/vnd.ollama.image.json"
+GGUF_LAYER = "application/vnd.ollama.image.model"
+PARAMS_LAYER = "application/vnd.ollama.image.params"
 QWEN_4B, QWEN_9B = "qwen3.5:4b", "qwen3.5:9b"
 QWEN_4B_CONFIG = ROOT / "docs/research/llm-runs/qwen3.5-config/config.json"
 # Sum of the tensor layers in the Ollama manifests: the weight files on disk.
@@ -53,12 +55,41 @@ def safetensors_bytes(header: dict[str, Any]) -> bytes:
     return struct.pack("<Q", len(raw)) + raw
 
 
+def _gguf_string(text: str) -> bytes:
+    raw = text.encode("utf-8")
+    return struct.pack("<Q", len(raw)) + raw
+
+
+def _gguf_value(value: Any) -> tuple[int, bytes]:
+    """(type, bytes): bool, u32, string or an array of them."""
+    if isinstance(value, bool):
+        return 7, struct.pack("<?", value)
+    if isinstance(value, int):
+        return 4, struct.pack("<I", value)
+    if isinstance(value, str):
+        return 8, _gguf_string(value)
+    items = [_gguf_value(item) for item in value]
+    return 9, struct.pack("<IQ", items[0][0], len(items)) + b"".join(raw for _, raw in items)
+
+
+def gguf_bytes(keys: dict[str, Any], *, magic: bytes = b"GGUF", version: int = 3) -> bytes:
+    """The header of a GGUF file without tensors."""
+    out = magic + struct.pack("<IQQ", version, 0, len(keys))
+    for key, value in keys.items():
+        kind, raw = _gguf_value(value)
+        out += _gguf_string(key) + struct.pack("<I", kind) + raw
+    return out
+
+
 def write_store(
     models_dir: Path,
     model_ref: str,
     disk_bytes: int,
     config: dict[str, Any] | None = None,
     header: dict[str, Any] | None = None,
+    *,
+    gguf: bytes | None = None,
+    params: dict[str, Any] | None = None,
 ) -> Path:
     """Ollama store with one tensor layer; blobs are written only for given content."""
 
@@ -70,8 +101,11 @@ def write_store(
             blob.write_bytes(content)
         return {"mediaType": media, "digest": f"sha256:{digest}", "size": size, "name": name}
 
-    tensor = safetensors_bytes(header) if header else None
-    layers = [layer(tensor, TENSOR, disk_bytes, "model.weight")]
+    tensor = gguf or (safetensors_bytes(header) if header else None)
+    layers = [layer(tensor, GGUF_LAYER if gguf else TENSOR, disk_bytes, "model.weight")]
+    if params is not None:
+        raw = json.dumps(params).encode("utf-8")
+        layers.append(layer(raw, PARAMS_LAYER, len(raw), "params"))
     if config is not None:
         raw = json.dumps(config).encode("utf-8")
         layers.append(layer(raw, JSON_LAYER, len(raw), "config.json"))

@@ -55,7 +55,8 @@ class AdmissionResult:
             "problems": self.problems,
             "pressure_levels": self.pressure_levels,
             "trends": self.trends,
-            "policy": "M2 (preliminary, not calibrated for LOCAL_AI)",
+            "policy": "M2 (calibrated with qwen3.5:4b only, 12 pairs on one machine; "
+                      "not confirmed for other models)",
             "policy_config": self.policy.to_data(),
             "limitations": [
                 "Admission describes conditions; it does not guarantee that a model fits.",

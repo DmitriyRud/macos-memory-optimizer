@@ -1,22 +1,27 @@
 """The only place that starts external programs.
 
-Every call passes check_argv(), a closed allowlist of read-only commands
+Every read passes check_argv(), a closed allowlist of read-only commands
 (Safety-Policy.md: "Разрешённые операции выбираются из закрытого перечисления").
 Anything else raises PolicyViolation before a process is created. There is
 no shell, no sudo and no state-changing subcommand in the allowlist.
+
+A change goes through a separate class, LaunchctlChanger, with its own allowlist of two
+operations: `launchctl disable` and `launchctl enable` of one job in gui/<uid> of the caller.
+Only mmo.executor uses it, after a preview and a confirmation (`plan --apply`, `rollback`).
 """
 
 from __future__ import annotations
 
+import os
 import re
-import subprocess  # noqa: S404 - the single sanctioned use, guarded by check_argv
+import subprocess  # noqa: S404 - the single sanctioned use, guarded by the allowlists
 from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import Protocol
 
 
 class PolicyViolation(Exception):
-    """A requested operation is outside the read-only allowlist."""
+    """A requested operation is outside the allowlist."""
 
 
 ABSOLUTE_PATHS = {
@@ -75,6 +80,21 @@ def check_argv(argv: Sequence[str]) -> None:
     raise PolicyViolation(f"no rule for {prog}")  # pragma: no cover
 
 
+CHANGE_SUBCOMMANDS = frozenset({"disable", "enable"})
+CHANGE_TARGET_RE = re.compile(r"^gui/(\d+)/([A-Za-z0-9._@\-]+)$")
+
+
+def check_change_argv(argv: Sequence[str], uid: int) -> None:
+    """Raise PolicyViolation unless argv changes the launch of one own third-party job."""
+    if len(argv) != 3 or argv[0] != "launchctl" or argv[1] not in CHANGE_SUBCOMMANDS:
+        raise PolicyViolation("only 'launchctl disable|enable <target>' may change state")
+    match = CHANGE_TARGET_RE.match(argv[2])
+    if match is None or match.group(1) != str(uid) or uid == 0:
+        raise PolicyViolation("a change is allowed only in gui/<uid> of the current user")
+    if match.group(2).startswith("com.apple."):
+        raise PolicyViolation("Apple jobs are never changed")
+
+
 @dataclass(frozen=True)
 class Result:
     returncode: int
@@ -86,29 +106,44 @@ class Runner(Protocol):
     def run(self, argv: Sequence[str]) -> Result: ...
 
 
+def _execute(argv: Sequence[str], timeout_s: float) -> Result:
+    full = [ABSOLUTE_PATHS[argv[0]], *argv[1:]]
+    try:
+        proc = subprocess.run(  # noqa: S603 - argv validated by the callers, no shell
+            full,
+            capture_output=True,
+            text=True,
+            timeout=timeout_s,
+            stdin=subprocess.DEVNULL,
+            env={"LC_ALL": "C", "PATH": "/usr/bin:/bin:/usr/sbin:/sbin"},
+            check=False,
+        )
+    except FileNotFoundError:
+        return Result(127, "", f"{argv[0]}: not found")
+    except subprocess.TimeoutExpired:
+        return Result(124, "", f"{argv[0]}: timed out")
+    except OSError as exc:
+        return Result(126, "", f"{argv[0]}: {exc.strerror or 'os error'}")
+    return Result(proc.returncode, proc.stdout, proc.stderr)
+
+
 class SubprocessRunner:
-    """Runs allowlisted commands with a fixed environment, no shell and no stdin."""
+    """Runs allowlisted read-only commands with a fixed environment, no shell and no stdin."""
 
     def __init__(self, timeout_s: float = 30.0) -> None:
         self._timeout = timeout_s
 
     def run(self, argv: Sequence[str]) -> Result:
         check_argv(argv)
-        full = [ABSOLUTE_PATHS[argv[0]], *argv[1:]]
-        try:
-            proc = subprocess.run(  # noqa: S603 - argv validated by check_argv, no shell
-                full,
-                capture_output=True,
-                text=True,
-                timeout=self._timeout,
-                stdin=subprocess.DEVNULL,
-                env={"LC_ALL": "C", "PATH": "/usr/bin:/bin:/usr/sbin:/sbin"},
-                check=False,
-            )
-        except FileNotFoundError:
-            return Result(127, "", f"{argv[0]}: not found")
-        except subprocess.TimeoutExpired:
-            return Result(124, "", f"{argv[0]}: timed out")
-        except OSError as exc:
-            return Result(126, "", f"{argv[0]}: {exc.strerror or 'os error'}")
-        return Result(proc.returncode, proc.stdout, proc.stderr)
+        return _execute(argv, self._timeout)
+
+
+class LaunchctlChanger:
+    """Turns the background launch of one job off or on. Never stops a running process."""
+
+    def __init__(self, timeout_s: float = 30.0) -> None:
+        self._timeout = timeout_s
+
+    def run(self, argv: Sequence[str]) -> Result:
+        check_change_argv(argv, os.getuid())
+        return _execute(argv, self._timeout)

@@ -7,17 +7,24 @@ below. A wrong file is an error and never falls back to the defaults silently.
     pageouts_max_growth_pages = 0  # allowed growth per interval; 0: any growth is DEFER
     boot_time_tolerance_s = 5      # smaller shifts of kern.boottime are clock corrections
     qwen3_5_4b_overhead_mib = 2176 # peak of the qwen3.5:4b process above weights + KV cache
+    allowed_os_builds = ["26A100"] # macOS builds outside the verified list
+    os_calibration = "~/.config/mmo/os-26A100.json"  # their `mmo calibrate-os --json` report
+
+A build in allowed_os_builds is trusted only together with its report (mmo.os_build).
 
 Growth of swap.used and Swapouts is not configurable: it is part of the definition of
 a false ALLOW (docs/decisions/owner-decisions.md).
 
-The overhead is used by `mmo admit` for qwen3.5:4b only. The default is the largest of four
-measured long prompts without the prompt cache (2 280 718 200 bytes, 2.12 GiB) rounded up to
-a whole MiB: docs/research/llm-runs/2026-12-26-calibration.md.
+The overhead is used for qwen3.5:4b only and never makes the answer less careful than the
+measurement: it counts only when it is larger (mmo.overhead). "measured" takes the measurement
+as it is. The default is the largest of four measured long prompts without the prompt cache
+(2 280 718 200 bytes, 2.12 GiB) rounded up to a whole MiB:
+docs/research/llm-runs/2026-12-26-calibration.md.
 """
 
 from __future__ import annotations
 
+import re
 import tomllib
 from dataclasses import dataclass
 from pathlib import Path
@@ -32,6 +39,9 @@ BOUNDS = {
     "boot_time_tolerance_s": (0, 60),
     "qwen3_5_4b_overhead_mib": (0, 1024 * 1024),
 }
+MEASURED_KEYWORD = "measured"
+BUILD_RE = re.compile(r"^\d{2}[A-Z]\d{1,5}[a-z]?$")
+MAX_ALLOWED_BUILDS = 32
 
 
 class ConfigError(ValueError):
@@ -42,7 +52,9 @@ class ConfigError(ValueError):
 class Policy:
     pageouts_max_growth_pages: int = 0
     boot_time_tolerance_s: int = 5
-    qwen3_5_4b_overhead_mib: int = 2176
+    qwen3_5_4b_overhead_mib: int | str = 2176  # a number of MiB or MEASURED_KEYWORD
+    allowed_os_builds: tuple[str, ...] = ()
+    os_calibration: str | None = None
     source: str = "defaults"
 
     @property
@@ -55,6 +67,8 @@ class Policy:
             "pageouts_max_growth_pages": self.pageouts_max_growth_pages,
             "boot_time_tolerance_s": self.boot_time_tolerance_s,
             "qwen3_5_4b_overhead_mib": self.qwen3_5_4b_overhead_mib,
+            "allowed_os_builds": list(self.allowed_os_builds),
+            "os_calibration": self.os_calibration,
             "source": self.source,
         }
 
@@ -62,7 +76,32 @@ class Policy:
 DEFAULT_POLICY = Policy()
 
 
-def _parse(raw: bytes) -> dict[str, int]:
+def valid_build(value: object) -> bool:
+    return isinstance(value, str) and bool(BUILD_RE.match(value))
+
+
+def _value(key: str, value: Any, home: str | None) -> Any:
+    """The checked value of one key; ConfigError when it is unknown or wrong."""
+    if key == "allowed_os_builds":
+        if not isinstance(value, list) or len(value) > MAX_ALLOWED_BUILDS \
+                or not all(valid_build(v) for v in value):
+            raise ConfigError(f"{SECTION}.{key} must be a list of macOS builds such as \"26A100\"")
+        return tuple(value)
+    if key == "os_calibration":
+        if not isinstance(value, str) or not value:
+            raise ConfigError(f"{SECTION}.{key} must be a path to a saved calibrate-os report")
+        return f"{home}/{value[2:]}" if home and value.startswith("~/") else value
+    if key == "qwen3_5_4b_overhead_mib" and value == MEASURED_KEYWORD:
+        return value
+    if key not in BOUNDS:
+        raise ConfigError(f"unknown configuration key {SECTION}.{key}")
+    low, high = BOUNDS[key]
+    if type(value) is not int or not low <= value <= high:
+        raise ConfigError(f"{SECTION}.{key} must be an integer from {low} to {high}")
+    return value
+
+
+def _parse(raw: bytes, home: str | None) -> dict[str, Any]:
     try:
         data = tomllib.loads(raw.decode("utf-8"))
     except (UnicodeDecodeError, tomllib.TOMLDecodeError):
@@ -71,13 +110,7 @@ def _parse(raw: bytes) -> dict[str, int]:
     section = data.get(SECTION, {})
     if unknown or not isinstance(section, dict):
         raise ConfigError(f"configuration may contain only the [{SECTION}] section")
-    for key, value in section.items():
-        if key not in BOUNDS:
-            raise ConfigError(f"unknown configuration key {SECTION}.{key}")
-        low, high = BOUNDS[key]
-        if type(value) is not int or not low <= value <= high:
-            raise ConfigError(f"{SECTION}.{key} must be an integer from {low} to {high}")
-    return section
+    return {key: _value(key, value, home) for key, value in section.items()}
 
 
 def load_policy(path: str | None, home: str | None) -> Policy:
@@ -94,4 +127,4 @@ def load_policy(path: str | None, home: str | None) -> Policy:
         raise ConfigError("configuration file cannot be read") from None
     if len(raw) > MAX_CONFIG_BYTES:
         raise ConfigError("configuration file is too large")
-    return Policy(**_parse(raw), source=str(source))
+    return Policy(**_parse(raw, home), source=str(source))

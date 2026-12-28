@@ -1,7 +1,8 @@
-"""macos-memory-optimizer (mmo): read-only MVP.
+"""macos-memory-optimizer (mmo).
 
-Observes memory pressure, inventories launchd services and evaluates a
-LOCAL_AI admission window. Nothing in this package changes system state.
+Observes memory pressure, estimates LLM sizes, inventories launchd services and evaluates a
+LOCAL_AI admission window. Only `plan --apply` and `rollback` change system state, after a
+preview and a confirmation (mmo.executor).
 See docs/spec/ for the contracts this code implements.
 """
 

@@ -57,8 +57,8 @@ class LoadPolicy(unittest.TestCase):
 
     def test_bad_policy_is_an_invalid_request(self):
         path = self.write("[admission]\ntypo = 1\n")
-        for command in ("measure", "admission", "admit"):
-            code, out, _, runner = run_cli([command, "--policy", path, "--json"])
+        for command in (["measure"], ["admission"], ["admit"], ["estimate", "qwen3.5:4b"]):
+            code, out, _, runner = run_cli([*command, "--policy", path, "--json"])
             self.assertEqual((code, parse_stdout(out)["data"]), (2, None))
             self.assertEqual(runner.calls, [])
 

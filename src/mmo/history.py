@@ -1,9 +1,9 @@
-"""Foreground JSON Lines history collector and daily log rotation.
+"""Foreground JSON Lines history collector, daily log rotation and the journal of changes.
 
-This is the only module in the package that writes files, and it writes
-strictly inside the user-supplied --log-dir after verifying that the directory
-is outside the repository. Log files are readable by their owner only
-(Safety-Policy.md: local report files have mode 0600).
+This is the only module in the package that writes files, and it writes strictly inside the
+user-supplied --log-dir or to the user-supplied --journal file, both outside the repository.
+The files are readable by their owner only (Safety-Policy.md: local report files have mode
+0600).
 """
 
 from __future__ import annotations
@@ -269,6 +269,54 @@ class LogWriter:
                 removed.append(old_path)
                 self.deleted_files.append(old_path)
         return removed
+
+
+class ChangeJournal:
+    """Append-only JSON Lines journal of the changes made by mmo itself (never rotated).
+
+    A record reaches the disk (fsync) before the change it announces. Labels are redacted like
+    in every other output; a rollback finds its job by the hash of the full label.
+    """
+
+    def __init__(self, path: Path, redactor: Redactor) -> None:
+        self.path = path.expanduser().resolve()
+        self.redactor = redactor
+
+    def append(self, record: dict[str, Any]) -> None:
+        clean = self.redactor.tree({"schema_version": SCHEMA_VERSION, **record})
+        line = json.dumps(clean, ensure_ascii=False, allow_nan=False) + "\n"
+        try:
+            self.path.parent.mkdir(parents=True, exist_ok=True)
+            with open(self.path, "a+b", opener=_open_private) as fh:
+                if fh.seek(0, os.SEEK_END) > 0:
+                    fh.seek(-1, os.SEEK_END)
+                    if fh.read(1) != b"\n":  # a torn last line must not swallow this record
+                        fh.write(b"\n")
+                fh.write(line.encode("utf-8"))
+                fh.flush()
+                os.fsync(fh.fileno())
+        except OSError as exc:
+            raise LogWriteError(f"cannot write the journal: {exc.strerror or exc}") from exc
+
+    def read(self) -> tuple[list[dict[str, Any]], int]:
+        """(records, number of unreadable lines); a missing file is an empty journal."""
+        try:
+            lines = self.path.read_text(encoding="utf-8").splitlines()
+        except FileNotFoundError:
+            return [], 0
+        except (OSError, UnicodeDecodeError) as exc:
+            raise LogWriteError("cannot read the journal") from exc
+        records, broken = [], 0
+        for line in filter(str.strip, lines):
+            try:
+                record = json.loads(line)
+            except ValueError:
+                record = None
+            if isinstance(record, dict) and record.get("schema_version") == SCHEMA_VERSION:
+                records.append(record)
+            else:
+                broken += 1
+        return records, broken
 
 
 def build_history_record(

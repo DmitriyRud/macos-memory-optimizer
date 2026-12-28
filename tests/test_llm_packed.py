@@ -249,7 +249,10 @@ class Provenance(TempDir):
         runs = self.root / "runs"
         runs.mkdir()
         (runs / "run.json").write_text(
-            '{"model": "qwen3.5:4b", "measured_overhead_bytes": 500000000}', encoding="utf-8"
+            '{"model": "qwen3.5:4b", "engine": "mlx", "engine_version": "Ollama 0.40.23", '
+            '"weights_id": "sha256:test", "prefill_block": 2048, "mtp": false, '
+            '"ctx": 131072, "batch": 1, "measured_overhead_bytes": 500000000}',
+            encoding="utf-8",
         )
         matrix = le.build_quant_context_matrix(
             model_ref=QWEN_4B, config=config_4b(), params=PARAMS_4B, runs_dir=runs

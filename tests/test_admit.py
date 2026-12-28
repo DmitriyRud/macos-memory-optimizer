@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import unittest
+from itertools import product
 from typing import Any
 
 from helpers import FakeClock, SystemState, balanced_counters, make_window, parse_stdout, run_cli
@@ -47,14 +48,12 @@ class AdmitCase(EstimateCase):
 
 class Verdicts(AdmitCase):
     def test_model_that_fits_in_a_calm_window_is_allowed(self):
-        for ref in (QWEN_4B, QWEN_9B):
-            with self.subTest(model=ref):
-                code, env = self.admit(ref)
-                data = self.assert_answer((code, env), 0, "ALLOW", "FITS_AND_STABLE")
-                self.assertEqual(data["answer"], "можно")
-                self.assertEqual((env["samples"], data["source"]), (61, "fresh_window"))
-                self.assertEqual(data["estimate"]["fit"]["status"], "FITS")
-                self.assertTrue(admission_permits(json.dumps(env), code))
+        code, env = self.admit(QWEN_4B)
+        data = self.assert_answer((code, env), 0, "ALLOW", "FITS_AND_STABLE")
+        self.assertEqual(data["answer"], "можно")
+        self.assertEqual((env["samples"], data["source"]), (61, "fresh_window"))
+        self.assertEqual(data["estimate"]["fit"]["status"], "FITS")
+        self.assertTrue(admission_permits(json.dumps(env), code))
 
     def test_warn_and_growth_defer_even_when_the_model_fits(self):
         warn = roomy()
@@ -161,7 +160,8 @@ class FromInput(AdmitCase):
 
 
 class NoFalseAllow(unittest.TestCase):
-    """Exhaustive join: ALLOW needs a calm window, a known size, a known limit and a reserve."""
+    """Exhaustive join: ALLOW needs a calm window, a known size and limit, a reserve and a
+    measured engine overhead."""
 
     def test_only_one_combination_allows(self):
         windows = {
@@ -173,15 +173,29 @@ class NoFalseAllow(unittest.TestCase):
         }
         codes = ("FITS", "TIGHT", "DOES_NOT_FIT", "UNKNOWN")
         reasons = ([], ["GPU_LIMIT_UNKNOWN"], ["GPU_LIMIT_EXCEEDED"], ["SIZE_UNKNOWN"])
-        allowed = []
+        overheads = {
+            "measured": {"bytes": 1, "calibrated": True, "note": None},
+            "legacy": {"bytes": 1, "calibrated": True, "legacy": True, "note": None},
+            "incomplete_profile": {
+                "bytes": 1,
+                "calibrated": True,
+                "profile": {"engine": "mlx", "engine_version": "v1", "weights_id": None,
+                            "prefill_block": 2048, "mtp": False},
+                "note": None,
+            },
+            "uncalibrated": {"bytes": 1, "calibrated": False, "note": "n"},
+            "unknown": {"bytes": None, "calibrated": False, "note": None},
+            "missing": None,
+        }
+        allowed = set()
         for name, points in windows.items():
-            for code in codes:
-                for reason_codes in reasons:
-                    fit = {"code": code, "reason_codes": reason_codes}
-                    result = combine(evaluate(points), fit, "x", True)
-                    if result.decision == "ALLOW":
-                        allowed.append((name, code))
-        self.assertEqual(set(allowed), {("ALLOW", "FITS")})
+            window = evaluate(points)
+            for code, reason_codes, (kind, overhead) in product(codes, reasons, overheads.items()):
+                fit = {"code": code, "reason_codes": reason_codes}
+                result = combine(window, fit, "x", True, overhead)
+                if result.decision == "ALLOW":
+                    allowed.add((name, code, kind))
+        self.assertEqual(allowed, {("ALLOW", "FITS", "measured")})
 
 
 class FalseAllowDefinition(unittest.TestCase):

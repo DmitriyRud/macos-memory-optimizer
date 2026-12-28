@@ -106,8 +106,9 @@ class Interrupt(unittest.TestCase):
         out, err = io.StringIO(), io.StringIO()
         clock = InterruptingClock()
         ctx = Context(runner=RecordingRunner(SystemState().handle), clock=clock,
-                      sleep=clock.sleep, redactor=Redactor.from_environment(), uid=501,
-                      home=home, fs=FakeFS(), self_pid=4242, stdout=out, stderr=err)
+                      sleep=clock.sleep, monotonic=clock.monotonic,
+                      redactor=Redactor.from_environment(), uid=501, home=home,
+                      fs=FakeFS(), self_pid=4242, stdout=out, stderr=err)
         code = main(["measure", "--json"], ctx)
         text = out.getvalue() + err.getvalue()
         self.assertEqual(code, 5)
@@ -896,7 +897,7 @@ class BehaviourNotTautology(unittest.TestCase):
         item = parse_stdout(out)["data"]["items"][0]
         self.assertTrue(any("not established" in t for t in item["limitations"]))
 
-    def test_apply_is_refused_without_reading_any_consent(self):
+    def test_unconfirmed_apply_is_refused_without_reading_any_consent(self):
         class NoRead:
             def read(self, *a):
                 raise AssertionError("stdin must not be read")
@@ -921,7 +922,7 @@ class BehaviourNotTautology(unittest.TestCase):
                     mock.patch("builtins.open", guarded_open):
                 code, out, err, runner = run_cli(["plan", "--apply", "--json"])
             self.assertEqual(code, 4)
-            self.assertEqual(parse_stdout(out)["errors"][0]["code"], "apply_not_available")
+            self.assertEqual(parse_stdout(out)["errors"][0]["code"], "confirmation_required")
             self.assertEqual(runner.calls, [])
         self.assertEqual(opened_for_write, [])
 

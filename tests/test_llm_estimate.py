@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import inspect
 import json
+import re
 import struct
 import tempfile
 import unittest
@@ -24,6 +25,7 @@ QWEN_CONFIG_PATH = (
     Path(__file__).resolve().parents[1] / "docs/research/llm-runs/qwen3.5-config/config.json"
 )
 LLM_RUNS_DIR = Path(__file__).resolve().parents[1] / "docs/research/llm-runs"
+NO_RUNS_DIR = LLM_RUNS_DIR / "qwen3.5-config"  # holds a model config, no measured run
 
 
 def qwen_like_config() -> dict[str, Any]:
@@ -541,17 +543,260 @@ class ConfigFile(unittest.TestCase):
 
 
 class EngineOverheadCalibration(unittest.TestCase):
-    def test_repo_llm_runs_has_no_measured_runs_and_stays_unknown(self):
-        cal = le.calibrate_engine_overhead(LLM_RUNS_DIR)
+    def test_repo_reports_count_each_4b_run_once_and_keep_9b_peaks_as_risk_only(self):
+        expected_profile = {
+            "engine": "mlx",
+            "engine_version": "Ollama 0.40.23",
+            "weights_id": "sha256:3b6225ff07117608fdd54a729806671494c57980272eab2b7e7dd2b972423c1c",
+            "prefill_block": 2048,
+            "mtp": False,
+        }
+        for ctx in (4096, 8192):
+            with self.subTest(ctx=ctx):
+                cal = le.calibrate_engine_overhead(
+                    LLM_RUNS_DIR, model=MODEL, context_tokens=ctx, batch=1
+                )
+                self.assertEqual((cal["calibrated"], cal["bytes"]), (True, 3_612_901_360))
+                self.assertEqual((cal["sample_count"], cal["note"]), (2, None))
+                self.assertEqual(cal["min_bytes"], 2_280_718_200)
+                self.assertFalse(cal["legacy"])
+                self.assertEqual(cal["evidence_class"], le.EVIDENCE_MEASURED)
+                self.assertTrue(cal["evidence_note"])
+                self.assertEqual(cal["profile"], expected_profile)
+        cal = le.calibrate_engine_overhead(LLM_RUNS_DIR, model="qwen3.5:9b")
         self.assertFalse(cal["calibrated"])
+        self.assertEqual(cal["evidence_class"], le.EVIDENCE_INTERRUPTED)
+        self.assertTrue(cal["evidence_note"])
         self.assertEqual(cal["provenance"], le.UNKNOWN)
         self.assertIsNone(cal["bytes"])
         self.assertEqual(cal["sample_count"], 0)
+        self.assertEqual(cal["interrupted_count"], 3)
+        self.assertEqual(cal["risk_peak_lower_bound_bytes"], 11_880_536_712)
         self.assertIn("protocol.md", cal["files_checked"])
         self.assertIn("не измерены", cal["reason"])
         self.assertIn("константа не подставляется", cal["reason"])
 
+    def test_a_run_counts_only_for_its_context_and_batch(self):
+        profile = dict(engine="mlx", engine_version="v1", weights_id="a", prefill_block=2048,
+                       mtp=False)
+
+        def run(context: int | None, batch: int | None, mb: int) -> dict[str, Any]:
+            entry = {**profile, "model": MODEL, "ctx": context, "batch": batch,
+                     "measured_overhead_bytes": mb * 10**6}
+            return {k: v for k, v in entry.items() if v is not None}
+
+        runs = [run(4096, 1, 500), run(32768, 1, 3000)]
+        for entries, context, batch, expected, calibrated in (
+            (runs, 4096, 1, 3000, True),
+            (runs, 2048, 1, 3000, True),      # a larger run is an upper bound
+            (runs, 8192, 1, 3000, True),
+            ([run(4096, 1, 900), run(4096, 2, 700)], 4096, 1, 900, True),
+            ([run(4096, 1, 700), run(4096, 1, 900)], 4096, 1, 900, True),
+            ([run(4096, 1, 900), run(4096, 1, 700)], 4096, 1, 900, True),
+            ([run(4096, 1, 500), run(8192, 2, 700)], 4096, 2, 700, True),
+            ([run(4096, 1, 900), run(8192, 1, 700)], 4096, 1, 900, True),
+            (runs, 65536, 1, 3000, False),   # nothing covers it: a guide only
+            (runs, 4096, 2, 3000, False),
+            ([run(4096, 1, 900), run(8192, 1, 700)], 8192, 1, 900, True),  # never below a smaller
+            ([run(None, 1, 500)], 4096, 1, 500, False),
+            ([run(4096, None, 500)], 4096, 1, 500, False),
+        ):
+            with self.subTest(context=context, batch=batch), tempfile.TemporaryDirectory() as tmp:
+                (Path(tmp) / "run.json").write_text(json.dumps({"runs": entries}), "utf-8")
+                cal = le.calibrate_engine_overhead(
+                    Path(tmp), model=MODEL, context_tokens=context, batch=batch
+                )
+                self.assertEqual((cal["bytes"], cal["calibrated"]), (expected * 10**6, calibrated))
+                self.assertEqual(cal["note"] is None, calibrated)
+
+    def test_profile_is_selected_before_the_maximum_or_smaller_run_floor(self):
+        profile = dict(engine="mlx", engine_version="v1", weights_id="a", prefill_block=512,
+                       mtp=False)
+        run = dict(profile, model=MODEL, ctx=8192, batch=1, measured_overhead_bytes=100)
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for key, other in (("engine_version", "v2"), ("weights_id", "b"),
+                               ("prefill_block", 1024), ("mtp", True)):
+                with self.subTest(key=key):
+                    changed = {**profile, key: other}
+                    entries = [run, {**run, **changed, "ctx": 4096, "measured_overhead_bytes": 900}]
+                    (root / "runs.json").write_text(json.dumps(entries), "utf-8")
+                    ambiguous = le.calibrate_engine_overhead(root, model=MODEL)
+                    self.assertFalse(ambiguous["calibrated"])
+                    self.assertIsNone(ambiguous["bytes"])
+                    for selector, expected in ((profile, 100), (changed, 900)):
+                        cal = le.calibrate_engine_overhead(
+                            root, model=MODEL, context_tokens=4096, batch=1, **selector
+                        )
+                        self.assertEqual(cal["profile"], selector)
+                        self.assertFalse(cal["legacy"])
+                        self.assertEqual((cal["bytes"], cal["sample_count"]), (expected, 1))
+
+    def test_legacy_builds_and_anonymous_records_with_no_engine_stay_separate(self):
+        run = dict(model=MODEL, engine="mlx", engine_version="v1", ctx=4096, batch=1,
+                   measured_overhead_bytes=100)
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "runs.json").write_text(json.dumps([
+                run, dict(run, engine_version="v2", measured_overhead_bytes=200),
+                {"measured_overhead_bytes": 900},
+            ]), "utf-8")
+            self.assertIsNone(le.calibrate_engine_overhead(root, model=MODEL)["bytes"])
+            cal = le.calibrate_engine_overhead(root, model=MODEL, engine_version="v1")
+            self.assertEqual((cal["bytes"], cal["sample_count"]), (100, 1))
+            self.assertTrue(cal["legacy"])
+            self.assertFalse(cal["calibrated"])
+            self.assertEqual(cal["provenance"], le.APPROXIMATE)
+            self.assertIn("профиль калибровки не полный", cal["note"])
+
+    def test_legacy_profile_is_never_calibrated_for_any_missing_or_unknown_field(self):
+        complete = dict(model=MODEL, engine="mlx", engine_version="v1", weights_id="a",
+                        prefill_block=2048, mtp=False, ctx=8192, batch=1,
+                        measured_overhead_bytes=500)
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for key, missing in (
+                ("engine", None),
+                ("engine_version", None),
+                ("engine_version", "unknown"),
+                ("weights_id", None),
+                ("weights_id", "unknown"),
+                ("prefill_block", None),
+                ("prefill_block", "unknown"),
+                ("mtp", None),
+                ("mtp", "unknown"),
+            ):
+                with self.subTest(key=key, missing=missing):
+                    (root / "run.json").write_text(
+                        json.dumps({**complete, key: missing}), "utf-8"
+                    )
+                    cal = le.calibrate_engine_overhead(
+                        root, model=MODEL, context_tokens=4096, batch=1
+                    )
+                    self.assertTrue(cal["legacy"])
+                    self.assertFalse(cal["calibrated"])
+                    self.assertEqual(cal["provenance"], le.APPROXIMATE)
+                    self.assertIn("профиль калибровки не полный", cal["note"])
+                    self.assertIn(key, cal["note"])
+
+    def test_legacy_cannot_inflate_or_extend_coverage_of_a_complete_profile(self):
+        run = dict(model=MODEL, engine="mlx", engine_version="v1", weights_id="a",
+                   prefill_block=512, mtp=False, ctx=4096, batch=1, measured_overhead_bytes=100)
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for key, missing in (("engine_version", None), ("weights_id", ""),
+                                 ("prefill_block", None), ("mtp", "unknown")):
+                with self.subTest(key=key):
+                    legacy = {**run, key: missing, "ctx": 8192, "measured_overhead_bytes": 900}
+                    (root / "runs.json").write_text(json.dumps([legacy, run]), "utf-8")
+                    for ctx, covered in ((4096, True), (8192, False)):
+                        cal = le.calibrate_engine_overhead(root, model=MODEL, context_tokens=ctx)
+                        self.assertEqual((cal["bytes"], cal["sample_count"]), (100, 1))
+                        self.assertEqual(cal["calibrated"], covered)
+                        self.assertFalse(cal["legacy"])
+
+    def test_interrupted_entries_cannot_supply_direct_or_derived_overhead(self):
+        run = dict(model=MODEL, engine="mlx", ctx=4096, batch=1,
+                   peak_footprint_bytes=900, weights_plus_kv_bytes=400)
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for signal in ({"outcome": "WARN"}, {"status": "CRITICAL"}, {"status": "aborted"},
+                           {"outcome": "interrupted"}, {"outcome": "cancelled"},
+                           {"status": "stopped_due_to_pressure"}, {"stop_reason": "pressure"},
+                           {"pressure": 2}, {"pressure_level": 4}, {"done": False}):
+                with self.subTest(signal=signal):
+                    entries = [{**run, **signal}, {**run, **signal, "measured_overhead_bytes": 999},
+                               {**run, **signal, "engine_overhead": {"bytes": 999,
+                                                                     "provenance": "MEASURED"}}]
+                    (root / "runs.json").write_text(json.dumps(entries), "utf-8")
+                    cal = le.calibrate_engine_overhead(root, model=MODEL)
+                    self.assertEqual((cal["bytes"], cal["sample_count"]), (None, 0))
+                    self.assertEqual(cal["provenance"], le.UNKNOWN)
+                    self.assertEqual(cal["risk_peak_lower_bound_bytes"], 900)
+                    self.assertFalse(cal["calibrated"])
+
+    def test_report_status_cannot_be_bypassed_by_its_markdown_copy(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            run = dict(model=MODEL, ctx=4096, batch=1, measured_overhead_bytes=100, peak=500)
+            report = {"source": "run.md", "outcome": "WARN", "runs": [run]}
+            (root / "run.json").write_text(json.dumps(report), "utf-8")
+            (root / "run.md").write_text(
+                f"engine_overhead [MEASURED]: 100 bytes; model={MODEL}; ctx=4096; batch=1", "utf-8")
+            cal = le.calibrate_engine_overhead(root, model=MODEL, context_tokens=4096, batch=1)
+            self.assertEqual((cal["bytes"], cal["sample_count"]), (None, 0))
+            self.assertEqual(cal["risk_peak_lower_bound_bytes"], 500)
+
+    def test_jsonl_and_markdown_interruption_does_not_change_a_completed_run(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            run = dict(model=MODEL, engine="mlx", engine_version="v1", weights_id="a",
+                       prefill_block=2048, mtp=False, ctx=4096, batch=1,
+                       measured_overhead_bytes=100)
+            (root / "runs.jsonl").write_text(json.dumps(run) + "\n" + json.dumps(
+                dict(run, measured_overhead_bytes=900, status="aborted_warn", peak=1200)), "utf-8")
+            (root / "run.md").write_text(
+                f"engine_overhead [MEASURED]: 5 GiB; model={MODEL}; ctx=4096; batch=1; "
+                "outcome=CRITICAL", "utf-8")
+            cal = le.calibrate_engine_overhead(root, model=MODEL, context_tokens=4096, batch=1)
+            self.assertEqual((cal["bytes"], cal["sample_count"]), (100, 1))
+            self.assertEqual(cal["provenance"], le.MEASURED)
+            self.assertEqual(cal["risk_peak_lower_bound_bytes"], 1200)
+            self.assertEqual(cal["interrupted_count"], 2)
+
+    def test_markdown_template_line_names_model_engine_context_and_batch(self):
+        line = ("- Накладные расходы движка [Измерено]: 3 GiB; модель=qwen3.5:9b; движок=mlx; "
+                "ctx=4096; batch=1; engine_version=Ollama 0.40.23; weights_id=sha256:9b; "
+                "prefill_block=2048; mtp=true\n")
+        with tempfile.TemporaryDirectory() as tmp:
+            (Path(tmp) / "9b.md").write_text(line, "utf-8")
+            for model, context, engine, expected in (
+                ("qwen3.5:9b", 4096, "mlx", (3 * le.GIB, True)),
+                ("qwen3.5:9b", 8192, "mlx", (3 * le.GIB, False)),
+                ("qwen3.5:9b", 4096, "llama.cpp", (None, False)),
+                (MODEL, 4096, None, (None, False)),
+            ):
+                with self.subTest(model=model, context=context, engine=engine):
+                    cal = le.calibrate_engine_overhead(
+                        Path(tmp), model=model, engine=engine, context_tokens=context, batch=1
+                    )
+                    self.assertEqual((cal["bytes"], cal["calibrated"]), expected)
+            # Without profile fields the same line is legacy and stays uncalibrated.
+            (Path(tmp) / "9b.md").write_text(
+                "- Накладные расходы движка [Измерено]: 3 GiB; модель=qwen3.5:9b; движок=mlx; "
+                "ctx=4096; batch=1\n",
+                "utf-8",
+            )
+            legacy_cal = le.calibrate_engine_overhead(
+                Path(tmp), model="qwen3.5:9b", engine="mlx", context_tokens=4096, batch=1
+            )
+            self.assertEqual((legacy_cal["bytes"], legacy_cal["calibrated"]), (3 * le.GIB, False))
+            self.assertTrue(legacy_cal["legacy"])
+
+    def test_protocol_template_is_not_a_measurement_itself(self):
+        text = (LLM_RUNS_DIR / "protocol.md").read_text(encoding="utf-8")
+        self.assertEqual(le._run_entries_markdown(text), [])
+        template = next(x for x in text.splitlines() if "[Измерено]: <число>" in x)
+        values = iter(("3", "GiB", "qwen3.5:9b", "mlx", "8192", "2", "Ollama 1.2",
+                       "weights-a", "512", "false"))
+        filled = re.sub(r"<[^>]*>", lambda _: next(values), template)
+        self.assertEqual(le._run_entries_markdown(filled), [{
+            "measured_overhead_bytes": 3 * le.GIB, "model": "qwen3.5:9b", "engine": "mlx",
+            "context_tokens": 8192, "batch": 2, "engine_version": "Ollama 1.2",
+            "weights_id": "weights-a", "prefill_block": 512, "mtp": False,
+        }])
+        # The JSON form is a template too: empty values are not a measurement.
+        form = next(x for x in text.splitlines() if x.startswith('{"runs"'))
+        entry = le._run_entries_json(form)[0]
+        self.assertIsNone(le._sample(entry, model=None, engine=None))
+        entry |= {"model": MODEL, "context_tokens": 8192, "batch": 1}
+        entry["engine_overhead"]["bytes"] = 5
+        sample = le._sample(entry, model=MODEL, engine=None)
+        self.assertEqual((sample.num_bytes, sample.context, sample.batch), (5, 8192, 1))
+
     def test_parses_measured_json_jsonl_and_markdown_runs(self):
+        profile = dict(engine="ollama", engine_version="v1", weights_id="w1", prefill_block=2048,
+                       mtp=False)
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             # Model config must be ignored
@@ -564,8 +809,8 @@ class EngineOverheadCalibration(unittest.TestCase):
             (root / "run1.json").write_text(
                 json.dumps(
                     {
+                        **profile,
                         "model": MODEL,
-                        "engine": "ollama",
                         "peak_footprint_bytes": 4_600_000_000,
                         "weights_plus_kv_bytes": 4_000_000_000,
                     }
@@ -575,13 +820,13 @@ class EngineOverheadCalibration(unittest.TestCase):
             # Measured JSONL (direct 800 MB + another model ignored when filtered)
             (root / "runs.jsonl").write_text(
                 json.dumps(
-                    {"model": MODEL, "engine": "ollama", "measured_overhead_bytes": 800_000_000}
+                    {**profile, "model": MODEL, "measured_overhead_bytes": 800_000_000}
                 )
                 + "\n"
                 + json.dumps(
                     {
+                        **profile,
                         "model": "other:7b",
-                        "engine": "ollama",
                         "measured_overhead_bytes": 5_000_000_000,
                     }
                 )
@@ -590,7 +835,9 @@ class EngineOverheadCalibration(unittest.TestCase):
             )
             # Measured Markdown line (700 MB)
             (root / "report.md").write_text(
-                "- Накладные расходы движка [Измерено]: 700 MB\n", encoding="utf-8"
+                "- Накладные расходы движка [Измерено]: 700 MB; engine=ollama; "
+                "engine_version=v1; weights_id=w1; prefill_block=2048; mtp=false\n",
+                encoding="utf-8",
             )
             cal = le.calibrate_engine_overhead(root, model=MODEL, engine="ollama")
 
@@ -627,7 +874,15 @@ class EngineOverheadCalibration(unittest.TestCase):
         self.assertIn("[Не откалибровано, n=1]", le.render_quant_context_matrix(matrix))
 
     def test_a_named_run_calibrates_only_its_own_model_and_engine(self):
-        run = {"model": MODEL, "engine": "ollama", "measured_overhead_bytes": 300_000_000}
+        run = {
+            "model": MODEL,
+            "engine": "ollama",
+            "engine_version": "v1",
+            "weights_id": "w1",
+            "prefill_block": 2048,
+            "mtp": False,
+            "measured_overhead_bytes": 300_000_000,
+        }
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             (root / "run.json").write_text(json.dumps(run), encoding="utf-8")
@@ -635,7 +890,11 @@ class EngineOverheadCalibration(unittest.TestCase):
             other_model = le.calibrate_engine_overhead(root, model="other:7b")
             other_engine = le.calibrate_engine_overhead(root, model=MODEL, engine="mlx")
             no_model = le.calibrate_engine_overhead(root)
-            (root / "report.md").write_text("engine_overhead [MEASURED]: 900 MB\n", "utf-8")
+            (root / "report.md").write_text(
+                "engine_overhead [MEASURED]: 900 MB; engine=ollama; engine_version=v1; "
+                "weights_id=w1; prefill_block=2048; mtp=false\n",
+                "utf-8",
+            )
             mixed = le.calibrate_engine_overhead(root, model=MODEL)
         self.assertEqual((own["calibrated"], own["provenance"]), (True, le.MEASURED))
         self.assertIsNone(own["note"])
@@ -645,6 +904,63 @@ class EngineOverheadCalibration(unittest.TestCase):
         # The larger, unnamed value is kept as the safe side, but not as a computed fact.
         self.assertEqual((mixed["bytes"], mixed["provenance"]), (900_000_000, le.APPROXIMATE))
         self.assertIn("1 из 2", mixed["note"])
+
+    def test_evidence_class_rules_for_measured_interrupted_and_advisory_entries(self):
+        full = {
+            "model": MODEL,
+            "engine": "mlx",
+            "engine_version": "Ollama 0.40.23",
+            "weights_id": "sha256:abc",
+            "prefill_block": 2048,
+            "mtp": False,
+            "ctx": 4096,
+            "batch": 1,
+            "measured_overhead_bytes": 500_000_000,
+        }
+        self.assertEqual(le.classify_run_entry(full), le.EVIDENCE_MEASURED)
+        for advisory_entry in (
+            {**full, "advisory": True},
+            {**full, "measured": False},
+            {**full, "evidence_class": "advisory"},
+            {**full, "weights_id": None},
+            {**full, "mtp": "unknown"},
+            {"model": MODEL, "engine": "mlx"},
+        ):
+            self.assertEqual(le.classify_run_entry(advisory_entry), le.EVIDENCE_ADVISORY)
+        for interrupted_entry in (
+            {**full, "status": "aborted_warn", "peak": 700},
+            {**full, "outcome": "CRITICAL", "peak": 800},
+            {**full, "swap_growth": True, "peak": 900},
+            {**full, "status": "swap_growth", "peak": 950},
+            {**full, "evidence_class": "interrupted", "peak": 990},
+            {
+                **full,
+                "done": True,
+                "pressure": 1,
+                "before": [10_000, 0, "0.00M", 1],
+                "after": [5_000, 12, "12.75M", 1],
+                "peak": 1_000,
+            },
+        ):
+            with self.subTest(entry=interrupted_entry):
+                self.assertEqual(le.classify_run_entry(interrupted_entry), le.EVIDENCE_INTERRUPTED)
+                with tempfile.TemporaryDirectory() as tmp:
+                    (Path(tmp) / "run.json").write_text(json.dumps(interrupted_entry), "utf-8")
+                    cal = le.calibrate_engine_overhead(
+                        Path(tmp), model=MODEL, context_tokens=4096, batch=1
+                    )
+                self.assertEqual(cal["evidence_class"], le.EVIDENCE_INTERRUPTED)
+                self.assertFalse(cal["calibrated"])
+                self.assertIsNone(cal["bytes"])
+                self.assertEqual(cal["risk_peak_lower_bound_bytes"], interrupted_entry["peak"])
+        with tempfile.TemporaryDirectory() as tmp:
+            (Path(tmp) / "adv.json").write_text(
+                json.dumps({"evidence_class": "advisory", "runs": [full]}), "utf-8"
+            )
+            cal = le.calibrate_engine_overhead(Path(tmp), model=MODEL, context_tokens=4096, batch=1)
+        self.assertEqual(cal["evidence_class"], le.EVIDENCE_ADVISORY)
+        self.assertFalse(cal["calibrated"])
+        self.assertIsNone(cal["bytes"])
 
 
 class QuantContextMatrix(unittest.TestCase):
@@ -690,7 +1006,7 @@ class QuantContextMatrix(unittest.TestCase):
             params=8_000_000_000,
             memory_snapshot=snap,
             gpu_wired_limit=gpu_6g,
-            runs_dir=LLM_RUNS_DIR,
+            runs_dir=NO_RUNS_DIR,
         )
         self.assertTrue(matrix["advisory"])
         self.assertFalse(matrix["affects_admission"])
@@ -732,7 +1048,7 @@ class QuantContextMatrix(unittest.TestCase):
             params=4_000_000_000,
             memory_snapshot=None,
             gpu_wired_limit=gpu_default,
-            runs_dir=LLM_RUNS_DIR,
+            runs_dir=NO_RUNS_DIR,
         )
         for row in m_no_snap["rows"]:
             for cell in row["cells"]:
@@ -747,7 +1063,7 @@ class QuantContextMatrix(unittest.TestCase):
             params=4_000_000_000,
             memory_snapshot=bad_snap,
             gpu_wired_limit=gpu_default,
-            runs_dir=LLM_RUNS_DIR,
+            runs_dir=NO_RUNS_DIR,
         )
         self.assertEqual(m_bad_snap["rows"][3]["cells"][0]["fit"]["status"], le.FIT_UNKNOWN)
 
@@ -759,7 +1075,7 @@ class QuantContextMatrix(unittest.TestCase):
             params=4_000_000_000,
             memory_snapshot=valid_snap,
             gpu_wired_limit=gpu_default,
-            runs_dir=LLM_RUNS_DIR,
+            runs_dir=NO_RUNS_DIR,
         )
         cell_4bit_8k = m_default_gpu["rows"][3]["cells"][0]
         # Without a GPU limit the status is at most "на грани", never "влезает".
@@ -779,7 +1095,7 @@ class QuantContextMatrix(unittest.TestCase):
             params=2_000_000_000,
             memory_snapshot=warn_snap,
             gpu_wired_limit=gpu_12g,
-            runs_dir=LLM_RUNS_DIR,
+            runs_dir=NO_RUNS_DIR,
         )
         # 4bit @ 8K is ~1.27 GB (well under 8.19 GB), but WARN pressure -> на грани
         self.assertEqual(matrix["rows"][3]["cells"][0]["fit"]["status"], le.FIT_BORDERLINE)
@@ -802,7 +1118,7 @@ class Total(unittest.TestCase):
             context_tokens=4096,
             batch=1,
             kv_bits=16,
-            runs_dir=LLM_RUNS_DIR,
+            runs_dir=NO_RUNS_DIR,
         )
         self.assertEqual(est["weights_plus_kv"]["bytes"], 3_000_000_000 + 134_217_728)
         self.assertIsNone(est["engine_overhead"]["bytes"])
@@ -836,7 +1152,7 @@ class ProtocolBlock(unittest.TestCase):
                 context_tokens=4096,
                 batch=1,
                 kv_bits=16,
-                runs_dir=LLM_RUNS_DIR,
+                runs_dir=NO_RUNS_DIR,
             )
             block = le.render_protocol_block(est)
         self.assertIn("GB (", block)

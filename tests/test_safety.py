@@ -57,6 +57,14 @@ class SourceScan(unittest.TestCase):
             self.assertNotRegex(text, r"\bimport subprocess\b|\bsubprocess\.", name)
             self.assertNotRegex(text, r"os\.system|os\.popen|os\.exec|os\.spawn|os\.kill", name)
 
+    def test_changes_go_only_through_the_executor(self):
+        for name, text in self.sources().items():
+            if name not in ("runner.py", "cli.py"):
+                self.assertNotIn("LaunchctlChanger", text, name)
+            if name not in ("cli.py", "executor.py"):
+                self.assertNotRegex(text, r"\bchanger\b", name)
+        self.assertEqual(self.sources()["cli.py"].count("ctx.changer"), 1)
+
     def test_no_writes_to_files_in_package(self):
         for name, text in self.sources().items():
             if name == "history.py":
@@ -74,7 +82,8 @@ class SourceScan(unittest.TestCase):
                 if isinstance(node, ast.Attribute) and node.attr in {"CDLL", "PyDLL", "cdll"}:
                     self.assertEqual(path.name, "procinfo.py", "ctypes loading outside procinfo")
                 if isinstance(node, ast.Attribute) and node.attr.startswith("proc_"):
-                    self.assertEqual(node.attr, "proc_pid_rusage", path.name)
+                    # Read-only and without arguments of the process: footprint and program path.
+                    self.assertIn(node.attr, {"proc_pid_rusage", "proc_pidpath"}, path.name)
 
     def _check_call(self, name, node):
         func = node.func
