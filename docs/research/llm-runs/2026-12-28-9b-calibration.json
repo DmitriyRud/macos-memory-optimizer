@@ -1,0 +1,63 @@
+{
+  "source": "2026-12-28-9b-calibration.md",
+  "note": "Обе попытки прерваны при WARN. before/after = [доступно в байтах, Swapouts, swap used, уровень давления]. peak в байтах до отмены.",
+  "runs": [],
+  "samples": [
+    {
+      "model": "qwen3.5:9b",
+      "ctx": 4096,
+      "batch": 1,
+      "prefix": "401f59f536024fbaa1768e093d2d4827",
+      "before": [
+        10292887552,
+        0,
+        "0.00M",
+        1
+      ],
+      "after": [
+        3600384000,
+        16,
+        "12.75M",
+        2
+      ],
+      "pressure": 2,
+      "peak": 6917609136,
+      "pid": 5560,
+      "seconds": 2.12,
+      "prompt_eval_count": null,
+      "eval_count": null,
+      "done": null,
+      "error": null,
+      "engine": "mlx",
+      "status": "aborted_warn"
+    },
+    {
+      "model": "qwen3.5:9b",
+      "ctx": 4096,
+      "batch": 1,
+      "prefix": "7dc245cfa4d14aa6b1c53a101cd6cffa",
+      "before": [
+        11704205312,
+        61660,
+        "731.75M",
+        1
+      ],
+      "after": [
+        3476701184,
+        61660,
+        "731.75M",
+        2
+      ],
+      "pressure": 2,
+      "peak": 8097716824,
+      "pid": 5615,
+      "seconds": 2.07,
+      "prompt_eval_count": null,
+      "eval_count": null,
+      "done": null,
+      "error": null,
+      "engine": "mlx",
+      "status": "aborted_warn"
+    }
+  ]
+}

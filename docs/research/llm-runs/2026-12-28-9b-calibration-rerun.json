@@ -1,0 +1,42 @@
+{
+  "source": "2026-12-28-9b-calibration-rerun.md",
+  "note": "Запрос 1/4 прерван при WARN (level 2) на этапе завершения prefill (4044/4045 токенов); запросы 2-4 не запускались. before/after = [доступно в байтах, Swapouts, swap used, уровень давления]. peak в байтах до отмены (ri_lifetime_max_phys_footprint).",
+  "runs": [],
+  "samples": [
+    {
+      "model": "qwen3.5:9b",
+      "ctx": 4096,
+      "batch": 1,
+      "prefix": "1ac1b626153841a7aa392b44da9b0bab",
+      "before": [
+        9659170816,
+        61660,
+        "323.00M",
+        1
+      ],
+      "after": [
+        3628728320,
+        61660,
+        "323.00M",
+        2
+      ],
+      "final_after_unload": [
+        12748029952,
+        105408,
+        "1006.56M",
+        1
+      ],
+      "pressure": 2,
+      "peak": 11880536712,
+      "pid": 12258,
+      "seconds": 17.39,
+      "prompt_eval_count": null,
+      "prompt_tokens_from_log": 4045,
+      "eval_count": null,
+      "done": null,
+      "error": null,
+      "engine": "mlx",
+      "status": "aborted_warn"
+    }
+  ]
+}

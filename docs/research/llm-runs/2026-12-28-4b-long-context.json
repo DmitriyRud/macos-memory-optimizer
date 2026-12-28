@@ -1,0 +1,137 @@
+{
+  "source": "2026-12-28-4b-long-context.md",
+  "note": "Максимум полных повторов. before/after = [доступно в байтах, Swapouts, swap used, уровень давления]. peak в байтах.",
+  "runs": [
+    {
+      "model": "qwen3.5:4b",
+      "engine": "mlx",
+      "engine_version": "Ollama 0.40.23",
+      "weights_id": "sha256:3b6225ff07117608fdd54a729806671494c57980272eab2b7e7dd2b972423c1c",
+      "prefill_block": 2048,
+      "mtp": false,
+      "profile_sources": {
+        "engine_version": "отчёт прогона (2026-12-28-4b-long-context.md)",
+        "weights_id": "SHA-256 локального манифеста ~/.ollama/models/manifests/registry.ollama.ai/library/qwen3.5/4b (не изменялся с 2026-12-15; встроенный MLX-манифест sha256:7f3251fa6878a78a606bcb3c074283306e5ad2ea411a7774a9dd98a4bc7f2d13)",
+        "prefill_block": "исходник Ollama v0.40.23 (mlxrunner/pipeline.go)",
+        "mtp": "локальный манифест и заголовки safetensors qwen3.5:4b: 0 тензоров drafter_mtp и 0 other (при mtp_num_hidden_layers=1 в config.json веса MTP отсутствуют)"
+      },
+      "os_build": "25G450",
+      "context_tokens": 8192,
+      "batch": 1,
+      "engine_overhead": {
+        "bytes": 3612901360,
+        "provenance": "COMPUTED"
+      }
+    }
+  ],
+  "samples": [
+    {
+      "model": "qwen3.5:4b",
+      "ctx": 8192,
+      "batch": 1,
+      "prefix": "79a1e164f5234eee854d556e3dcfcfd9",
+      "before": [
+        6121488384,
+        0,
+        "0.00M",
+        1
+      ],
+      "after": [
+        5669437440,
+        0,
+        "0.00M",
+        1
+      ],
+      "pressure": 1,
+      "peak": null,
+      "pid": null,
+      "seconds": 17.1,
+      "prompt_eval_count": 8096,
+      "eval_count": 8,
+      "done": true,
+      "error": null,
+      "engine": "mlx"
+    },
+    {
+      "model": "qwen3.5:4b",
+      "ctx": 8192,
+      "batch": 1,
+      "prefix": "363fbcc5fae641fba6c1cd49cd5e80e4",
+      "before": [
+        10322149376,
+        0,
+        "0.00M",
+        1
+      ],
+      "after": [
+        5887574016,
+        0,
+        "0.00M",
+        1
+      ],
+      "pressure": 1,
+      "peak": 7835078712,
+      "pid": 4965,
+      "seconds": 16.43,
+      "prompt_eval_count": 8095,
+      "eval_count": 8,
+      "done": true,
+      "error": null,
+      "engine": "mlx"
+    },
+    {
+      "model": "qwen3.5:4b",
+      "ctx": 8192,
+      "batch": 1,
+      "prefix": "d9de1faa84fe4aba8d8333dc4b64f934",
+      "before": [
+        10704125952,
+        0,
+        "0.00M",
+        1
+      ],
+      "after": [
+        6038929408,
+        0,
+        "0.00M",
+        1
+      ],
+      "pressure": 1,
+      "peak": 7816810408,
+      "pid": 5296,
+      "seconds": 15.71,
+      "prompt_eval_count": 8095,
+      "eval_count": 8,
+      "done": true,
+      "error": null,
+      "engine": "mlx"
+    },
+    {
+      "model": "qwen3.5:4b",
+      "ctx": 8192,
+      "batch": 1,
+      "prefix": "bbddecadba8b46e5a2523c3fd2264d45",
+      "before": [
+        10835296256,
+        0,
+        "0.00M",
+        1
+      ],
+      "after": [
+        5551554560,
+        0,
+        "0.00M",
+        1
+      ],
+      "pressure": 1,
+      "peak": 7826460680,
+      "pid": 5384,
+      "seconds": 15.68,
+      "prompt_eval_count": 8095,
+      "eval_count": null,
+      "done": true,
+      "error": null,
+      "engine": "mlx"
+    }
+  ]
+}
