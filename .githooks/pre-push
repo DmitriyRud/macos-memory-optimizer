@@ -1,0 +1,30 @@
+#!/bin/bash
+# Enable once per clone: git config core.hooksPath .githooks
+# stdin, one line per ref: <local ref> <local sha> <remote ref> <remote sha>
+root=$(git rev-parse --show-toplevel) || exit 1
+
+is_zero() {
+    case "$1" in
+        *[!0]*) return 1 ;;
+    esac
+    return 0
+}
+
+while read -r _ local_sha _ remote_sha || [ -n "$local_sha" ]; do
+    # Branch deletion: nothing is published.
+    is_zero "$local_sha" && continue
+    if ! is_zero "$remote_sha"; then
+        base=$remote_sha
+    elif git rev-parse --verify --quiet "refs/remotes/origin/main^{commit}" >/dev/null; then
+        base=refs/remotes/origin/main
+    else
+        base=$(git hash-object -t tree /dev/null) || exit 1
+    fi
+    "$root/scripts/check-secrets.sh" range "$base..$local_sha" </dev/null >&2
+    status=$?
+    if [ "$status" -ne 0 ]; then
+        echo "pre-push: secret check failed (exit $status); push blocked" >&2
+        exit 1
+    fi
+done
+exit 0

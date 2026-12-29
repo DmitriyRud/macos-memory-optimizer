@@ -1,4 +1,4 @@
-"""scripts/check-secrets.sh and the pre-commit hook, in temporary repositories only.
+"""scripts/check-secrets.sh and the git hooks, in temporary repositories only.
 
 Values the scanner must flag are assembled at run time, so this file stays clean itself.
 """
@@ -15,6 +15,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 SCANNER = ROOT / "scripts" / "check-secrets.sh"
 HOOK = ROOT / ".githooks" / "pre-commit"
+PUSH_HOOK = ROOT / ".githooks" / "pre-push"
 
 # Same shape as the token that once leaked, but not that token.
 TOKEN = "-".join(("1a2b3c4d", "0123456789abcdef" + "0123"))
@@ -36,9 +37,15 @@ class CheckSecretsTest(unittest.TestCase):
         self.stage("base.txt", "one\ntwo\n")
         self.git("commit", "-qm", "base")
 
-    def run_cmd(self, *argv: str) -> subprocess.CompletedProcess[str]:
+    def run_cmd(self, *argv: str, stdin: str = "") -> subprocess.CompletedProcess[str]:
         return subprocess.run(  # noqa: S603
-            argv, cwd=self.repo, env=self.env, capture_output=True, text=True, check=False
+            argv,
+            cwd=self.repo,
+            env=self.env,
+            input=stdin,
+            capture_output=True,
+            text=True,
+            check=False,
         )
 
     def git(self, *args: str) -> None:
@@ -127,6 +134,43 @@ class CheckSecretsTest(unittest.TestCase):
         self.assertNotIn(TOKEN, blocked.stderr)
         self.stage("value.txt", f"{FAKE_LETTER}\n")
         self.git("commit", "-qm", "placeholder")
+
+    def head(self) -> str:
+        return self.run_cmd("git", "rev-parse", "HEAD").stdout.strip()
+
+    def push(self, local_sha: str, remote_sha: str) -> subprocess.CompletedProcess[str]:
+        line = f"refs/heads/main {local_sha} refs/heads/main {remote_sha}\n"
+        return self.run_cmd(str(self.repo / ".githooks" / "pre-push"), stdin=line)
+
+    def test_pre_push_hook(self) -> None:
+        for source in (SCANNER, PUSH_HOOK):
+            target = self.repo / source.relative_to(ROOT)
+            target.parent.mkdir()
+            shutil.copy(source, target)
+        zero = "0" * 40
+        base = self.head()
+        self.stage("value.txt", f"{TOKEN}\n")
+        self.git("commit", "-qm", "secret")
+        secret = self.head()
+        for remote_sha in (zero, base):  # new branch, existing branch
+            with self.subTest(remote_sha=remote_sha):
+                blocked = self.push(secret, remote_sha)
+                self.assertEqual(blocked.returncode, 1, blocked.stderr)
+                self.assertIn("value.txt:1:", blocked.stderr)
+                self.assertIn("(exit 1); push blocked", blocked.stderr)
+                self.assertNotIn(TOKEN, blocked.stdout + blocked.stderr)
+        self.assertEqual(self.push(zero, secret).returncode, 0)  # branch deletion
+        self.assertIn("(exit 2)", self.push(secret, "1" * 40).stderr)  # unknown remote commit
+
+        self.stage("value.txt", f"{FAKE_LETTER}\n")
+        self.git("commit", "-qm", "placeholder")
+        for remote_sha in (zero, base):
+            with self.subTest(remote_sha=remote_sha):
+                passed = self.push(self.head(), remote_sha)
+                self.assertEqual(passed.returncode, 0, passed.stderr)
+        # With origin/main known, a new branch is compared with it, not with the empty tree.
+        self.git("update-ref", "refs/remotes/origin/main", secret)
+        self.assertEqual(self.push(secret, zero).returncode, 0)
 
 
 if __name__ == "__main__":
