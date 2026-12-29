@@ -969,7 +969,8 @@ class Refusal(Exception):
                                errors=[issue(code, field_name, message)])
 
 
-PlanFn = Callable[[list[dict[str, Any]]], dict[str, Any]]
+# (inventory, records of the journal) -> plan
+PlanFn = Callable[[list[dict[str, Any]], list[dict[str, Any]]], dict[str, Any]]
 
 
 def _check_change_args(ctx: Context, args: argparse.Namespace) -> None:
@@ -1018,9 +1019,9 @@ def _preview(ctx: Context, kind: str, plan: dict[str, Any], build: str | None, c
 def _change(ctx: Context, args: argparse.Namespace, kind: str, build_items: PlanFn,
             journal: history.ChangeJournal, build: str | None,
             keep: frozenset[str] = frozenset()) -> Outcome:
-    """Confirmed change: token, second inventory, protections, journal, change, check."""
+    """Confirmed change: token, lock, second inventory, protections, journal, change, check."""
     records, warnings, complete = _change_inventory(ctx, build)
-    plan = build_items(records)
+    plan = build_items(records, journal.read()[0])
 
     def refuse(code: str, message: str, field_name: str = "--apply") -> Refusal:
         return Refusal(code, field_name, message, build, warnings)
@@ -1034,11 +1035,32 @@ def _change(ctx: Context, args: argparse.Namespace, kind: str, build_items: Plan
         raise refuse(*problem, "--token")
     if not plan["items"]:
         raise refuse("nothing_to_apply", "the plan has no items")
-    if args.token in ex.transactions(journal.read()[0]):
+    try:
+        # Nobody else may use this token or change a job from here to the last record.
+        with journal.lock():
+            return _locked_change(ctx, args, kind, build_items, plan, journal, build, keep,
+                                  warnings, refuse)
+    except history.JournalBusy:
+        raise refuse("change_in_progress", "another plan --apply or rollback is running; nothing "
+                     "was changed, run the preview again after it") from None
+
+
+def _locked_change(ctx: Context, args: argparse.Namespace, kind: str, build_items: PlanFn,
+                   plan: dict[str, Any], journal: history.ChangeJournal, build: str | None,
+                   keep: frozenset[str], warnings: list[dict[str, str]],
+                   refuse: Callable[..., Refusal]) -> Outcome:
+    """The part of a change that only one process may run at a time."""
+    entries = journal.read()[0]
+    tx_mask = history.mask_token(args.token)
+    tx_id = history.transaction_id(args.token)
+    used = ex.transactions(entries)
+    if tx_id in used or args.token in used:
         raise refuse("token_already_used", "one token confirms one run; run the preview again",
                      "--token")
     fresh, _, complete = _change_inventory(ctx, build)
-    if kind == ex.APPLY and (found := forbidden_items(plan["items"], fresh, keep)):
+    found = (forbidden_items(plan["items"], fresh, keep) if kind == ex.APPLY
+             else ex.lost_rollback_items(plan, build_items(fresh, entries)))
+    if found:
         raise refuse("protected_item", "must not be changed: " + ", ".join(
             f"{f['label']} ({f['reason']})" for f in found))
     if not complete or recheck(plan, fresh):
@@ -1054,8 +1076,10 @@ def _change(ctx: Context, args: argparse.Namespace, kind: str, build_items: Plan
     errors = [issue("change_failed", item["label"], f"launchctl exit code {code}")
               for item in plan["items"] if (code := report.returncodes.get(item["label"], 0))]
     try:
-        journal.append({"kind": kind, "phase": "verify", "transaction": args.token,
-                        "at": rfc3339(ctx.clock()), **check})
+        journal.append({"kind": kind, "phase": "verify", "transaction": tx_mask,
+                        "at": rfc3339(ctx.clock()), **check,
+                        "jobs": ex.confirmed_jobs(plan, report, check),
+                        "transaction_id": tx_id})
     except history.LogWriteError as exc:
         report.journal_error = report.journal_error or str(exc)
     if report.journal_error:
@@ -1076,11 +1100,20 @@ def _change(ctx: Context, args: argparse.Namespace, kind: str, build_items: Plan
         "verification": check,
         "limitations": plan["limitations"],
     }
+    if kind == ex.ROLLBACK:
+        data["manual_review"] = plan["manual_review"]
+        warnings += _review_warnings(plan)
     if not report.changed:
         code = EXIT_ERROR
     else:
         code = EXIT_PARTIAL if errors or not check["verified"] else EXIT_OK
     return Outcome(code, data, build=build, samples=1, warnings=warnings, errors=errors)
+
+
+def _review_warnings(plan: dict[str, Any]) -> list[dict[str, str]]:
+    found = plan.get("manual_review")
+    return [issue("manual_review_required", "manual_review",
+                  f"{len(found)} job(s) from the journal need a check by hand")] if found else []
 
 
 def _change_command(ctx: Context, args: argparse.Namespace, kind: str, build_items: PlanFn,
@@ -1091,7 +1124,9 @@ def _change_command(ctx: Context, args: argparse.Namespace, kind: str, build_ite
         assert journal is not None
         return _change(ctx, args, kind, build_items, journal, build, keep)
     records, warnings, complete = _change_inventory(ctx, build)
-    return _preview(ctx, kind, build_items(records), build, complete, warnings)
+    entries = journal.read()[0] if journal is not None and kind == ex.ROLLBACK else []
+    plan = build_items(records, entries)
+    return _preview(ctx, kind, plan, build, complete, warnings + _review_warnings(plan))
 
 
 def cmd_plan(ctx: Context, args: argparse.Namespace) -> Outcome:
@@ -1102,7 +1137,8 @@ def cmd_plan(ctx: Context, args: argparse.Namespace) -> Outcome:
     keep = frozenset(args.keep)
     journal = history.ChangeJournal(Path(args.journal), ctx.redactor) if args.journal else None
     return _change_command(ctx, args, ex.APPLY,
-                           lambda records: build_plan(records, domain=_gui_domain(ctx), keep=keep),
+                           lambda records, _: build_plan(records, domain=_gui_domain(ctx),
+                                                         keep=keep),
                            journal, keep)
 
 
@@ -1116,11 +1152,11 @@ def cmd_rollback(ctx: Context, args: argparse.Namespace) -> Outcome:
     if not Path(args.journal).expanduser().is_file():
         raise ArgError("--journal file does not exist")
     journal = history.ChangeJournal(Path(args.journal), ctx.redactor)
-    entries, broken = journal.read()
+    broken = journal.read()[1]
     outcome = _change_command(
         ctx, args, ex.ROLLBACK,
-        lambda records: ex.build_rollback(entries, records, domain=_gui_domain(ctx),
-                                          labels=frozenset(args.label)),
+        lambda records, entries: ex.build_rollback(entries, records, domain=_gui_domain(ctx),
+                                                   labels=frozenset(args.label)),
         journal)
     if broken:
         outcome.warnings.append(issue("journal_lines_skipped", "--journal",
@@ -1314,6 +1350,11 @@ def _estimate_lines(data: dict[str, Any]) -> list[str]:
     return lines
 
 
+def _review_lines(data: dict[str, Any]) -> list[str]:
+    return [f"  check by hand: {r['label']} ({r['reason']}): {r['message']}"
+            for r in data.get("manual_review", [])]
+
+
 def _change_lines(cmd: str, data: dict[str, Any]) -> list[str]:
     verb = "disable" if cmd == "plan" else "enable"
     if not data["dry_run"]:
@@ -1322,12 +1363,14 @@ def _change_lines(cmd: str, data: dict[str, Any]) -> list[str]:
                   for item in data["items"]]
         lines += [f"  problem: {p['label']}: {p['reason']}"
                   for p in data["verification"]["problems"]]
+        lines += _review_lines(data)
         lines.append(f"  journal: {data['journal']}")
         if cmd == "plan":
             lines.append("  undo: mmo rollback --journal FILE (preview first)")
         return lines
     lines = [f"DRY RUN: nothing was changed. Domain {data['domain']}"]
     lines += [f"  would {verb} background launch: {item['label']}" for item in data["items"]]
+    lines += _review_lines(data)
     lines.append(f"  excluded: {len(data['excluded'])}")
     lines.append(f"  apply: {data['apply_status']}")
     if data["confirmation"]:

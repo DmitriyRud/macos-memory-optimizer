@@ -1,20 +1,24 @@
 """Foreground JSON Lines history collector, daily log rotation and the journal of changes.
 
 This is the only module in the package that writes files, and it writes strictly inside the
-user-supplied --log-dir or to the user-supplied --journal file, both outside the repository.
+user-supplied --log-dir or to the user-supplied --journal file and the lock file next to it,
+all outside the repository.
 The files are readable by their owner only (Safety-Policy.md: local report files have mode
 0600).
 """
 
 from __future__ import annotations
 
+import fcntl
+import hashlib
 import json
 import os
 import platform
 import re
 import resource
 import sys
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
+from contextlib import contextmanager
 from datetime import datetime
 from pathlib import Path
 from typing import Any
@@ -30,10 +34,31 @@ DEFAULT_INTERVAL_S = 60.0
 DEFAULT_TOP_PROCESSES = 15
 DEFAULT_KEEP_DAYS = 14
 LOG_FILE_MODE = 0o600
+# One lock for all journals of a directory. The file stays: deleting it would race.
+CHANGE_LOCK_NAME = ".mmo-changes.lock"
+SHORT_MASK = "****"
+TOKEN_MASK_EDGE = 4
+TRANSACTION_ID_LEN = 16
+
+
+def mask_token(token: str) -> str:
+    """Mask a confirmation token for journal storage: first 4 + '…' + last 4, or '****' if <= 8."""
+    if len(token) <= TOKEN_MASK_EDGE * 2:
+        return SHORT_MASK
+    return f"{token[:TOKEN_MASK_EDGE]}\u2026{token[-TOKEN_MASK_EDGE:]}"
+
+
+def transaction_id(token: str) -> str:
+    """Stable non-secret identifier for linking journal phases (16-char SHA-256 prefix)."""
+    return hashlib.sha256(token.encode("utf-8")).hexdigest()[:TRANSACTION_ID_LEN]
 
 
 class LogWriteError(OSError):
     """Unrecoverable error while writing or rotating history logs."""
+
+
+class JournalBusy(Exception):
+    """Another process is applying or rolling back a plan with a journal in this directory."""
 
 
 def repo_root() -> Path:
@@ -282,8 +307,38 @@ class ChangeJournal:
         self.path = path.expanduser().resolve()
         self.redactor = redactor
 
+    @contextmanager
+    def lock(self) -> Iterator[None]:
+        """Hold the directory of the journal for one whole change, from the check of the token
+        to the last record. Never waits: a preview confirmed before another change is stale.
+
+        The kernel drops the lock with the process, so a crash leaves nothing to clean up.
+        """
+        path = self.path.parent / CHANGE_LOCK_NAME
+        try:
+            self.path.parent.mkdir(parents=True, exist_ok=True)
+            fd = _open_private(str(path), os.O_RDWR | os.O_CREAT | os.O_NOFOLLOW)
+        except OSError as exc:
+            raise LogWriteError(f"cannot lock the journal: {exc.strerror or exc}") from exc
+        try:
+            try:
+                fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            except BlockingIOError:
+                raise JournalBusy("another change is in progress") from None
+            except OSError as exc:
+                raise LogWriteError(f"cannot lock the journal: {exc.strerror or exc}") from exc
+            yield
+        finally:
+            os.close(fd)
+
     def append(self, record: dict[str, Any]) -> None:
-        clean = self.redactor.tree({"schema_version": SCHEMA_VERSION, **record})
+        out = {"schema_version": SCHEMA_VERSION, **record}
+        raw_tx = out.get("transaction")
+        if isinstance(raw_tx, str):
+            out["transaction"] = mask_token(raw_tx)
+            if "transaction_id" not in out:
+                out["transaction_id"] = transaction_id(raw_tx)
+        clean = self.redactor.tree(out)
         line = json.dumps(clean, ensure_ascii=False, allow_nan=False) + "\n"
         try:
             self.path.parent.mkdir(parents=True, exist_ok=True)

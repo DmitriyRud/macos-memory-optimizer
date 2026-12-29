@@ -21,8 +21,10 @@ from helpers import (
     parse_stdout,
     run_cli,
 )
-from mmo.executor import own_disabled_jobs
+from mmo.executor import DONE, RESULT_NOT_VERIFIED, own_disabled_jobs, transactions
+from mmo.history import ChangeJournal, mask_token, transaction_id
 from mmo.plan import ACTION_DISABLE_BACKGROUND_LAUNCH, TOKEN_TTL_S, forbidden_items
+from mmo.redact import Redactor
 from mmo.runner import LaunchctlChanger, PolicyViolation, check_argv, check_change_argv
 
 AGENTS = ("com.testuser.agent", "com.vendor.updater")
@@ -363,6 +365,124 @@ class ChangeAllowlist(unittest.TestCase):
         code, out, _, _ = run_cli(["plan", "--apply", "--yes", "--token", "x", "--json"])
         self.assertEqual((code, parse_stdout(out)["errors"][0]["code"]), (2, "invalid_arguments"))
         self.assertFalse(Path(FAKE_HOME).exists())
+
+
+class JournalTokenMasking(ApplyCase):
+    SAMPLE_RUN = "00000000-0000000000000000000a"
+    SAMPLE_RUN_SAME_MASK = "000000000-0000000000000000000a"
+
+    def test_mask_token_formats_and_idempotency(self):
+        self.assertEqual(mask_token(self.SAMPLE_RUN), "0000\u2026000a")
+        self.assertEqual(mask_token("123456789"), "1234\u20266789")
+        for short in ("12345678", "1234567", "1234", ""):
+            self.assertEqual(mask_token(short), "****")
+        self.assertEqual(mask_token("0000\u2026000a"), "0000\u2026000a")
+        self.assertEqual(mask_token("****"), "****")
+
+    def test_apply_and_rollback_never_write_full_token_to_journal(self):
+        apply_token = self.token()
+        code, env = self.confirm(token=apply_token)
+        self.assertEqual((code, env["data"]["changed"]), (0, 2))
+
+        apply_records = self.records()
+        self.assertEqual(len(apply_records), 4)
+        self.assertEqual({c.outcome for c in own_disabled_jobs(apply_records).values()}, {DONE})
+
+        rollback_args = ("rollback", "--journal", str(self.journal))
+        rollback_token = self.token(*rollback_args)
+        code, env = self.run_mmo(*rollback_args, "--apply", "--yes", "--token", rollback_token)
+        self.assertEqual((code, env["data"]["changed"]), (0, 2))
+
+        raw_lines = self.journal.read_text(encoding="utf-8").splitlines()
+        self.assertEqual(len(raw_lines), 8)
+        for line in raw_lines:
+            self.assertNotIn(apply_token, line)
+            self.assertNotIn(rollback_token, line)
+
+        records = [json.loads(line) for line in raw_lines]
+        for rec in records[:4]:
+            self.assertEqual(rec["transaction"], mask_token(apply_token))
+            self.assertEqual(rec["transaction_id"], transaction_id(apply_token))
+            self.assertEqual(len(rec["transaction_id"]), 16)
+        for rec in records[4:]:
+            self.assertEqual(rec["transaction"], mask_token(rollback_token))
+            self.assertEqual(rec["transaction_id"], transaction_id(rollback_token))
+            self.assertEqual(len(rec["transaction_id"]), 16)
+
+        # JSON v1 key names and order for existing fields remain unchanged.
+        self.assertEqual(
+            list(records[0].keys())[:8],
+            ["schema_version", "kind", "transaction", "domain", "build", "phase", "at", "items"],
+        )
+        self.assertEqual(
+            list(records[1].keys())[:10],
+            ["schema_version", "kind", "transaction", "domain", "build", "phase", "at",
+             "job_id", "label", "returncode"],
+        )
+        self.assertEqual(
+            list(records[3].keys())[:8],
+            ["schema_version", "kind", "phase", "transaction", "at", "verified", "problems",
+             "jobs"],
+        )
+        self.assertEqual(own_disabled_jobs(records), {})
+
+    def test_direct_journal_append_masks_raw_token(self):
+        journal = ChangeJournal(self.journal, Redactor("/Users/testuser", "testuser"))
+        journal.append({
+            "kind": "apply",
+            "phase": "intent",
+            "transaction": self.SAMPLE_RUN,
+            "items": [],
+        })
+        raw = self.journal.read_text(encoding="utf-8")
+        self.assertNotIn(self.SAMPLE_RUN, raw)
+        record = json.loads(raw.splitlines()[0])
+        self.assertEqual(record["transaction"], "0000\u2026000a")
+        self.assertEqual(record["transaction_id"], transaction_id(self.SAMPLE_RUN))
+
+    def test_distinct_tokens_with_same_mask_link_independently(self):
+        self.assertEqual(mask_token(self.SAMPLE_RUN), mask_token(self.SAMPLE_RUN_SAME_MASK))
+        self.assertNotEqual(
+            transaction_id(self.SAMPLE_RUN),
+            transaction_id(self.SAMPLE_RUN_SAME_MASK),
+        )
+        journal = ChangeJournal(self.journal, Redactor("/Users/testuser", "testuser"))
+        for raw_tx, jid, confirmed in (
+            (self.SAMPLE_RUN, "job-a", False),
+            (self.SAMPLE_RUN_SAME_MASK, "job-b", True),
+        ):
+            journal.append({"kind": "apply", "phase": "intent", "transaction": raw_tx,
+                            "items": [{"job_id": jid}]})
+            journal.append({"kind": "apply", "phase": "result", "transaction": raw_tx,
+                            "job_id": jid, "returncode": 0})
+            journal.append({"kind": "apply", "phase": "verify", "transaction": raw_tx,
+                            "jobs": [{"job_id": jid, "state": "changed", "confirmed": confirmed}]})
+        raw = self.journal.read_text(encoding="utf-8")
+        self.assertNotIn(self.SAMPLE_RUN, raw)
+        self.assertNotIn(self.SAMPLE_RUN_SAME_MASK, raw)
+        records = self.records()
+        own = own_disabled_jobs(records)
+        self.assertEqual(own["job-a"].outcome, RESULT_NOT_VERIFIED)
+        self.assertEqual(own["job-b"].outcome, DONE)
+        self.assertEqual(
+            transactions(records),
+            {transaction_id(self.SAMPLE_RUN), transaction_id(self.SAMPLE_RUN_SAME_MASK)},
+        )
+
+    def test_legacy_journal_records_without_transaction_id_still_link(self):
+        legacy_records = [
+            {"schema_version": 1, "kind": "apply", "phase": "intent",
+             "transaction": self.SAMPLE_RUN, "items": [{"job_id": "legacy-job"}]},
+            {"schema_version": 1, "kind": "apply", "phase": "result",
+             "transaction": self.SAMPLE_RUN, "job_id": "legacy-job", "returncode": 0},
+            {"schema_version": 1, "kind": "apply", "phase": "verify",
+             "transaction": self.SAMPLE_RUN,
+             "jobs": [{"job_id": "legacy-job", "state": "changed", "confirmed": True}]},
+        ]
+        own = own_disabled_jobs(legacy_records)
+        self.assertEqual(own["legacy-job"].outcome, DONE)
+        self.assertEqual(own["legacy-job"].transaction, self.SAMPLE_RUN)
+        self.assertEqual(transactions(legacy_records), {self.SAMPLE_RUN})
 
 
 if __name__ == "__main__":

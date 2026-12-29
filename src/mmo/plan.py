@@ -49,6 +49,16 @@ def state_fingerprint(record: dict[str, Any]) -> str:
     return hashlib.sha256(raw).hexdigest()
 
 
+def identity_fingerprint(record: dict[str, Any]) -> str:
+    """Hash of what the job is: its definition, program and signer, without its state.
+
+    The override, the launch state and the process change with every apply and login; this does
+    not. A rollback compares it to see that the label still belongs to the same program.
+    """
+    raw = json.dumps(record.get("identity"), sort_keys=True, ensure_ascii=False).encode()
+    return hashlib.sha256(raw).hexdigest()
+
+
 def _token_digest(purpose: str, plan: dict[str, Any], build: str | None, issued: int) -> str:
     items = sorted((i["domain"], i["label"], i["action"], i["state_fingerprint"])
                    for i in plan["items"])
@@ -160,6 +170,7 @@ def build_plan(records: list[dict[str, Any]], *, domain: str,
             "recovery": {"method": "override EXPLICIT_ENABLED (functional equivalence)",
                          "exact_rollback": False},
             "state_fingerprint": state_fingerprint(rec),
+            "identity_fingerprint": identity_fingerprint(rec),
         })
     return {
         "dry_run": True,
