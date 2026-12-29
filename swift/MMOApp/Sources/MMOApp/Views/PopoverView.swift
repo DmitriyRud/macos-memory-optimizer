@@ -74,7 +74,7 @@ public struct PopoverView: View {
                     Text("mmo")
                         .font(textSize.font(size: 14, weight: .bold))
                         .foregroundStyle(p.text1)
-                    PillBadge("\(state.canApplyPlan ? "apply" : "RO") · v0.2.0", variant: .neutral, palette: p)
+                    PillBadge("\(state.canApplyPlan ? "apply" : "RO") · v\(appVersion)", variant: .neutral, palette: p)
                 }
                 Spacer()
                 Button(action: onOpenSettings) {

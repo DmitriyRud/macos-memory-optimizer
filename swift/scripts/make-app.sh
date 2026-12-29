@@ -50,7 +50,15 @@ if [[ -f "${RESOURCES_DIR}/AppIcon-1024.png" ]]; then
 fi
 
 # The CLI travels with the app: the app looks here and never searches for a source checkout.
-CLI_SOURCE="$(cd "${SWIFT_DIR}/.." && pwd)/src/mmo"
+REPO_ROOT="$(cd "${SWIFT_DIR}/.." && pwd)"
+PYPROJECT="${REPO_ROOT}/pyproject.toml"
+APP_VERSION="$(python3 -c 'import pathlib, sys, tomllib; print(tomllib.loads(pathlib.Path(sys.argv[1]).read_text(encoding="utf-8"))["project"]["version"])' "${PYPROJECT}")"
+if [[ -z "${APP_VERSION}" ]]; then
+    echo "Error: could not read project.version from ${PYPROJECT}" >&2
+    exit 1
+fi
+
+CLI_SOURCE="${REPO_ROOT}/src/mmo"
 CLI_TARGET="${BUNDLE_RESOURCES_DIR}/mmo-cli/mmo"
 if [[ ! -f "${CLI_SOURCE}/__main__.py" ]]; then
     echo "Error: mmo package not found at ${CLI_SOURCE}" >&2
@@ -64,7 +72,7 @@ if [[ -d "${RESOURCE_BUNDLE_PATH}" ]]; then
     cp -R "${RESOURCE_BUNDLE_PATH}" "${APP_BUNDLE}/MMOApp_MMOApp.bundle"
 fi
 
-cat > "${CONTENTS_DIR}/Info.plist" <<'PLIST'
+cat > "${CONTENTS_DIR}/Info.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
@@ -86,7 +94,7 @@ cat > "${CONTENTS_DIR}/Info.plist" <<'PLIST'
     <key>CFBundlePackageType</key>
     <string>APPL</string>
     <key>CFBundleShortVersionString</key>
-    <string>0.2.0</string>
+    <string>${APP_VERSION}</string>
     <key>CFBundleVersion</key>
     <string>1</string>
     <key>LSMinimumSystemVersion</key>
