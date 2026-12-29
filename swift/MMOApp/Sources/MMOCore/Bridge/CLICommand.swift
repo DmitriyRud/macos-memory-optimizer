@@ -125,11 +125,22 @@ public enum CLICommand: Sendable, Equatable {
         token.range(of: #"^[0-9a-f]{8,10}-[0-9a-f]{20}$"#, options: .regularExpression) != nil
     }
 
+    /// Validates a context token count for `estimate` and `admit`.
+    public static func isValidContext(_ tokens: Int) -> Bool {
+        (1...100_000_000).contains(tokens)
+    }
+
+    /// Validates `(model, contextTokens)` using the same rules as `buildArguments`.
+    /// When `model` is nil, no model options are passed to the CLI (conditions-only mode).
+    public static func validateModelArguments(model: String?, contextTokens: Int?) throws {
+        _ = try modelArguments(model, contextTokens)
+    }
+
     private static func modelArguments(_ model: String?, _ contextTokens: Int?) throws -> [String] {
         guard let model else { return [] }
         guard isValidModel(model) else { throw CLICommandError.invalidModel(model) }
         guard let contextTokens else { return [model] }
-        guard (1...100_000_000).contains(contextTokens) else {
+        guard isValidContext(contextTokens) else {
             throw CLICommandError.invalidContext(contextTokens)
         }
         return [model, "--context", String(contextTokens)]
@@ -228,5 +239,74 @@ public enum CLICommand: Sendable, Equatable {
 
         precondition(Self.allowedSubcommandNames.contains(tail[0]), "Subcommand must be in allowlist")
         return tail + ["--json"]
+    }
+}
+
+/// Target model and context passed to `mmo admit` during a full M2 window.
+///
+/// Leaving the model unset (`nil` or empty) keeps conditions-only mode: `mmo admit` judges
+/// window pressure without claiming a model is configured or installed.
+public struct AdmitTarget: Sendable, Equatable {
+    public static let defaultModel = "qwen3.5:4b"
+    public static let defaultContextTokens = 4096
+    public static let modelSettingsKey = "admitModel"
+    public static let contextSettingsKey = "admitContextTokens"
+
+    public let model: String?
+    public let contextTokens: Int?
+
+    public static let `default` = AdmitTarget(
+        model: defaultModel,
+        contextTokens: defaultContextTokens
+    )
+
+    public static let conditionsOnly = AdmitTarget(model: nil, contextTokens: nil)
+
+    public init(model: String?, contextTokens: Int?) {
+        let trimmed = model?.trimmingCharacters(in: .whitespacesAndNewlines)
+        if let trimmed, !trimmed.isEmpty {
+            self.model = trimmed
+            self.contextTokens = contextTokens
+        } else {
+            self.model = nil
+            self.contextTokens = nil
+        }
+    }
+
+    /// Resolves target settings into validated CLI parameters.
+    ///
+    /// - `storedModel == nil`: key has never been set, so defaults (`qwen3.5:4b`, `4096`) apply.
+    /// - `storedModel` empty/whitespace: explicitly unset -> conditions-only (`model: nil`).
+    /// - `storedModel` non-empty: validated with `CLICommand.isValidModel`.
+    /// - `storedContext`: when `nil` uses `4096`; when empty omits `--context`; otherwise must be
+    ///   a valid integer accepted by `CLICommand.isValidContext`.
+    public static func resolve(
+        storedModel: String?,
+        storedContext: String?
+    ) throws -> AdmitTarget {
+        let rawModel = storedModel ?? defaultModel
+        let trimmedModel = rawModel.trimmingCharacters(in: .whitespacesAndNewlines)
+        if trimmedModel.isEmpty {
+            return .conditionsOnly
+        }
+        guard CLICommand.isValidModel(trimmedModel) else {
+            throw CLICommandError.invalidModel(trimmedModel)
+        }
+
+        let contextTokens: Int?
+        if let storedContext {
+            let trimmedContext = storedContext.trimmingCharacters(in: .whitespacesAndNewlines)
+            if trimmedContext.isEmpty {
+                contextTokens = nil
+            } else if let parsed = Int(trimmedContext), CLICommand.isValidContext(parsed) {
+                contextTokens = parsed
+            } else {
+                throw CLICommandError.invalidContext(Int(trimmedContext) ?? 0)
+            }
+        } else {
+            contextTokens = defaultContextTokens
+        }
+
+        return AdmitTarget(model: trimmedModel, contextTokens: contextTokens)
     }
 }

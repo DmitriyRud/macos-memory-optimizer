@@ -13,6 +13,7 @@ enum ModelDecodingTests {
         ("ModelDecodingTests.testDecodeServicesKeepAliveVariants", testDecodeServicesKeepAliveVariants),
         ("ModelDecodingTests.testDecodePlanDryRun", testDecodePlanDryRun),
         ("ModelDecodingTests.testConfirmationExpiresWithThePreview", testConfirmationExpiresWithThePreview),
+        ("ModelDecodingTests.testPlanPreviewStateLocksAndUnlocksRunM2", testPlanPreviewStateLocksAndUnlocksRunM2),
         ("ModelDecodingTests.testDecodePlanApply", testDecodePlanApply),
         ("ModelDecodingTests.testDecodeAdmitAndEstimate", testDecodeAdmitAndEstimate),
         ("ModelDecodingTests.testDecodeEvidenceOfEstimateAndMatrix", testDecodeEvidenceOfEstimateAndMatrix),
@@ -20,6 +21,8 @@ enum ModelDecodingTests {
         ("ModelDecodingTests.testAnswersWithoutEvidenceFieldsStillDecode", testAnswersWithoutEvidenceFieldsStillDecode),
         ("ModelDecodingTests.testUnknownEvidenceClassAndNullPeak", testUnknownEvidenceClassAndNullPeak),
         ("ModelDecodingTests.testAdmitAdmissionPermitsEvidenceClass", testAdmitAdmissionPermitsEvidenceClass),
+        ("ModelDecodingTests.testVerdictPresentationDeferNotEnoughFreeMemoryNeverShowsAllow", testVerdictPresentationDeferNotEnoughFreeMemoryNeverShowsAllow),
+        ("ModelDecodingTests.testVerdictPresentationWithoutAdmitAndConditionsOnly", testVerdictPresentationWithoutAdmitAndConditionsOnly),
         ("ModelDecodingTests.testDecodeExplain", testDecodeExplain),
         ("ModelDecodingTests.testDecodeMeasureAndAdmissionPermits", testDecodeMeasureAndAdmissionPermits),
         ("ModelDecodingTests.testDecodeCollect", testDecodeCollect),
@@ -218,6 +221,63 @@ enum ModelDecodingTests {
         try expect(env.usableConfirmation() == nil)
     }
 
+    static func testPlanPreviewStateLocksAndUnlocksRunM2() async throws {
+        // 1. Missing plan (not loading): locked and honestly reports Plan unavailable.
+        let missing = PlanPreviewState(plan: nil, error: nil, isLoading: false)
+        try expect(!missing.hasConfirmablePreview())
+        try expect(!missing.canRunFullWindow())
+        try expect(missing.isPlanUnavailable)
+        try expectEqual(missing.unavailableSummary, "Plan unavailable")
+        try expectEqual(missing.runFullWindowLockedNote(), "Plan unavailable")
+
+        // 2. Real plan with valid, unexpired confirmation token unlocks Run M2.
+        let bytes = try fixtureData("plan.json")
+        let env = try JSONDecoder().decode(Envelope<PlanData>.self, from: bytes)
+        let issued = try unwrap(env.collectedDate)
+        let validTime = issued.addingTimeInterval(60)
+        let ready = PlanPreviewState(plan: env, error: nil, isLoading: false)
+        try expect(ready.hasConfirmablePreview(at: validTime))
+        try expect(ready.canRunFullWindow(at: validTime))
+        try expect(!ready.isPlanUnavailable)
+        try expectNil(ready.unavailableSummary)
+        try expectNil(ready.runFullWindowLockedNote(at: validTime))
+        // Busy states keep Run M2 locked even with a valid token.
+        try expect(!ready.canRunFullWindow(isRunningFullWindow: true, at: validTime))
+        try expect(!ready.canRunFullWindow(isChangingPlan: true, at: validTime))
+
+        // 3. Active plan error keeps Run M2 locked even if a stale plan result were passed.
+        let errored = PlanPreviewState(plan: env, error: "mmo plan timed out", isLoading: false)
+        try expect(!errored.hasConfirmablePreview(at: validTime))
+        try expect(!errored.canRunFullWindow(at: validTime))
+        try expectEqual(errored.runFullWindowLockedNote(at: validTime), "Plan unavailable")
+
+        // 4. Expired token locks Run M2.
+        let expiredTime = issued.addingTimeInterval(600)
+        try expect(!ready.hasConfirmablePreview(at: expiredTime))
+        try expect(!ready.canRunFullWindow(at: expiredTime))
+        try expectEqual(ready.runFullWindowLockedNote(at: expiredTime), "Needs a plan preview with a token")
+
+        // 5. Empty items or partial exit_code != 0 never yields a usable confirmation even if token field is present.
+        var emptyRoot = try unwrap(JSONSerialization.jsonObject(with: bytes) as? [String: Any])
+        var emptyData = try unwrap(emptyRoot["data"] as? [String: Any])
+        emptyData["items"] = []
+        emptyRoot["data"] = emptyData
+        let emptyEnv = try JSONDecoder().decode(
+            Envelope<PlanData>.self,
+            from: try JSONSerialization.data(withJSONObject: emptyRoot)
+        )
+        try expectNil(emptyEnv.usableConfirmation(at: validTime))
+
+        var partialRoot = try unwrap(JSONSerialization.jsonObject(with: bytes) as? [String: Any])
+        partialRoot["status"] = "partial"
+        partialRoot["exit_code"] = 3
+        let partialEnv = try JSONDecoder().decode(
+            Envelope<PlanData>.self,
+            from: try JSONSerialization.data(withJSONObject: partialRoot)
+        )
+        try expectNil(partialEnv.usableConfirmation(at: validTime))
+    }
+
     static func testDecodePlanApply() async throws {
         let env = try JSONDecoder().decode(Envelope<PlanChangeData>.self, from: try fixtureData("plan-apply.json"))
         let data = try unwrap(env.data)
@@ -380,6 +440,190 @@ enum ModelDecodingTests {
         try expect(estimate.engineOverheadCalibrated)
         try expectEqual(estimate.inputs.contextSource, "assumed")
         try expectEqual(estimate.engineOverhead.resolvedValue, 2176 * 1024 * 1024)
+    }
+
+    private static func makeStableAdmissionEnvelope() throws -> Envelope<AdmissionData> {
+        let json = Data("""
+        {
+          "schema_version": 1,
+          "command": "admission",
+          "status": "ok",
+          "exit_code": 0,
+          "collected_at": "2026-12-19T22:58:20.000Z",
+          "build": "25G342",
+          "samples": 61,
+          "window_s": 600,
+          "data": {
+            "decision": "ALLOW",
+            "reason": "STABLE",
+            "window_valid": true,
+            "problems": [],
+            "pressure_levels": [1],
+            "trends": {},
+            "policy": "M2",
+            "limitations": [],
+            "source": "fresh_window"
+          },
+          "warnings": [],
+          "errors": []
+        }
+        """.utf8)
+        return try JSONDecoder().decode(Envelope<AdmissionData>.self, from: json)
+    }
+
+    static func testVerdictPresentationDeferNotEnoughFreeMemoryNeverShowsAllow() async throws {
+        let admitEnv = try JSONDecoder().decode(Envelope<AdmitData>.self, from: try fixtureData("admit.json"))
+        let stableAdmission = try makeStableAdmissionEnvelope()
+
+        let presentation = AdmissionVerdictPresentation.make(
+            admit: admitEnv,
+            admission: stableAdmission,
+            windowNote: "61 pts · 600 s"
+        )
+        try expect(presentation.hasAdmit)
+        try expectEqual(presentation.tone, .warn)
+        try expect(presentation.tone != .ok, "DEFER/NOT_ENOUGH_FREE_MEMORY must never get green .ok tone")
+        try expectEqual(presentation.popoverTitle, "DEFER")
+        try expectEqual(presentation.popoverBadgeText, "exit 0")
+        try expect(presentation.popoverSubtitle.contains("NOT_ENOUGH_FREE_MEMORY"))
+        try expectEqual(presentation.planHeaderBadgeText, "DEFER / NOT_ENOUGH_FREE_MEMORY · exit 0")
+        try expectEqual(presentation.admitSummary, "DEFER / NOT_ENOUGH_FREE_MEMORY")
+        try expectEqual(presentation.memoryConditionsSummary, "memory conditions OK · model NOT verified by this run")
+        try expect(AdmissionVerdictPresentation.memoryConditionsTone(for: "ALLOW") != .ok)
+
+        let allLines = [
+            presentation.popoverTitle,
+            presentation.popoverBadgeText,
+            presentation.popoverSubtitle,
+            presentation.planHeaderBadgeText,
+            presentation.memoryConditionsSummary,
+            presentation.admitSummary,
+            AdmissionVerdictPresentation.cascadeStableBadgeText,
+        ]
+        for line in allLines {
+            try expect(
+                !line.localizedCaseInsensitiveContains("ALLOW"),
+                "Rendered text must not contain ALLOW for DEFER verdict: \(line)"
+            )
+        }
+
+        // Also check DENY paired with ALLOW/STABLE memory conditions.
+        var denyRoot = try unwrap(JSONSerialization.jsonObject(with: try fixtureData("admit.json")) as? [String: Any])
+        var denyData = try unwrap(denyRoot["data"] as? [String: Any])
+        denyData["decision"] = "DENY"
+        denyData["reason"] = "GPU_LIMIT_EXCEEDED"
+        denyRoot["data"] = denyData
+        let denyEnv = try JSONDecoder().decode(
+            Envelope<AdmitData>.self,
+            from: try JSONSerialization.data(withJSONObject: denyRoot)
+        )
+        let denyPresentation = AdmissionVerdictPresentation.make(
+            admit: denyEnv,
+            admission: stableAdmission,
+            windowNote: "61 pts · 600 s"
+        )
+        try expectEqual(denyPresentation.tone, .crit)
+        try expectEqual(denyPresentation.popoverTitle, "DENY")
+        try expectEqual(denyPresentation.planHeaderBadgeText, "DENY / GPU_LIMIT_EXCEEDED · exit 0")
+        for line in [
+            denyPresentation.popoverTitle,
+            denyPresentation.popoverSubtitle,
+            denyPresentation.planHeaderBadgeText,
+            denyPresentation.memoryConditionsSummary,
+            denyPresentation.admitSummary,
+        ] {
+            try expect(
+                !line.localizedCaseInsensitiveContains("ALLOW"),
+                "Rendered text must not contain ALLOW for DENY verdict: \(line)"
+            )
+        }
+    }
+
+    static func testVerdictPresentationWithoutAdmitAndConditionsOnly() async throws {
+        let stableAdmission = try makeStableAdmissionEnvelope()
+
+        // 1. admit not run: must show "admit not run", never green, never ALLOW.
+        let noAdmit = AdmissionVerdictPresentation.make(
+            admit: nil,
+            admission: stableAdmission,
+            windowNote: "61 pts · 600 s"
+        )
+        try expect(!noAdmit.hasAdmit)
+        try expect(noAdmit.tone != .ok)
+        try expectEqual(noAdmit.popoverTitle, "admit not run")
+        try expectEqual(noAdmit.planHeaderBadgeText, "admit not run")
+        try expectEqual(noAdmit.admitSummary, "admit not run")
+        try expectEqual(noAdmit.memoryConditionsSummary, "memory conditions OK · model NOT verified by this run")
+        for line in [
+            noAdmit.popoverTitle,
+            noAdmit.popoverBadgeText,
+            noAdmit.popoverSubtitle,
+            noAdmit.planHeaderBadgeText,
+            noAdmit.memoryConditionsSummary,
+            noAdmit.admitSummary,
+        ] {
+            try expect(!line.localizedCaseInsensitiveContains("ALLOW"), "No-admit text must not contain ALLOW: \(line)")
+        }
+
+        // 2. conditions-only admit (decision=ALLOW, model=nil): never green, never ALLOW.
+        var condRoot = try unwrap(JSONSerialization.jsonObject(with: try fixtureData("admit.json")) as? [String: Any])
+        condRoot["warnings"] = []
+        var condData = try unwrap(condRoot["data"] as? [String: Any])
+        condData["decision"] = "ALLOW"
+        condData["reason"] = "STABLE"
+        condData["answer"] = "можно"
+        condData["model"] = NSNull()
+        condRoot["data"] = condData
+        let condEnv = try JSONDecoder().decode(
+            Envelope<AdmitData>.self,
+            from: try JSONSerialization.data(withJSONObject: condRoot)
+        )
+        let condOnly = AdmissionVerdictPresentation.make(
+            admit: condEnv,
+            admission: stableAdmission,
+            windowNote: "61 pts · 600 s"
+        )
+        try expect(condOnly.tone != .ok)
+        try expectEqual(condOnly.admitSummary, "memory conditions OK · model NOT verified by this run")
+        for line in [
+            condOnly.popoverTitle,
+            condOnly.popoverSubtitle,
+            condOnly.planHeaderBadgeText,
+            condOnly.admitSummary,
+        ] {
+            try expect(!line.localizedCaseInsensitiveContains("ALLOW"), "Conditions-only text must not contain ALLOW: \(line)")
+        }
+
+        // 3. verified model ALLOW (admissionPermits() == true): green .ok + ALLOW.
+        var allowRoot = try unwrap(JSONSerialization.jsonObject(with: try fixtureData("admit.json")) as? [String: Any])
+        allowRoot["status"] = "ok"
+        allowRoot["exit_code"] = 0
+        allowRoot["warnings"] = []
+        var allowData = try unwrap(allowRoot["data"] as? [String: Any])
+        allowData["decision"] = "ALLOW"
+        allowData["reason"] = "FITS_AND_STABLE"
+        allowData["answer"] = "можно"
+        allowData["window_valid"] = true
+        allowData["problems"] = []
+        allowData["evidence_class"] = "measured"
+        var allowEst = try unwrap(allowData["estimate"] as? [String: Any])
+        allowEst["engine_overhead_calibrated"] = true
+        allowEst["evidence_class"] = "measured"
+        allowData["estimate"] = allowEst
+        allowRoot["data"] = allowData
+        let allowEnv = try JSONDecoder().decode(
+            Envelope<AdmitData>.self,
+            from: try JSONSerialization.data(withJSONObject: allowRoot)
+        )
+        try expect(allowEnv.admissionPermits())
+        let allowed = AdmissionVerdictPresentation.make(
+            admit: allowEnv,
+            admission: stableAdmission,
+            windowNote: "61 pts · 600 s"
+        )
+        try expectEqual(allowed.tone, .ok)
+        try expectEqual(allowed.popoverTitle, "ALLOW")
+        try expectEqual(allowed.planHeaderBadgeText, "ALLOW / FITS_AND_STABLE · exit 0")
     }
 
     static func testDecodeExplain() async throws {

@@ -15,6 +15,11 @@ enum CLIBridgeTests {
         ("CLIBridgeTests.testApplySendsExactlyTheConfirmedPreview", testApplySendsExactlyTheConfirmedPreview),
         ("CLIBridgeTests.testApplyWithoutTokenNeverStartsTheCLI", testApplyWithoutTokenNeverStartsTheCLI),
         ("CLIBridgeTests.testFullWindowIsJudgedByAdmissionAndAdmit", testFullWindowIsJudgedByAdmissionAndAdmit),
+        ("CLIBridgeTests.testFullWindowPassesModelAndContext", testFullWindowPassesModelAndContext),
+        ("CLIBridgeTests.testFullWindowRejectsUnsafeModelBeforeMeasure", testFullWindowRejectsUnsafeModelBeforeMeasure),
+        ("CLIBridgeTests.testAdmitTargetResolutionAndValidation", testAdmitTargetResolutionAndValidation),
+        ("CLIBridgeTests.testPreviewFixtureRequiresExplicitEnvironmentOptIn", testPreviewFixtureRequiresExplicitEnvironmentOptIn),
+        ("CLIBridgeTests.testRealPlanPreviewPathDoesNotFakeOutputAndLocksOnFailure", testRealPlanPreviewPathDoesNotFakeOutputAndLocksOnFailure),
     ]
 
     private static let fakeCLI = URL(fileURLWithPath: "/tmp/mmo-fake-cli", isDirectory: true)
@@ -298,6 +303,168 @@ enum CLIBridgeTests {
             try expect(ran[1].hasPrefix("admission --input ") && ran[1].hasSuffix("measure-full.json --json"))
             try expect(ran[2].hasPrefix("admit --input ") && ran[2].hasSuffix("measure-full.json --json"))
             try expectEqual(ran.count, 3)
+        }
+    }
+
+    static func testFullWindowPassesModelAndContext() async throws {
+        try await withFakeCLI { bridge, calls in
+            let target = AdmitTarget.default
+            let result = try await bridge.runFullWindow(
+                model: target.model,
+                contextTokens: target.contextTokens
+            )
+            try expectEqual(result.admission.data?.decision, "UNKNOWN")
+            try expectEqual(result.admit.data?.model, "qwen3.5:4b")
+            let ran = lines(calls)
+            try expectEqual(ran.count, 3)
+            try expectEqual(ran[0], "measure --samples 61 --interval 10 --json")
+            try expect(ran[1].hasPrefix("admission --input ") && ran[1].hasSuffix("measure-full.json --json"))
+            try expect(
+                ran[2].hasPrefix("admit qwen3.5:4b --context 4096 --input ")
+                    && ran[2].hasSuffix("measure-full.json --json"),
+                "Unexpected admit invocation: \(ran[2])"
+            )
+        }
+    }
+
+    static func testFullWindowRejectsUnsafeModelBeforeMeasure() async throws {
+        try await withFakeCLI { bridge, calls in
+            do {
+                _ = try await bridge.runFullWindow(model: "../evil", contextTokens: 4096)
+                throw TestFailure(message: "Expected invalidModel error", file: #file, line: #line)
+            } catch CLICommandError.invalidModel("../evil") {}
+
+            do {
+                _ = try await bridge.runFullWindow(model: "qwen3.5:4b", contextTokens: 0)
+                throw TestFailure(message: "Expected invalidContext error", file: #file, line: #line)
+            } catch CLICommandError.invalidContext(0) {}
+
+            try expectEqual(lines(calls), [])
+        }
+    }
+
+    static func testAdmitTargetResolutionAndValidation() async throws {
+        try expectEqual(
+            try AdmitTarget.resolve(storedModel: nil, storedContext: nil),
+            AdmitTarget(model: "qwen3.5:4b", contextTokens: 4096)
+        )
+        try expectEqual(
+            try AdmitTarget.resolve(storedModel: "", storedContext: "4096"),
+            .conditionsOnly
+        )
+        try expectEqual(
+            try AdmitTarget.resolve(storedModel: "   ", storedContext: "4096"),
+            .conditionsOnly
+        )
+        try expectEqual(
+            try AdmitTarget.resolve(storedModel: "user/name:tag", storedContext: "8192"),
+            AdmitTarget(model: "user/name:tag", contextTokens: 8192)
+        )
+        try expectEqual(
+            try AdmitTarget.resolve(storedModel: "qwen3.5:4b", storedContext: ""),
+            AdmitTarget(model: "qwen3.5:4b", contextTokens: nil)
+        )
+        for badModel in ["--policy", "../x", "a;b", "a b"] {
+            try expectThrows {
+                try AdmitTarget.resolve(storedModel: badModel, storedContext: "4096")
+            }
+        }
+        for badContext in ["0", "-1", "abc", "100000001"] {
+            try expectThrows {
+                try AdmitTarget.resolve(storedModel: "qwen3.5:4b", storedContext: badContext)
+            }
+        }
+    }
+
+    static func testPreviewFixtureRequiresExplicitEnvironmentOptIn() async throws {
+        let previewArgs = ["MMOApp", "--preview", "plan-dark", "--fixture-defer"]
+        // Flags alone never enable preview fixtures without the explicit environment variable.
+        try expect(!PreviewFixtureMode.isEnabled(arguments: previewArgs, environment: [:]))
+        try expect(!PreviewFixtureMode.isEnabled(
+            arguments: previewArgs,
+            environment: [PreviewFixtureMode.environmentVariable: "0"]
+        ))
+        // Env var alone without preview flags does not enable preview fixtures either.
+        try expect(!PreviewFixtureMode.isEnabled(
+            arguments: ["MMOApp"],
+            environment: [PreviewFixtureMode.environmentVariable: "1"]
+        ))
+        try expect(PreviewFixtureMode.isEnabled(
+            arguments: previewArgs,
+            environment: [PreviewFixtureMode.environmentVariable: "1"]
+        ))
+
+        do {
+            _ = try FullWindowResult.deferPreview(environment: [:])
+            throw TestFailure(message: "Expected PreviewFixtureError.disabled", file: #file, line: #line)
+        } catch let error as PreviewFixtureError {
+            try expectEqual(error, .disabled)
+        }
+    }
+
+    static func testRealPlanPreviewPathDoesNotFakeOutputAndLocksOnFailure() async throws {
+        // 1. Real CLI failure (e.g., broken/missing output) throws instead of returning fake launchctl/plan data.
+        let root = try temporaryFolder()
+        defer { try? FileManager.default.removeItem(at: root) }
+        let calls = root.appendingPathComponent("calls.txt")
+        let failingCLI = root.appendingPathComponent("mmo-failing")
+        let failingScript = """
+        #!/bin/sh
+        echo "$*" >> '\(calls.path)'
+        echo "launchctl print-disabled failed" >&2
+        exit 5
+        """
+        try Data(failingScript.utf8).write(to: failingCLI)
+        try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: failingCLI.path)
+
+        let failingBridge = CLIBridge(
+            location: .executable(failingCLI),
+            changeJournal: URL(fileURLWithPath: "/tmp/mmo-fake-logs/changes.jsonl"),
+            scratchDirectory: root.appendingPathComponent("scratch", isDirectory: true)
+        )
+        var capturedError: String?
+        do {
+            _ = try await failingBridge.fetchPlanPreview()
+            throw TestFailure(message: "Expected decodingFailed when CLI fails", file: #file, line: #line)
+        } catch let error as CLIBridgeError {
+            capturedError = error.localizedDescription
+        }
+        // Only read-only `plan --dry-run --json` was attempted; never `--apply`.
+        try expectEqual(lines(calls), ["plan --dry-run --json"])
+        let failedState = PlanPreviewState(plan: nil, error: capturedError, isLoading: false)
+        try expect(!failedState.hasConfirmablePreview())
+        try expect(!failedState.canRunFullWindow())
+        try expect(failedState.isPlanUnavailable)
+        try expectEqual(failedState.runFullWindowLockedNote(), "Plan unavailable")
+        try expect(failedState.unavailableSummary?.hasPrefix("Plan unavailable:") == true)
+
+        // 2. CLI returns an envelope with data: null (e.g., exit 5 error envelope) -> Run M2 stays locked.
+        let noDataPlan = """
+        {
+          "schema_version": 1,
+          "command": "plan",
+          "status": "error",
+          "exit_code": 5,
+          "collected_at": "2026-12-29T10:00:00.000Z",
+          "build": "25G450",
+          "samples": 1,
+          "window_s": 0,
+          "data": null,
+          "warnings": [],
+          "errors": [{"code": "inventory_failed", "field": "gui/501", "message": "launchctl unavailable"}]
+        }
+        """
+        try await withFakeCLI(plan: noDataPlan) { bridge, fakeCalls in
+            let result = try await bridge.fetchPlanPreview()
+            try expectEqual(lines(fakeCalls), ["plan --dry-run --json"])
+            try expectNil(result.data)
+            try expectNil(result.usableConfirmation())
+            let state = PlanPreviewState(plan: result.envelope, error: nil, isLoading: false)
+            try expect(!state.hasConfirmablePreview())
+            try expect(!state.canRunFullWindow())
+            try expect(state.isPlanUnavailable)
+            try expectEqual(state.runFullWindowLockedNote(), "Plan unavailable")
+            try expectEqual(state.unavailableSummary, "Plan unavailable: inventory_failed: launchctl unavailable")
         }
     }
 }

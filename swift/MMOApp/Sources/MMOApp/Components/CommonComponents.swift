@@ -217,6 +217,16 @@ public func decisionVariant(for decision: String?) -> PillVariant {
     }
 }
 
+public func pillVariant(for tone: VerdictTone) -> PillVariant {
+    switch tone {
+    case .ok: return .ok
+    case .warn: return .warn
+    case .crit: return .crit
+    case .unk: return .unk
+    case .neutral: return .neutral
+    }
+}
+
 public func protectionVariant(for cls: String?) -> PillVariant {
     switch cls {
     case "UNPROTECTED": return .accent

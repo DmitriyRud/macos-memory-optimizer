@@ -84,6 +84,23 @@ public final class AppState {
         guard !hasStarted else { return }
         hasStarted = true
 
+        let args = CommandLine.arguments
+        let env = ProcessInfo.processInfo.environment
+        if PreviewFixtureMode.isEnabled(arguments: args, environment: env) {
+            do {
+                let fixture = try FullWindowResult.deferPreview(environment: env)
+                if args.contains("--without-admit") {
+                    admissionPreviewResult = fixture.admission
+                } else {
+                    fullWindowResult = fixture
+                }
+            } catch {
+                cliErrors["admission"] = error.localizedDescription
+            }
+            lastRefreshAt = Date()
+            return
+        }
+
         // Start passive read-only observation of mmo-YYYYMMDD.jsonl files.
         jsonlTail.startWatching(pollIntervalSeconds: 15) { [weak self] snapshot in
             Task { @MainActor in
@@ -195,11 +212,17 @@ public final class AppState {
         do {
             let res = try await bridge.fetchPlanPreview()
             planResult = res
-            cliErrors["plan"] = nil
-            if selectedServiceKey == nil, let first = res.data?.items.first {
-                selectedServiceKey = ServiceKey(domain: first.domain, label: first.label)
+            if let plan = res.data {
+                cliErrors["plan"] = nil
+                if selectedServiceKey == nil, let first = plan.items.first {
+                    selectedServiceKey = ServiceKey(domain: first.domain, label: first.label)
+                }
+            } else {
+                let details = res.envelope.errors.map { "\($0.code): \($0.message)" }.joined(separator: "; ")
+                cliErrors["plan"] = details.isEmpty ? "Plan unavailable" : details
             }
         } catch {
+            planResult = nil
             cliErrors["plan"] = error.localizedDescription
         }
     }
@@ -225,25 +248,56 @@ public final class AppState {
         return admissionPreviewResult
     }
 
+    /// The `mmo admit` verdict for the active full M2 window while still within `--max-age`.
+    public var admitResult: CLIDecodedResult<AdmitData>? {
+        guard let full = fullWindowResult,
+              let end = full.admit.envelope.collectedDate ?? full.admission.envelope.collectedDate,
+              Date().timeIntervalSince(end) < Self.fullWindowMaxAgeSeconds
+        else { return nil }
+        return full.admit
+    }
+
     private static let fullWindowMaxAgeSeconds: TimeInterval = 300  // default --max-age of the CLI
 
     public var isRunningFullWindow: Bool { fullWindowStartedAt != nil }
 
-    /// True while the last plan preview carries a token the CLI still accepts.
+    public var planPreviewState: PlanPreviewState {
+        PlanPreviewState(
+            plan: planResult?.envelope,
+            error: cliErrors["plan"],
+            isLoading: isRefreshing && planResult == nil
+        )
+    }
+
+    public var planUnavailableMessage: String? {
+        planPreviewState.unavailableSummary
+    }
+
+    /// True while the last real plan preview carries a token the CLI still accepts.
     public var hasConfirmablePreview: Bool {
-        planResult?.usableConfirmation() != nil
+        planPreviewState.hasConfirmablePreview()
     }
 
     public var canRunFullWindow: Bool {
-        hasConfirmablePreview && !isRunningFullWindow && !isChangingPlan
+        planPreviewState.canRunFullWindow(
+            isRunningFullWindow: isRunningFullWindow,
+            isChangingPlan: isChangingPlan
+        )
     }
 
-    public func runFullWindow() async {
+    public func runFullWindow(
+        model: String? = AdmitTarget.defaultModel,
+        contextTokens: Int? = AdmitTarget.defaultContextTokens
+    ) async {
         guard canRunFullWindow else { return }
         fullWindowStartedAt = Date()
         defer { fullWindowStartedAt = nil }
         do {
-            fullWindowResult = try await bridge.runFullWindow()
+            let target = AdmitTarget(model: model, contextTokens: contextTokens)
+            fullWindowResult = try await bridge.runFullWindow(
+                model: target.model,
+                contextTokens: target.contextTokens
+            )
             cliErrors["admission"] = nil
         } catch {
             cliErrors["admission"] = error.localizedDescription
@@ -463,6 +517,14 @@ public final class AppState {
             bits.append("\(res.envelope.samples) pts · \(String(format: "%.0f", res.envelope.windowSeconds)) s")
         }
         return bits.joined(separator: " · ")
+    }
+
+    public var verdictPresentation: AdmissionVerdictPresentation {
+        AdmissionVerdictPresentation.make(
+            admit: admitResult?.envelope,
+            admission: admissionResult?.envelope,
+            windowNote: admissionWindowNote
+        )
     }
 
     /// CLI command of the preview that Apply would confirm (with the current `--keep` toggles).

@@ -194,6 +194,8 @@ public actor CLIBridge {
     public func runFullWindow(
         model: String? = nil, contextTokens: Int? = nil
     ) async throws -> FullWindowResult {
+        // Validate model/context upfront so invalid input fails immediately instead of after 10 min.
+        try CLICommand.validateModelArguments(model: model, contextTokens: contextTokens)
         let window = try await saveMeasure(.measureFull, name: "measure-full")
         return FullWindowResult(
             admission: try await runAndDecode(.admission(inputFile: window), as: AdmissionData.self),

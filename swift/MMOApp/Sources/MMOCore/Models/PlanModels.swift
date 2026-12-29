@@ -123,10 +123,13 @@ public struct PlanData: Codable, Sendable, Equatable {
 }
 
 public extension Envelope where DataPayload == PlanData {
-    /// The token, only while the CLI still accepts it: exit 0, apply available, not expired.
+    /// The token, only while the CLI still accepts it: schema v1 `plan`, status `ok`, exit 0,
+    /// dry-run with items, apply available, valid token format, and not expired.
     func usableConfirmation(at now: Date = Date()) -> PlanConfirmation? {
-        guard isSchemaValid, exitCode == 0, let plan = data, plan.dryRun, plan.applyAvailable,
-              let confirmation = plan.confirmation, CLICommand.isValidToken(confirmation.token),
+        guard isSchemaValid, command == "plan", status == .ok, exitCode == 0,
+              let plan = data, plan.dryRun, plan.applyAvailable, !plan.items.isEmpty,
+              let confirmation = plan.confirmation, confirmation.validSeconds > 0,
+              CLICommand.isValidToken(confirmation.token),
               let issued = collectedDate,
               now < issued.addingTimeInterval(TimeInterval(confirmation.validSeconds))
         else { return nil }
@@ -137,6 +140,71 @@ public extension Envelope where DataPayload == PlanData {
 public extension CLIDecodedResult where T == PlanData {
     func usableConfirmation(at now: Date = Date()) -> PlanConfirmation? {
         envelope.usableConfirmation(at: now)
+    }
+}
+
+/// Honest state of the read-only `mmo plan --dry-run` preview and the Run M2 unlock gate.
+public struct PlanPreviewState: Sendable, Equatable {
+    public let plan: Envelope<PlanData>?
+    public let error: String?
+    public let isLoading: Bool
+
+    public init(
+        plan: Envelope<PlanData>? = nil,
+        error: String? = nil,
+        isLoading: Bool = false
+    ) {
+        self.plan = plan
+        self.error = error
+        self.isLoading = isLoading
+    }
+
+    /// True only when a real `mmo plan --dry-run` result succeeded with a valid, unexpired token
+    /// and no plan read error is active.
+    public func hasConfirmablePreview(at now: Date = Date()) -> Bool {
+        guard error == nil else { return false }
+        return plan?.usableConfirmation(at: now) != nil
+    }
+
+    /// True only when a fresh, confirmable plan preview is present and neither M2 nor Apply is running.
+    public func canRunFullWindow(
+        isRunningFullWindow: Bool = false,
+        isChangingPlan: Bool = false,
+        at now: Date = Date()
+    ) -> Bool {
+        hasConfirmablePreview(at: now) && !isRunningFullWindow && !isChangingPlan
+    }
+
+    /// True when the real plan read failed or returned no plan payload.
+    public var isPlanUnavailable: Bool {
+        error != nil || plan?.data == nil
+    }
+
+    /// Honest status message when plan data is unavailable; nil when a `PlanData` payload is present.
+    public var unavailableSummary: String? {
+        if let error, !error.isEmpty {
+            return error.hasPrefix("Plan unavailable") ? error : "Plan unavailable: \(error)"
+        }
+        if let env = plan, env.data == nil {
+            let details = env.errors.map { "\($0.code): \($0.message)" }.joined(separator: "; ")
+            return details.isEmpty ? "Plan unavailable" : "Plan unavailable: \(details)"
+        }
+        if plan == nil {
+            return isLoading ? "Loading plan…" : "Plan unavailable"
+        }
+        return nil
+    }
+
+    /// Short status label for the Run M2 control when it is locked.
+    public func runFullWindowLockedNote(at now: Date = Date()) -> String? {
+        guard !hasConfirmablePreview(at: now) else { return nil }
+        if error != nil || (plan != nil && plan?.data == nil) {
+            return "Plan unavailable"
+        }
+        if plan == nil {
+            return isLoading ? "Loading plan…" : "Plan unavailable"
+        }
+        return "Needs a plan preview with a token"
     }
 }
 

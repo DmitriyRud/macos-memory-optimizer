@@ -201,3 +201,130 @@ public extension Envelope where DataPayload == AdmitData {
             && !warnings.contains { overheadCodes.contains($0.code) }
     }
 }
+
+// MARK: - UI Verdict Presentation
+
+/// Semantic color tone for admission/admit badges in the UI.
+public enum VerdictTone: String, Sendable, Equatable {
+    case ok
+    case warn
+    case crit
+    case unk
+    case neutral
+}
+
+/// Pure presentation model for M2 admission + `mmo admit` verdicts.
+/// Ensures memory-conditions `ALLOW / STABLE` is never presented as model admission `ALLOW`.
+public struct AdmissionVerdictPresentation: Sendable, Equatable {
+    public static let conditionsOnlyOKText = "memory conditions OK · model NOT verified by this run"
+    public static let admitNotRunText = "admit not run"
+    public static let cascadeStableBadgeText = "CONDITIONS OK / STABLE"
+
+    public let popoverTitle: String
+    public let popoverBadgeText: String
+    public let popoverSubtitle: String
+    public let planHeaderBadgeText: String
+    public let tone: VerdictTone
+    public let memoryConditionsSummary: String
+    public let admitSummary: String
+    public let hasAdmit: Bool
+
+    public static func make(
+        admit: Envelope<AdmitData>?,
+        admission: Envelope<AdmissionData>?,
+        windowNote: String
+    ) -> AdmissionVerdictPresentation {
+        let memorySummary: String = {
+            guard let ad = admission?.data else { return windowNote }
+            if ad.decision == "ALLOW" || ad.reason == "STABLE" {
+                return conditionsOnlyOKText
+            }
+            return "\(ad.decision) / \(ad.reason)"
+        }()
+
+        if let admitEnv = admit, let admitData = admitEnv.data {
+            switch admitData.decision {
+            case "DEFER":
+                return AdmissionVerdictPresentation(
+                    popoverTitle: "DEFER",
+                    popoverBadgeText: "exit \(admitEnv.exitCode)",
+                    popoverSubtitle: "\(admitData.reason) · \(windowNote)",
+                    planHeaderBadgeText: "DEFER / \(admitData.reason) · exit \(admitEnv.exitCode)",
+                    tone: .warn,
+                    memoryConditionsSummary: memorySummary,
+                    admitSummary: "DEFER / \(admitData.reason)",
+                    hasAdmit: true
+                )
+            case "DENY":
+                return AdmissionVerdictPresentation(
+                    popoverTitle: "DENY",
+                    popoverBadgeText: "exit \(admitEnv.exitCode)",
+                    popoverSubtitle: "\(admitData.reason) · \(windowNote)",
+                    planHeaderBadgeText: "DENY / \(admitData.reason) · exit \(admitEnv.exitCode)",
+                    tone: .crit,
+                    memoryConditionsSummary: memorySummary,
+                    admitSummary: "DENY / \(admitData.reason)",
+                    hasAdmit: true
+                )
+            case "ALLOW":
+                if admitEnv.admissionPermits() {
+                    return AdmissionVerdictPresentation(
+                        popoverTitle: "ALLOW",
+                        popoverBadgeText: "exit \(admitEnv.exitCode)",
+                        popoverSubtitle: "\(admitData.reason) · \(windowNote)",
+                        planHeaderBadgeText: "ALLOW / \(admitData.reason) · exit \(admitEnv.exitCode)",
+                        tone: .ok,
+                        memoryConditionsSummary: memorySummary,
+                        admitSummary: "ALLOW / \(admitData.reason)",
+                        hasAdmit: true
+                    )
+                }
+                let badge = (admitData.model?.isEmpty != false) ? "no model" : "unverified"
+                return AdmissionVerdictPresentation(
+                    popoverTitle: "CONDITIONS OK",
+                    popoverBadgeText: badge,
+                    popoverSubtitle: "\(conditionsOnlyOKText) · \(windowNote)",
+                    planHeaderBadgeText: conditionsOnlyOKText,
+                    tone: .neutral,
+                    memoryConditionsSummary: memorySummary,
+                    admitSummary: conditionsOnlyOKText,
+                    hasAdmit: true
+                )
+            default:
+                return AdmissionVerdictPresentation(
+                    popoverTitle: admitData.decision,
+                    popoverBadgeText: "exit \(admitEnv.exitCode)",
+                    popoverSubtitle: "\(admitData.reason) · \(windowNote)",
+                    planHeaderBadgeText: "\(admitData.decision) / \(admitData.reason) · exit \(admitEnv.exitCode)",
+                    tone: .unk,
+                    memoryConditionsSummary: memorySummary,
+                    admitSummary: "\(admitData.decision) / \(admitData.reason)",
+                    hasAdmit: true
+                )
+            }
+        }
+
+        let noAdmitTone = memoryConditionsTone(for: admission?.data?.decision)
+        let subtitle = admission?.data != nil ? "\(memorySummary) · \(windowNote)" : windowNote
+        return AdmissionVerdictPresentation(
+            popoverTitle: admitNotRunText,
+            popoverBadgeText: "—",
+            popoverSubtitle: subtitle,
+            planHeaderBadgeText: admitNotRunText,
+            tone: noAdmitTone,
+            memoryConditionsSummary: memorySummary,
+            admitSummary: admitNotRunText,
+            hasAdmit: false
+        )
+    }
+
+    /// Tone for a memory-conditions decision (never green `.ok`, since conditions alone do not verify a model).
+    public static func memoryConditionsTone(for decision: String?) -> VerdictTone {
+        switch decision {
+        case "ALLOW": return .neutral
+        case "DEFER": return .warn
+        case "DENY": return .crit
+        default: return .unk
+        }
+    }
+}

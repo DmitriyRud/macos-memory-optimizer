@@ -366,17 +366,17 @@ public struct HistoryView: View {
     }
 
     private func kpiStrip(samples: [HistorySample]) -> some View {
-        let ad = state.admissionResult?.data
-        let admExit = state.admissionResult?.exitCode
-        let verdictText = ad.map { "\($0.decision) / \($0.reason)" } ?? MMOFormat.noData
-        let verdictColor: Color = switch ad?.decision {
-        case "ALLOW": p.okText
-        case "UNKNOWN": p.unkText
-        default: p.warnText
+        let verdict = state.verdictPresentation
+        let verdictColor: Color = switch verdict.tone {
+        case .ok: p.okText
+        case .warn: p.warnText
+        case .crit: p.critText
+        case .unk: p.unkText
+        case .neutral: p.text1
         }
-        let verdictSub = ad != nil
-            ? "\(state.admissionWindowNote) · exit \(admExit ?? 3)"
-            : (state.cliErrors["admission"] ?? MMOFormat.noData)
+        let verdictSub = verdict.hasAdmit
+            ? "\(verdict.popoverSubtitle) · \(verdict.popoverBadgeText)"
+            : verdict.popoverSubtitle
 
         let leveled = samples.filter { $0.pressureLevel != nil }
         let pressureMain: String
@@ -402,7 +402,7 @@ public struct HistoryView: View {
             : MMOFormat.noData
 
         return HStack(spacing: 10) {
-            kpiCard(title: "Window verdict M2", value: verdictText, valueColor: verdictColor, subtitle: verdictSub)
+            kpiCard(title: "Window verdict M2", value: verdict.popoverTitle, valueColor: verdictColor, subtitle: verdictSub, subtitleLineLimit: 2)
             kpiCard(title: "Pressure · range", value: pressureMain, valueColor: p.text1, subtitle: pressureSub)
             kpiCard(title: "Immediately free / Swap", value: freeSwapText, valueColor: p.text1, subtitle: "inactive excluded from available")
             kpiCard(title: "sys_footprint / Compression", value: sysFpText, valueColor: p.text1, subtitle: "footprint --sysFootprint (separately)")
@@ -410,7 +410,7 @@ public struct HistoryView: View {
         .fixedSize(horizontal: false, vertical: true)
     }
 
-    private func kpiCard(title: String, value: String, valueColor: Color, subtitle: String) -> some View {
+    private func kpiCard(title: String, value: String, valueColor: Color, subtitle: String, subtitleLineLimit: Int = 1) -> some View {
         VStack(alignment: .leading, spacing: 3) {
             Text(title)
                 .font(textSize.font(size: 10.5, weight: .medium))
@@ -424,7 +424,7 @@ public struct HistoryView: View {
             Text(subtitle)
                 .font(textSize.font(size: 10))
                 .foregroundStyle(p.text3)
-                .lineLimit(1)
+                .lineLimit(subtitleLineLimit)
         }
         .padding(.horizontal, 11)
         .padding(.vertical, 9)

@@ -5,6 +5,8 @@ import MMOCore
 /// Screen A: Menu Bar Popover (448 pt at the default size), matching `mmo-ui-en-popover-dark.png` and `mmo-ui-en-popover-light.png`.
 public struct PopoverView: View {
     @AppStorage(TextSize.defaultsKey) private var textSize: TextSize = .m
+    @AppStorage(AdmitTarget.modelSettingsKey) private var admitModel: String = AdmitTarget.defaultModel
+    @AppStorage(AdmitTarget.contextSettingsKey) private var admitContext: String = String(AdmitTarget.defaultContextTokens)
     @Bindable var state: AppState
     let onOpenSettings: () -> Void
     let onOpenHistory: () -> Void
@@ -163,25 +165,22 @@ public struct PopoverView: View {
             )
 
             // Right: LOCAL_AI · Policy M2
+            let verdict = state.verdictPresentation
             VStack(alignment: .leading, spacing: 3) {
                 Text("LOCAL_AI · POLICY M2")
                     .font(textSize.font(size: 10, weight: .semibold))
                     .tracking(0.3)
                     .foregroundStyle(p.text3)
                 HStack(spacing: 6) {
-                    let decision = state.admissionResult?.data?.decision
-                    Text(decision ?? MMOFormat.noData)
+                    Text(verdict.popoverTitle)
                         .font(textSize.font(size: 13.5, weight: .bold))
                         .foregroundStyle(p.text1)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.85)
                     Spacer(minLength: 2)
-                    if let exitCode = state.admissionResult?.exitCode {
-                        PillBadge("exit \(exitCode)", variant: decisionVariant(for: decision), palette: p)
-                    } else {
-                        PillBadge("—", variant: .unk, palette: p)
-                    }
+                    PillBadge(verdict.popoverBadgeText, variant: pillVariant(for: verdict.tone), palette: p)
                 }
-                let reason = state.admissionResult?.data?.reason ?? MMOFormat.noData
-                Text(state.admissionResult?.data != nil ? "\(reason) · \(state.admissionWindowNote)" : state.admissionWindowNote)
+                Text(verdict.popoverSubtitle)
                     .font(textSize.font(size: 10))
                     .foregroundStyle(p.text2)
                     .lineLimit(2)
@@ -519,7 +518,7 @@ public struct PopoverView: View {
         if let plan = state.planResult?.data {
             sub = "\(plan.items.count) candidates in \(plan.domain) · graph_complete=\(plan.graphComplete) · exact_rollback=\(plan.hasExactRollback)"
         } else {
-            sub = state.cliErrors["plan"] ?? MMOFormat.noData
+            sub = state.planUnavailableMessage ?? "Plan unavailable"
         }
         return PlanStripView(
             title: "Plan S1 · preview (--dry-run)",
@@ -712,7 +711,7 @@ public struct PopoverView: View {
                         .foregroundStyle(p.text3)
                         .fixedSize(horizontal: false, vertical: true)
                 } else {
-                    Text(state.cliErrors["plan"] ?? MMOFormat.noData)
+                    Text(state.planUnavailableMessage ?? "Plan unavailable")
                         .font(textSize.font(size: 11))
                         .foregroundStyle(p.text3)
                 }
@@ -730,11 +729,49 @@ public struct PopoverView: View {
 
     // MARK: - Footer
 
+    private var resolvedAdmitTarget: Result<AdmitTarget, Error> {
+        Result { try AdmitTarget.resolve(storedModel: admitModel, storedContext: admitContext) }
+    }
+
+    private var canStartFullWindow: Bool {
+        guard state.canRunFullWindow else { return false }
+        if case .success = resolvedAdmitTarget { return true }
+        return false
+    }
+
     private var fullWindowNote: String {
         if let started = state.fullWindowStartedAt {
             return "Running since \(MMOFormat.clockTime(started, withSeconds: false))…"
         }
-        return state.hasConfirmablePreview ? "61 samples, read-only" : "Needs a plan preview with a token"
+        if let lockedNote = state.planPreviewState.runFullWindowLockedNote() {
+            return lockedNote
+        }
+        switch resolvedAdmitTarget {
+        case .success(let target):
+            if let model = target.model {
+                let ctx = target.contextTokens.map { " · ctx \($0)" } ?? ""
+                return "\(model)\(ctx)"
+            }
+            return "No model (conditions only)"
+        case .failure:
+            return "Invalid model/context in Settings"
+        }
+    }
+
+    private var fullWindowHelp: String {
+        let targetNote: String
+        switch resolvedAdmitTarget {
+        case .success(let target):
+            if let model = target.model {
+                let ctx = target.contextTokens.map { " --context \($0)" } ?? ""
+                targetNote = "Checks \(model)\(ctx) (configured target; not verified as installed)."
+            } else {
+                targetNote = "No model set: checks window conditions only."
+            }
+        case .failure(let error):
+            targetNote = error.localizedDescription
+        }
+        return "Collects 61 samples, 10 s apart. Only reads; unlocked by a plan preview with a confirmation token. \(targetNote)"
     }
 
     private var footerSection: some View {
@@ -757,20 +794,29 @@ public struct PopoverView: View {
 
             // Full M2 window: only after the CLI returned a plan preview with a token.
             Button {
-                Task { await state.runFullWindow() }
+                Task {
+                    switch resolvedAdmitTarget {
+                    case .success(let target):
+                        await state.runFullWindow(model: target.model, contextTokens: target.contextTokens)
+                    case .failure(let error):
+                        state.cliErrors["admission"] = error.localizedDescription
+                    }
+                }
             } label: {
                 VStack(spacing: 1) {
                     Text("Run M2 (10 min)")
                         .font(textSize.font(size: 11.5, weight: .medium))
-                        .foregroundStyle(state.canRunFullWindow ? p.text1 : p.text2)
+                        .foregroundStyle(canStartFullWindow ? p.text1 : p.text2)
                     Text(fullWindowNote)
                         .font(textSize.font(size: 9.5))
                         .foregroundStyle(p.text3)
+                        .lineLimit(1)
+                        .truncationMode(.middle)
                 }
                 .frame(maxWidth: .infinity, minHeight: 36)
                 .background(
                     RoundedRectangle(cornerRadius: 7, style: .continuous)
-                        .fill(state.canRunFullWindow ? p.bgSurface2 : p.bgInset)
+                        .fill(canStartFullWindow ? p.bgSurface2 : p.bgInset)
                         .overlay(
                             RoundedRectangle(cornerRadius: 7, style: .continuous)
                                 .strokeBorder(p.border, lineWidth: 1)
@@ -778,9 +824,9 @@ public struct PopoverView: View {
                 )
             }
             .buttonStyle(.plain)
-            .disabled(!state.canRunFullWindow)
-            .opacity(state.canRunFullWindow ? 1.0 : 0.78)
-            .help("Collects 61 samples, 10 s apart. Only reads; unlocked by a plan preview with a confirmation token")
+            .disabled(!canStartFullWindow)
+            .opacity(canStartFullWindow ? 1.0 : 0.78)
+            .help(fullWindowHelp)
         }
         .padding(.horizontal, 14)
         .padding(.vertical, 10)

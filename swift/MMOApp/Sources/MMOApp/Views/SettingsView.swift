@@ -5,6 +5,8 @@ import SwiftUI
 struct SettingsView: View {
     @AppStorage(TextSize.defaultsKey) private var textSize: TextSize = .m
     @AppStorage(CLILocator.settingsKey) private var cliPath: String = ""
+    @AppStorage(AdmitTarget.modelSettingsKey) private var admitModel: String = AdmitTarget.defaultModel
+    @AppStorage(AdmitTarget.contextSettingsKey) private var admitContext: String = String(AdmitTarget.defaultContextTokens)
 
     var body: some View {
         VStack(alignment: .leading, spacing: 18) {
@@ -40,6 +42,40 @@ struct SettingsView: View {
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
+
+            VStack(alignment: .leading, spacing: 6) {
+                HStack(spacing: 8) {
+                    Text("M2 admit target")
+                    Spacer(minLength: 16)
+                    Button("Defaults") {
+                        admitModel = AdmitTarget.defaultModel
+                        admitContext = String(AdmitTarget.defaultContextTokens)
+                    }
+                    .disabled(
+                        admitModel == AdmitTarget.defaultModel
+                            && admitContext == String(AdmitTarget.defaultContextTokens)
+                    )
+                }
+                HStack(spacing: 8) {
+                    Text("Model")
+                        .frame(width: round(58 * textSize.scale), alignment: .leading)
+                    TextField("Leave empty for conditions only", text: $admitModel)
+                        .textFieldStyle(.roundedBorder)
+                        .font(textSize.font(size: 11, design: .monospaced))
+                }
+                HStack(spacing: 8) {
+                    Text("Context")
+                        .frame(width: round(58 * textSize.scale), alignment: .leading)
+                    TextField(String(AdmitTarget.defaultContextTokens), text: $admitContext)
+                        .textFieldStyle(.roundedBorder)
+                        .font(textSize.font(size: 11, design: .monospaced))
+                        .disabled(admitModel.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                }
+                Text(admitTargetStatus)
+                    .font(textSize.font(size: 11))
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
         }
         .font(textSize.font(size: 13))
         .padding(24)
@@ -51,6 +87,19 @@ struct SettingsView: View {
         do {
             _ = try CLILocator.resolve(settingsPath: cliPath)
             return "Found. Used from the next refresh."
+        } catch {
+            return error.localizedDescription
+        }
+    }
+
+    private var admitTargetStatus: String {
+        do {
+            let target = try AdmitTarget.resolve(storedModel: admitModel, storedContext: admitContext)
+            if let model = target.model {
+                let ctx = target.contextTokens.map { " --context \($0)" } ?? ""
+                return "Run M2 passes \(model)\(ctx) to mmo admit. Does not verify whether the model is installed."
+            }
+            return "No model set — Run M2 checks window conditions only (no model fit)."
         } catch {
             return error.localizedDescription
         }

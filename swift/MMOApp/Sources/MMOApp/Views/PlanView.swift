@@ -164,13 +164,14 @@ public struct PlanView: View {
         let admRes = state.admissionResult
         let ad = admRes?.data
         let env = admRes?.envelope
+        let verdict = state.verdictPresentation
 
         let steps: [(reason: String, condition: String, badge: String)] = [
             ("CRITICAL", "Reliable signal 4 (CRITICAL)", "DENY / CRITICAL"),
             ("WARN", "Reliable signal 2 (WARN)", "DEFER / WARN"),
             ("INVALID_WINDOW", "Incomplete window / gap / invalid reconciliation for layer 1 / no trend", "UNKNOWN / INVALID_WINDOW"),
             ("GROWTH", "All values 1 (NORMAL), increasing swap / pageouts / swapouts", "DEFER / GROWTH"),
-            ("STABLE", "All values 1 (NORMAL), no increase", "ALLOW / STABLE"),
+            ("STABLE", "All values 1 (NORMAL), no increase", AdmissionVerdictPresentation.cascadeStableBadgeText),
         ]
         let matchedIdx = ad.flatMap { a in steps.firstIndex(where: { $0.reason == a.reason }) }
         let levels = ad?.pressureLevels ?? []
@@ -178,18 +179,14 @@ public struct PlanView: View {
         return VStack(spacing: 0) {
             HStack {
                 if let env {
-                    Text("Admission rules LOCAL_AI (policy M2 · preview window \(env.samples) × 10 s)")
+                    Text("Admission rules LOCAL_AI (policy M2 · \(env.samples) samples)")
                         .font(textSize.font(size: 12, weight: .semibold))
                 } else {
                     Text("Admission rules LOCAL_AI (policy M2)")
                         .font(textSize.font(size: 12, weight: .semibold))
                 }
                 Spacer(minLength: 6)
-                if let ad, let exitCode = admRes?.exitCode {
-                    PillBadge("\(ad.decision) / \(ad.reason) · exit \(exitCode)", variant: decisionVariant(for: ad.decision), palette: p)
-                } else {
-                    PillBadge(state.cliErrors["admission"] ?? MMOFormat.noData, variant: .unk, palette: p)
-                }
+                PillBadge(verdict.planHeaderBadgeText, variant: pillVariant(for: verdict.tone), palette: p)
             }
             .padding(.horizontal, 12)
             .padding(.vertical, 8)
@@ -206,6 +203,9 @@ public struct PlanView: View {
                             if step.reason == "INVALID_WINDOW" {
                                 let probs = ad.problems.map { "\($0.code) — \($0.detail)" }.joined(separator: "; ")
                                 return "Matched: \(probs)"
+                            }
+                            if step.reason == "STABLE" || ad.decision == "ALLOW" {
+                                return "Matched: \(AdmissionVerdictPresentation.conditionsOnlyOKText)"
                             }
                             return "Matched: \(ad.decision) / \(ad.reason)"
                         }
@@ -248,7 +248,7 @@ public struct PlanView: View {
 
                         PillBadge(
                             step.badge,
-                            variant: isMatched ? decisionVariant(for: ad?.decision) : .neutral,
+                            variant: isMatched ? pillVariant(for: AdmissionVerdictPresentation.memoryConditionsTone(for: ad?.decision)) : .neutral,
                             palette: p
                         )
                     }
@@ -270,13 +270,15 @@ public struct PlanView: View {
             Spacer(minLength: 0)
 
             HStack {
-                Text("Free + Inactive, load and % do not affect admission. Required model bytes: UNKNOWN.")
+                Text("Free + Inactive, load and % do not affect admission. Model size is checked separately.")
                     .font(textSize.font(size: 10))
                     .foregroundStyle(p.text3)
                 Spacer(minLength: 6)
                 let permitsText: String = {
-                    guard let env else { return "admission_permits(): \(MMOFormat.noData)" }
-                    return "admission_permits() → \(env.admissionPermits() ? "True" : "False")"
+                    guard let admitEnv = state.admitResult?.envelope else {
+                        return "admission_permits(): \(AdmissionVerdictPresentation.admitNotRunText)"
+                    }
+                    return "admission_permits() → \(admitEnv.admissionPermits() ? "True" : "False")"
                 }()
                 Text(permitsText)
                     .font(textSize.font(size: 10, design: .monospaced))
@@ -325,36 +327,71 @@ public struct PlanView: View {
             .overlay(alignment: .bottom) { Rectangle().fill(p.border).frame(height: 1) }
 
             VStack(spacing: 7) {
+                let verdict = state.verdictPresentation
                 if let ad {
                     let lvStr = ad.pressureLevels.compactMap { $0.map(String.init) }.joined(separator: ", ")
                     let anyGrowth = ["swap_used", "pageouts", "swapouts"].contains { key in
                         (ad.trends[key] ?? []).contains { ($0 ?? 0) > 0 }
                     }
+                    let window: String = {
+                        if ad.problems.contains(where: { $0.code == "incomplete_window" }) {
+                            return "Preview window (\(state.admissionWindowNote)). Use “Run M2” for a full window."
+                        }
+                        return ad.windowValid
+                            ? "Full window recorded (\(state.admissionWindowNote))."
+                            : "Invalid window (\(state.admissionWindowNote))."
+                    }()
                     diagCard(
                         title: "Admission calibration M1 (F-01)",
                         badge: PillBadge(l1 != nil ? "owner decision pending" : "no F-01 in window", variant: l1 != nil ? .warn : .neutral, palette: p),
-                        body: "Pressure levels in the window: \(lvStr.isEmpty ? MMOFormat.noData : lvStr); growth of swap/pageouts/swapouts: \(anyGrowth ? "yes" : "none"). The preview window is short (\(state.admissionWindowNote)), so M2 returns \(ad.decision) / \(ad.reason). The full 61 × 10 s window is the “Run M2” action in the menu bar popover."
+                        body: "\(window) M2 verdict for memory conditions: \(verdict.memoryConditionsSummary). Admit verdict: \(verdict.admitSummary). Pressure levels: \(lvStr.isEmpty ? MMOFormat.noData : lvStr). Growth in swap, pageouts or swapouts: \(anyGrowth ? "yes" : "none")."
                     )
                 }
 
                 diagCard(
                     title: "Admission criteria ≠ a fit guarantee",
                     badge: PillBadge("policy M2", variant: .neutral, palette: p),
-                    body: "Even with ALLOW the verdict only describes pressure during this window and cannot guarantee that a particular LOCAL_AI model will fit without knowing its size, context and concurrency."
+                    body: "Even when memory conditions are OK (STABLE), the pressure verdict only describes pressure during this window and cannot guarantee that a particular LOCAL_AI model will fit without knowing its size, context and concurrency."
                 )
 
-                if let admit = state.fullWindowResult?.admit.data, let advice = admit.freeMemory {
+                if let result = state.admitResult, let admit = result.data {
                     let evidence = evidenceText(admit)
-                    let top = advice.consumers.prefix(5).map { item in
-                        let name = item.name ?? "pid \(item.pids.first.map(String.init) ?? "?")"
-                        let size = item.footprint.resolvedValue.map { MMOFormat.bytes($0) } ?? "UNKNOWN"
-                        return "\(name) \(size)\(item.remoteAccess ? " (remote access: closing it ends the session)" : "")"
-                    }.joined(separator: " · ")
-                    diagCard(
-                        title: "What to free (full M2 window)",
-                        badge: PillBadge("nothing is closed for you", variant: .neutral, palette: p),
-                        body: "\(advice.summary). Largest programs: \(top.isEmpty ? "UNKNOWN" : top).\(evidence)"
-                    )
+                    let modelHeader: String = {
+                        guard let model = admit.model, !model.isEmpty else {
+                            return "Model: not specified (conditions only; no model memory check)."
+                        }
+                        var parts = ["Model: \(model)"]
+                        if let ctx = admit.estimate?.inputs.contextTokens {
+                            parts.append("ctx \(ctx)")
+                        }
+                        if let fit = admit.estimate?.fit.status {
+                            parts.append("fit \(fit)")
+                        }
+                        if let req = admit.estimate?.required.resolvedValue {
+                            parts.append("required \(MMOFormat.bytes(req))")
+                        }
+                        return parts.joined(separator: " · ") + "."
+                    }()
+
+                    if let advice = admit.freeMemory {
+                        let summary = memorySummary(advice, estimate: admit.estimate, json: result.raw.stdout)
+                        let top = advice.consumers.prefix(5).map { item in
+                            let name = item.name ?? "pid \(item.pids.first.map(String.init) ?? "?")"
+                            let size = item.footprint.resolvedValue.map { MMOFormat.bytes($0) } ?? "UNKNOWN"
+                            return "\(name) \(size)\(item.remoteAccess ? " (remote access: closing it ends the session)" : "")"
+                        }.joined(separator: " · ")
+                        diagCard(
+                            title: "What to free (full M2 window)",
+                            badge: PillBadge(verdict.admitSummary, variant: pillVariant(for: verdict.tone), palette: p),
+                            body: "\(modelHeader) Nothing is closed for you.\n\(summary)\nLargest programs: \(top.isEmpty ? "UNKNOWN" : top).\(evidence)"
+                        )
+                    } else {
+                        diagCard(
+                            title: "Model check (full M2 window)",
+                            badge: PillBadge(verdict.admitSummary, variant: pillVariant(for: verdict.tone), palette: p),
+                            body: "\(modelHeader)\nCLI explanation: \(admit.explanation)\(evidence)"
+                        )
+                    }
                 }
 
                 if let cov = procs?.coverage {
@@ -390,15 +427,46 @@ public struct PlanView: View {
     /// Data class and peak lower bound of an `admit` answer; empty for answers without them.
     private func evidenceText(_ admit: AdmitData) -> String {
         var lines: [String] = []
-        if let cls = admit.evidenceClass {
-            let note = admit.evidenceNote.map { " — \($0)" } ?? ""
-            lines.append("Data class: \(cls.rawValue)\(note)")
+        let cls = admit.evidenceClass ?? admit.estimate?.evidenceClass
+        let note = admit.evidenceNote ?? admit.estimate?.evidenceNote
+        if let cls {
+            lines.append("Data class: \(cls.rawValue)")
         }
+        if let note, !note.isEmpty { lines.append("CLI note: \(note)") }
         let peak = admit.riskPeakLowerBound ?? admit.estimate?.riskPeakLowerBound
         if let bytes = peak?.resolvedValue {
             lines.append("Peak lower bound (interrupted runs, not a calibration): \(MMOFormat.bytes(bytes))")
         }
         return lines.map { "\n" + $0 }.joined()
+    }
+
+    private func memorySummary(_ advice: FreeMemoryData, estimate: EstimateData?, json: Data) -> String {
+        // FreeMemoryData omits the byte counts. A rounded CLI summary cannot distinguish zero from a small gap.
+        struct Report: Decodable {
+            struct Payload: Decodable {
+                let freeMemory: Gaps
+            }
+            struct Gaps: Decodable {
+                let missingToFit: Metric<Int>
+                let missingToAllow: Metric<Int>
+                let permanentLimit: String?
+            }
+            let data: Payload
+        }
+
+        let decoder = JSONDecoder()
+        decoder.keyDecodingStrategy = .convertFromSnakeCase
+        guard let gaps = try? decoder.decode(Report.self, from: json).data.freeMemory,
+              gaps.permanentLimit == nil,
+              gaps.missingToFit.resolvedValue == 0,
+              let reserveGap = gaps.missingToAllow.resolvedValue, reserveGap > 0 else {
+            return "CLI summary: \(advice.summary)"
+        }
+        let reserve = "\(MMOFormat.bytes(reserveGap)) more is needed for the 15% reserve."
+        guard let estimate, estimate.required.resolvedValue != nil, estimate.engineOverhead.resolvedValue != nil else {
+            return "The known parts of the model fit. At least \(reserve) The full requirement is unknown."
+        }
+        return "The model fits by estimate. \(reserve)"
     }
 
     private func diagCard(title: String, badge: PillBadge, body: String) -> some View {
@@ -445,6 +513,9 @@ public struct PlanView: View {
         }
         let base = "Apply turns off the background launch of the listed jobs. Running processes are not stopped. Undo sets EXPLICIT_ENABLED (exact_rollback=false)."
         if state.hasConfirmablePreview { return base }
+        if let unavailable = state.planUnavailableMessage {
+            return "Locked: \(unavailable). \(base)"
+        }
         return "Locked: the CLI returned no preview with a confirmation token (\(state.planResult?.data?.applyStatus ?? MMOFormat.noData)). \(base)"
     }
 
@@ -467,8 +538,10 @@ public struct PlanView: View {
                     .font(textSize.font(size: 12, weight: .semibold))
                 Spacer()
                 PillBadge(
-                    plan != nil ? "in plan: \(plannedCount) · --keep: \(keptCount)" : "in plan: \(MMOFormat.noData)",
-                    variant: .accent,
+                    plan != nil
+                        ? "in plan: \(plannedCount) · --keep: \(keptCount)"
+                        : (state.isRefreshing && state.cliErrors["plan"] == nil ? "loading…" : "plan unavailable"),
+                    variant: plan != nil ? .accent : .unk,
                     palette: p
                 )
             }
@@ -609,7 +682,7 @@ public struct PlanView: View {
                 .background(p.bgInset)
                 .overlay(alignment: .bottom) { Rectangle().fill(p.border).frame(height: 1) }
             } else {
-                Text(state.cliErrors["plan"] ?? MMOFormat.noData)
+                Text(state.planUnavailableMessage ?? "Plan unavailable")
                     .font(textSize.font(size: 11))
                     .foregroundStyle(p.text3)
                     .padding(14)
