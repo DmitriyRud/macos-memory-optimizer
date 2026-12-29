@@ -329,9 +329,15 @@ public struct AdmissionData: Codable, Sendable, Equatable {
 }
 
 public extension Envelope where DataPayload == AdmissionData {
-    /// Reference consumer check (`mmo.consumer.admission_permits`):
-    /// permits ONLY when schema_version == 1, exit_code == 0, and decision == "ALLOW".
+    /// Same rule as `mmo.consumer.admission_permits` for `admission`: exit code 0, ALLOW, a valid
+    /// window without problems, and pressure level 1 in every sample.
     func admissionPermits() -> Bool {
-        schemaVersion == 1 && exitCode == 0 && data?.decision == "ALLOW"
+        schemaVersion == 1 && command == "admission" && exitCode == 0
+            && data.map(WindowVerdict.init(admission:))?.permits == true
     }
+}
+
+public extension CLIDecodedResult where T == AdmissionData {
+    /// Also needs exit code 0 of the process itself, not only of its JSON.
+    func admissionPermits() -> Bool { raw.isOK && envelope.admissionPermits() }
 }

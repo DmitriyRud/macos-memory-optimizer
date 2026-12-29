@@ -10,8 +10,8 @@ struct TestFailure: Error, CustomStringConvertible {
     }
 }
 
-func expect(_ condition: @autoclosure () -> Bool, _ message: String = "Assertion failed", file: String = #file, line: Int = #line) throws {
-    if !condition() {
+func expect(_ condition: @autoclosure () throws -> Bool, _ message: String = "Assertion failed", file: String = #file, line: Int = #line) throws {
+    if try !condition() {
         throw TestFailure(message: message, file: file, line: line)
     }
 }

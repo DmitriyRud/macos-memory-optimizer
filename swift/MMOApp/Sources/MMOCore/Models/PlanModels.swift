@@ -143,7 +143,7 @@ public extension CLIDecodedResult where T == PlanData {
     }
 }
 
-/// Honest state of the read-only `mmo plan --dry-run` preview and the Run M2 unlock gate.
+/// Honest state of the read-only `mmo plan --dry-run` preview; it decides only about Apply.
 public struct PlanPreviewState: Sendable, Equatable {
     public let plan: Envelope<PlanData>?
     public let error: String?
@@ -166,15 +166,6 @@ public struct PlanPreviewState: Sendable, Equatable {
         return plan?.usableConfirmation(at: now) != nil
     }
 
-    /// True only when a fresh, confirmable plan preview is present and neither M2 nor Apply is running.
-    public func canRunFullWindow(
-        isRunningFullWindow: Bool = false,
-        isChangingPlan: Bool = false,
-        at now: Date = Date()
-    ) -> Bool {
-        hasConfirmablePreview(at: now) && !isRunningFullWindow && !isChangingPlan
-    }
-
     /// True when the real plan read failed or returned no plan payload.
     public var isPlanUnavailable: Bool {
         error != nil || plan?.data == nil
@@ -194,17 +185,36 @@ public struct PlanPreviewState: Sendable, Equatable {
         }
         return nil
     }
+}
 
-    /// Short status label for the Run M2 control when it is locked.
-    public func runFullWindowLockedNote(at now: Date = Date()) -> String? {
-        guard !hasConfirmablePreview(at: now) else { return nil }
-        if error != nil || (plan != nil && plan?.data == nil) {
-            return "Plan unavailable"
-        }
-        if plan == nil {
-            return isLoading ? "Loading plan…" : "Plan unavailable"
-        }
-        return "Needs a plan preview with a token"
+/// When the full M2 window may start and when a plan may be applied.
+///
+/// The window only reads (`measure`, `admission`, `admit`), so an empty, missing or expired plan
+/// does not lock it. It waits for a running change: the change would disturb the measurement.
+public struct FullWindowGate: Sendable, Equatable {
+    public let isRunningFullWindow: Bool
+    public let isChangingPlan: Bool
+
+    public init(isRunningFullWindow: Bool, isChangingPlan: Bool) {
+        self.isRunningFullWindow = isRunningFullWindow
+        self.isChangingPlan = isChangingPlan
+    }
+
+    public var canRun: Bool { !isRunningFullWindow && !isChangingPlan }
+
+    /// Short label for the locked control; nil when it is open.
+    public var lockedNote: String? {
+        if isRunningFullWindow { return "The window is running" }
+        return isChangingPlan ? "Waits for the plan change" : nil
+    }
+
+    /// Apply still needs a confirmable preview with at least one job that is not kept,
+    /// and never runs next to a window or another change.
+    public func canApply(
+        _ preview: PlanPreviewState, keeping kept: Set<String> = [], at now: Date = Date()
+    ) -> Bool {
+        guard canRun, preview.hasConfirmablePreview(at: now) else { return false }
+        return preview.plan?.data?.items.contains { !kept.contains($0.label) } ?? false
     }
 }
 

@@ -278,18 +278,16 @@ public final class AppState {
         planPreviewState.hasConfirmablePreview()
     }
 
-    public var canRunFullWindow: Bool {
-        planPreviewState.canRunFullWindow(
-            isRunningFullWindow: isRunningFullWindow,
-            isChangingPlan: isChangingPlan
-        )
+    /// The window does not depend on the plan of services, only on what is running now.
+    public var fullWindowGate: FullWindowGate {
+        FullWindowGate(isRunningFullWindow: isRunningFullWindow, isChangingPlan: isChangingPlan)
     }
 
     public func runFullWindow(
         model: String? = AdmitTarget.defaultModel,
         contextTokens: Int? = AdmitTarget.defaultContextTokens
     ) async {
-        guard canRunFullWindow else { return }
+        guard fullWindowGate.canRun else { return }
         fullWindowStartedAt = Date()
         defer { fullWindowStartedAt = nil }
         do {
@@ -307,8 +305,7 @@ public final class AppState {
     // MARK: - Apply (explicit confirmation for every run)
 
     public var canApplyPlan: Bool {
-        guard hasConfirmablePreview, !isChangingPlan, !isRunningFullWindow else { return false }
-        return planResult?.data?.items.contains { !keepLabels.contains($0.label) } ?? false
+        fullWindowGate.canApply(planPreviewState, keeping: keepLabels)
     }
 
     /// Step 1: a fresh preview with the current --keep labels. Changes nothing.
@@ -334,7 +331,10 @@ public final class AppState {
     /// Step 2: runs only from the confirmation dialog, for exactly the items it showed.
     public func confirmApply(_ preview: CLIDecodedResult<PlanData>) async {
         pendingApply = nil
-        guard !isChangingPlan else { return }
+        guard fullWindowGate.canRun else {
+            cliErrors["apply"] = "Nothing was applied: \(fullWindowGate.lockedNote ?? "busy")"
+            return
+        }
         isChangingPlan = true
         do {
             let result = try await bridge.applyPlan(preview)

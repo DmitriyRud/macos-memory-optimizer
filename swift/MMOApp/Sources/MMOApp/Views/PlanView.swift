@@ -275,10 +275,10 @@ public struct PlanView: View {
                     .foregroundStyle(p.text3)
                 Spacer(minLength: 6)
                 let permitsText: String = {
-                    guard let admitEnv = state.admitResult?.envelope else {
+                    guard let admit = state.admitResult else {
                         return "admission_permits(): \(AdmissionVerdictPresentation.admitNotRunText)"
                     }
-                    return "admission_permits() → \(admitEnv.admissionPermits() ? "True" : "False")"
+                    return "admission_permits() → \(admit.admissionPermits() ? "True" : "False")"
                 }()
                 Text(permitsText)
                     .font(textSize.font(size: 10, design: .monospaced))
@@ -433,6 +433,9 @@ public struct PlanView: View {
             lines.append("Data class: \(cls.rawValue)")
         }
         if let note, !note.isEmpty { lines.append("CLI note: \(note)") }
+        if let calibration = admit.calibration {
+            lines.append("Calibration: \(calibration.status) · \(calibration.reason)")
+        }
         let peak = admit.riskPeakLowerBound ?? admit.estimate?.riskPeakLowerBound
         if let bytes = peak?.resolvedValue {
             lines.append("Peak lower bound (interrupted runs, not a calibration): \(MMOFormat.bytes(bytes))")

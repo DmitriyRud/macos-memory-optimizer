@@ -734,7 +734,7 @@ public struct PopoverView: View {
     }
 
     private var canStartFullWindow: Bool {
-        guard state.canRunFullWindow else { return false }
+        guard state.fullWindowGate.canRun else { return false }
         if case .success = resolvedAdmitTarget { return true }
         return false
     }
@@ -743,7 +743,7 @@ public struct PopoverView: View {
         if let started = state.fullWindowStartedAt {
             return "Running since \(MMOFormat.clockTime(started, withSeconds: false))…"
         }
-        if let lockedNote = state.planPreviewState.runFullWindowLockedNote() {
+        if let lockedNote = state.fullWindowGate.lockedNote {
             return lockedNote
         }
         switch resolvedAdmitTarget {
@@ -771,7 +771,7 @@ public struct PopoverView: View {
         case .failure(let error):
             targetNote = error.localizedDescription
         }
-        return "Collects 61 samples, 10 s apart. Only reads; unlocked by a plan preview with a confirmation token. \(targetNote)"
+        return "Collects 61 samples, 10 s apart. Only reads, so it does not need a plan. \(targetNote)"
     }
 
     private var footerSection: some View {
@@ -792,7 +792,7 @@ public struct PopoverView: View {
             }
             .buttonStyle(.plain)
 
-            // Full M2 window: only after the CLI returned a plan preview with a token.
+            // Full M2 window: only reads, does not depend on the plan.
             Button {
                 Task {
                     switch resolvedAdmitTarget {

@@ -21,6 +21,8 @@ public enum CLIBridgeError: Error, LocalizedError, Sendable {
     case timeout(subcommand: String, seconds: TimeInterval)
     case spawnFailed(String)
     case decodingFailed(subcommand: String, exitCode: Int?, detail: String)
+    /// The process ended with another code than its JSON names: the answer cannot be trusted.
+    case exitCodeMismatch(subcommand: String, process: Int?, json: Int)
 
     public var errorDescription: String? {
         switch self {
@@ -37,11 +39,15 @@ public enum CLIBridgeError: Error, LocalizedError, Sendable {
         case .decodingFailed(let sub, let code, let detail):
             let codeStr = code.map { " (exit \($0))" } ?? ""
             return "Failed to decode mmo \(sub)\(codeStr): \(detail)"
+        case .exitCodeMismatch(let sub, let process, let json):
+            let code = process.map(String.init) ?? "none"
+            return "mmo \(sub) ended with exit code \(code), but its JSON says \(json); the answer is not used"
         }
     }
 }
 
 /// Decoded result preserving both the JSON v1 envelope (even on exit 3/4) and process metadata.
+/// `CLIBridge` returns it only when the code of the process equals `exit_code` of the envelope.
 public struct CLIDecodedResult<T: Codable & Sendable & Equatable>: Sendable, Equatable {
     public let envelope: Envelope<T>
     public let raw: CLIProcessResult
@@ -210,8 +216,8 @@ public actor CLIBridge {
         if raw.timedOut {
             throw CLIBridgeError.timeout(subcommand: "measure", seconds: timeout(for: command))
         }
-        // Validate JSON before saving.
-        _ = try decoder.decode(Envelope<MeasureData>.self, from: raw.stdout)
+        // Validate JSON and the exit code before saving.
+        _ = try decode(raw, of: command, as: MeasureData.self)
         try FileManager.default.createDirectory(
             at: scratchDirectory,
             withIntermediateDirectories: true,
@@ -282,9 +288,17 @@ public actor CLIBridge {
         if raw.timedOut {
             throw CLIBridgeError.timeout(subcommand: command.subcommandName, seconds: timeout(for: command))
         }
+        return try decode(raw, of: command, as: type)
+    }
+
+    /// The envelope of a finished run. A code that differs from the JSON is an error, as in the
+    /// reference consumer (`mmo.consumer`): the text may belong to a run that crashed later.
+    private func decode<T: Codable & Sendable & Equatable>(
+        _ raw: CLIProcessResult, of command: CLICommand, as type: T.Type
+    ) throws -> CLIDecodedResult<T> {
+        let envelope: Envelope<T>
         do {
-            let envelope = try decoder.decode(Envelope<T>.self, from: raw.stdout)
-            return CLIDecodedResult(envelope: envelope, raw: raw)
+            envelope = try decoder.decode(Envelope<T>.self, from: raw.stdout)
         } catch {
             let detail = raw.stderr.isEmpty ? error.localizedDescription : "\(error.localizedDescription); stderr: \(raw.stderr)"
             throw CLIBridgeError.decodingFailed(
@@ -293,6 +307,11 @@ public actor CLIBridge {
                 detail: detail
             )
         }
+        guard raw.exitCode == envelope.exitCode else {
+            throw CLIBridgeError.exitCodeMismatch(
+                subcommand: command.subcommandName, process: raw.exitCode, json: envelope.exitCode)
+        }
+        return CLIDecodedResult(envelope: envelope, raw: raw)
     }
 
     public func execute(_ command: CLICommand) async throws -> CLIProcessResult {
@@ -426,6 +445,10 @@ public actor CLIBridge {
 
                 let elapsed = Date().timeIntervalSince(started)
                 let timedOut = timedOutFlag.get()
+                // `terminationStatus` of a killed process is the signal number, and 2, 3, 4 and 5
+                // are also codes of the CLI. Shells report 128 + signal; so does this runner.
+                let killed = process.terminationReason == .uncaughtSignal
+                let status = Int(process.terminationStatus) + (killed ? 128 : 0)
                 let rawErr = String(data: errBox.data, encoding: .utf8) ?? ""
                 let trimmedErr = rawErr.count > maxStderrCharacters
                     ? String(rawErr.suffix(maxStderrCharacters))
@@ -433,7 +456,7 @@ public actor CLIBridge {
 
                 continuation.resume(returning: CLIProcessResult(
                     subcommand: subcommand,
-                    exitCode: timedOut ? nil : Int(process.terminationStatus),
+                    exitCode: timedOut ? nil : status,
                     timedOut: timedOut,
                     stdout: timedOut ? Data() : outBox.data,
                     stderr: timedOut ? "timeout after \(Int(timeoutSeconds)) s" : trimmedErr,

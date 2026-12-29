@@ -16,6 +16,10 @@ enum CLIBridgeTests {
         ("CLIBridgeTests.testApplyWithoutTokenNeverStartsTheCLI", testApplyWithoutTokenNeverStartsTheCLI),
         ("CLIBridgeTests.testFullWindowIsJudgedByAdmissionAndAdmit", testFullWindowIsJudgedByAdmissionAndAdmit),
         ("CLIBridgeTests.testFullWindowPassesModelAndContext", testFullWindowPassesModelAndContext),
+        ("CLIBridgeTests.testExitCodeOfTheProcessMustMatchTheJSON", testExitCodeOfTheProcessMustMatchTheJSON),
+        ("CLIBridgeTests.testApplyWithAnotherExitCodeIsNotReportedAsDone", testApplyWithAnotherExitCodeIsNotReportedAsDone),
+        ("CLIBridgeTests.testKilledProcessIsNotACodeOfTheCLI", testKilledProcessIsNotACodeOfTheCLI),
+        ("CLIBridgeTests.testAllowNeedsTheWholeChain", testAllowNeedsTheWholeChain),
         ("CLIBridgeTests.testFullWindowRejectsUnsafeModelBeforeMeasure", testFullWindowRejectsUnsafeModelBeforeMeasure),
         ("CLIBridgeTests.testAdmitTargetResolutionAndValidation", testAdmitTargetResolutionAndValidation),
         ("CLIBridgeTests.testPreviewFixtureRequiresExplicitEnvironmentOptIn", testPreviewFixtureRequiresExplicitEnvironmentOptIn),
@@ -229,16 +233,24 @@ enum CLIBridgeTests {
 
     // MARK: - Bridge against a fake CLI (a script that prints fixtures, no system calls)
 
+    /// The script ends with `exit_code` of the fixture, as the CLI does, unless `exits` names
+    /// another code for the command.
     private static func withFakeCLI(
         plan: String? = nil,
+        admit: String = "admit.json",
+        exits: [String: Int] = [:],
         _ body: (CLIBridge, URL) async throws -> Void
     ) async throws {
         let root = try temporaryFolder()
         defer { try? FileManager.default.removeItem(at: root) }
         for name in ["plan.json", "plan-apply.json", "measure.json", "admission.json", "admit.json"] {
-            var data = try ModelDecodingTests.fixtureData(name)
+            var data = try ModelDecodingTests.fixtureData(name == "admit.json" ? admit : name)
             if name == "plan.json", let plan { data = Data(plan.utf8) }
             try data.write(to: root.appendingPathComponent(name))
+            let object = try unwrap(JSONSerialization.jsonObject(with: data) as? [String: Any])
+            let command = String(name.dropLast(".json".count))
+            let code = try exits[command] ?? unwrap(object["exit_code"] as? Int)
+            try Data("\(code)".utf8).write(to: root.appendingPathComponent("\(command).exit"))
         }
         let calls = root.appendingPathComponent("calls.txt")
         let program = root.appendingPathComponent("mmo")
@@ -246,9 +258,11 @@ enum CLIBridgeTests {
         #!/bin/sh
         echo "$*" >> '\(calls.path)'
         case "$1 $2" in
-          "plan --apply") cat '\(root.path)/plan-apply.json' ;;
-          *) cat '\(root.path)/'"$1.json" ;;
+          "plan --apply") name=plan-apply ;;
+          *) name="$1" ;;
         esac
+        cat '\(root.path)/'"$name.json"
+        exit "$(cat '\(root.path)/'"$name.exit")"
         """
         try Data(script.utf8).write(to: program)
         try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: program.path)
@@ -324,6 +338,69 @@ enum CLIBridgeTests {
                     && ran[2].hasSuffix("measure-full.json --json"),
                 "Unexpected admit invocation: \(ran[2])"
             )
+        }
+    }
+
+    private static func expectMismatch<T>(
+        _ subcommand: String, process: Int, json: Int, _ body: () async throws -> T
+    ) async throws {
+        do {
+            _ = try await body()
+        } catch CLIBridgeError.exitCodeMismatch(let sub, let actual, let named) {
+            try expectEqual(sub, subcommand)
+            try expectEqual(actual, process)
+            try expectEqual(named, json)
+            return
+        }
+        throw TestFailure(message: "Used the answer of \(subcommand)", file: #file, line: #line)
+    }
+
+    static func testExitCodeOfTheProcessMustMatchTheJSON() async throws {
+        // ALLOW in the JSON of a process that failed: no answer at all.
+        try await withFakeCLI(admit: "admit-allow.json", exits: ["admit": 1]) { bridge, _ in
+            try await expectMismatch("admit", process: 1, json: 0) {
+                try await bridge.runFullWindow(model: "qwen3.5:4b", contextTokens: 4096)
+            }
+        }
+        // A window of a failed measure is not saved and not judged.
+        try await withFakeCLI(exits: ["measure": 0]) { bridge, calls in
+            try await expectMismatch("measure", process: 0, json: 3) { try await bridge.runFullWindow() }
+            try expectEqual(lines(calls).count, 1)
+        }
+        // A preview with a token from a failed process never reaches Apply.
+        try await withFakeCLI(exits: ["plan": 5]) { bridge, _ in
+            try await expectMismatch("plan", process: 5, json: 0) { try await bridge.fetchPlanPreview() }
+        }
+    }
+
+    static func testApplyWithAnotherExitCodeIsNotReportedAsDone() async throws {
+        try await withFakeCLI(exits: ["plan-apply": 1]) { bridge, _ in
+            let preview = try await bridge.fetchPlanPreview()
+            try await expectMismatch("plan", process: 1, json: 0) { try await bridge.applyPlan(preview) }
+        }
+    }
+
+    static func testKilledProcessIsNotACodeOfTheCLI() async throws {
+        // Signal 3 (SIGQUIT) must not look like exit code 3 (partial).
+        let result = try await CLIBridge.spawnProcess(
+            executableURL: URL(fileURLWithPath: "/bin/sh"),
+            arguments: ["-c", "kill -QUIT $$"],
+            currentDirectoryURL: URL(fileURLWithPath: "/tmp"),
+            timeoutSeconds: 10,
+            subcommand: "signal-test"
+        )
+        try expect(!result.timedOut)
+        try expectEqual(result.exitCode, 131)
+    }
+
+    static func testAllowNeedsTheWholeChain() async throws {
+        try await withFakeCLI(admit: "admit-allow.json") { bridge, _ in
+            let result = try await bridge.runFullWindow(model: "qwen3.5:4b", contextTokens: 4096)
+            try expect(result.admit.raw.isOK && result.admit.admissionPermits())
+        }
+        try await withFakeCLI { bridge, _ in  // DEFER also ends with code 0
+            let result = try await bridge.runFullWindow(model: "qwen3.5:4b", contextTokens: 4096)
+            try expect(result.admit.raw.isOK && !result.admit.admissionPermits())
         }
     }
 
@@ -433,12 +510,12 @@ enum CLIBridgeTests {
         try expectEqual(lines(calls), ["plan --dry-run --json"])
         let failedState = PlanPreviewState(plan: nil, error: capturedError, isLoading: false)
         try expect(!failedState.hasConfirmablePreview())
-        try expect(!failedState.canRunFullWindow())
+        let idle = FullWindowGate(isRunningFullWindow: false, isChangingPlan: false)
+        try expect(!idle.canApply(failedState))
         try expect(failedState.isPlanUnavailable)
-        try expectEqual(failedState.runFullWindowLockedNote(), "Plan unavailable")
         try expect(failedState.unavailableSummary?.hasPrefix("Plan unavailable:") == true)
 
-        // 2. CLI returns an envelope with data: null (e.g., exit 5 error envelope) -> Run M2 stays locked.
+        // 2. CLI returns an envelope with data: null (e.g., exit 5 error envelope) -> Apply stays locked.
         let noDataPlan = """
         {
           "schema_version": 1,
@@ -461,9 +538,8 @@ enum CLIBridgeTests {
             try expectNil(result.usableConfirmation())
             let state = PlanPreviewState(plan: result.envelope, error: nil, isLoading: false)
             try expect(!state.hasConfirmablePreview())
-            try expect(!state.canRunFullWindow())
+            try expect(!idle.canApply(state))
             try expect(state.isPlanUnavailable)
-            try expectEqual(state.runFullWindowLockedNote(), "Plan unavailable")
             try expectEqual(state.unavailableSummary, "Plan unavailable: inventory_failed: launchctl unavailable")
         }
     }

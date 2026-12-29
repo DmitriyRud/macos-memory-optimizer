@@ -56,6 +56,12 @@ public struct EstimateInputs: Codable, Sendable, Equatable {
     }
 }
 
+/// Whether the measured overhead belongs to this very artifact and engine build.
+public struct CalibrationIdentity: Codable, Sendable, Equatable {
+    public let confirmed: Bool
+    public let reason: String?
+}
+
 public struct EstimateData: Codable, Sendable, Equatable {
     public let model: String
     public let evidenceClass: EvidenceClass?
@@ -69,6 +75,10 @@ public struct EstimateData: Codable, Sendable, Equatable {
     public let kvCache: Metric<Int>
     public let engineOverhead: Metric<Int>
     public let engineOverheadCalibrated: Bool
+    /// nil in answers of CLI versions that did not check the files of the weights.
+    public let weightsConfirmed: Bool?
+    public let weightsNote: String?
+    public let calibrationIdentity: CalibrationIdentity?
     public let inputs: EstimateInputs
 
     enum CodingKeys: String, CodingKey {
@@ -83,7 +93,18 @@ public struct EstimateData: Codable, Sendable, Equatable {
         case kvCache = "kv_cache"
         case engineOverhead = "engine_overhead"
         case engineOverheadCalibrated = "engine_overhead_calibrated"
+        case weightsConfirmed = "weights_confirmed"
+        case weightsNote = "weights_note"
+        case calibrationIdentity = "calibration_identity"
         case inputs
+    }
+
+    /// Weights read from files and an overhead measured on this very artifact and engine.
+    var permits: Bool {
+        (evidenceClass == nil || evidenceClass == .measured)
+            && engineOverheadCalibrated && weightsConfirmed == true
+            && weights.resolvedValue != nil && [.measured, .computed].contains(weights.provenance)
+            && calibrationIdentity?.confirmed == true
     }
 }
 
@@ -150,6 +171,41 @@ public struct FreeMemoryData: Codable, Sendable, Equatable {
     public let consumers: [MemoryConsumer]
 }
 
+/// How far the rule behind the answer is validated.
+public struct CalibrationStatus: Codable, Sendable, Equatable {
+    /// `NOT_VALIDATED` or `NOT_CALIBRATED`; no build of the CLI reports a validated rule yet.
+    public let status: String
+    public let reason: String
+}
+
+/// The part of the M2 window verdict that decides about the admission.
+public struct WindowVerdict: Codable, Sendable, Equatable {
+    public let decision: String
+    public let windowValid: Bool
+    public let problems: [WindowProblem]
+    public let pressureLevels: [Int?]
+
+    enum CodingKeys: String, CodingKey {
+        case decision
+        case windowValid = "window_valid"
+        case problems
+        case pressureLevels = "pressure_levels"
+    }
+
+    init(admission: AdmissionData) {
+        decision = admission.decision
+        windowValid = admission.windowValid
+        problems = admission.problems
+        pressureLevels = admission.pressureLevels
+    }
+
+    /// ALLOW, a valid window without problems, and pressure level 1 in every sample.
+    var permits: Bool {
+        decision == "ALLOW" && windowValid && problems.isEmpty
+            && !pressureLevels.isEmpty && pressureLevels.allSatisfy { $0 == 1 }
+    }
+}
+
 public struct AdmitData: Codable, Sendable, Equatable {
     public let decision: String
     public let reason: String
@@ -163,6 +219,9 @@ public struct AdmitData: Codable, Sendable, Equatable {
     public let problems: [WindowProblem]
     public let freeMemory: FreeMemoryData?
     public let estimate: EstimateData?
+    public let window: WindowVerdict?
+    /// nil in answers of CLI versions without the field.
+    public let calibration: CalibrationStatus?
 
     enum CodingKeys: String, CodingKey {
         case decision
@@ -177,6 +236,8 @@ public struct AdmitData: Codable, Sendable, Equatable {
         case problems
         case freeMemory = "free_memory"
         case estimate
+        case window
+        case calibration
     }
 }
 
@@ -187,19 +248,27 @@ public struct FullWindowResult: Sendable, Equatable {
 }
 
 public extension Envelope where DataPayload == AdmitData {
-    /// Same rule as `mmo.consumer.admission_permits` for `admit`.
+    /// Same rule as `mmo.consumer.admission_permits` for `admit`. Answers of older CLI versions
+    /// have no `weights_confirmed` and `calibration_identity`; they keep the admission closed.
     func admissionPermits() -> Bool {
-        let overheadCodes: Set<String> = ["engine_overhead_unknown", "engine_overhead_uncalibrated"]
-        let permitsEvidence: (EvidenceClass?) -> Bool = { $0 == nil || $0 == .measured }
+        let blockingCodes: Set<String> = [
+            "engine_overhead_unknown", "engine_overhead_uncalibrated",
+            "weights_approximate", "weights_not_confirmed",
+        ]
         return schemaVersion == 1 && command == "admit" && exitCode == 0
             && data?.decision == "ALLOW" && data?.answer == "можно"
             && data?.model?.isEmpty == false
-            && permitsEvidence(data?.evidenceClass)
+            && (data?.evidenceClass == nil || data?.evidenceClass == .measured)
             && data?.windowValid == true && data?.problems.isEmpty == true
-            && permitsEvidence(data?.estimate?.evidenceClass)
-            && data?.estimate?.engineOverheadCalibrated == true
-            && !warnings.contains { overheadCodes.contains($0.code) }
+            && data?.window?.permits == true
+            && data?.estimate?.permits == true
+            && !warnings.contains { blockingCodes.contains($0.code) }
     }
+}
+
+public extension CLIDecodedResult where T == AdmitData {
+    /// Also needs exit code 0 of the process itself, not only of its JSON.
+    func admissionPermits() -> Bool { raw.isOK && envelope.admissionPermits() }
 }
 
 // MARK: - UI Verdict Presentation
