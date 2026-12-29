@@ -12,7 +12,7 @@
     "apply_available": true,
     "apply_status": "CONFIRMATION_REQUIRED",
     "confirmation": {
-      "token": "6b2528f2-baad00e898557235be31",
+      "token": "00000000-0000000000000000000a",
       "valid_s": 600
     },
     "rule": "S1 (revised by owner): third-party background launch mechanisms are planned for disabling by default; --keep LABEL keeps one enabled",

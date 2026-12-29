@@ -11,7 +11,7 @@
     "dry_run": false,
     "kind": "apply",
     "domain": "gui/501",
-    "transaction": "6b2528f2-baad00e898557235be31",
+    "transaction": "00000000-0000000000000000000a",
     "journal": "<HOME>/Library/Logs/mmo/changes.jsonl",
     "items": [
       {

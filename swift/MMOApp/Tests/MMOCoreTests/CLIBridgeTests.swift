@@ -141,7 +141,7 @@ enum CLIBridgeTests {
         }
     }
 
-    private static let token = "6b2528f2-baad00e898557235be31"
+    private static let token = "00000000-0000000000000000000a"
 
     static func testApplyArgumentsNeedTokenAndOutsideJournal() async throws {
         let journal = URL(fileURLWithPath: "/tmp/mmo-fake-logs/changes.jsonl")
