@@ -1,0 +1,17 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "input=$(cat); cd \"$CLAUDE_PROJECT_DIR\" || exit 0; blocked=0; case \"$input\" in *\"git commit\"*) scripts/check-secrets.sh staged >&2 || blocked=1 ;; esac; case \"$input\" in *\"git push\"*) scripts/check-secrets.sh range origin/main..HEAD >&2 || blocked=1 ;; esac; if [ \"$blocked\" -ne 0 ]; then echo \"Blocked by the secret check. Replace the value with a fake placeholder and do not print it; see .claude/skills/secret-hygiene/SKILL.md\" >&2; exit 2; fi",
+            "timeout": 30,
+            "statusMessage": "Checking for secrets"
+          }
+        ]
+      }
+    ]
+  }
+}
