@@ -7,7 +7,15 @@ import unittest
 from itertools import product
 from typing import Any
 
-from helpers import FakeClock, SystemState, balanced_counters, make_window, parse_stdout, run_cli
+from helpers import (
+    ROOT,
+    FakeClock,
+    SystemState,
+    balanced_counters,
+    make_window,
+    parse_stdout,
+    run_cli,
+)
 from llm_helpers import DISK_4B, DISK_9B, QWEN_4B, QWEN_9B, config_4b, config_9b, write_store
 from mmo import llm_estimate as le
 from mmo.admission import evaluate
@@ -102,6 +110,46 @@ class Verdicts(AdmitCase):
         self.assert_answer(self.admit(QWEN_4B, state=state), 3, "UNKNOWN", "INVALID_WINDOW")
 
 
+class CalibrationStatus(AdmitCase):
+    """P1-1: the rule was not validated on independent runs, and the answer says so."""
+
+    def test_status_and_reason_go_with_every_answer(self):
+        warn = roomy()
+        warn.sysctl["kern.memorystatus_vm_pressure_level"] = "2"
+        for args, state, decision, status in (
+            ((QWEN_4B,), roomy(), "ALLOW", "NOT_VALIDATED"),
+            ((QWEN_4B,), warn, "DEFER", "NOT_VALIDATED"),
+            ((QWEN_4B, "--context", "16384"), roomy(), "UNKNOWN", "NOT_CALIBRATED"),
+            ((QWEN_9B,), roomy(), "UNKNOWN", "NOT_CALIBRATED"),
+        ):
+            with self.subTest(args=args, decision=decision):
+                _, env = self.admit(*args, state=state)
+                data = env["data"]
+                self.assertEqual(data["decision"], decision)
+                self.assertEqual(data["calibration"]["status"], status)
+                self.assertIn("на независимых запусках не проверялось",
+                              data["calibration"]["reason"])
+                self.assertEqual(data["calibration"]["independent_runs"], 0)
+                self.assertTrue((ROOT / data["calibration"]["source"]).is_file())
+
+    def test_text_shows_the_status_next_to_an_allow(self):
+        argv = ["admit", QWEN_4B, "--models-dir", str(self.root)]
+        _, out, _, _ = run_cli(argv, roomy(), gpu_limit=GPU)
+        self.assertIn("ALLOW", out)
+        self.assertIn("калибровка: NOT_VALIDATED — ", out)
+
+
+class SwiftFixture(AdmitCase):
+    """The menu bar app tests its rules on a saved ALLOW; it must stay what the CLI prints."""
+
+    def test_the_saved_answer_is_the_current_one(self):
+        saved = ROOT / "swift/MMOApp/Tests/MMOCoreTests/Fixtures/admit-allow.json"
+        text = saved.read_text(encoding="utf-8")
+        self.assertTrue(admission_permits(text, 0))
+        _, env = self.admit(QWEN_4B, "--context", "4096", state=roomy())
+        self.assertEqual(json.loads(text), env)
+
+
 class WithoutModel(AdmitCase):
     def test_conditions_are_judged_but_the_answer_stays_unknown(self):
         code, out, _, _ = run_cli(["admit", "--json"], roomy())
@@ -109,6 +157,7 @@ class WithoutModel(AdmitCase):
         data = env["data"]
         self.assertEqual((code, data["decision"], data["reason"]), (0, "ALLOW", "STABLE"))
         self.assertEqual((data["answer"], data["model"]), ("неизвестно", None))
+        self.assertEqual(data["calibration"]["status"], "NOT_VALIDATED")
         self.assertIn("model_not_specified", [w["code"] for w in env["warnings"]])
         self.assertFalse(admission_permits(out, code))
 
@@ -160,8 +209,8 @@ class FromInput(AdmitCase):
 
 
 class NoFalseAllow(unittest.TestCase):
-    """Exhaustive join: ALLOW needs a calm window, a known size and limit, a reserve and a
-    measured engine overhead."""
+    """Exhaustive join: ALLOW needs a calm window, a known size and limit, a reserve, real
+    weight files and an engine overhead measured on this very build."""
 
     def test_only_one_combination_allows(self):
         windows = {
@@ -173,12 +222,20 @@ class NoFalseAllow(unittest.TestCase):
         }
         codes = ("FITS", "TIGHT", "DOES_NOT_FIT", "UNKNOWN")
         reasons = ([], ["GPU_LIMIT_UNKNOWN"], ["GPU_LIMIT_EXCEEDED"], ["SIZE_UNKNOWN"])
+        same = {"confirmed": True}
         overheads = {
-            "measured": {"bytes": 1, "calibrated": True, "note": None},
-            "legacy": {"bytes": 1, "calibrated": True, "legacy": True, "note": None},
+            "measured": {"bytes": 1, "calibrated": True, "note": None, "identity": same},
+            "identity_not_checked": {"bytes": 1, "calibrated": True, "note": None},
+            "another_build": {"bytes": 1, "calibrated": True, "note": None,
+                              "identity": {"confirmed": False, "reason": "r"}},
+            "identity_not_a_bool": {"bytes": 1, "calibrated": True, "note": None,
+                                    "identity": {"confirmed": 1}},
+            "legacy": {"bytes": 1, "calibrated": True, "legacy": True, "note": None,
+                       "identity": same},
             "incomplete_profile": {
                 "bytes": 1,
                 "calibrated": True,
+                "identity": same,
                 "profile": {"engine": "mlx", "engine_version": "v1", "weights_id": None,
                             "prefill_block": 2048, "mtp": False},
                 "note": None,
@@ -190,12 +247,23 @@ class NoFalseAllow(unittest.TestCase):
         allowed = set()
         for name, points in windows.items():
             window = evaluate(points)
-            for code, reason_codes, (kind, overhead) in product(codes, reasons, overheads.items()):
+            for code, reason_codes, (kind, overhead), gap in product(
+                codes, reasons, overheads.items(), (None, "нет файлов")
+            ):
                 fit = {"code": code, "reason_codes": reason_codes}
-                result = combine(window, fit, "x", True, overhead)
+                result = combine(window, fit, "x", True, overhead, gap)
                 if result.decision == "ALLOW":
-                    allowed.add((name, code, kind))
-        self.assertEqual(allowed, {("ALLOW", "FITS", "measured")})
+                    self.assertEqual(result.evidence_class, "measured")
+                    allowed.add((name, code, kind, gap))
+                if gap is not None:
+                    self.assertNotEqual(result.evidence_class, "measured")
+        self.assertEqual(allowed, {("ALLOW", "FITS", "measured", None)})
+
+    def test_a_caller_that_does_not_vouch_for_the_weights_gets_no_allow(self):
+        overhead = {"bytes": 1, "calibrated": True, "identity": {"confirmed": True}}
+        result = combine(evaluate(make_window()), {"code": "FITS", "reason_codes": []}, "x", True,
+                         overhead)
+        self.assertEqual((result.decision, result.reason), ("UNKNOWN", "WEIGHTS_NOT_CONFIRMED"))
 
 
 class FalseAllowDefinition(unittest.TestCase):
@@ -216,6 +284,28 @@ class FalseAllowDefinition(unittest.TestCase):
 
     def test_pageouts_alone_do_not_make_an_allow_false(self):
         self.assertIs(self.check(pageouts=[0] * 60 + [9])["false_allow"], False)
+
+    def test_a_gap_between_the_points_hides_a_short_warn(self):
+        window = make_window()
+        for name, observed, expected in (
+            ("every point", window, False),
+            ("only the ends of ten minutes", [window[0], window[-1]], None),
+            ("one missing point", window[:30] + window[31:], None),
+            ("the same step as in a window", make_window(step=11.0), False),
+            ("just above it", make_window(step=11.1), None),
+            ("one point", window[:1], None),
+        ):
+            with self.subTest(case=name):
+                result = check_false_allow(observed, model_failed=False)
+                self.assertIs(result["false_allow"], expected)
+        # What was seen still counts, whatever is missing around it.
+        ends = [window[0], make_window(levels=[2] * 61)[-1]]
+        self.assertIs(check_false_allow(ends, model_failed=False)["false_allow"], True)
+
+    def test_a_boolean_is_not_a_pressure_level(self):
+        window = make_window()
+        window[7]["levels"]["3"]["pressure_level"]["value"] = True
+        self.assertIsNone(check_false_allow(window, model_failed=False)["false_allow"])
 
     def test_missing_data_is_not_a_proof(self):
         self.assertIsNone(self.check(levels=[1] * 60 + [None])["false_allow"])

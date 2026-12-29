@@ -26,6 +26,7 @@ STATUS_BY_CODE = {
 
 PROVENANCES = frozenset({"MEASURED", "COMPUTED", "APPROXIMATE", "ASSUMED", "UNKNOWN"})
 KINDS = frozenset({"gauge", "counter", "rate", "category"})
+NUMERIC_KINDS = KINDS - {"category"}
 METRIC_KEYS = frozenset({"value", "unit", "kind", "source", "provenance", "reason"})
 ENVELOPE_KEYS = (
     "schema_version",
@@ -51,6 +52,20 @@ def _check_finite(value: Any) -> None:
         raise SchemaError("NaN and infinities are not allowed in JSON v1")
 
 
+def is_number(value: Any) -> bool:
+    """A finite int or float. In Python bool is an int, but True is not a measurement of 1."""
+    return type(value) in (int, float) and math.isfinite(value)
+
+
+def _value_problem(value: Any, kind: Any) -> str | None:
+    """Why a known (not null) value cannot be the value of a metric of this kind."""
+    if isinstance(value, bool):
+        return "a boolean is not a metric value"
+    if kind in NUMERIC_KINDS and not is_number(value):
+        return f"a {kind} must be a finite number"
+    return None
+
+
 def metric(
     value: Any,
     unit: str,
@@ -64,9 +79,11 @@ def metric(
         raise SchemaError(f"unknown provenance {provenance!r}")
     if kind not in KINDS:
         raise SchemaError(f"unknown kind {kind!r}")
-    if not isinstance(value, (int, float, str, bool, type(None))):
+    if not isinstance(value, (int, float, str, type(None))):
         raise SchemaError("metric value must be a scalar or null")
     _check_finite(value)
+    if value is not None and (problem := _value_problem(value, kind)):
+        raise SchemaError(problem)
     if provenance == "UNKNOWN":
         if value is not None:
             raise SchemaError("UNKNOWN metric must have value null")
@@ -174,6 +191,8 @@ def _walk_metrics(obj: Any, path: str, problems: list[str]) -> None:
                 problems.append(f"{path}: UNKNOWN needs null value and a reason")
             if obj["provenance"] != "UNKNOWN" and obj["value"] is None:
                 problems.append(f"{path}: null value without UNKNOWN")
+            if obj["value"] is not None and (bad := _value_problem(obj["value"], obj["kind"])):
+                problems.append(f"{path}: {bad}")
             return
         for key, val in obj.items():
             _walk_metrics(val, f"{path}.{key}", problems)
@@ -204,7 +223,7 @@ def validate_envelope(obj: Any) -> list[str]:
         problems.append("status does not match exit_code")
     if type(obj["samples"]) is not int or obj["samples"] < 0:
         problems.append("samples must be a non-negative integer")
-    if not isinstance(obj["window_s"], (int, float)) or obj["window_s"] < 0:
+    if not is_number(obj["window_s"]) or obj["window_s"] < 0:
         problems.append("window_s must be a non-negative number")
     for list_key in ("warnings", "errors"):
         entries = obj[list_key]

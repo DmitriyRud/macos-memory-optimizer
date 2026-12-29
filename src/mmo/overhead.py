@@ -6,19 +6,25 @@
   3. The configuration (`qwen3_5_4b_overhead_mib`) replaces it only when it is larger.
   4. `qwen3_5_4b_overhead_mib = "measured"` takes the measurement as it is.
 
+  5. The measurement supports an ALLOW only for the artifact and the engine build it was made
+     with (mmo.identity). On any other build it stays a guide for the size.
+
 So a setting can make the answer more careful but never less. Only qwen3.5:4b has a setting.
 Whether the value covers the request is decided by the measurement alone.
 """
 
 from __future__ import annotations
 
+from dataclasses import replace
 from pathlib import Path
 from typing import Any
 
+from mmo import identity
 from mmo import llm_estimate as le
 from mmo.config import DEFAULT_POLICY, MEASURED_KEYWORD, Policy
 
 CALIBRATED_MODEL = "qwen3.5:4b"
+CALIBRATION_KV_BITS = 16  # KV width in `weights_plus_kv_bytes` of the reports
 CALIBRATION_PROFILE: dict[str, Any] = {
     "engine": "mlx",
     "engine_version": "Ollama 0.40.23",
@@ -45,6 +51,36 @@ CALIBRATION_RUNS: tuple[dict[str, Any], ...] = (
         "bytes": 3_612_901_360,
     },
 )
+# Runs stopped by WARN: docs/research/llm-runs/2026-12-28-9b-calibration.json and
+# 2026-12-28-9b-calibration-rerun.json. `peak` is a lower bound of the process peak before the
+# stop, never an overhead. A test keeps them equal to the reports.
+INTERRUPTED_RUNS: tuple[dict[str, Any], ...] = tuple(
+    {"model": "qwen3.5:9b", "engine": "mlx", "context_tokens": 4096, "batch": 1, "peak": peak,
+     "status": "aborted_warn"}
+    for peak in (6_917_609_136, 8_097_716_824, 11_880_536_712)
+)
+
+
+def _with_packaged_interruptions(measured: dict[str, Any], model_ref: str,
+                                 requested: le.CalibrationProfile) -> dict[str, Any]:
+    """The known interrupted runs count even when the reports are not installed.
+
+    The reports hold the same runs, so the larger number wins and nothing is counted twice.
+    """
+    peaks = [run["peak"] for run in INTERRUPTED_RUNS
+             if le.same_model(run["model"], model_ref)
+             and le.CalibrationProfile.from_entry(run).matches(requested, risk=True)]
+    if len(peaks) <= measured["interrupted_count"]:
+        return measured
+    if measured["bytes"] is None:
+        return le._no_overhead(
+            f"{le.OVERHEAD_REASON}; завершённых замеров нет, сведения о прерванных запусках "
+            "взяты из пакета",
+            measured["files_checked"], interrupted=peaks,
+            profile_conflict=measured["profile_conflict"])
+    known = measured["risk_peak_lower_bound_bytes"]
+    return {**measured, "interrupted_count": len(peaks),
+            "risk_peak_lower_bound_bytes": max(filter(None, (known, *peaks)))}
 
 
 def _packaged_samples() -> list[le.RunSample]:
@@ -137,25 +173,81 @@ def engine_overhead(
     prefill_block: int | None = None,
     mtp: bool | None = None,
     runs_dir: Path | None = None,
+    observed: identity.Observed | None = None,
+    kv_bits: int = CALIBRATION_KV_BITS,
 ) -> dict[str, Any]:
-    """Size with `calibrated` and `note`; bytes is None when nothing was ever measured."""
-    measured = le.calibrate_engine_overhead(
-        runs_dir, model=model_ref, engine=engine, context_tokens=context, batch=batch,
-        engine_version=engine_version, weights_id=weights_id, prefill_block=prefill_block, mtp=mtp,
+    """Size with `calibrated`, `note` and `identity`; bytes is None when nothing was measured.
+
+    `observed` is what this Mac really has. Without it the measurement is only looked up: its
+    identity stays unconfirmed, and mmo.verdict does not answer ALLOW.
+
+    The overhead is the measured peak minus the weights and a cache of CALIBRATION_KV_BITS.
+    With a smaller `kv_bits` the total would fall below that very peak, so it does not count
+    as measured either.
+    """
+    given = le.CalibrationProfile(engine, engine_version, weights_id, prefill_block, mtp)
+    found = _lookup(model_ref, context, batch, policy, given, runs_dir)
+    if observed is None:
+        return {**found, "identity": identity.unchecked()}
+    # The observed build selects its own profile when the runs of several builds are on file.
+    exact = replace(
+        given,
+        engine_version=engine_version or observed.engine_version,
+        weights_id=weights_id or observed.weights_id,
     )
+    if exact != given:
+        narrowed = _lookup(model_ref, context, batch, policy, exact, runs_dir)
+        if narrowed["calibrated"]:
+            found = narrowed
+    if found["profile"] is None:
+        return {**found, "identity": identity.unchecked(identity.NO_PROFILE)}
+    result = identity.check(le.CalibrationProfile(**found["profile"]), given, observed)
+    if not found["calibrated"] or (result["confirmed"] and kv_bits >= CALIBRATION_KV_BITS):
+        return {**found, "identity": result}
+    # The number stays: it makes the size larger, so the answer more careful.
+    note = (
+        f"оверхед измерен при KV {CALIBRATION_KV_BITS} бит, для KV {kv_bits} бит замера нет"
+        if result["confirmed"]
+        else f"замер относится к другой сборке или она не подтверждена: {result['reason']}"
+    )
+    return {
+        **found,
+        "identity": result,
+        "calibrated": False,
+        "provenance": le.APPROXIMATE,
+        "evidence_class": le.EVIDENCE_ADVISORY,
+        "evidence_note": f"{note}; аналитический ориентир (advisory), не даёт ALLOW",
+        "note": "; ".join(filter(None, (note, found["note"]))),
+    }
+
+
+def _lookup(
+    model_ref: str,
+    context: int,
+    batch: int,
+    policy: Policy,
+    requested: le.CalibrationProfile,
+    runs_dir: Path | None,
+) -> dict[str, Any]:
+    """The measurement for this profile joined with the configuration."""
+    engine = requested.engine
+    measured = le.calibrate_engine_overhead(
+        runs_dir, model=model_ref, context_tokens=context, batch=batch, **vars(requested)
+    )
+    measured = _with_packaged_interruptions(measured, model_ref, requested)
     if le.normalize_model_ref(model_ref) != CALIBRATED_MODEL:
         return _enforce_legacy_rule(measured)
     if measured["bytes"] is None:
         # A missing report may use the packaged snapshot. Rejected evidence must stay rejected.
-        requested = le.CalibrationProfile(None, engine_version, weights_id, prefill_block, mtp)
+        any_engine = replace(requested, engine=None)
         if (
             measured["interrupted_count"]
             or measured["profile_conflict"]
-            or not any(le.CalibrationProfile.from_entry(r).matches(requested)
+            or not any(le.CalibrationProfile.from_entry(r).matches(any_engine)
                        for r in CALIBRATION_RUNS)
         ):
             return measured
-        measured = _packaged_measurement(context, batch, engine, requested)
+        measured = _packaged_measurement(context, batch, engine, any_engine)
     measured = _enforce_legacy_rule(measured)
     configured = policy.qwen3_5_4b_overhead_mib
     if configured == MEASURED_KEYWORD:

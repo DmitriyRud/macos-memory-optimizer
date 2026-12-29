@@ -24,6 +24,7 @@ from llm_helpers import (
 )
 from mmo import llm_estimate as le
 from mmo import matrix
+from mmo import model_sources as ms
 from test_estimate_cli import GPU, EstimateCase, huge, roomy
 from test_gguf import DISK, KEYS, LLAMA
 
@@ -91,9 +92,10 @@ class Matrix(EstimateCase):
     def test_each_column_uses_only_the_requested_profile_and_completed_runs(self):
         ref = "other:4b"
         write_store(self.root, ref, DISK_4B, config_4b(), header_4b())
+        weights_id, engine_version = ms.artifact_id(ref, self.root), "Ollama 0.40.23"
         run = {"model": ref, "engine": "mlx", "ctx": 8192, "batch": 1,
-               "engine_version": "v1", "weights_id": "a", "prefill_block": 512, "mtp": False,
-               "measured_overhead_bytes": 100}
+               "engine_version": engine_version, "weights_id": weights_id,
+               "prefill_block": 512, "mtp": False, "measured_overhead_bytes": 100}
         entries = [run, dict(run, measured_overhead_bytes=200),
                    dict(run, mtp=True, measured_overhead_bytes=300),
                    dict(run, status="interrupted", measured_overhead_bytes=400),
@@ -102,8 +104,9 @@ class Matrix(EstimateCase):
             le, "default_llm_runs_dir", return_value=Path(tmp)
         ):
             (Path(tmp) / "run.json").write_text(json.dumps(entries), "utf-8")
-            _, env = self.matrix(ref, "--contexts", "4096,8192", "--engine-version", "v1",
-                                 "--weights-id", "a", "--prefill-block", "512", "--mtp", "false")
+            _, env = self.matrix(ref, "--contexts", "4096,8192",
+                                 "--engine-version", engine_version, "--weights-id", weights_id,
+                                 "--prefill-block", "512", "--mtp", "false")
             for cell in env["data"]["rows"][0]["cells"]:
                 self.assertTrue(cell["engine_overhead_calibrated"])
                 self.assertEqual(cell["engine_overhead"]["value"], 200)

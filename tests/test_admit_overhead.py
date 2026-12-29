@@ -12,6 +12,7 @@ from unittest.mock import patch
 from helpers import PAGE, SystemState, balanced_counters, make_window, run_cli
 from llm_helpers import DISK_4B, DISK_9B, QWEN_4B, QWEN_9B, config_4b, config_9b, write_store
 from mmo import llm_estimate as le
+from mmo import model_sources as ms
 from mmo.admission import evaluate
 from mmo.config import DEFAULT_POLICY
 from mmo.consumer import admission_permits
@@ -190,8 +191,10 @@ class CalibratedModel(OverheadCase):
                          ("--prefill-block", "1024")):
                 with self.subTest(args=args):
                     self.assert_not_measured(self.admit(QWEN_4B, 10 * le.GIB, *args))
+            # One of the two profiles is selected, but it is not the build of this Mac.
             env = self.admit(QWEN_4B, 10 * le.GIB, "--mtp", "false")
-            self.assertEqual(env["data"]["decision"], "ALLOW")
+            self.assert_not_measured(env)
+            self.assertEqual(env["data"]["estimate"]["engine_overhead"]["value"], OVERHEAD)
         for args in (("--mtp", "true"), ("--engine-version", "v2"), ("--weights-id", "a"),
                      ("--prefill-block", "1024")):
             with self.subTest(args=args):
@@ -211,7 +214,7 @@ class CalibratedModel(OverheadCase):
             "model": OTHER,
             "engine": "mlx",
             "engine_version": "Ollama 0.40.23",
-            "weights_id": "sha256:abcd",
+            "weights_id": ms.artifact_id(OTHER, self.root),
             "prefill_block": 2048,
             "mtp": False,
             "ctx": 8192,
@@ -266,12 +269,13 @@ class CalibratedModel(OverheadCase):
         window = evaluate(make_window())
         fit = {"code": "FITS", "reason_codes": []}
         incomplete_profile = {**CALIBRATION_PROFILE, "mtp": None}
+        same = {"confirmed": True}
         for bad in (
-            {"bytes": 1, "calibrated": True, "legacy": True, "note": None},
+            {"bytes": 1, "calibrated": True, "legacy": True, "note": None, "identity": same},
             {"bytes": 1, "calibrated": True, "legacy": False, "profile": incomplete_profile,
-             "note": None},
+             "note": None, "identity": same},
         ):
-            result = combine(window, fit, "ok", True, bad)
+            result = combine(window, fit, "ok", True, bad, None)
             self.assertEqual((result.decision, result.reason), NOT_MEASURED)
             self.assertIn("профиль калибровки не полный", result.explanation)
 
@@ -404,8 +408,9 @@ class OtherModels(OverheadCase):
         window = evaluate(make_window())
         fit = {"code": "FITS", "reason_codes": []}
         for cls in ("advisory", "interrupted"):
-            forged = {"bytes": 1, "calibrated": True, "evidence_class": cls, "note": None}
-            res = combine(window, fit, "ok", True, forged)
+            forged = {"bytes": 1, "calibrated": True, "evidence_class": cls, "note": None,
+                      "identity": {"confirmed": True}}
+            res = combine(window, fit, "ok", True, forged, None)
             self.assertEqual((res.decision, res.reason), NOT_MEASURED)
             self.assertEqual(res.evidence_class, cls)
             tampered = {
@@ -443,6 +448,7 @@ class OtherModels(OverheadCase):
                         {"code": fit["status"], "reason_codes": fit["reason_codes"]},
                         "",
                         True,
+                        weights_gap=None,
                     )
                     for args in ((), self.policy(9000)):
                         env = self.admit(ref, gib * le.GIB, *args)

@@ -12,6 +12,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
+from mmo import identity
 from mmo import llm_estimate as le
 from mmo import model_sources as ms
 from mmo.envelope import issue, metric, unknown
@@ -51,6 +52,8 @@ class ModelSize:
     total: dict[str, Any]
     lower_bound: dict[str, Any]  # known parts only; decides nothing but "does not fit"
     roles: dict[str, Any] | None
+    # Why the size does not describe files on this Mac; None when it does. Blocks ALLOW.
+    weights_gap: str | None
 
 
 def _weights(
@@ -82,6 +85,25 @@ def _weights(
     return le.size(None, None, f"{reason}{hint}"), req.params, None
 
 
+def _weights_gap(
+    req: ModelRequest,
+    manifest: dict[str, Any] | None,
+    weights: dict[str, Any],
+    own_config: dict[str, Any] | None,
+) -> str | None:
+    """Why the size is a calculation and not the size of files on this Mac; None when it is."""
+    if req.safetensors is not None:
+        if weights["bytes"] is None:
+            return weights["reason"]
+    elif le.weights_from_manifest(manifest)[0] is None:
+        return "файлы весов не найдены: размер рассчитан по формуле, а не прочитан"
+    elif absent := ms.absent_weight_files(manifest, req.models_dir):
+        return f"файлов весов из манифеста нет на диске или у них другой размер: {absent}"
+    if req.config is not None and req.config != own_config:
+        return "config.json задан вручную и не совпадает с конфигурацией файлов модели"
+    return None
+
+
 def resolve_context(ref: str, models_dir: Path, given: int | None) -> tuple[int, str]:
     """(tokens, source): the argument, then num_ctx of the local Ollama model, then the default."""
     if given is not None:
@@ -95,17 +117,26 @@ def resolve_context(ref: str, models_dir: Path, given: int | None) -> tuple[int,
 
 def size_model(req: ModelRequest) -> ModelSize:
     manifest, _ = ms.read_manifest(req.ref, req.models_dir)
-    config = req.config or ms.ollama_config(manifest, req.models_dir)
-    if config is None and req.safetensors is not None:
+    own_config = ms.ollama_config(manifest, req.models_dir)
+    if own_config is None and req.safetensors is not None:
         folder = req.safetensors if req.safetensors.is_dir() else req.safetensors.parent
-        config = le.read_config_json(folder / ms.CONFIG_LAYER)
-    if config is None and req.safetensors is None:
-        config = ms.ollama_gguf(manifest, req.models_dir)
+        own_config = le.read_config_json(folder / ms.CONFIG_LAYER)
+    if own_config is None and req.safetensors is None:
+        own_config = ms.ollama_gguf(manifest, req.models_dir)
+    config = req.config or own_config
     weights, params, info = _weights(req, manifest, config)
+    weights_gap = _weights_gap(req, manifest, weights, own_config)
     kv = le.estimate_kv_cache(config, req.context, req.batch, req.kv_bits)
     overhead = req.overhead or le.calibrate_engine_overhead(
         model=req.ref, engine=req.engine, context_tokens=req.context, batch=req.batch
     )
+    if weights_gap is not None and overhead["evidence_class"] == le.EVIDENCE_MEASURED:
+        # A measured overhead on top of calculated weights is not a measured answer.
+        overhead = {
+            **overhead,
+            "evidence_class": le.EVIDENCE_ADVISORY,
+            "evidence_note": f"веса не подтверждены: {weights_gap}; не даёт ALLOW",
+        }
     known = [part for part in (weights, kv, overhead) if part["bytes"] is not None]
     known_sum = sum(part["bytes"] for part in known)
     missing = [
@@ -124,7 +155,9 @@ def size_model(req: ModelRequest) -> ModelSize:
         source = "сумма известных частей"
         lower_bound = le.size(known_sum, source, None, provenance=le.sum_provenance(*known))
     roles = le.classify_weights_by_role(info, config) if info is not None else None
-    return ModelSize(req, config, weights, params, kv, overhead, total, lower_bound, roles)
+    return ModelSize(
+        req, config, weights, params, kv, overhead, total, lower_bound, roles, weights_gap
+    )
 
 
 def classify(model: ModelSize, limits: dict[str, Any]) -> dict[str, Any]:
@@ -240,6 +273,8 @@ def warnings_for(model: ModelSize, fit: dict[str, Any]) -> list[dict[str, str]]:
                          overhead["config_ignored"]))
     if model.weights["provenance"] == le.APPROXIMATE:
         out.append(issue("weights_approximate", "weights", model.weights["source"]))
+    if model.weights_gap is not None and model.weights["bytes"] is not None:
+        out.append(issue("weights_not_confirmed", "weights", model.weights_gap))
     if fit["gpu_limit_check"] == le.FIT_UNKNOWN and model.total["bytes"] is not None:
         out.append(
             issue(
@@ -296,9 +331,12 @@ def build_report(model: ModelSize, limits: dict[str, Any], fit: dict[str, Any]) 
         "required": size_metric(model.total, "веса + KV-кэш + оверхед движка"),
         "required_lower_bound": size_metric(model.lower_bound, "сумма известных частей"),
         "weights": size_metric(model.weights, "веса модели"),
+        "weights_confirmed": model.weights_gap is None,
+        "weights_note": model.weights_gap,
         "kv_cache": size_metric(model.kv, "KV-кэш"),
         "engine_overhead": size_metric(model.overhead, "замеры прогонов движка"),
         "engine_overhead_calibrated": model.overhead["calibrated"],
+        "calibration_identity": model.overhead.get("identity") or identity.unchecked(),
         "parameters": (
             metric(model.params, "count", "gauge", params_source, le.COMPUTED)
             if model.params is not None

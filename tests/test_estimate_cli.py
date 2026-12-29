@@ -21,6 +21,7 @@ from llm_helpers import (
     config_4b,
     config_9b,
     header_4b,
+    measured_artifact,
     safetensors_bytes,
     write_store,
 )
@@ -54,6 +55,9 @@ class EstimateCase(unittest.TestCase):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         self.root = Path(tmp.name)
+        patcher = measured_artifact()
+        patcher.start()
+        self.addCleanup(patcher.stop)
 
     def estimate(
         self,

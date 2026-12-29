@@ -9,6 +9,10 @@ Rules are applied top to bottom:
 Growth means more than zero swap.used or Swapouts in any interval, or more Pageouts
 than the configured threshold (mmo.config, default 0: any growth). Free + Inactive,
 load average and percents do not vote. Nothing is started, stopped or unloaded.
+
+A window is invalid when one of its points contradicts itself: a boolean or a negative number
+in place of a signal, a pressure level that does not match the pressure state, or a page
+balance called VALID in a snapshot marked as inconsistent.
 """
 
 from __future__ import annotations
@@ -17,9 +21,9 @@ from dataclasses import dataclass, field
 from typing import Any
 
 from mmo.config import DEFAULT_POLICY, Policy
-from mmo.envelope import EXIT_OK, EXIT_PARTIAL, issue
-from mmo.metrics import OUT_OF_RANGE_REJECT_COUNT
-from mmo.series import TREND_SIGNALS, compute_rates, point_value
+from mmo.envelope import EXIT_OK, EXIT_PARTIAL, is_number, issue
+from mmo.metrics import OUT_OF_RANGE_REJECT_COUNT, PRESSURE_STATES
+from mmo.series import TREND_SIGNALS, compute_rates, point_value, signal_value
 
 WINDOW_POINTS = 61
 STEP_TARGET_S = 10.0
@@ -67,9 +71,45 @@ class AdmissionResult:
         }
 
 
-def _reliable_level(point: dict[str, Any]) -> int | None:
+def reliable_level(point: dict[str, Any]) -> int | None:
+    """1, 2 or 4 as an integer: True == 1 in Python, but it is not a pressure level."""
     value = point_value(point, "3", "pressure_level")
-    return value if isinstance(value, int) and value in RELIABLE_LEVELS else None
+    return value if type(value) is int and value in RELIABLE_LEVELS else None
+
+
+def _reconciliation_conflict(point: dict[str, Any]) -> bool:
+    """The page balance is called VALID against the residual or the range of the same point."""
+    if point_value(point, "1", "reconciliation") != "VALID":
+        return False
+    residual, low, high = (point_value(point, "1", key)
+                           for key in ("residual", "tolerance_min", "tolerance_max"))
+    if type(residual) is not int:
+        return True
+    # Points written by 0.1.0 have no range; the build is judged separately (mmo.os_build).
+    return is_number(low) and is_number(high) and not low <= residual <= high
+
+
+def _contradictions(points: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Points that cannot be true as a whole. Each one closes the admission."""
+    found: dict[str, list[int]] = {}
+    for i, point in enumerate(points):
+        level = point_value(point, "3", "pressure_level")
+        broken = [name for name, (layer, key, _) in TREND_SIGNALS.items()
+                  if point_value(point, layer, key) is not None
+                  and signal_value(point, name) is None]
+        if broken or isinstance(level, bool):
+            found.setdefault("invalid_metric", []).append(i)
+        if (known := reliable_level(point)) is not None \
+                and point_value(point, "3", "pressure_state") != PRESSURE_STATES[known]:
+            found.setdefault("pressure_conflict", []).append(i)
+        # INCONSISTENT and UNKNOWN balances are reported as layer1_invalid by the caller.
+        if point.get("inconsistent_snapshot") is not False \
+                and point_value(point, "1", "reconciliation") in ("VALID", "OUT_OF_RANGE"):
+            found.setdefault("inconsistent_snapshot", []).append(i)
+        if _reconciliation_conflict(point):
+            found.setdefault("reconciliation_conflict", []).append(i)
+    return [{"code": code, "detail": f"indices {indices[:10]}"}
+            for code, indices in found.items()]
 
 
 def _has_growth(deltas: dict[str, list[float | None]], policy: Policy) -> bool:
@@ -80,7 +120,7 @@ def _has_growth(deltas: dict[str, list[float | None]], policy: Policy) -> bool:
 
 def evaluate(points: list[dict[str, Any]], extra_problems: list[dict[str, Any]] | None = None,
              policy: Policy = DEFAULT_POLICY) -> AdmissionResult:
-    levels = [_reliable_level(p) for p in points]
+    levels = [reliable_level(p) for p in points]
     rates = compute_rates(points, policy.boot_time_tolerance_s)
     problems: list[dict[str, Any]] = list(extra_problems or [])
     warnings: list[dict[str, str]] = []
@@ -91,6 +131,7 @@ def evaluate(points: list[dict[str, Any]], extra_problems: list[dict[str, Any]] 
     unknown_idx = [i for i, lv in enumerate(levels) if lv is None]
     if unknown_idx:
         problems.append({"code": "unknown_pressure", "detail": f"indices {unknown_idx[:10]}"})
+    problems.extend(_contradictions(points))
     for brk in rates.breaks:
         problems.append({"code": "discontinuity", "detail": f"{brk['reason']} at {brk['index']}"})
     for i, dt in enumerate(rates.intervals, start=1):

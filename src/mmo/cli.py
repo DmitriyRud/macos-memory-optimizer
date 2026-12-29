@@ -24,6 +24,7 @@ from mmo import admission as adm
 from mmo import (
     advice,
     history,
+    identity,
     llm_estimate,
     llm_fit,
     matrix,
@@ -813,24 +814,35 @@ def _gpu_limit(ctx: Context) -> dict[str, Any]:
     return llm_estimate.read_iogpu_wired_limit(ctx.runner, ctx.gpu_limit_fn)
 
 
-def _model_overhead(args: argparse.Namespace, request: llm_fit.ModelRequest,
-                    policy: Policy, context: int) -> dict[str, Any]:
-    return engine_overhead(
+def _observed_build(ctx: Context, request: llm_fit.ModelRequest) -> identity.Observed:
+    """The artifact and the engine of this Mac, to compare with the calibration profile."""
+    # The digest describes the weights in the Ollama store, not the files of --safetensors.
+    weights_id = None if request.safetensors is not None else model_sources.artifact_id(
+        request.ref, request.models_dir)
+    return identity.Observed(weights_id, identity.installed_engine_version(ctx.fs, ctx.home))
+
+
+def _model_overhead(ctx: Context, args: argparse.Namespace, request: llm_fit.ModelRequest,
+                    policy: Policy) -> Callable[[int], dict[str, Any]]:
+    """The engine overhead as a function of the context."""
+    observed = _observed_build(ctx, request)
+    return lambda context: engine_overhead(
         request.ref, context, request.batch, policy, engine=request.engine,
         engine_version=args.engine_version, weights_id=args.weights_id,
         prefill_block=args.prefill_block, mtp=None if args.mtp is None else args.mtp == "true",
+        observed=observed, kv_bits=request.kv_bits,
     )
 
 
-def _sized_model(args: argparse.Namespace, policy: Policy) -> llm_fit.ModelSize:
+def _sized_model(ctx: Context, args: argparse.Namespace, policy: Policy) -> llm_fit.ModelSize:
     """One size for `estimate` and `admit`: both count the same engine overhead."""
     request = _model_request(args)
-    overhead = _model_overhead(args, request, policy, request.context)
+    overhead = _model_overhead(ctx, args, request, policy)(request.context)
     return llm_fit.size_model(replace(request, overhead=overhead))
 
 
 def cmd_estimate(ctx: Context, args: argparse.Namespace) -> Outcome:
-    model = _sized_model(args, _load_policy(ctx, args))
+    model = _sized_model(ctx, args, _load_policy(ctx, args))
     col = _collector(ctx)
     info = col.build_info()
     limits = llm_estimate.extract_memory_limits(col.snapshot(info.build), _gpu_limit(ctx))
@@ -849,13 +861,13 @@ def cmd_matrix(ctx: Context, args: argparse.Namespace) -> Outcome:
                        "tokens separated by commas") from None
     args.context = contexts[0]
     policy = _load_policy(ctx, args)
-    model = _sized_model(args, policy)
+    model = _sized_model(ctx, args, policy)
     request = model.request
     col = _collector(ctx)
     info = col.build_info()
     table = matrix.build(
         model, contexts, col.snapshot(info.build), _gpu_limit(ctx),
-        lambda tokens: _model_overhead(args, request, policy, tokens))
+        _model_overhead(ctx, args, request, policy))
     data = matrix.to_data(table, request.engine)
     data["policy_config"] = policy.to_data()
     data["table"] = llm_estimate.render_quant_context_matrix(table)
@@ -885,7 +897,7 @@ def cmd_admit(ctx: Context, args: argparse.Namespace) -> Outcome:
     policy = _load_policy(ctx, args)
     if args.model is None and any(getattr(args, name) is not None for name in MODEL_OPTIONS):
         raise ArgError("model options need MODEL")
-    model = _sized_model(args, policy) if args.model is not None else None
+    model = _sized_model(ctx, args, policy) if args.model is not None else None
     col = _collector(ctx)
     info = col.build_info()
     gate = _trust_build(col, info.build, policy)
@@ -918,7 +930,7 @@ def cmd_admit(ctx: Context, args: argparse.Namespace) -> Outcome:
                                   "оверхед процесса для этой модели не измерен: "
                                   "ответ ALLOW невозможен"))
         result = verdict.combine(window, fit, report["fit"]["reason"], llm_fit.is_complete(fit),
-                                 model.overhead)
+                                 model.overhead, model.weights_gap)
     free_memory = None
     if result.decision in ("DEFER", "DENY"):
         free_memory, advice_warnings = _free_memory(ctx, model, limits, window)
@@ -930,6 +942,7 @@ def cmd_admit(ctx: Context, args: argparse.Namespace) -> Outcome:
         "explanation": result.explanation,
         "evidence_class": result.evidence_class,
         "evidence_note": result.evidence_note,
+        "calibration": verdict.calibration(result, args.model is not None),
         "risk_peak_lower_bound": report["risk_peak_lower_bound"] if report else None,
         "model": args.model,
         "window_valid": window.window_valid if window is not None else None,
@@ -1349,6 +1362,8 @@ def _text(env: dict[str, Any]) -> str:
             lines.append(f"ответ: {data['answer']} ({data['decision']} / {data['reason']})")
             lines.append(f"  {data['explanation']}")
             lines.append(f"  класс данных: {data['evidence_class']} — {data['evidence_note']}")
+            lines.append(f"  калибровка: {data['calibration']['status']} — "
+                         f"{data['calibration']['reason']}")
             if data.get("risk_peak_lower_bound") is not None:
                 count = (data.get("estimate") or {}).get("interrupted_runs", 0)
                 lines.append(

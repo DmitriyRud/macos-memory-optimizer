@@ -6,6 +6,7 @@ are never loaded and nothing is downloaded.
 
 from __future__ import annotations
 
+import hashlib
 import math
 import re
 from pathlib import Path
@@ -40,6 +41,34 @@ def read_manifest(model_ref: str, models_dir: Path) -> tuple[dict[str, Any] | No
         return None, "манифест модели не найден локально"
     data = le.read_config_json(path)
     return (data, None) if data is not None else (None, "манифест модели не читается")
+
+
+def artifact_id(model_ref: str, models_dir: Path) -> str | None:
+    """SHA-256 of the local manifest: the `weights_id` of the calibration runs.
+
+    The manifest lists the digest of every weight file, so another set of weights always has
+    another id. None when the model is not in the store.
+    """
+    try:
+        raw = le.manifest_path(model_ref, models_dir).read_bytes()
+    except OSError:
+        return None
+    return f"sha256:{hashlib.sha256(raw).hexdigest()}"
+
+
+def absent_weight_files(manifest: dict[str, Any] | None, models_dir: Path) -> int:
+    """Number of weight files of the manifest that are missing or have another size."""
+    absent = 0
+    for layer in _layers(manifest):
+        if layer.get("mediaType") not in le.TENSOR_MEDIA_TYPES:
+            continue
+        path = _blob_path(layer, models_dir)
+        try:
+            present = path is not None and path.stat().st_size == layer.get("size")
+        except OSError:
+            present = False
+        absent += not present
+    return absent
 
 
 def _blob_path(layer: dict[str, Any], models_dir: Path) -> Path | None:

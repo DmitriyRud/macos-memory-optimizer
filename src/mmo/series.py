@@ -13,7 +13,7 @@ from dataclasses import dataclass, field
 from typing import Any
 
 from mmo.config import DEFAULT_POLICY
-from mmo.envelope import metric_value, parse_rfc3339
+from mmo.envelope import is_number, metric_value, parse_rfc3339
 
 TREND_SIGNALS = {
     # name -> (layer, key, kind)
@@ -44,6 +44,13 @@ def point_value(point: dict[str, Any], layer: str, key: str) -> Any:
         return None
 
 
+def signal_value(point: dict[str, Any], name: str) -> int | float | None:
+    """A trend signal as a non-negative number; None for anything else, a boolean included."""
+    layer, key, _ = TREND_SIGNALS[name]
+    value = point_value(point, layer, key)
+    return value if is_number(value) and value >= 0 else None
+
+
 def _timestamp(point: dict[str, Any]) -> float | None:
     try:
         return parse_rfc3339(point["timestamp"])
@@ -61,7 +68,7 @@ def compute_rates(points: list[dict[str, Any]],
         b0, b1 = prev.get("boot_time"), cur.get("boot_time")
         # Round to ms: float subtraction near 1.8e9 would put exact 9.0/11.0 steps off the boundary.
         dt = None if t0 is None or t1 is None else round(t1 - t0, 3)
-        if not isinstance(b0, int) or not isinstance(b1, int):
+        if type(b0) is not int or type(b1) is not int:
             reason = "boot_time_unknown"
         elif not same_boot(b0, b1, boot_time_tolerance_s):
             reason = "reboot"
@@ -77,9 +84,9 @@ def compute_rates(points: list[dict[str, Any]],
                 result.deltas[name].append(None)
             continue
         assert dt is not None
-        for name, (layer, key, kind) in TREND_SIGNALS.items():
-            v0, v1 = point_value(prev, layer, key), point_value(cur, layer, key)
-            if not isinstance(v0, (int, float)) or not isinstance(v1, (int, float)):
+        for name, (_, _, kind) in TREND_SIGNALS.items():
+            v0, v1 = signal_value(prev, name), signal_value(cur, name)
+            if v0 is None or v1 is None:
                 result.unavailable.append({"index": i, "signal": name})
                 result.rates[name].append(None)
                 result.deltas[name].append(None)
@@ -123,7 +130,7 @@ def summarize(points: list[dict[str, Any]]) -> dict[str, Any]:
     """Median and quartiles (R-7) per gauge over the points that have a value."""
     summary: dict[str, Any] = {}
     for layer, key in SUMMARY_METRICS:
-        values = [v for p in points if isinstance(v := point_value(p, layer, key), (int, float))]
+        values = [v for p in points if is_number(v := point_value(p, layer, key))]
         unit = None
         for p in points:
             try:

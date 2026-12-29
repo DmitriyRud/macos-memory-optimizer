@@ -4,11 +4,16 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import struct
 from pathlib import Path
 from typing import Any
+from unittest.mock import patch
 
 from helpers import ROOT
+from mmo import llm_estimate as le
+from mmo import model_sources as ms
+from mmo.overhead import CALIBRATION_PROFILE
 
 TENSOR = "application/vnd.ollama.image.tensor"
 JSON_LAYER = "application/vnd.ollama.image.json"
@@ -91,14 +96,14 @@ def write_store(
     gguf: bytes | None = None,
     params: dict[str, Any] | None = None,
 ) -> Path:
-    """Ollama store with one tensor layer; blobs are written only for given content."""
+    """Ollama store with one tensor layer; the weight file is sparse, without a payload."""
 
     def layer(content: bytes | None, media: str, size: int, name: str) -> dict[str, Any]:
-        digest = hashlib.sha256(content or name.encode()).hexdigest()
-        if content is not None:
-            blob = models_dir / "blobs" / f"sha256-{digest}"
-            blob.parent.mkdir(parents=True, exist_ok=True)
-            blob.write_bytes(content)
+        digest = hashlib.sha256(content or f"{model_ref} {name}".encode()).hexdigest()
+        blob = models_dir / "blobs" / f"sha256-{digest}"
+        blob.parent.mkdir(parents=True, exist_ok=True)
+        blob.write_bytes(content or b"")
+        os.truncate(blob, size)
         return {"mediaType": media, "digest": f"sha256:{digest}", "size": size, "name": name}
 
     tensor = gguf or (safetensors_bytes(header) if header else None)
@@ -114,3 +119,15 @@ def write_store(
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps({"schemaVersion": 2, "layers": layers}), encoding="utf-8")
     return models_dir
+
+
+def measured_artifact() -> Any:
+    """Patcher: the synthetic manifest of 4b stands for the artifact of the calibration runs."""
+    real = ms.artifact_id
+
+    def artifact_id(ref: str, models_dir: Path) -> str | None:
+        found = real(ref, models_dir)
+        measured = found is not None and le.same_model(ref, QWEN_4B)
+        return CALIBRATION_PROFILE["weights_id"] if measured else found
+
+    return patch.object(ms, "artifact_id", artifact_id)

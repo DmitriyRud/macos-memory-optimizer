@@ -17,6 +17,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
 from mmo.cli import Context, main  # noqa: E402
+from mmo.identity import OLLAMA_INFO_PLIST  # noqa: E402
 from mmo.metrics import SYSCTL_NAMES, RawSnapshot, compute_snapshot, split_warnings  # noqa: E402
 from mmo.redact import Redactor  # noqa: E402
 from mmo.runner import Result, check_argv, check_change_argv  # noqa: E402
@@ -31,6 +32,8 @@ BOOT = 1797590667
 T0 = 1797597426.0
 FAKE_USER = "testuser"
 FAKE_HOME = "/Users/testuser"
+# The engine build of the calibration runs, installed on the fake Mac.
+OLLAMA_APP = {OLLAMA_INFO_PLIST: {"CFBundleShortVersionString": "0.40.23"}}
 
 FORBIDDEN_PREFIXES = (
     ("sudo",), ("kill",), ("pkill",), ("killall",),
@@ -286,7 +289,7 @@ def run_cli(argv: list[str], state: SystemState | None = None, *, fs: FakeFS | N
     out, err = io.StringIO(), io.StringIO()
     ctx = Context(runner=runner, changer=changer or FakeChanger(), clock=clock, sleep=clock.sleep,
                   monotonic=clock.monotonic, redactor=Redactor(FAKE_HOME, FAKE_USER),
-                  uid=501, home=FAKE_HOME, fs=fs or FakeFS(),
+                  uid=501, home=FAKE_HOME, fs=fs or FakeFS(dict(OLLAMA_APP)),
                   footprint_fn=footprint_fn or (lambda pid: (None, "denied")),
                   gpu_limit_fn=lambda: gpu_limit, process_path_fn=(process_paths or {}).get,
                   self_pid=4242, stdout=out, stderr=err)

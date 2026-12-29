@@ -10,12 +10,14 @@ Rules are applied top to bottom; a wrong ALLOW is worse than a wrong DEFER:
   window UNKNOWN                               -> UNKNOWN / INVALID_WINDOW
   model size, memory state or GPU limit unknown -> UNKNOWN / ..._UNKNOWN
   fits with less than the reserve              -> DEFER / MODEL_TIGHT
+  weights calculated, not read from files      -> UNKNOWN / WEIGHTS_NOT_CONFIRMED
   overhead not measured for this request       -> UNKNOWN / ENGINE_OVERHEAD_UNCALIBRATED
   otherwise                                    -> ALLOW / FITS_AND_STABLE
 
 The size of a model includes its measured process overhead (mmo.overhead). A model without
 such a measurement needs more memory than its known size by an unknown amount: that can
-still prove "no", but never ALLOW.
+still prove "no", but never ALLOW. The same holds for a measurement of another artifact or
+engine build (mmo.identity) and for weights calculated by a formula.
 
 Nothing is started, stopped or unloaded: the caller acts on the answer.
 """
@@ -25,11 +27,12 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Any
 
+from mmo import identity
 from mmo import llm_estimate as le
-from mmo.admission import RELIABLE_LEVELS, AdmissionResult
+from mmo.admission import STEP_MAX_S, AdmissionResult, reliable_level
 from mmo.config import DEFAULT_POLICY, Policy
 from mmo.envelope import EXIT_OK, EXIT_PARTIAL
-from mmo.series import compute_rates, point_value
+from mmo.series import compute_rates
 
 YES, NO, UNKNOWN_ANSWER = "можно", "нельзя", "неизвестно"
 ANSWERS = {"ALLOW": YES, "DEFER": NO, "DENY": NO, "UNKNOWN": UNKNOWN_ANSWER}
@@ -46,6 +49,15 @@ WINDOW_TEXT = {
 
 # Owner decision: what makes an ALLOW wrong after the fact. Pageouts alone do not.
 FALSE_ALLOW_CRITERIA = ("PRESSURE_WARN", "SWAP_GROWTH", "SWAPOUTS_GROWTH", "MODEL_FAILURE")
+
+# How far the rule itself was checked. There is no "validated" status yet: the effect of the
+# current thresholds and overhead on new pairs was never measured.
+CALIBRATION_NOT_VALIDATED, CALIBRATION_MISSING = "NOT_VALIDATED", "NOT_CALIBRATED"
+CALIBRATION_SOURCE = "docs/research/llm-runs/2026-12-26-calibration.md"
+CALIBRATION_REASON = (
+    "правило допуска получено на 12 парах qwen3.5:4b с одной машины и на независимых запусках "
+    "не проверялось; эффект внесённого оверхеда и область 4–7 GiB доступной памяти не измерены"
+)
 
 
 @dataclass(frozen=True)
@@ -64,6 +76,7 @@ def is_too_large(fit: dict[str, Any]) -> bool:
     return fit["code"] == "DOES_NOT_FIT" and bool(PERMANENT_LIMITS & set(fit["reason_codes"]))
 
 
+WEIGHTS_NOT_CHECKED = "наличие файлов весов не проверялось"
 PROFILE_REQUIRED_FIELDS = ("engine", "engine_version", "weights_id", "prefill_block", "mtp")
 INCOMPLETE_PROFILE_REASON = "профиль калибровки не полный"
 
@@ -80,6 +93,15 @@ def _profile_incomplete(overhead: dict[str, Any]) -> bool:
         if value is None or (isinstance(value, str) and value.strip().lower() in ("", "unknown")):
             return True
     return False
+
+
+def _identity_gap(overhead: dict[str, Any]) -> str | None:
+    """Why the measured profile is not proven to describe this Mac; None when it is."""
+    result = overhead.get("identity")
+    if isinstance(result, dict) and result.get("confirmed") is True:
+        return None
+    reason = result.get("reason") if isinstance(result, dict) else None
+    return reason or identity.NOT_CHECKED
 
 
 def evidence_of(overhead: dict[str, Any] | None) -> tuple[str, str]:
@@ -117,6 +139,8 @@ def evidence_of(overhead: dict[str, Any] | None) -> tuple[str, str]:
         and overhead.get("calibrated") is True
         and raw_cls in (None, le.EVIDENCE_MEASURED)
     ):
+        if gap := _identity_gap(overhead):
+            return le.EVIDENCE_ADVISORY, f"{gap}: аналитический ориентир (advisory), не даёт ALLOW"
         return (
             le.EVIDENCE_MEASURED,
             overhead.get("evidence_note") or le.EVIDENCE_NOTES[le.EVIDENCE_MEASURED],
@@ -142,11 +166,28 @@ def overhead_gap(overhead: dict[str, Any] | None) -> str | None:
     if ev_class == le.EVIDENCE_INTERRUPTED:
         return f"оверхед движка не измерен: {ev_note}"
     detail = overhead and overhead.get("note")
+    if overhead is not None and overhead.get("calibrated") is True:
+        detail = detail or _identity_gap(overhead)
     return detail or "оверхед движка для этой модели не измерен, реальный расход выше оценки"
 
 
+def calibration(verdict: Verdict, model_named: bool) -> dict[str, Any]:
+    """Status of the calibration behind an answer. It is shown next to ALLOW as well."""
+    measured = not model_named or verdict.evidence_class == le.EVIDENCE_MEASURED
+    return {
+        "status": CALIBRATION_NOT_VALIDATED if measured else CALIBRATION_MISSING,
+        "reason": CALIBRATION_REASON if measured
+        else f"{verdict.evidence_note}. Кроме того, {CALIBRATION_REASON}",
+        "independent_runs": 0,
+        "source": CALIBRATION_SOURCE,
+    }
+
+
 def _decide(
-    window: AdmissionResult | None, fit: dict[str, Any], overhead_measured: bool
+    window: AdmissionResult | None,
+    fit: dict[str, Any],
+    weights_confirmed: bool,
+    overhead_measured: bool,
 ) -> tuple[str, str]:
     if is_too_large(fit):
         return "DENY", "MODEL_TOO_LARGE"
@@ -165,6 +206,8 @@ def _decide(
         return "UNKNOWN", "GPU_LIMIT_UNKNOWN"
     if fit["code"] == "TIGHT":
         return "DEFER", "MODEL_TIGHT"
+    if not weights_confirmed:
+        return "UNKNOWN", "WEIGHTS_NOT_CONFIRMED"
     if not overhead_measured:
         return "UNKNOWN", "ENGINE_OVERHEAD_UNCALIBRATED"
     return "ALLOW", "FITS_AND_STABLE"
@@ -176,10 +219,12 @@ def combine(
     fit_text: str = "",
     fit_complete: bool = False,
     overhead: dict[str, Any] | None = None,
+    weights_gap: str | None = WEIGHTS_NOT_CHECKED,
 ) -> Verdict:
     """Join the window with the fit of a model; `fit` is None when no model was named.
 
     `overhead` is the engine overhead inside `fit`; without a measured one there is no ALLOW.
+    `weights_gap` says why the size of the weights is not the size of real files (None: it is).
     """
     if fit is None:
         assert window is not None
@@ -195,13 +240,18 @@ def combine(
         )
     ev_class, ev_note = evidence_of(overhead)
     gap = overhead_gap(overhead)
-    decision, reason = _decide(window, fit, gap is None)
+    if weights_gap is not None and ev_class == le.EVIDENCE_MEASURED:
+        ev_class = le.EVIDENCE_ADVISORY
+        ev_note = f"веса не подтверждены: {weights_gap}; не даёт ALLOW"
+    decision, reason = _decide(window, fit, weights_gap is None, gap is None)
     parts = [fit_text] if fit_text else []
     parts.append(
         f"условия: {WINDOW_TEXT[window.reason]}"
         if window is not None
         else "окно не собиралось: модель не поместится при любых условиях"
     )
+    if weights_gap is not None and reason == "WEIGHTS_NOT_CONFIRMED":
+        parts.append(f"веса не подтверждены: {weights_gap}")
     if gap is not None and reason == "ENGINE_OVERHEAD_UNCALIBRATED":
         parts.append(gap)
     window_ok = window is None or window.exit_code == EXIT_OK
@@ -223,9 +273,10 @@ def check_false_allow(
     """Was an ALLOW wrong, judging by the points observed after the model was loaded.
 
     false_allow is True with at least one reason, False only on complete data, and None
-    when nothing was found but some values are missing.
+    when nothing was found but some values are missing or two points are further apart than
+    one step of a window (STEP_MAX_S): a short WARN could hide in such a gap.
     """
-    levels = [point_value(p, "3", "pressure_level") for p in observed]
+    levels = [reliable_level(p) for p in observed]
     rates = compute_rates(observed, policy.boot_time_tolerance_s)
     found = {
         "PRESSURE_WARN": any(level in (2, 4) for level in levels),
@@ -236,8 +287,9 @@ def check_false_allow(
     reasons = [name for name in FALSE_ALLOW_CRITERIA if found[name]]
     complete = (
         len(observed) > 1
-        and all(level in RELIABLE_LEVELS for level in levels)
+        and None not in levels
         and not rates.breaks
+        and all(dt is not None and dt <= STEP_MAX_S for dt in rates.intervals)
         and not any(u["signal"] != "pageouts" for u in rates.unavailable)
     )
     return {"false_allow": True if reasons else (False if complete else None), "reasons": reasons}
