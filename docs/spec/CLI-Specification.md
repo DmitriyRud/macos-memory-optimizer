@@ -34,7 +34,7 @@ stdout содержит один объект UTF-8 без сопутствую�
 | data | Объект по команде, null при отсутствии результата |
 | warnings, errors | Массивы объектов с code, field, message (строки), пустые при отсутствии записей |
 
-Каждая метрика — объект с value (число, строка, логическое значение или null), unit (bytes, pages, percent, seconds, bytes/s, pages/s, count, level либо исходная единица), kind (gauge, counter, rate или category), source (строка), provenance (MEASURED, COMPUTED, APPROXIMATE, ASSUMED или UNKNOWN), reason (строка либо null). Для UNKNOWN обязательны null в value и непустая причина. Не выдавать NaN и бесконечности. Идентификаторы, время, флаги и решения — обычные скаляры. Каждая точка серии содержит timestamp и boot_time. Изменение смысла или удаление поля требует новой версии.
+Каждая метрика — объект с value (число, строка, логическое значение или null), unit (bytes, pages, percent, seconds, bytes/s, pages/s, count, level либо исходная единица), kind (gauge, counter, rate или category), source (строка), provenance (MEASURED, COMPUTED, APPROXIMATE, ASSUMED или UNKNOWN), reason (строка либо null). Для UNKNOWN обязательны null в value и непустая причина. Не выдавать NaN и бесконечности. У gauge, counter и rate значение — только число или null: логическое значение и строка в них — ошибка схемы (в Python `True == 1`, поэтому проверка строгая). Идентификаторы, время, флаги и решения — обычные скаляры. Каждая точка серии содержит timestamp и boot_time. Изменение смысла или удаление поля требует новой версии.
 
 В `data.levels["1"]` поле `layer1_unexplained_pages` — диагностическая вычисляемая метрика в страницах: `usable_pages − (free + speculative + active + inactive + throttled + wired + compressor_occupied)`. Она показывает необъяснённый остаток учёта слоя 1 и не означает ошибку или резерв. Поле не участвует в проверке M1, формировании `inconsistent_snapshot` или решении admission; для проверки M1 по-прежнему используется `levels["1"].reconciliation`.
 
@@ -56,6 +56,15 @@ stdout содержит один объект UTF-8 без сопутствую�
 |---|---|---|
 | `residual_out_of_range` | По точке: остаток вне диапазона, но в пределах 1% доступной памяти. Записи с одинаковым остатком сливаются в одну | `measure`, `admission` со свежим окном, а также одиночные снимки `memory`, `profile` и записи `collect` |
 | `layer1_residual_out_of_range` | Сводка по окну: число и индексы точек вне диапазона. Выдаётся при любом их числе от одной; при трёх и более дополняет проблему `layer1_out_of_range` | `measure`, `admission` со свежим окном, `admission --input` |
+
+Проблемы противоречивых данных (массив проблем окна, код 3, решение не выше `UNKNOWN / INVALID_WINDOW`; DENY и DEFER сохраняются):
+
+| Код | Смысл |
+|---|---|
+| `invalid_metric` | Сигнал или уровень давления — логическое значение, не число или отрицательное число |
+| `pressure_conflict` | Уровень давления не соответствует состоянию той же точки |
+| `inconsistent_snapshot` | Снимок не помечен как согласованный, но баланс слоя 1 назван `VALID` или `OUT_OF_RANGE` |
+| `reconciliation_conflict` | Баланс назван `VALID`, а остаток вне диапазона той же точки или не число |
 
 Код `processes`: footprint не считается обязательным полем. Неполное покрытие (footprint недоступен без root) даёт предупреждение `footprint_partial` и поле `coverage`, код остаётся 0 (F-10.5, F-19). Если владелец решит считать footprint обязательным, код станет 3 — это изменение поведения.
 
@@ -100,6 +109,19 @@ os_calibration = "~/.config/mmo/os-26A100.json"  # сохранённый отч
 
 **KV-кэш.** Берётся из `config.json`, а для моделей GGUF — из заголовка файла весов (`src/mmo/gguf.py`): `block_count`, `head_count_kv`, `key_length`, `value_length`, `context_length`. Читаются только первые 64 КиБ файла, веса не загружаются. Если `head_count_kv`, `key_length` или `value_length` не заданы, действуют значения формата GGUF (`head_count` и `embedding_length ÷ head_count`), а оценка помечается `APPROXIMATE`. Скользящее окно не вычитается: оценка сверху, тоже `APPROXIMATE`. Обрезанный или незнакомый заголовок, рекуррентные и гибридные слои, MLA и модели «кодировщик — декодер» дают `UNKNOWN` с причиной. `--config` важнее заголовка.
 
+**Подтверждение весов.** Поле `weights_confirmed` равно `true`, только если размер прочитан из файлов: из заголовков `--safetensors` или из манифеста Ollama, все файлы весов которого лежат на диске и имеют указанный в нём размер. Расчёт по `--params` или `config.json`, манифест без файлов и `--config`, отличный от конфигурации самой модели, дают `false`, причину в `weights_note`, предупреждение `weights_not_confirmed` и класс не выше `advisory`.
+
+**Идентичность замера.** Поле `calibration_identity` сравнивает профиль замера с тем, что установлено на этом Mac: `confirmed`, `reason` и `fields` (по каждому полю профиля `expected`, `actual`, `status`).
+
+| `status` | Смысл |
+|---|---|
+| `observed` | Прочитано на этом Mac и совпало: SHA-256 манифеста Ollama (`weights_id`), версия `Ollama.app` из `Info.plist` (`engine_version`) |
+| `argument` | Версию движка прочитать не удалось, взято значение `--engine-version` |
+| `derived` | `engine`, `prefill_block`, `mtp`: следуют из совпавших артефакта и сборки движка |
+| `mismatch`, `unknown` | Не совпало или неизвестно: `confirmed=false` |
+
+Аргумент не заменяет прочитанное значение, а `--weights-id` сам по себе ничего не подтверждает. Для `--safetensors` идентичность неизвестна. Версия относится к установленному приложению; работающий сервер не опрашивается. Без подтверждения оверхед остаётся в сумме как ориентир: `engine_overhead_calibrated=false`, `advisory`, `APPROXIMATE`. То же при `--kv-bits` меньше 16: оверхед измерен поверх KV 16 бит, и с меньшим кэшем сумма опустилась бы ниже измеренного пика.
+
 **Классы данных (`evidence_class`).** В `estimate`, `admit` и `matrix` (в JSON v1 и в текстовом выводе) добавлены поля `evidence_class`, `evidence_note`, `risk_peak_lower_bound` (метрика в байтах или `null`) и `interrupted_runs` (в `estimate` и `matrix`). Прежние поля схемы v1 не удалены и не переименованы.
 
 | `evidence_class` | Смысл | Что разрешено |
@@ -110,11 +132,11 @@ os_calibration = "~/.config/mmo/os-26A100.json"  # сохранённый отч
 
 **Накладные расходы движка.** Правило одно для `estimate`, `admit` и `matrix` (`src/mmo/overhead.py`):
 
-1. В `docs/research/llm-runs` выбирается один профиль модели. Параметры `--engine`, `--engine-version`, `--weights-id`, `--prefill-block`, `--mtp true|false` требуют точного совпадения с `engine`, `engine_version`, `weights_id` (хэш или ID весов), `prefill_block` (токены) и `mtp`. Движок не опрашивается. Пропуск поля или значение `unknown` делает профиль `legacy` (класс `advisory`). Полный профиль имеет приоритет. `legacy`-профиль никогда не даёт `ALLOW`: он остаётся ориентиром (`evidence_class=advisory`, `engine_overhead_calibrated=false`, `APPROXIMATE`, причина «профиль калибровки не полный») и может приводить только к `DEFER` или `UNKNOWN`. Разные профили не объединяются, при неоднозначности оверхед — `UNKNOWN` (`evidence_class=advisory`).
+1. В `docs/research/llm-runs` выбирается один профиль модели. Параметры `--engine`, `--engine-version`, `--weights-id`, `--prefill-block`, `--mtp true|false` требуют точного совпадения с `engine`, `engine_version`, `weights_id` (хэш или ID весов), `prefill_block` (токены) и `mtp`. Движок не опрашивается; выбранный профиль затем сверяется с этим Mac (`calibration_identity`). Пропуск поля или значение `unknown` делает профиль `legacy` (класс `advisory`). Полный профиль имеет приоритет. `legacy`-профиль никогда не даёт `ALLOW`: он остаётся ориентиром (`evidence_class=advisory`, `engine_overhead_calibrated=false`, `APPROXIMATE`, причина «профиль калибровки не полный») и может приводить только к `DEFER` или `UNKNOWN`. Разные профили не объединяются, при неоднозначности оверхед — `UNKNOWN` (`evidence_class=advisory`).
 2. Берётся максимальный оверхед всех завершённых замеров профиля (`evidence_class=measured`), у которых контекст и batch не меньше запрошенных. Сохраняется нижняя граница по замерам меньшей нагрузки. При WARN, CRITICAL, отмене, прерывании, остановке по давлению или росте swap/Swapouts запись получает при загрузке класс `interrupted`: пик процесса сохраняется в `risk_peak_lower_bound` как нижняя граница риска, не участвует в расчёте оверхеда и не даёт основания для `ALLOW`.
 3. Для `qwen3.5:4b` бюджет по умолчанию округляет покрывающий замер вверх до MiB. С отчётами 4096 и 8192 при batch 1 это 3446 MiB для обоих контекстов (`evidence_class=measured`). Число из `qwen3_5_4b_overhead_mib` повышает бюджет только сверх замера. Меньшее значение игнорируется с предупреждением `engine_overhead_config_ignored`. Режим `"measured"` берёт замер без округления.
 
-Без покрытия контекста или batch, а также при неполном (`legacy`) профиле известный размер остаётся ориентиром (`evidence_class=advisory`, `engine_overhead_calibrated=false`, `APPROXIMATE`, `engine_overhead_uncalibrated`). Без завершённых замеров возвращаются `UNKNOWN` и `engine_overhead_unknown` (класс `interrupted`, если есть прерванные прогоны модели, иначе `advisory`). Для пакета без отчётов встроены оба завершённых замера `qwen3.5:4b` из `2026-12-26-calibration.json` (4096, batch 1) и `2026-12-28-4b-long-context.json` (8192, batch 1) с полным проверенным профилем, поэтому установленная копия и репозиторий дают одинаковый ответ (3446 MiB для 4096 и 8192). Пакетный набор не заменяет прерванные прогоны или конфликтующие профили.
+Без покрытия контекста или batch, а также при неполном (`legacy`) профиле известный размер остаётся ориентиром (`evidence_class=advisory`, `engine_overhead_calibrated=false`, `APPROXIMATE`, `engine_overhead_uncalibrated`). Без завершённых замеров возвращаются `UNKNOWN` и `engine_overhead_unknown` (класс `interrupted`, если есть прерванные прогоны модели, иначе `advisory`). Для пакета без отчётов встроены оба завершённых замера `qwen3.5:4b` из `2026-12-26-calibration.json` (4096, batch 1) и `2026-12-28-4b-long-context.json` (8192, batch 1) с полным проверенным профилем, поэтому установленная копия и репозиторий дают одинаковый ответ (3446 MiB для 4096 и 8192). Пакетный набор не заменяет прерванные прогоны или конфликтующие профили. Встроены и пики трёх прерванных прогонов `qwen3.5:9b`: без каталога `docs` класс `interrupted`, `interrupted_runs` и `risk_peak_lower_bound` остаются прежними. Если отчёты есть, прогоны не считаются дважды.
 
 **Лимит GPU.** Наименьшее из `iogpu.wired_limit_mb`, если он задан, и `MTLDevice.recommendedMaxWorkingSetSize` из Metal. sudo не нужен, sysctl не меняется.
 
@@ -165,12 +187,22 @@ os_calibration = "~/.config/mmo/os-26A100.json"  # сохранённый отч
 | Окно UNKNOWN | UNKNOWN / INVALID_WINDOW | неизвестно |
 | Неизвестны размер, состояние памяти или лимит GPU | UNKNOWN / MODEL_SIZE_UNKNOWN, MEMORY_STATE_UNKNOWN, GPU_LIMIT_UNKNOWN | неизвестно |
 | Модель на грани | DEFER / MODEL_TIGHT | нельзя |
-| Оверхед движка не измерен для этого запроса | UNKNOWN / ENGINE_OVERHEAD_UNCALIBRATED | неизвестно |
+| Размер весов рассчитан, а не прочитан из файлов | UNKNOWN / WEIGHTS_NOT_CONFIRMED | неизвестно |
+| Оверхед движка не измерен для этого запроса, этих весов или этой версии движка | UNKNOWN / ENGINE_OVERHEAD_UNCALIBRATED | неизвестно |
 | Иначе | ALLOW / FITS_AND_STABLE | можно |
 
 При `MODEL_TOO_LARGE` новое окно не собирается (`source=skipped`, `window=null`): условия этого не изменят. Без `MODEL` команда судит только об условиях: `decision` равен решению окна, `answer` — «неизвестно», предупреждение `model_not_specified`.
 
-Поля data: `decision`, `reason`, `answer`, `explanation`, `evidence_class`, `evidence_note`, `risk_peak_lower_bound`, `model`, `window_valid`, `problems`, `source`, `policy_config`, `os_build`, `false_allow_criteria`, `free_memory`, `estimate` (data команды `estimate`), `window` (data команды `admission`).
+Поля data: `decision`, `reason`, `answer`, `explanation`, `evidence_class`, `evidence_note`, `calibration`, `risk_peak_lower_bound`, `model`, `window_valid`, `problems`, `source`, `policy_config`, `os_build`, `false_allow_criteria`, `free_memory`, `estimate` (data команды `estimate`), `window` (data команды `admission`).
+
+**Статус калибровки.** `calibration` есть в каждом ответе, в том числе при ALLOW; в тексте это строка «калибровка: …».
+
+| Поле | Смысл |
+|---|---|
+| `status` | `NOT_VALIDATED`: правило допуска получено на прогонах, но на независимых запусках не проверялось. `NOT_CALIBRATED`: для этого запроса нет и подтверждённого замера оверхеда. Значения «проверено» нет: такой проверки не было |
+| `reason` | Почему |
+| `independent_runs` | Число независимых проверочных запусков, сейчас 0 |
+| `source` | Отчёт, на котором основано правило |
 
 **Что освободить.** `free_memory` заполнено при DEFER и DENY, при ALLOW и UNKNOWN оно равно null. Поле добавлено в схему v1; прежние поля не изменились.
 
@@ -188,9 +220,9 @@ os_calibration = "~/.config/mmo/os-26A100.json"  # сохранённый отч
 
 Оверхед считается измеренным (`evidence_class=measured`) для `qwen3.5:4b` на mlx при контексте до 8192 и batch 1 (оба замера имеют полный проверенный профиль и встроены в пакет), а для других моделей — при наличии их собственного завершённого замера с полным профилем и теми же или большими контекстом и batch. `ALLOW` возможен только при `evidence_class=measured`. При `evidence_class=advisory` (нет замера, экстраполяция за измеренные контекст/batch/движок или `legacy`-профиль с неполными полями `engine_version`, `weights_id`, `prefill_block`, `mtp`) и при `evidence_class=interrupted` (прерванные прогоны, например `qwen3.5:9b`) модель, которая помещается по известным частям, получает не выше `DEFER` или `UNKNOWN / ENGINE_OVERHEAD_UNCALIBRATED` (для `legacy` с причиной «профиль калибровки не полный», для `interrupted` с указанием прерванных прогонов и нижней границы пика в `risk_peak_lower_bound`), а не `ALLOW`. Решения `DENY` и `DEFER` от этого не зависят.
 
-Коды: `0` — решение на полном валидном окне и известном размере либо `MODEL_TOO_LARGE`; `3` — `UNKNOWN`, неполное окно или неизвестный размер (решения DENY и DEFER сохраняются); `2` и `5` — как у `estimate` и `admission --input`. Потребитель запускает модель только при `schema_version=1`, коде `0`, `decision=ALLOW`, `answer=можно`, `evidence_class=measured` (если поле присутствует), `estimate.engine_overhead_calibrated=true` и без предупреждений `engine_overhead_unknown` и `engine_overhead_uncalibrated` (`mmo.consumer.admission_permits`).
+Коды: `0` — решение на полном валидном окне и известном размере либо `MODEL_TOO_LARGE`; `3` — `UNKNOWN`, неполное окно или неизвестный размер (решения DENY и DEFER сохраняются); `2` и `5` — как у `estimate` и `admission --input`. Потребитель запускает модель только при `schema_version=1`, коде `0`, `decision=ALLOW`, `answer=можно`, `evidence_class=measured` (если поле присутствует), `estimate.engine_overhead_calibrated=true`, `estimate.weights_confirmed=true`, provenance весов `MEASURED` или `COMPUTED`, `estimate.calibration_identity.confirmed=true`, при уровне давления 1 в каждой точке `window`, без проблем окна и без предупреждений `engine_overhead_unknown`, `engine_overhead_uncalibrated`, `weights_approximate`, `weights_not_confirmed` (`mmo.consumer.admission_permits`). Код `0` — это код самого процесса, а не только поле JSON. Ответ прежних версий, где этих полей нет, допуск не открывает.
 
-**Ложный ALLOW** (решение владельца): после ALLOW наблюдался WARN или CRITICAL, рост swap.used, рост Swapouts либо сбой модели. Рост одних Pageouts ложным ALLOW не считается. Для калибровки M2 это проверяет `mmo.verdict.check_false_allow`; при неполных данных результат — `null`, а не «ошибки не было». Политика до калибровки остаётся предварительной.
+**Ложный ALLOW** (решение владельца): после ALLOW наблюдался WARN или CRITICAL, рост swap.used, рост Swapouts либо сбой модели. Рост одних Pageouts ложным ALLOW не считается. Для калибровки M2 это проверяет `mmo.verdict.check_false_allow`; при неполных данных результат — `null`, а не «ошибки не было». Неполными считаются и точки с шагом больше 11 с: между ними WARN мог пройти незамеченным. Более короткий WARN не виден и при таком шаге. Политика до калибровки остаётся предварительной.
 
 ## collect
 
@@ -232,10 +264,11 @@ os_calibration = "~/.config/mmo/os-26A100.json"  # сохранённый отч
 
 1. Проверка аргументов и подтверждения. Без `--yes` и `--token` — код 4, данные не собираются.
 2. Инвентаризация и сверка токена. Токен привязан к виду операции, сборке, списку служб, их состоянию и времени выдачи.
-3. Вторая инвентаризация. Защита каждой службы проверяется заново, а собственный агент и удалённый доступ распознаются ещё и по имени и пути. Затем `recheck()` сверяет состояние с планом.
-4. Запись намерения в журнал с `fsync`. Если журнал не пишется, изменений нет.
-5. Изменения по одному, результат каждого записывается в журнал. Первая ошибка останавливает запуск.
-6. Третья инвентаризация и `recheck()`: изменилось ли то, что должно, и не изменилось ли остальное.
+3. Блокировка: на каталог журнала одновременно работает одно изменение (`.mmo-changes.lock`, без ожидания). Она держится до последней записи в журнал. Под ней ещё раз проверяется, что токен не использован.
+4. Вторая инвентаризация. Защита каждой службы проверяется заново, а собственный агент и удалённый доступ распознаются ещё и по имени и пути. Затем `recheck()` сверяет состояние с планом.
+5. Запись намерения в журнал с `fsync`. Если журнал не пишется, изменений нет.
+6. Изменения по одному, результат каждого записывается в журнал. Первая ошибка останавливает запуск.
+7. Третья инвентаризация и `recheck()`: изменилось ли то, что должно, и не изменилось ли остальное. Итог по каждой службе (`jobs`: `state`, `confirmed`) записывается в журнал.
 
 Поля data после применения: `dry_run=false`, `kind`, `domain`, `transaction`, `journal`, `items` (`state`: `changed`, `failed` или `not_attempted`), `changed`, `verification` (`verified`, `problems`), `limitations`.
 
@@ -244,10 +277,20 @@ os_calibration = "~/.config/mmo/os-26A100.json"  # сохранённый отч
 | 0 | Предпросмотр полный; либо изменено всё, и проверка это подтвердила |
 | 2 | Ошибка аргументов, в том числе `--journal` внутри репозитория или его отсутствие |
 | 3 | Предпросмотр неполный; либо изменена часть служб или проверка нашла расхождение |
-| 4 | Отказ, ничего не изменено: `confirmation_required`, `root_not_allowed`, `unverified_build`, `inventory_incomplete`, `token_invalid`, `token_expired`, `token_mismatch`, `token_already_used`, `nothing_to_apply`, `protected_item`, `state_changed` |
-| 5 | Ничего не изменено из-за ошибки `launchctl` или журнала |
+| 4 | Отказ, ничего не изменено: `confirmation_required`, `root_not_allowed`, `unverified_build`, `inventory_incomplete`, `token_invalid`, `token_expired`, `token_mismatch`, `token_already_used`, `nothing_to_apply`, `protected_item`, `state_changed`, `change_in_progress` |
+| 5 | Ничего не изменено из-за ошибки `launchctl` или журнала. При таймауте `launchctl` действие могло успеть выполниться: фактическое состояние — в `verification`, а сама служба попадёт в `manual_review` отката |
 
-`rollback` возвращает только то, что выключил сам `mmo` и что с тех пор никто не менял. Он ставит `EXPLICIT_ENABLED`: работает как прежде, но это не точный возврат к отсутствию записи, и `plan` такую службу больше не предлагает. После частичной ошибки автоматического отката нет. На непроверенной сборке `rollback` тоже отклоняется; вручную: `launchctl enable gui/$(id -u)/LABEL`.
+`rollback` возвращает только то, что выключил сам `mmo` и что с тех пор никто не менял. Условие — подтверждённый результат в журнале и та же незащищённая программа: `identity_fingerprint` из плана записан в журнал отдельно от override и состояния и сравнивается со свежей инвентаризацией дважды, в предпросмотре и прямо перед изменением.
+
+**Ручная проверка.** Поле `manual_review` в ответе `rollback` перечисляет службы из журнала, которые `mmo` не трогает: `domain`, `label`, `transaction`, `reason`, `message` (с командой для ручного включения). Предупреждение — `manual_review_required`.
+
+| `reason` | Смысл |
+|---|---|
+| `RESULT_TIMEOUT`, `RESULT_MISSING`, `RESULT_NOT_VERIFIED` | Неизвестно, выключил ли службу `mmo`: таймаут, нет записи о результате, сверка не подтвердила |
+| `IDENTITY_NOT_RECORDED`, `IDENTITY_CHANGED` | В журнале нет идентичности (версии до этой проверки) или метка теперь принадлежит другой программе |
+| `REMOTE_ACCESS`, `OWN_SERVICE`, класс защиты | Служба защищена сейчас, даже если при выключении защиты не было |
+
+Откат ставит `EXPLICIT_ENABLED`: работает как прежде, но это не точный возврат к отсутствию записи, и `plan` такую службу больше не предлагает. После частичной ошибки автоматического отката нет. На непроверенной сборке `rollback` тоже отклоняется; вручную: `launchctl enable gui/$(id -u)/LABEL`.
 
 Журнал — JSON Lines с правами 0600, он не ротируется. Метки в нём обезличены, служба находится по хешу полной метки.
 

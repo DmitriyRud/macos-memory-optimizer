@@ -28,8 +28,8 @@ Settings provides the path to the `mmo` CLI and a text-size scale from XS throug
 
 The app uses the Pressure gauge logo (logo A) for its Dock icon. `swift/scripts/make-app.sh` embeds `Sources/MMOApp/Resources/AppIcon.icns` and `Contents/Info.plist` (`CFBundleName` / `CFBundleDisplayName` = `macOS Memory Optimizer`, `CFBundleIconFile` = `AppIcon`, `LSUIElement` = `true`), and `MMOAppDelegate` also reapplies `NSApp.applicationIconImage` after switching activation policy to `.regular`. To replace the icon, resize the new 1024×1024 PNG into the standard files in `Resources/AppIcon.iconset`, regenerate `AppIcon.icns` with `iconutil -c icns`, and replace `Resources/AppIcon-1024.png`.
 
-- **Architecture:** SwiftUI + AppKit (`NSStatusItem` + `NSPopover` + `NSMenu` via `StatusItemController`, replacing `MenuBarExtra`), Swift Charts, SwiftPM (`swift/MMOApp`). Implemented targets: `MMOCore` (`CLIBridge`, `CLICommand`, `JSONLTail`, JSON v1 models), `MMOApp` (Menu Bar popover, History window, Decisions M2 & Plan S1 window, Settings, About), and `MMOCoreTests`. Locked controls: the full 10-minute `Run M2 (10 min)` window and `Apply…` open only while the last `plan` preview carries a confirmation token the CLI still accepts (`apply_available=true`, exit 0, younger than `valid_s`). With an empty plan both stay locked; `mmo measure` in the command line does not depend on this.
-- **Data access:** Direct `Process` invocation of `mmo <subcommand> --json` or `python3 -m mmo <subcommand> --json` (no shell, strict enum allowlist, 20 s timeout; 720 s for the full M2 window, 180 s for apply) and passive read-only tailing of daily `mmo-YYYYMMDD.jsonl` files produced by `mmo collect`.
+- **Architecture:** SwiftUI + AppKit (`NSStatusItem` + `NSPopover` + `NSMenu` via `StatusItemController`, replacing `MenuBarExtra`), Swift Charts, SwiftPM (`swift/MMOApp`). Implemented targets: `MMOCore` (`CLIBridge`, `CLICommand`, `JSONLTail`, JSON v1 models), `MMOApp` (Menu Bar popover, History window, Decisions M2 & Plan S1 window, Settings, About), and `MMOCoreTests`. Locked controls: `Apply…` opens only while the last `plan` preview carries a confirmation token the CLI still accepts (`apply_available=true`, exit 0, younger than `valid_s`). The full 10-minute `Run M2 (10 min)` window only reads, so it does not depend on the plan; it is locked only while another window or a plan change is running (`FullWindowGate`). `Apply…` in turn waits for a running window.
+- **Data access:** Direct `Process` invocation of `mmo <subcommand> --json` or `python3 -m mmo <subcommand> --json` (no shell, strict enum allowlist, 20 s timeout; 720 s for the full M2 window, 180 s for apply) and passive read-only tailing of daily `mmo-YYYYMMDD.jsonl` files produced by `mmo collect`. An answer is used only when the exit code of the process equals `exit_code` of its JSON; otherwise `CLIBridge` throws `exitCodeMismatch`. A process ended by a signal gets the code 128 + signal, so that a signal never looks like a code of the CLI.
 - **Where the CLI is:** `CLILocator` looks at three named places and never searches the disk: `MMO_REPO` (only when set, for development), the path from Settings (the `mmo` program or a folder with `src/mmo`), the copy in the bundle. A given path that does not work is an error, not a reason to use another copy.
 - **Safety:** The only change the app can request is `mmo plan --apply`: it turns off the background launch of the listed jobs. `Apply…` takes a fresh preview with the current `--keep` labels, shows the whole list in a dialog, and after "Turn off" sends the token of exactly that preview. The CLI then checks everything again. The journal is `~/Library/Logs/mmo/changes.jsonl`; undo with `mmo rollback --journal …` in the command line. Everything else is read-only (never runs `sudo`, never writes inside the CLI folder, passes only labels returned by the CLI, never sums RSS, never converts `memorystatus_level` to GB, and shows `UNKNOWN`, never `0`, for unreadable foreign processes). **Local file writes to be aware of:** (1) `CLIBridge.fetchAdmissionPreview(...)` and `runFullWindow(...)` write a temporary `measure.json` / `measure-full.json` (`0600`) inside an app-owned scratch directory in `FileManager.default.temporaryDirectory` (`0700`) to feed `admission --input`; (2) `CLIBridge.runCollectProbe(logDir:count:intervalSeconds:keepDays:)` (public in `MMOCore`, not called by the `MMOApp` UI) can invoke `mmo collect`, which creates/appends daily `mmo-YYYYMMDD.jsonl` log files in `--log-dir` (strictly outside the repository) and rotates (deletes) older `mmo-YYYYMMDD.jsonl` files in that directory beyond `keepDays` (default `1` in `runCollectProbe`).
 
@@ -180,7 +180,7 @@ Only the following 11 subcommands are in the Swift allowlist. Each subcommand is
 - **Expected exit codes:** `0` (ok), `3` (partial)
 - **Fields consumed by UI:**
   - `data.dry_run` (`Bool`), `data.apply_available` (`Bool`), `data.apply_status` (`String`): Plan diagnostics and the Apply bar.
-  - `data.confirmation` (`token`, `valid_s`, or null): Unlocks `Run M2 (10 min)` and `Apply…`.
+  - `data.confirmation` (`token`, `valid_s`, or null): Unlocks `Apply…`.
   - `data.domain` (`String`): User session domain (`gui/<uid>`); `system` is never planned.
   - `data.graph_complete` (`Bool`): Popover plan strip and Plan limits banner.
   - `data.items[]`:
@@ -226,7 +226,7 @@ Only the following 11 subcommands are in the Swift allowlist. Each subcommand is
   - `data.pressure_levels` (`[Int?]`): Per-step counts in M2 cascade and diagnostic findings.
   - `data.trends` (`[String: [Double?]]`): Growth check in Plan diagnostics.
   - `data.policy`, `data.limitations`, `data.source`.
-  - `admission_permits()`: `schema_version == 1 && exit_code == 0 && data.decision == "ALLOW"`.
+  - `admission_permits()`: exit code 0 of the process and of the JSON, `schema_version == 1`, `data.decision == "ALLOW"`, `window_valid`, no `problems`, and pressure level 1 in every sample.
 
 ### 9. `collect --log-dir <dir> --count 1 --interval 1 --keep-days 1 --json`
 - **Invocation (public `MMOCore` API `CLIBridge.runCollectProbe(...)`, not called by the `MMOApp` UI):** `["collect", "--log-dir", dir, "--count", "1", "--interval", "1", "--keep-days", "1", "--json"]` (strictly outside the repository).
@@ -236,11 +236,12 @@ Only the following 11 subcommands are in the Swift allowlist. Each subcommand is
   - `data.log_dir`, `data.records_written`, `data.files`, `data.interrupted`, `data.keep_days`.
 
 ### 10. `admit [MODEL] [--context N] --input <temp_measure_json> --json`
-- **Invocation:** `["admit", "--input", tempPath, "--json"]` after the full M2 window. Without a model only the conditions are judged; `CLIBridge.runFullWindow(model:contextTokens:)` accepts one, but the UI has no field for it yet.
+- **Invocation:** `["admit", model, "--context", N, "--input", tempPath, "--json"]` after the full M2 window. The model and the context come from Settings (default `qwen3.5:4b`, 4096). With an empty model only the conditions are judged.
 - **Expected exit codes:** `0` (ok), `3` (partial)
 - **Fields consumed by UI:** `data.free_memory.summary` and `data.free_memory.consumers[]` (`name`, `pids`, `footprint`, `remote_access`): the card "What to free" in the plan window. The app closes nothing.
-- **Also decoded:** `decision`, `reason`, `answer`, `explanation`, `window_valid`, `problems`, `estimate`.
-- **Data class (optional in `estimate`, `admit`, `matrix`):** `evidence_class`, `evidence_note`, `risk_peak_lower_bound`, `interrupted_runs` (not in top-level `admit`); shown on the “What to free” card only. `matrix` is decoded (`MatrixData`) but not called.
+- **Also decoded:** `decision`, `reason`, `answer`, `explanation`, `window_valid`, `problems`, `window`, `estimate`, `calibration` (`status`, `reason`; shown next to the data class, optional).
+- **`admission_permits()`:** the rule of `mmo.consumer.admission_permits`. Besides the exit codes, `ALLOW` and `можно` it needs a named model, a window that permits, `estimate.weights_confirmed`, weights with the provenance `MEASURED` or `COMPUTED`, `estimate.calibration_identity.confirmed`, and none of the warnings about the weights or the overhead. Answers of older CLI versions have no such fields and stay closed. `Fixtures/admit-allow.json` is a saved answer of the CLI; a Python test keeps it current.
+- **Data class (optional in `estimate`, `admit`, `matrix`):** `evidence_class`, `evidence_note`, `risk_peak_lower_bound`, `interrupted_runs` (not in top-level `admit`); shown on the card of the full window (“What to free” or “Model check”). `matrix` is decoded (`MatrixData`) but not called.
 
 ### 11. `estimate MODEL [--context N] --json`
 - **Invocation (public `MMOCore` API `CLIBridge.fetchEstimate(...)`, not called by the `MMOApp` UI yet):** `["estimate", model, "--json"]`. The model name must match the character set of the CLI (`name:tag`, `user/name:tag`).

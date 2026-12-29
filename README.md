@@ -76,11 +76,13 @@ With `--json`, stdout contains exactly one JSON v1 object; hints and diagnostics
 
 ## macOS app (Swift, in progress)
 
-The native Swift menu bar app in `swift/MMOApp` is under development. "Run M2 (10 min)" and
-"Apply…" are locked until the CLI returns a plan preview with a confirmation token. After a full
-window the app shows what to free; it has no input for a model yet, so `estimate` is available
-only in the command line. The app uses the CLI copy inside its bundle or the one chosen in
-Settings and does not search the disk for a source checkout. See the
+The native Swift menu bar app in `swift/MMOApp` is under development. "Run M2 (10 min)" only reads
+and does not depend on the plan of services; "Apply…" stays locked until the CLI returns a plan
+preview with a confirmation token. The model and the context for `admit` are set in Settings
+(default `qwen3.5:4b`, 4096); an empty model checks the memory conditions only. After a full window
+the app shows the answer, its calibration status and what to free. `estimate` and `matrix` are
+available only in the command line. The app uses the CLI copy inside its bundle or the one chosen
+in Settings and does not search the disk for a source checkout. See the
 [Swift app README](swift/README.md) for build and run instructions.
 
 The app is **not signed with a Developer ID and not notarised**: that needs a paid Apple Developer
@@ -111,8 +113,9 @@ Contract: [`docs/spec/CLI-Specification.md`](docs/spec/CLI-Specification.md).
 
 Exit codes: `0` ok, `2` invalid_request, `3` partial, `4` refused, `5` error.
 A consumer must open an admission result only when `schema_version=1`, the exit code is `0` and
-`decision=ALLOW`; for `admit` a model must be named and `answer` must be `можно` (reference
-implementation: `mmo.consumer.admission_permits`).
+`decision=ALLOW`; for `admit` a model must be named, `answer` must be `можно`, and the weights and
+the calibration must be confirmed. The exit code of the process counts, not only the one in the JSON
+(reference implementation: `mmo.consumer.admission_permits`).
 
 ## Will a local LLM fit?
 
@@ -144,10 +147,20 @@ estimate. Layer offload relieves only the GPU limit: on Apple Silicon the CPU an
 the same memory.
 
 `admit` never starts, stops or unloads a model. It answers `DENY` at once if the model exceeds a
-permanent limit; otherwise it collects the 600 s window first. `ALLOW` needs a measured engine
-overhead. Today only `qwen3.5:4b` with a context up to 4096 and batch 1 has one: any other model or
-a larger request that would otherwise pass gets `UNKNOWN / ENGINE_OVERHEAD_UNCALIBRATED` and exit
-code `3`.
+permanent limit; otherwise it collects the 600 s window first. `ALLOW` needs two things besides a
+calm window and enough memory:
+
+- **Real weights.** The files of the model are on the disk with the size their manifest names. A size
+  calculated from `--params` or a `config.json` ends in `UNKNOWN / WEIGHTS_NOT_CONFIRMED`.
+- **An engine overhead measured on this very artifact and engine version.** Today only `qwen3.5:4b`
+  with a context up to 8192, batch 1 and a 16-bit KV cache has one, on Ollama 0.40.23. `admit`
+  compares the Ollama manifest and the version of the installed application with the measured ones.
+  Another model, another version or a larger request that would otherwise pass gets
+  `UNKNOWN / ENGINE_OVERHEAD_UNCALIBRATED` and exit code `3`.
+
+Every answer carries `calibration`: today `NOT_VALIDATED` or `NOT_CALIBRATED`. The rule comes from 12
+pairs of runs of one model on one Mac and was never checked on independent runs, so an `ALLOW` is a
+careful estimate and not a guarantee. It says nothing about the quality or the speed of the model.
 
 ### What to free
 
@@ -208,10 +221,15 @@ mmo rollback --journal "<HOME>/Library/Logs/mmo/changes.jsonl"     # preview of 
   processes are not stopped, and an application opened by you keeps working.
 - The token stands for exactly this list in this state. If the state, the list or `--keep` changed,
   the run is refused (exit code `4`) and nothing is changed. One token confirms one run.
+- Only one `plan --apply` or `rollback` runs at a time for a journal directory (a lock file next to
+  the journal); the second one is refused with `change_in_progress`.
 - Right before the change the inventory is read again and the protections are checked a second time:
   the `system` domain, Apple components, original overrides, `local.mmo.collect` and remote access
   (RealVNC, TeamViewer, AnyDesk, Chrome Remote Desktop, Screens and similar) are never touched.
 - The journal is written before each change. After the run the state is read again and compared.
+- `rollback` touches only a job that `mmo` turned off for certain and that is still the same
+  unprotected program. Anything doubtful (a timeout, a lost result, another program under the same
+  label, a new protection) is listed under `manual_review` with the command to run by hand.
 - `rollback` sets the job to "enabled" explicitly. It works the same as before, but it is not an
   exact return to "no override", and `plan` does not list such a job again.
 - **No memory saving is promised.** Nobody has measured one, including this project.
@@ -354,12 +372,15 @@ manually yourself.
 
 ## Known limitations
 
-- **The engine overhead is measured for one model only.** For `qwen3.5:4b` (context 4096, batch 1,
-  one machine) the process peaks at up to 2176 MiB above weights and KV cache
-  ([calibration](docs/research/llm-runs/2026-12-26-calibration.md)). For every other model,
-  including `qwen3.5:9b`, the overhead (Metal and graph buffers) is `UNKNOWN` and is not part of
-  the total, so real use is higher than the estimate. The effect of the counted overhead on new
-  admissions was not measured either. The state of recurrent layers is not counted
+- **The engine overhead is measured for one model only.** For `qwen3.5:4b` (batch 1, one machine) the
+  process peaks at up to 2176 MiB above weights and KV cache with a context of 4096
+  ([calibration](docs/research/llm-runs/2026-12-26-calibration.md)) and at up to 3446 MiB with 8192
+  ([long context](docs/research/llm-runs/2026-12-28-4b-long-context.md)); the larger value counts for
+  both. `qwen3.5:9b` was started three times and stopped each time at memory pressure WARN, so there
+  is only a lower bound of its peak, 11.06 GiB. For every model without a completed run the overhead
+  (Metal and graph buffers) is `UNKNOWN` and is not part of the total, so real use is higher than the
+  estimate. The effect of the counted overhead on new admissions was not measured either. The current
+  state of all runs is in [OPEN-TASKS](docs/research/llm-runs/OPEN-TASKS.md). The state of recurrent layers is not counted
   for any model. Estimates from `--params` or a `config.json` are approximate. The 85% reserve is
   an assumption.
 - **F-01: the M1 tolerance is known only for three builds.** M1 is the name of this tolerance, not
@@ -484,8 +505,11 @@ MIT. See [LICENSE](LICENSE).
 из Metal и доступной памятью: влезает, на грани, не влезает или `UNKNOWN`. Если модель не
 помещается, выводятся четыре рекомендации с расчётной экономией. `mmo admit <модель>` добавляет
 окно M2 (~600 с) и отвечает «можно», «нельзя» или «неизвестно» с причиной; модель он не запускает.
-Накладные расходы движка измерены только для `qwen3.5:4b` (до 2176 MiB при контексте 4096); для
-остальных моделей, включая `qwen3.5:9b`, они неизвестны, поэтому реальный расход выше оценки.
+Накладные расходы движка измерены только для `qwen3.5:4b` (batch 1: до 2176 MiB при контексте 4096
+и до 3446 MiB при 8192, в расчёт идёт большее). `qwen3.5:9b` запускалась трижды и прервана по WARN;
+для неё и остальных моделей они неизвестны, поэтому реальный расход выше оценки. «Можно» возможно
+только для тех же весов и той же версии Ollama, на которых сделан замер. Правило допуска на
+независимых запусках не проверялось: поле `calibration` в ответе `admit` говорит об этом прямо.
 Значение из конфигурации заменяет замер, только если оно больше. `mmo matrix <модель>` показывает
 размеры по разрядности весов и контексту.
 

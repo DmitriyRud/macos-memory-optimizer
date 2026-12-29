@@ -4,6 +4,53 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+Changes after the tag `v0.2.0`, from an audit of the admission and the rollback.
+
+### Added
+
+- `estimate`, `admit`: `weights_confirmed`, `weights_note` and `calibration_identity` in the estimate;
+  warning `weights_not_confirmed`; reason `WEIGHTS_NOT_CONFIRMED`.
+- `mmo admit` reports `calibration` (`NOT_VALIDATED` or `NOT_CALIBRATED`, with the reason) in JSON and
+  in the text, next to an `ALLOW` as well.
+- `rollback` lists the jobs it does not touch under `manual_review`, with the reason and the command to
+  run by hand; warning `manual_review_required`.
+- Items of `plan` carry `identity_fingerprint`; the journal keeps it apart from the override.
+- Window problems `invalid_metric`, `pressure_conflict`, `inconsistent_snapshot` and
+  `reconciliation_conflict`.
+- A protocol for measuring answer quality and speed (`docs/research/llm-runs/OPEN-TASKS.md`, section 8).
+  Nothing was measured yet.
+
+### Changed
+
+- `mmo admit` answers `ALLOW` only for the measured artifact on the measured engine version. It compares
+  the digest of the Ollama manifest and the version of the installed application with the calibration
+  profile; options such as `--weights-id` cannot replace what is found on the Mac.
+- `mmo.consumer.admission_permits` also needs the confirmed weights and identity and pressure level 1 in
+  every sample. Answers of older versions stay closed.
+- `rollback` undoes only a change with a recorded and verified result, for the same unprotected program.
+  Journals without an identity go to `manual_review`.
+- Only one `plan --apply` or `rollback` runs at a time for a journal directory; the other one is refused
+  with `change_in_progress` (exit code `4`).
+- Swift app: "Run M2 (10 min)" no longer depends on the plan of services; "Apply…" still needs a preview
+  with a token. The calibration status is shown with the answer.
+
+### Fixed
+
+- `ALLOW` was possible for weights calculated from `--params` or a `config.json`, for a manifest without
+  its files, and for another model build under the same name.
+- `--kv-bits` below 16 lowered the size below the measured peak and could still end in `ALLOW`.
+- A boolean counted as the number 1 in pressure levels and metrics; a snapshot that contradicts itself
+  could be part of a valid window.
+- `rollback` could turn on a job that `mmo` had not turned off for certain, another program under the
+  same label, or a job that is protected now.
+- An installed package without the `docs` directory did not show the interrupted runs of `qwen3.5:9b`.
+- `check_false_allow` returned `False` for observations with gaps in which a WARN could have passed; it
+  returns `None` when the step is longer than 11 s.
+- Swift app: an answer whose exit code differs from the code of the process is no longer used, and a
+  process ended by a signal is not taken for a code of the CLI.
+
 ## [0.2.0] - Unreleased
 
 The first version that can change something: after a preview and a confirmation it turns the
