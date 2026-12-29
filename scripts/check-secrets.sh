@@ -19,6 +19,11 @@ run_diff() {
         --src-prefix=a/ --dst-prefix=b/ -U0 "$@" --
 }
 
+run_show() {
+    git -c core.quotePath=false show --format= -m --no-color --no-ext-diff --no-textconv \
+        --src-prefix=a/ --dst-prefix=b/ -U0 "$1" --
+}
+
 scan() {
     awk '
     function repeat(s, n,   out) { out = ""; while (n-- > 0) out = out s; return out }
@@ -108,6 +113,34 @@ case "$1" in
         esac
         findings=$(run_diff "$2" | scan)
         status=$?
+        if [ "$status" -eq 0 ]; then
+            commits=$(git rev-list --reverse "$2")
+            status=$?
+        fi
+        if [ "$status" -eq 0 ] && [ -n "$commits" ]; then
+            while IFS= read -r commit; do
+                [ -n "$commit" ] || continue
+                commit_findings=$(run_show "$commit" | scan)
+                status=$?
+                if [ "$status" -ne 0 ]; then
+                    break
+                fi
+                if [ -n "$commit_findings" ]; then
+                    if [ -n "$findings" ]; then
+                        findings="${findings}
+${commit_findings}"
+                    else
+                        findings=$commit_findings
+                    fi
+                fi
+            done <<EOF
+$commits
+EOF
+        fi
+        if [ "$status" -eq 0 ] && [ -n "$findings" ]; then
+            findings=$(printf '%s\n' "$findings" | awk '!seen[$0]++')
+            status=$?
+        fi
         ;;
     *) usage ;;
 esac

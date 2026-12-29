@@ -116,6 +116,26 @@ class CheckSecretsTest(unittest.TestCase):
         self.assertIn("base.txt:3:", result.stdout)
         self.assertEqual(self.scan("range", "HEAD..HEAD").returncode, 0)
 
+    def test_range_mode_catches_secret_removed_in_later_commit(self) -> None:
+        base = self.head()
+        self.stage("leak.txt", f"ok\n{TOKEN}\n")
+        self.git("commit", "-qm", "add secret")
+        self.stage("leak.txt", "ok\nclean\n")
+        self.git("commit", "-qm", "remove secret")
+        result = self.scan("range", f"{base}..HEAD")
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertIn("leak.txt:2:", result.stdout)
+        self.assertNotIn(TOKEN, result.stdout + result.stderr)
+
+    def test_range_mode_clean_commits_pass(self) -> None:
+        base = self.head()
+        self.stage("clean.txt", f"{FAKE_LETTER}\n")
+        self.git("commit", "-qm", "clean one")
+        self.stage("clean.txt", "plain text\n")
+        self.git("commit", "-qm", "clean two")
+        result = self.scan("range", f"{base}..HEAD")
+        self.assertEqual((result.returncode, result.stdout), (0, ""), result.stderr)
+
     def test_errors_do_not_look_clean(self) -> None:
         for args in ((), ("other",), ("range",), ("range", "HEAD"), ("range", "missing..HEAD")):
             with self.subTest(args=args):
@@ -164,8 +184,20 @@ class CheckSecretsTest(unittest.TestCase):
 
         self.stage("value.txt", f"{FAKE_LETTER}\n")
         self.git("commit", "-qm", "placeholder")
+        # Replacing the secret in a later commit does not make the pushed range clean.
         for remote_sha in (zero, base):
-            with self.subTest(remote_sha=remote_sha):
+            with self.subTest(blocked_after_cleanup=remote_sha):
+                blocked = self.push(self.head(), remote_sha)
+                self.assertEqual(blocked.returncode, 1, blocked.stderr)
+                self.assertIn("value.txt:1:", blocked.stderr)
+                self.assertNotIn(TOKEN, blocked.stdout + blocked.stderr)
+        self.assertEqual(self.push(self.head(), secret).returncode, 0)
+        # A clean commit directly on base passes for both new and existing branches.
+        self.git("checkout", "-q", "-b", "clean", base)
+        self.stage("value.txt", f"{FAKE_LETTER}\n")
+        self.git("commit", "-qm", "placeholder")
+        for remote_sha in (zero, base):
+            with self.subTest(clean_remote_sha=remote_sha):
                 passed = self.push(self.head(), remote_sha)
                 self.assertEqual(passed.returncode, 0, passed.stderr)
         # With origin/main known, a new branch is compared with it, not with the empty tree.
