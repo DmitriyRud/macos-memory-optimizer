@@ -25,7 +25,7 @@ struct AboutView: View {
 
             VStack(spacing: 4) {
                 Text("macOS Memory Optimizer").font(textSize.font(size: 26, weight: .bold))
-                Text("Version 0.1.0").foregroundStyle(.secondary)
+                Text("Version 0.2.0").foregroundStyle(.secondary)
             }
 
             VStack(spacing: 4) {
