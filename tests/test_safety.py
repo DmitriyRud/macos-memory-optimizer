@@ -33,6 +33,13 @@ class Allowlist(unittest.TestCase):
             ["codesign", "-s", "-", "/x"],
             ["sh", "-c", "true"],
             ["/bin/launchctl", "print", "system"],
+            ["pgrep", "-f", "x"],
+            ["pgrep", "-a", "-f", "x"],
+            ["pgrep", "-P", "1", "-f", "x"],
+            ["pgrep", "-P", "abc", "-f", "runner"],
+            ["ollama", "serve"],
+            ["ollama", "run", "qwen3.5:4b"],
+            ["ollama", "stop", "other"],
         ):
             with self.subTest(argv=argv), self.assertRaises(PolicyViolation):
                 check_argv(argv)
@@ -42,7 +49,12 @@ class Allowlist(unittest.TestCase):
                      ["footprint", "--sysFootprint"], ["launchctl", "print", "gui/501"],
                      ["launchctl", "print-disabled", "system"],
                      ["launchctl", "print", "system/com.apple.x"],
-                     ["ps", "-axo", "pid=,rss=,lstart="], ["codesign", "-dvvv", "/bin/ls"]):
+                     ["ps", "-axo", "pid=,rss=,lstart="], ["codesign", "-dvvv", "/bin/ls"],
+                     ["pgrep", "-a", "-f", r"(^|/)ollama serve$"],
+                     ["pgrep", "-a", "-f", r"^(/Users/[^/]+)?/Applications/Google Chrome\.app/"],
+                     ["pgrep", "-P", "900", "-f", "runner"],
+                     ["ollama", "ps"], ["ollama", "--version"],
+                     ["ollama", "stop", "qwen3.5:4b"]):
             check_argv(argv)
 
 

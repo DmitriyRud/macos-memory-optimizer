@@ -32,6 +32,8 @@ ABSOLUTE_PATHS = {
     "launchctl": "/bin/launchctl",
     "ps": "/bin/ps",
     "codesign": "/usr/bin/codesign",
+    "pgrep": "/usr/bin/pgrep",
+    "ollama": "/usr/local/bin/ollama",
 }
 
 PS_ARGV = ("ps", "-axo", "pid=,rss=,lstart=")
@@ -39,6 +41,18 @@ SYSCTL_NAME_RE = re.compile(r"^[a-z][a-z0-9_]*(\.[a-z0-9_]+)+$")
 LAUNCHCTL_TARGET_RE = re.compile(r"^(system|gui/\d+)(/[A-Za-z0-9._@\-]+)?$")
 LAUNCHCTL_DOMAIN_RE = re.compile(r"^(system|gui/\d+)$")
 SAFE_PATH_RE = re.compile(r"^/[^\x00\n]*$")
+OLLAMA_MODEL = "qwen3.5:4b"
+OLLAMA_ALLOWED_ARGV = frozenset({
+    ("ollama", "ps"),
+    ("ollama", "--version"),
+    ("ollama", "stop", OLLAMA_MODEL),
+})
+PGREP_FIXED_PATTERNS = frozenset({
+    r"^(/Users/[^/]+)?/Applications/Google Chrome\.app/",
+    r"^(/Users/[^/]+)?/Applications/(Cursor|Visual Studio Code)\.app/",
+    r"^(/Users/[^/]+)?/Applications/OrbStack\.app/",
+    r"(^|/)ollama serve$",
+})
 
 
 def check_argv(argv: Sequence[str]) -> None:
@@ -77,6 +91,28 @@ def check_argv(argv: Sequence[str]) -> None:
         if len(args) == 2 and args[0] == "-dvvv" and SAFE_PATH_RE.match(args[1]):
             return
         raise PolicyViolation("codesign is allowed only as 'codesign -dvvv <absolute path>'")
+    if prog == "pgrep":
+        if (
+            len(args) == 3
+            and args[0] == "-a"
+            and args[1] == "-f"
+            and args[2] in PGREP_FIXED_PATTERNS
+        ):
+            return
+        if (
+            len(args) == 4
+            and args[0] == "-P"
+            and args[1].isascii()
+            and args[1].isdigit()
+            and args[2] == "-f"
+            and args[3] == "runner"
+        ):
+            return
+        raise PolicyViolation("pgrep is allowed only with fixed experiment patterns or runner lookup")
+    if prog == "ollama":
+        if tuple(argv) in OLLAMA_ALLOWED_ARGV:
+            return
+        raise PolicyViolation("ollama is allowed only for ps, --version, or stop of the tested model")
     raise PolicyViolation(f"no rule for {prog}")  # pragma: no cover
 
 
@@ -108,6 +144,9 @@ class Runner(Protocol):
 
 def _execute(argv: Sequence[str], timeout_s: float) -> Result:
     full = [ABSOLUTE_PATHS[argv[0]], *argv[1:]]
+    env = {"LC_ALL": "C", "PATH": "/usr/bin:/bin:/usr/sbin:/sbin"}
+    if argv[0] == "ollama":
+        env["HOME"] = os.path.expanduser("~")
     try:
         proc = subprocess.run(  # noqa: S603 - argv validated by the callers, no shell
             full,
@@ -115,7 +154,7 @@ def _execute(argv: Sequence[str], timeout_s: float) -> Result:
             text=True,
             timeout=timeout_s,
             stdin=subprocess.DEVNULL,
-            env={"LC_ALL": "C", "PATH": "/usr/bin:/bin:/usr/sbin:/sbin"},
+            env=env,
             check=False,
         )
     except FileNotFoundError:

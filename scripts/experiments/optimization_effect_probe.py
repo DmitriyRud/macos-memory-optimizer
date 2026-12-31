@@ -1,0 +1,1042 @@
+#!/usr/bin/env python3
+"""One run of the optimisation-effect experiment for qwen3.5:4b.
+
+Protocol: docs/research/llm-runs/2026-12-29-optimization-effect-protocol-DRAFT.md (sections 5, 6).
+Phases: "pre" window 180 s, manual action by the owner, settling 120 s, "post" window 180 s,
+one cold probe, then a pause of 120 s before the script exits.
+Do not start it without the owner's approval (section 9 of the protocol).
+
+--level names the state in which the probe runs, that is the state AFTER the action:
+  L0 nothing closed; L1 browser; L2 browser + IDE; L3 browser + IDE + OrbStack.
+--action close --app browser: the browser must run at the start and be closed by the owner.
+--action open  --app ide:     the IDE must be closed at the start and be opened by the owner.
+--action none:                the state must match the level already; an idle pause of 60 s.
+
+The script never closes or opens a program. The only change it makes to the system is its own
+request to Ollama and `ollama stop` of the tested model. It never starts the Ollama server.
+"""
+
+from __future__ import annotations
+
+import argparse
+import contextlib
+import ctypes
+import hashlib
+import http.client
+import json
+import os
+import re
+import signal
+import socket
+import statistics
+import sys
+import threading
+import time
+import uuid
+from collections.abc import Callable, Sequence
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Any, Protocol
+
+ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT / "src") not in sys.path:
+    sys.path.insert(0, str(ROOT / "src"))
+
+from mmo import procinfo  # noqa: E402
+from mmo.advice import program_of  # noqa: E402
+from mmo.parsers import (  # noqa: E402
+    ParseError,
+    parse_int,
+    parse_ps,
+    parse_swapusage,
+    parse_sys_footprint,
+    parse_sysctl,
+    parse_vm_stat,
+)
+from mmo.runner import PS_ARGV, Result, Runner, SubprocessRunner  # noqa: E402
+
+MIB = 1024 * 1024
+GIB = 1024 * MIB
+
+MODEL = "qwen3.5:4b"
+OLLAMA_ADDRESS = ("127.0.0.1", 11434)
+
+WINDOW_S = 180
+IDLE_ACTION_S = 60  # protocol 5.4 step 3: L0 waits as long as a manual action takes
+ACTION_TIMEOUT_S = 120  # the owner reads the request, saves work and quits; then helpers exit
+SETTLE_S = 120
+RETRY_WAIT_S = 180
+SAMPLE_PERIOD_S = 1.0
+FOOTPRINT_OFFSETS_S = (0, 60, 120, 180)
+PROCESS_CHECK_PERIOD_S = 10
+# Protocol 5.4 and 6: pressure is polled every 0.2-1 s. Stricter than the 11 s row of section 6.
+MAX_GAP_S = 1.0
+# Full samples stay at 1 Hz; pressure alone is read in between, so that ordinary scheduling
+# delays of a 1 Hz loop do not exceed MAX_GAP_S.
+PRESSURE_POLL_S = 0.5
+POST_RUN_PAUSE_S = 120  # protocol 5.4 step 7: 120-180 s
+
+PROBE_TICK_S = 0.25
+CONTEXT_POLL_S = 0.5
+UNLOAD_TIMEOUT_S = 30
+PROBE_TIMEOUT_S = {4096: 90, 8192: 180}
+
+NORMAL, WARN, CRITICAL = 1, 2, 4
+MAX_SWAP_GROWTH = 128 * MIB
+MAX_SWAPOUTS = 1000
+MIN_AVAILABLE = 3 * GIB // 2
+MIN_FREE = 64 * MIB
+
+# Protocol 5.3, items 1-3.
+STATIONARY_SWAP = 32 * MIB
+STATIONARY_MEDIAN_SHIFT = 256 * MIB
+STATIONARY_IQR = 384 * MIB
+STATIONARY_PROCESS = 250 * MIB
+FOREIGN_PROCESS = 300 * MIB
+
+# Helpers live inside the bundle, so the path prefix covers them. The anchor keeps out system
+# processes with similar names (CursorUIViewService) and OrbStack's privileged helper.
+APP_PATTERNS = {
+    "browser": r"^(/Users/[^/]+)?/Applications/Google Chrome\.app/",
+    "ide": r"^(/Users/[^/]+)?/Applications/(Cursor|Visual Studio Code)\.app/",
+    "orbstack": r"^(/Users/[^/]+)?/Applications/OrbStack\.app/",
+}
+LEVELS: dict[str, tuple[str, ...]] = {
+    "L0": (),
+    "L1": ("browser",),
+    "L2": ("browser", "ide"),
+    "L3": ("browser", "ide", "orbstack"),
+}
+SERVE_PATTERN = r"(^|/)ollama serve$"
+
+SENTENCE = "The quick brown fox jumps over the lazy dog. "  # about 10 tokens
+
+
+@dataclass(frozen=True)
+class ProbeType:
+    context: int
+    sentences: int
+    num_predict: int
+    prompt_tokens: tuple[int, int]  # range required by protocol 4.2
+
+
+PROBES = {
+    "4096-short": ProbeType(4096, 14, 32, (100, 250)),
+    "4096-long": ProbeType(4096, 365, 16, (3520, 3900)),
+    "8192-short": ProbeType(8192, 14, 32, (100, 250)),
+    "8192-long": ProbeType(8192, 795, 16, (7900, 8095)),
+}
+
+EXIT_OK, EXIT_NOT_OK, EXIT_REFUSED = 0, 1, 2
+
+
+# ---------------------------------------------------------------- external programs
+
+
+OLLAMA_PS = ("ollama", "ps")
+OLLAMA_STOP = ("ollama", "stop", MODEL)
+OLLAMA_VERSION = ("ollama", "--version")
+
+
+def pgrep_argv(pattern: str) -> tuple[str, ...]:
+    # -a: macOS pgrep hides its own ancestors, for example an IDE whose terminal runs this script.
+    return ("pgrep", "-a", "-f", pattern)
+
+
+def runners_argv(serve_pid: int) -> tuple[str, ...]:
+    return ("pgrep", "-P", str(serve_pid), "-f", "runner")
+
+
+def lifetime_max_footprint(pid: int) -> int | None:
+    """ri_lifetime_max_phys_footprint of rusage_info_v4: 16 bytes of UUID, then u64 number 28."""
+    try:
+        lib = ctypes.CDLL("/usr/lib/libproc.dylib")
+    except OSError:
+        return None
+    buffer = ctypes.create_string_buffer(1024)
+    if lib.proc_pid_rusage(ctypes.c_int(pid), ctypes.c_int(4), buffer) != 0:
+        return None
+    offset = 16 + 28 * 8
+    return int.from_bytes(buffer.raw[offset:offset + 8], "little")
+
+
+class Generation(Protocol):
+    """A request in flight. The monitor polls it and may cancel it at any moment."""
+
+    ttft_s: float | None
+    final: dict[str, Any] | None
+    error: str | None
+
+    def done(self) -> bool: ...
+    def cancel(self) -> None: ...
+
+
+class OllamaGeneration:
+    """POST /api/generate on a worker thread, so that a silent server cannot block the monitor."""
+
+    def __init__(self, body: dict[str, Any], timeout_s: float,
+                 address: tuple[str, int] = OLLAMA_ADDRESS) -> None:
+        self.ttft_s: float | None = None
+        self.final: dict[str, Any] | None = None
+        self.error: str | None = None
+        self._body = json.dumps(body).encode()
+        # The socket limit is a fallback: the monitor cancels at its own deadline first.
+        self._conn = http.client.HTTPConnection(*address, timeout=timeout_s + 10)
+        self._sock: socket.socket | None = None
+        self._cancelled = threading.Event()
+        self._thread = threading.Thread(target=self._work, daemon=True)
+        self._thread.start()
+
+    def _work(self) -> None:
+        try:
+            self._stream()
+        except Exception as exc:  # noqa: BLE001 - any failure is a result of the probe
+            self.error = self.error or type(exc).__name__
+        finally:
+            self._conn.close()
+
+    def _stream(self) -> None:
+        self._conn.connect()
+        self._sock = self._conn.sock  # http.client drops its reference once a response starts
+        if self._cancelled.is_set():
+            return
+        started = time.monotonic()
+        self._conn.request("POST", "/api/generate", self._body,
+                           {"Content-Type": "application/json"})
+        response = self._conn.getresponse()
+        if response.status != 200:
+            self.error = f"http_{response.status}"
+            return
+        for line in response:
+            item = json.loads(line)
+            if item.get("error"):
+                self.error = "engine_error"
+                return
+            if self.ttft_s is None and item.get("response"):
+                self.ttft_s = time.monotonic() - started
+            if item.get("done"):
+                self.final = {k: v for k, v in item.items() if k not in ("response", "context")}
+                return
+        self.error = "stream_ended_early"
+
+    def done(self) -> bool:
+        return not self._thread.is_alive()
+
+    def cancel(self) -> None:
+        self._cancelled.set()
+        if self._sock is not None:
+            # shutdown wakes a blocked read; close() would wait for that read to finish
+            with contextlib.suppress(OSError):  # already closed
+                self._sock.shutdown(socket.SHUT_RDWR)
+        self._thread.join(5)
+
+
+class _ContextCheck:
+    """Runs one `ollama ps` poll on a daemon thread so it cannot block the sampling loop."""
+
+    def __init__(self, read: Callable[[], list[dict[str, str]]]) -> None:
+        self.rows: list[dict[str, str]] = []
+        self.error: BaseException | None = None
+        self._done = threading.Event()
+        self._read = read
+        threading.Thread(target=self._work, daemon=True).start()
+
+    def _work(self) -> None:
+        try:
+            self.rows = self._read()
+        except BaseException as exc:  # noqa: BLE001 - propagated to the monitor thread
+            self.error = exc
+        finally:
+            self._done.set()
+
+    def done(self, wait_s: float = 0.0) -> bool:
+        return self._done.wait(wait_s) if wait_s > 0 else self._done.is_set()
+
+
+@dataclass
+class Deps:
+    """Everything that touches the outside world; tests replace all of it."""
+
+    runner: Runner = field(default_factory=lambda: SubprocessRunner(5.0))
+    generate: Callable[[dict[str, Any], float], Generation] = OllamaGeneration
+    footprint: Callable[[int], int | None] = lambda pid: procinfo.phys_footprint(pid)[0]
+    peak: Callable[[int], int | None] = lifetime_max_footprint
+    path: Callable[[int], str | None] = procinfo.executable_path
+    monotonic: Callable[[], float] = time.monotonic
+    wall: Callable[[], float] = time.time
+    sleep: Callable[[float], None] = time.sleep
+    announce: Callable[[str], None] = lambda text: print(text, file=sys.stderr, flush=True)
+
+
+# ---------------------------------------------------------------- log files
+
+
+class OutDirError(Exception):
+    pass
+
+
+def prepare_out_dir(path: Path) -> Path:
+    """Create the directory with 0700. An existing one must already be private."""
+    resolved = path.expanduser().resolve()
+    for forbidden in (Path.home() / "Library" / "Logs", ROOT):
+        if resolved.is_relative_to(forbidden.resolve()):
+            raise OutDirError(f"каталог журнала не может быть внутри {forbidden.name}")
+    try:
+        resolved.mkdir(mode=0o700)
+        resolved.chmod(0o700)  # umask could only have removed bits
+    except FileExistsError:
+        if not resolved.is_dir():
+            raise OutDirError("путь журнала не каталог") from None
+        info = resolved.stat()
+        if info.st_uid != os.getuid() or info.st_mode & 0o777 != 0o700:
+            raise OutDirError("каталог журнала должен быть вашим и иметь права 0700") from None
+    except OSError as exc:
+        raise OutDirError(f"каталог журнала не создан: {exc.strerror}") from None
+    return resolved
+
+
+def create_private(path: Path) -> Any:
+    fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
+    os.fchmod(fd, 0o600)
+    return os.fdopen(fd, "w", encoding="utf-8")
+
+
+# ---------------------------------------------------------------- samples
+
+
+@dataclass(frozen=True)
+class Sample:
+    mono: float
+    wall: float
+    pressure: int
+    memory_level: int | None  # kern.memorystatus_level, percent, for reference
+    available: int
+    free: int
+    file_backed: int
+    wired: int
+    compressor: int
+    swap: int
+    swapins: int
+    swapouts: int
+    pageouts: int
+    compressions: int
+    decompressions: int
+
+
+COUNTERS = ("swapins", "swapouts", "pageouts", "compressions", "decompressions")
+SYSCTLS = ("kern.memorystatus_vm_pressure_level", "kern.memorystatus_level", "vm.swapusage",
+           "hw.memsize_usable")
+
+
+class Stop(Exception):
+    """Ends the run with an outcome of protocol 4.3.
+
+    interrupt is the short code of a hard condition; it marks the run as interrupted.
+    """
+
+    def __init__(self, outcome: str, reason: str, interrupt: str | None = None) -> None:
+        super().__init__(f"{outcome}: {reason}")
+        self.outcome = outcome
+        self.reason = reason
+        self.interrupt = interrupt
+
+
+@dataclass
+class Phase:
+    name: str
+    samples: list[Sample] = field(default_factory=list)
+    footprints: list[dict[str, float]] = field(default_factory=list)
+    appeared: list[dict[str, Any]] = field(default_factory=list)
+    disappeared: list[dict[str, Any]] = field(default_factory=list)
+    max_gap: float = 0.0
+    max_pressure: int = 0
+    last_read: tuple[float, float] | None = None  # monotonic and wall time
+
+    def saw_pressure(self, mono: float, wall: float, pressure: int) -> None:
+        if self.last_read is not None:
+            # The monotonic clock stops while the Mac sleeps, the wall clock does not.
+            self.max_gap = max(self.max_gap, mono - self.last_read[0], wall - self.last_read[1])
+        self.last_read = (mono, wall)
+        self.max_pressure = max(self.max_pressure, pressure)
+
+    def add(self, sample: Sample) -> None:
+        self.saw_pressure(sample.mono, sample.wall, sample.pressure)
+        self.samples.append(sample)
+
+    def summary(self) -> dict[str, Any]:
+        first, last = self.samples[0], self.samples[-1]
+        available = [s.available for s in self.samples]
+        return {
+            "samples": len(self.samples),
+            "duration_s": round(last.mono - first.mono, 3),
+            "max_gap_s": round(self.max_gap, 3),
+            "available_median_bytes": int(statistics.median(available)),
+            "available_min_bytes": min(available),
+            "max_pressure_level": self.max_pressure,
+            "swap_start_mb": first.swap / MIB,
+            "swap_end_mb": last.swap / MIB,
+            "delta_swap_mb": (max(s.swap for s in self.samples) - first.swap) / MIB,
+            **{f"delta_{c}": getattr(last, c) - getattr(first, c) for c in COUNTERS},
+            "processes_appeared": self.appeared,
+            "processes_disappeared": self.disappeared,
+        }
+
+
+def non_stationary(phase: Phase) -> list[str]:
+    """Protocol 5.3; an empty list means the window is stationary."""
+    first, last = phase.samples[0], phase.samples[-1]
+    available = [s.available for s in phase.samples]
+    half = len(available) // 2
+    q1, _, q3 = statistics.quantiles(available, n=4, method="inclusive")
+    problems = []
+    if abs(last.swap - first.swap) > STATIONARY_SWAP:
+        problems.append("swap")
+    if last.swapouts != first.swapouts:
+        problems.append("swapouts")
+    if abs(statistics.median(available[:half]) - statistics.median(available[half:])) \
+            > STATIONARY_MEDIAN_SHIFT:
+        problems.append("available_median_shift")
+    if q3 - q1 > STATIONARY_IQR:
+        problems.append("available_iqr")
+    if phase.appeared or phase.disappeared:
+        problems.append("process_set")
+    return problems
+
+
+def parse_ollama_ps(text: str) -> list[dict[str, str]]:
+    """Rows of `ollama ps`; columns are separated by two or more spaces."""
+    lines = [re.split(r"\s{2,}|\t+", ln.strip()) for ln in text.splitlines() if ln.strip()]
+    if not lines or "NAME" not in lines[0] or "CONTEXT" not in lines[0]:
+        raise ParseError("ollama ps header not recognised")
+    return [dict(zip(lines[0], row, strict=False)) for row in lines[1:]]
+
+
+# ---------------------------------------------------------------- the run
+
+
+@dataclass(frozen=True)
+class Config:
+    level: str
+    action: str
+    apps: tuple[str, ...]
+    probe_type: str
+    block: str
+
+    def initial_closed(self) -> frozenset[str]:
+        closed = frozenset(LEVELS[self.level])
+        if self.action == "close":
+            return closed - set(self.apps)
+        if self.action == "open":
+            return closed | set(self.apps)
+        return closed
+
+    def problem(self) -> str | None:
+        """Reason why the action cannot lead to the level, or None."""
+        if self.action == "none":
+            return "--app задаётся только вместе с --action close или open" if self.apps else None
+        if self.level == "L0":
+            return "L0 — контроль: допускается только --action none"
+        if not self.apps:
+            return f"--action {self.action} требует --app"
+        closed = set(LEVELS[self.level])
+        if self.action == "close" and not set(self.apps) <= closed:
+            return f"на уровне {self.level} закрываются только: {', '.join(LEVELS[self.level])}"
+        if self.action == "open" and set(self.apps) & closed:
+            return f"на уровне {self.level} эти программы должны быть закрыты"
+        return None
+
+
+class Experiment:
+    def __init__(self, config: Config, deps: Deps, log: Callable[[dict[str, Any]], None]) -> None:
+        self.config = config
+        self.deps = deps
+        self._log = log
+        self.probe = PROBES[config.probe_type]
+        self.limit_base: Sample | None = None  # swap limits are counted from this sample
+        self.phases: dict[str, Phase] = {}
+        self._phase_history: list[Phase] = []
+        self.result: dict[str, Any] = {
+            "advisory": True,  # mixed levels must never feed the overhead calibration (section 7)
+            "block_id": config.block,
+            "level": config.level,
+            "closed_apps": list(LEVELS[config.level]),
+            "action": config.action,
+            "action_apps": list(config.apps),
+            "model": MODEL,
+            "engine": "mlx",
+            "engine_version": None,
+            "batch": 1,
+            "keep_alive": 0,
+            "probe_type": config.probe_type,
+            "context_tokens": self.probe.context,
+            "context_observed": None,
+            "outcome": None,
+            "reason": None,
+            "evidence_class": "advisory",
+            "interrupt_reason": None,  # sampling_gap or non_stationary
+            "refusal_code": None,  # set when a hard condition forbids starting the probe
+            "post_run_pause_s": None,  # stays null when no probe was started
+            "stationarity": [],
+            "pre_attempts": [],
+            "available_pre_action_bytes": None,
+            "available_post_action_bytes": None,
+            "delta_available_bytes": None,
+            "closed_apps_footprint_bytes": None,
+            "recovery_ratio": None,
+            "sys_footprint_pre_samples": [],
+            "sys_footprint_post_samples": [],
+            "admit_decision_pre": None,
+            "active_user_sessions": None,
+            "max_pressure_level": None,
+            "delta_swap_mb": None,
+            "delta_swapouts": None,
+            "peak_bytes": None,
+            "wall_s": None,
+            "load_duration_s": None,
+            "ttft_cold_s": None,
+            "prompt_eval_duration_s": None,
+            "prompt_eval_count": None,
+            "prompt_tokens_in_range": None,
+            "eval_duration_s": None,
+            "eval_count": None,
+            "unload_confirmed": None,
+        }
+
+    # ------------------------------------------------ reads
+
+    def log(self, event: str, **fields: Any) -> None:
+        self._log({"event": event, "t": self.deps.wall(), **fields})
+
+    def _pgrep(self, argv: Sequence[str]) -> list[int]:
+        res = self.deps.runner.run(argv)
+        if res.returncode == 1:
+            return []  # nothing matched; any other failure must not look like "closed"
+        if res.returncode != 0:
+            raise Stop("env_invalid", "pgrep_failed")
+        return [int(p) for p in res.stdout.split()]
+
+    def _app_pids(self) -> dict[str, list[int]]:
+        return {app: self._pgrep(pgrep_argv(pattern)) for app, pattern in APP_PATTERNS.items()}
+
+    def _closed(self) -> frozenset[str]:
+        return frozenset(app for app, pids in self._app_pids().items() if not pids)
+
+    def _require_state(self, expected: frozenset[str], reason: str) -> None:
+        actual = self._closed()
+        if actual != expected:
+            self.log("state_mismatch", expected_closed=sorted(expected),
+                     actual_closed=sorted(actual))
+            raise Stop("env_invalid", reason)
+
+    def _serve_pid(self) -> int:
+        pids = self._pgrep(pgrep_argv(SERVE_PATTERN))
+        if len(pids) != 1:
+            raise Stop("env_invalid", "ollama_serve_not_running" if not pids
+                       else "several_ollama_servers")
+        return pids[0]
+
+    def _loaded_models(self) -> list[dict[str, str]]:
+        # `ollama ps` starts the Ollama app when no server answers, so check for the server first.
+        self._serve_pid()
+        res = self.deps.runner.run(OLLAMA_PS)
+        if res.returncode != 0:
+            raise Stop("env_invalid", "ollama_ps_failed")
+        try:
+            return parse_ollama_ps(res.stdout)
+        except ParseError:
+            raise Stop("env_invalid", "ollama_ps_format") from None
+
+    def _sample(self, phase: Phase) -> Sample:
+        ctl_res = self.deps.runner.run(("sysctl", *SYSCTLS))
+        vm_res = self.deps.runner.run(("vm_stat",))
+        ctl = parse_sysctl(ctl_res.stdout)
+        pressure = parse_int(ctl.get(SYSCTLS[0]))
+        usable = parse_int(ctl.get("hw.memsize_usable"))
+        swap = parse_swapusage(ctl.get("vm.swapusage"))
+        if vm_res.returncode != 0 or pressure is None or usable is None or swap is None:
+            raise Stop("env_invalid", "memory_metrics_unavailable")
+        try:
+            vm = parse_vm_stat(vm_res.stdout)
+            c = vm.counters
+            page = vm.page_size
+            sample = Sample(
+                mono=self.deps.monotonic(), wall=self.deps.wall(), pressure=pressure,
+                memory_level=parse_int(ctl.get("kern.memorystatus_level")),
+                available=min((c["free"] + c["file_backed"]) * page, usable - c["wired"] * page),
+                free=c["free"] * page, file_backed=c["file_backed"] * page,
+                wired=c["wired"] * page, compressor=c["compressor_occupied"] * page,
+                swap=swap["used"], **{name: c[name] for name in COUNTERS})
+        except (ParseError, KeyError):
+            raise Stop("env_invalid", "memory_metrics_unavailable") from None
+        phase.add(sample)
+        self.log("sample", phase=phase.name, **vars(sample))
+        return sample
+
+    def _poll_pressure(self, phase: Phase) -> int:
+        res = self.deps.runner.run(("sysctl", SYSCTLS[0]))
+        pressure = parse_int(parse_sysctl(res.stdout).get(SYSCTLS[0]))
+        if pressure is None:
+            raise Stop("env_invalid", "memory_metrics_unavailable")
+        mono, wall = self.deps.monotonic(), self.deps.wall()
+        phase.saw_pressure(mono, wall, pressure)
+        self.log("pressure", phase=phase.name, mono=mono, wall=wall, pressure=pressure)
+        return pressure
+
+    def _limit_reason(self, sample: Sample) -> str | None:
+        base = self.limit_base
+        if base is None:
+            return None
+        if sample.swap - base.swap > MAX_SWAP_GROWTH:
+            return "swap_growth"
+        if sample.swapouts - base.swapouts > MAX_SWAPOUTS:
+            return "swapouts_growth"
+        return None
+
+    # ------------------------------------------------ process set
+
+    def _process_set(self) -> dict[tuple[int, float], int | None]:
+        """(pid, start time) -> footprint; the start time tells a reused pid apart."""
+        res = self.deps.runner.run(PS_ARGV)
+        rows = parse_ps(res.stdout) if res.returncode == 0 else {}
+        if not rows:
+            raise Stop("env_invalid", "ps_failed")
+        return {(pid, row.start_epoch): self.deps.footprint(pid) for pid, row in rows.items()}
+
+    def _describe(self, key: tuple[int, float], size: int) -> dict[str, Any]:
+        path = self.deps.path(key[0])
+        return {"pid": key[0], "footprint_bytes": size,
+                "name": program_of(path)[0] if path else None}
+
+    def _compare_processes(self, phase: Phase, before: dict[tuple[int, float], int | None],
+                           limit: int, ignored: set[int]) -> None:
+        now = self._process_set()
+        seen = {p["pid"] for p in phase.appeared}
+        gone = {p["pid"] for p in phase.disappeared}
+        for key, size in now.items():
+            if key not in before and (size or 0) > limit and key[0] not in ignored | seen:
+                phase.appeared.append(self._describe(key, size or 0))
+        for key, size in before.items():
+            if key not in now and (size or 0) > limit and key[0] not in ignored | gone:
+                phase.disappeared.append(self._describe(key, size or 0))
+
+    # ------------------------------------------------ phases without the model
+
+    def _record_phase(self, phase: Phase) -> Phase:
+        self.phases[phase.name] = phase
+        self._phase_history.append(phase)
+        return phase
+
+    def _watch(self, name: str, seconds: float, *, window: bool = False,
+               process_limit: int = FOREIGN_PROCESS,
+               until: Callable[[], bool] | None = None) -> Phase:
+        """Sample at 1 Hz on an absolute grid, with a pressure poll in between.
+
+        Late ticks are skipped, never fired in a burst.
+        """
+        phase = self._record_phase(Phase(name))
+        self.log("phase", name=name, seconds=seconds)
+        before: dict[tuple[int, float], int | None] = {}
+        ignored: set[int] = set()
+        offsets = list(FOOTPRINT_OFFSETS_S) if window else []
+        next_check = float(PROCESS_CHECK_PERIOD_S)
+        start = self.deps.monotonic()
+        if window:
+            ignored = {pid for pids in self._app_pids().values() for pid in pids}
+            before = self._process_set()
+
+        def stop_if_critical(pressure: int) -> None:
+            if pressure >= CRITICAL:
+                raise Stop("blocked_pre_critical", f"critical_in_{name}")
+
+        while True:
+            sample = self._sample(phase)
+            elapsed = self.deps.monotonic() - start
+            stop_if_critical(sample.pressure)
+            limit = self._limit_reason(sample)
+            if limit:
+                raise Stop("aborted_swap", f"{limit}_in_{name}")
+            if offsets and elapsed >= offsets[0]:
+                offsets.pop(0)
+                self._read_sys_footprint(phase, elapsed)
+            finished = elapsed >= seconds
+            if window and (elapsed >= next_check or finished):
+                next_check += PROCESS_CHECK_PERIOD_S
+                ignored |= {pid for pids in self._app_pids().values() for pid in pids}
+                self._compare_processes(phase, before, process_limit, ignored)
+            if finished or (until is not None and until()):
+                break
+            elapsed = self.deps.monotonic() - start
+            tick = min((int(elapsed / SAMPLE_PERIOD_S) + 1) * SAMPLE_PERIOD_S, seconds)
+            while tick - elapsed > PRESSURE_POLL_S:
+                self.deps.sleep(PRESSURE_POLL_S)
+                stop_if_critical(self._poll_pressure(phase))
+                elapsed = self.deps.monotonic() - start
+            self.deps.sleep(max(0.0, tick - elapsed))
+        self.log("phase_summary", name=name, **phase.summary())
+        if phase.max_gap > MAX_GAP_S:
+            raise Stop("env_invalid", f"sampling_gap_in_{name}", "sampling_gap")
+        if window and len(phase.footprints) < len(FOOTPRINT_OFFSETS_S):
+            raise Stop("env_invalid", f"sys_footprint_sparse_in_{name}")
+        return phase
+
+    def _read_sys_footprint(self, phase: Phase, elapsed: float) -> None:
+        res = self.deps.runner.run(("footprint", "--sysFootprint"))
+        value = parse_sys_footprint(res.stdout) if res.returncode == 0 else None
+        if value is not None:
+            phase.footprints.append({"offset_s": round(elapsed, 3),
+                                     "bytes": value["sys_footprint"]})
+
+    def _pre_window(self) -> Phase:
+        expected = self.config.initial_closed()
+        for attempt in (1, 2):
+            phase = self._watch("pre", WINDOW_S, window=True, process_limit=STATIONARY_PROCESS)
+            problems = non_stationary(phase)
+            if self._closed() != expected:
+                problems.append("target_apps")
+            self.result["stationarity"].append({"attempt": attempt, "problems": problems})
+            self.log("stationarity", attempt=attempt, problems=problems)
+            if not problems:
+                return phase
+            if attempt == 1:
+                self._watch("stationarity_wait", RETRY_WAIT_S)
+        self.result["refusal_code"] = "non_stationary_before"
+        raise Stop("env_invalid", "not_stationary", "non_stationary")
+
+    def _action(self) -> None:
+        cfg = self.config
+        target = frozenset(LEVELS[cfg.level])
+        if cfg.action == "none":
+            self._watch("action", IDLE_ACTION_S)
+            return
+        verb = "Закройте штатно (Cmd+Q)" if cfg.action == "close" else "Откройте"
+        self.deps.announce(f"{verb}: {', '.join(cfg.apps)}. Ожидание до {ACTION_TIMEOUT_S} с.")
+        self._watch("action", ACTION_TIMEOUT_S, until=lambda: self._closed() == target)
+        self._require_state(target, "action_not_completed")
+
+    def _measure_effect(self) -> None:
+        r = self.result
+        pre = self._pre_window()
+        r["available_pre_action_bytes"] = pre.summary()["available_median_bytes"]
+        r["sys_footprint_pre_samples"] = pre.footprints
+        self.limit_base = pre.samples[-1]
+        if self.config.action == "close":
+            pids = self._app_pids()
+            sizes = [self.deps.footprint(p) for app in self.config.apps for p in pids[app]]
+            if sizes and None not in sizes:
+                r["closed_apps_footprint_bytes"] = sum(s for s in sizes if s is not None)
+        self._action()
+        self._watch("settle", SETTLE_S)
+        target = frozenset(LEVELS[self.config.level])
+        self._require_state(target, "level_changed_in_settle")
+        post = self._watch("post", WINDOW_S, window=True)
+        r["sys_footprint_post_samples"] = post.footprints
+        r["available_post_action_bytes"] = post.summary()["available_median_bytes"]
+        delta = r["available_post_action_bytes"] - r["available_pre_action_bytes"]
+        r["delta_available_bytes"] = delta
+        if r["closed_apps_footprint_bytes"]:
+            r["recovery_ratio"] = delta / r["closed_apps_footprint_bytes"]
+        self._require_state(target, "level_changed_in_post")
+        if post.appeared:
+            raise Stop("env_invalid", "foreign_process_in_post")
+
+    # ------------------------------------------------ the probe
+
+    def _check_before_probe(self, phase: Phase) -> None:
+        if self._loaded_models():
+            raise Stop("env_invalid", "model_already_loaded")
+        base = self._sample(phase)
+        if base.pressure >= CRITICAL:
+            raise Stop("blocked_pre_critical", "critical_before_probe")
+        if base.pressure >= WARN \
+                or self.phases["post"].max_pressure >= WARN:
+            raise Stop("blocked_pre_warn", "warn_before_probe")
+        limit = self._limit_reason(base)
+        if limit:
+            raise Stop("aborted_swap", f"{limit}_before_probe")
+        swapouts_grew = self.limit_base is not None and base.swapouts > self.limit_base.swapouts
+        if base.available < MIN_AVAILABLE or (base.free < MIN_FREE and swapouts_grew):
+            raise Stop("blocked_low_memory", "low_memory_before_probe")
+        self.limit_base = base
+
+    def _request_body(self) -> dict[str, Any]:
+        prefix = f"run-{self.config.block}-{self.config.level}-{self.probe.context}-{uuid.uuid4()}"
+        prompt = f"{prefix}: {SENTENCE * self.probe.sentences}\nSummarize in one sentence."
+        return {"model": MODEL, "prompt": prompt, "raw": True, "stream": True, "keep_alive": 0,
+                "options": {"num_ctx": self.probe.context, "temperature": 0, "seed": 42,
+                            "num_predict": self.probe.num_predict}}
+
+    def _run_probe(self) -> None:
+        phase = Phase("probe")
+        self._check_before_probe(phase)
+        self._record_phase(phase)
+        serve = self._serve_pid()
+        before = self._process_set()
+        timeout = PROBE_TIMEOUT_S[self.probe.context]
+        self.log("phase", name="probe", seconds=timeout)
+        start = self.deps.monotonic()
+        generation = self.deps.generate(self._request_body(), timeout)
+        completed = False
+        try:
+            self._monitor(generation, phase, serve, before, start, timeout)
+            completed = True
+        finally:
+            # Also on Ctrl-C and on a failed read: the model must not stay loaded unwatched.
+            self.result["wall_s"] = self.deps.monotonic() - start
+            if not completed:
+                generation.cancel()
+            self._unload(force=not completed)
+        gap = phase.max_gap  # waiting for the unload is not a gap in the watch over the probe
+        self._sample(phase)
+        phase.max_gap = gap
+        self._judge(generation, phase)
+
+    def _monitor(self, generation: Generation, phase: Phase, serve: int,
+                 before: dict[tuple[int, float], int | None], start: float,
+                 timeout: float) -> None:
+        runners: set[int] = set()
+        next_sample = next_context = 0.0
+        next_check = float(PROCESS_CHECK_PERIOD_S)
+        context_check: _ContextCheck | None = None
+
+        def collect_context(wait_s: float = 0.0) -> None:
+            nonlocal context_check
+            if context_check is None or not context_check.done(wait_s):
+                return
+            check, context_check = context_check, None
+            if check.error is not None:
+                raise check.error
+            self._apply_context(check.rows)
+
+        while True:
+            finished = generation.done()  # read first: the last look at the peak comes after it
+            runners |= set(self._pgrep(runners_argv(serve)))
+            peaks = [p for p in map(self.deps.peak, runners) if p]
+            self.result["peak_bytes"] = max([self.result["peak_bytes"] or 0, *peaks]) or None
+            elapsed = self.deps.monotonic() - start
+            if elapsed >= next_sample or finished:
+                next_sample = int(elapsed / SAMPLE_PERIOD_S + 1) * SAMPLE_PERIOD_S
+                self._check_probe_sample(self._sample(phase))
+            else:
+                self._check_probe_pressure(self._poll_pressure(phase))
+            collect_context()
+            if finished:
+                self._compare_processes(phase, before, FOREIGN_PROCESS, runners)
+                return
+            if elapsed > timeout:
+                raise Stop("model_failure", "probe_timeout")
+            if self.result["context_observed"] is None and context_check is None \
+                    and elapsed >= next_context:
+                next_context = elapsed + CONTEXT_POLL_S
+                context_check = _ContextCheck(self._loaded_models)
+                collect_context(0.005)
+            if elapsed >= next_check:
+                next_check += PROCESS_CHECK_PERIOD_S
+                self._compare_processes(phase, before, FOREIGN_PROCESS, runners)
+            self.deps.sleep(PROBE_TICK_S)
+
+    def _check_probe_pressure(self, pressure: int) -> None:
+        if pressure >= CRITICAL:
+            raise Stop("aborted_critical", "critical_in_probe")
+        if pressure >= WARN:
+            raise Stop("aborted_warn", "warn_in_probe")
+
+    def _check_probe_sample(self, sample: Sample) -> None:
+        self._check_probe_pressure(sample.pressure)
+        limit = self._limit_reason(sample)
+        if limit:
+            raise Stop("aborted_swap", f"{limit}_in_probe")
+
+    def _apply_context(self, rows: list[dict[str, str]]) -> None:
+        for row in rows:
+            if row.get("NAME") != MODEL:
+                raise Stop("env_invalid", "another_model_loaded")
+            self.result["context_observed"] = parse_int(row.get("CONTEXT"))
+            if self.result["context_observed"] not in (None, self.probe.context):
+                raise Stop("env_invalid", "context_mismatch")
+
+    def _unload(self, force: bool) -> None:
+        """Wait for keep_alive=0 to unload the model; stop it after an abort or when it stays."""
+        confirmed = False
+        try:
+            for stop in ((True,) if force else (False, True)):
+                if stop:
+                    self._serve_pid()  # `ollama stop` would start a missing server too
+                    self.deps.runner.run(OLLAMA_STOP)
+                deadline = self.deps.monotonic() + UNLOAD_TIMEOUT_S
+                while not confirmed and self.deps.monotonic() < deadline:
+                    confirmed = not self._loaded_models()
+                    if not confirmed:
+                        self.deps.sleep(1.0)
+                if confirmed:
+                    break
+        except Stop as exc:  # must not hide the outcome that led here
+            self.log("unload_check_failed", reason=exc.reason)
+        self.result["unload_confirmed"] = confirmed
+        self.log("unload", confirmed=confirmed)
+
+    def _judge(self, generation: Generation, phase: Phase) -> None:
+        final = generation.final
+        if final is not None:
+            def seconds(key: str) -> float | None:
+                value = final.get(key)
+                return None if value is None else value / 1e9
+
+            count = final.get("prompt_eval_count")
+            low, high = self.probe.prompt_tokens
+            self.result.update(
+                load_duration_s=seconds("load_duration"),
+                ttft_cold_s=generation.ttft_s,
+                prompt_eval_duration_s=seconds("prompt_eval_duration"),
+                prompt_eval_count=count,
+                prompt_tokens_in_range=None if count is None else low <= count <= high,
+                eval_duration_s=seconds("eval_duration"),
+                eval_count=final.get("eval_count"))
+        if generation.error or final is None:
+            raise Stop("model_failure", generation.error or "no_final_object")
+        summary = phase.summary()
+        if summary["max_pressure_level"] >= CRITICAL:
+            raise Stop("aborted_critical", "critical_after_probe")
+        if summary["max_pressure_level"] >= WARN:
+            raise Stop("aborted_warn", "warn_after_probe")
+        if summary["delta_swap_mb"] > 0 or summary["delta_swapouts"] > 0:
+            raise Stop("aborted_swap", "any_swap_growth_in_probe")
+        if phase.appeared:
+            raise Stop("env_invalid", "foreign_process_in_probe")
+        if phase.max_gap > MAX_GAP_S:
+            raise Stop("env_invalid", "sampling_gap_in_probe", "sampling_gap")
+        if not self.result["unload_confirmed"]:
+            raise Stop("env_invalid", "model_not_unloaded")
+
+    # ------------------------------------------------ entry
+
+    def run(self) -> dict[str, Any]:
+        r = self.result
+        try:
+            # Nothing is measured until the state of the Mac matches the requested level.
+            self._require_state(self.config.initial_closed(), "level_mismatch")
+            if self._loaded_models():
+                raise Stop("env_invalid", "model_already_loaded")
+            version = re.search(r"\d+\.\d+\.\d+", self.deps.runner.run(OLLAMA_VERSION).stdout)
+            r["engine_version"] = version.group(0) if version else None
+            build = self.deps.runner.run(("sysctl", "kern.osversion"))
+            r["os_build"] = parse_sysctl(build.stdout).get("kern.osversion")
+            r["script_sha256"] = hashlib.sha256(Path(__file__).read_bytes()).hexdigest()
+            self._measure_effect()
+            self._run_probe()
+            r["outcome"] = "ok"
+            if r["context_observed"] is None:
+                r["reason"] = "context_not_observed"  # the answer came before `ollama ps` saw it
+        except Stop as stop:
+            r["outcome"], r["reason"] = stop.outcome, stop.reason
+            r["interrupt_reason"] = stop.interrupt
+        except KeyboardInterrupt:
+            r["outcome"], r["reason"] = "env_invalid", "interrupted_by_user"
+        if r["interrupt_reason"] or ("probe" in self.phases and r["outcome"] != "ok"):
+            r["evidence_class"] = "interrupted"
+        summaries: dict[str, dict[str, Any]] = {}
+        for phase in self._phase_history:
+            if phase.samples:
+                summaries.pop(phase.name, None)
+                summaries[phase.name] = phase.summary()
+        r["phases"] = summaries
+        r["pre_attempts"] = [
+            {"attempt": i, **phase.summary()}
+            for i, phase in enumerate(
+                (p for p in self._phase_history if p.name == "pre" and p.samples),
+                start=1,
+            )
+        ]
+        if summaries:
+            last = list(summaries.values())[-1]  # the probe, or the phase that ended the run
+            for key in ("max_pressure_level", "delta_swap_mb", "delta_swapouts"):
+                r[key] = last[key]
+        return r
+
+    def pause_after_run(self) -> None:
+        """Protocol 5.4 step 7. Records the time really spent; Ctrl-C cuts the pause short."""
+        r = self.result
+        if "probe" not in self.phases or r["reason"] == "interrupted_by_user":
+            return
+        # The outcome goes to the log first: it must survive a kill during the pause.
+        self.log("phase", name="post_run_pause", seconds=POST_RUN_PAUSE_S,
+                 outcome=r["outcome"], reason=r["reason"])
+        self.deps.announce(f"Пауза после прогона: {POST_RUN_PAUSE_S} с.")
+        start = self.deps.monotonic()
+        try:
+            self.deps.sleep(POST_RUN_PAUSE_S)
+        except KeyboardInterrupt:
+            self.deps.announce("Пауза прервана: до следующей пробы выдержите 120–180 с.")
+        r["post_run_pause_s"] = round(self.deps.monotonic() - start, 3)
+
+
+# ---------------------------------------------------------------- command line
+
+
+def parse_args(argv: Sequence[str] | None) -> tuple[Config, Path]:
+    parser = argparse.ArgumentParser(description=(__doc__ or "").splitlines()[0])
+    parser.add_argument("--level", required=True, choices=sorted(LEVELS),
+                        help="состояние, в котором выполняется проба (после действия)")
+    parser.add_argument("--action", default="none", choices=("none", "close", "open"),
+                        help="что владелец сделает вручную между окнами")
+    parser.add_argument("--app", action="append", default=[], choices=sorted(APP_PATTERNS),
+                        help="программа действия; можно повторять")
+    parser.add_argument("--probe-type", default="4096-short", choices=sorted(PROBES))
+    parser.add_argument("--block", required=True, help="номер или имя блока")
+    parser.add_argument("--out-dir", required=True, type=Path,
+                        help="каталог журналов вне репозитория, права 0700")
+    args = parser.parse_args(argv)
+    if not re.fullmatch(r"[A-Za-z0-9_-]{1,32}", args.block):
+        parser.error("--block: 1–32 символа из A-Z, a-z, 0-9, _ и -")
+    config = Config(args.level, args.action, tuple(dict.fromkeys(args.app)), args.probe_type,
+                    args.block)
+    problem = config.problem()
+    if problem:
+        parser.error(problem)
+    return config, args.out_dir
+
+
+def _interrupt(_signum: int, _frame: Any) -> None:
+    raise KeyboardInterrupt
+
+
+def main(argv: Sequence[str] | None = None, deps: Deps | None = None) -> int:
+    config, out_dir = parse_args(argv)
+    deps = deps or Deps()
+    try:
+        directory = prepare_out_dir(out_dir)
+    except OutDirError as exc:
+        deps.announce(f"Отказ: {exc}")
+        return EXIT_REFUSED
+    stem = "-".join((config.block, config.level, config.probe_type,
+                     time.strftime("%Y%m%dT%H%M%SZ", time.gmtime(deps.wall())),
+                     uuid.uuid4().hex[:8]))
+    with create_private(directory / f"{stem}.jsonl") as stream:
+        def log(record: dict[str, Any]) -> None:
+            stream.write(json.dumps(record, ensure_ascii=False) + "\n")
+            stream.flush()
+
+        experiment = Experiment(config, deps, log)
+        result = experiment.run()
+        # Warnings that need the owner come before the pause, not two minutes later.
+        if result["outcome"] in ("blocked_pre_critical", "aborted_critical"):
+            deps.announce("CRITICAL: остановите весь блок, продолжение — в другой день (§6).")
+        if result["unload_confirmed"] is False:
+            deps.announce("Выгрузка модели не подтверждена: проверьте ollama ps и выгрузите "
+                          f"{MODEL}.")
+        experiment.pause_after_run()
+        experiment.log("result", **result)
+    with create_private(directory / f"{stem}.json") as stream:
+        json.dump(result, stream, ensure_ascii=False, indent=2)
+        stream.write("\n")
+    reason = result["refusal_code"] or result["reason"] or "без замечаний"
+    deps.announce(f"Итог: {result['outcome']} ({reason}); "
+                  f"журнал: {stem}.json")
+    if result["outcome"] == "ok":
+        return EXIT_OK
+    refused = result["refusal_code"] or not result["phases"]
+    return EXIT_REFUSED if refused else EXIT_NOT_OK
+
+
+if __name__ == "__main__":
+    signal.signal(signal.SIGTERM, _interrupt)  # unload the model on termination as well
+    sys.exit(main())
