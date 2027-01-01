@@ -31,6 +31,7 @@ _spec.loader.exec_module(probe)
 
 MIB, GIB = 1024 * 1024, 1024 ** 3
 SERVE, RUNNER, OBSERVER = 900, 901, 10
+LOGIN_PIDS = (50, 51)  # one loginwindow per graphical session
 APP_PIDS = {"browser": [101, 102], "ide": [201], "orbstack": [301]}
 PS_HEADER = "NAME    ID    SIZE    PROCESSOR    CONTEXT    RUNNER    UNTIL\n"
 # Start of each phase for a run without a retry: 180 s, 60 s idle, 120 s, 180 s.
@@ -70,6 +71,7 @@ class FakeMac:
         self.loaded_before = False
         self.on_announce = lambda: None
         self.extra_processes = lambda t: {}
+        self.sessions = lambda t: 1
         self.path = lambda pid: "/Applications/Other.app/Contents/MacOS/Other"
         self.pressure = lambda t: 1
         self.swap_mb = lambda t: 0.0
@@ -89,6 +91,7 @@ class FakeMac:
     def pids(self):
         apps = [p for app in self.running for p in APP_PIDS[app]]
         return {OBSERVER: 20 * MIB, **dict.fromkeys(apps, 500 * MIB), SERVE: 60 * MIB,
+                **dict.fromkeys(LOGIN_PIDS[:self.sessions(self.t)], 30 * MIB),
                 **self.extra_processes(self.t),
                 **({RUNNER: 4 * GIB} if self.loaded else {})}
 
@@ -149,7 +152,7 @@ class FakeMac:
             runner=self, generate=lambda body, timeout: FakeGeneration(self, body, timeout),
             footprint=lambda pid: self.pids().get(pid),
             peak=lambda pid: 4_779_216_856 if pid == RUNNER else None,
-            path=lambda pid: self.path(pid),
+            path=lambda pid: probe.SESSION_PATH if pid in LOGIN_PIDS else self.path(pid),
             monotonic=lambda: self.t, wall=lambda: 1.8e9 + self.t, sleep=self.sleep,
             announce=self.announce)
 
@@ -236,6 +239,134 @@ class Phases(RunCase):
         self.assert_no_probe(mac, r, "env_invalid")
         self.assertEqual(r["reason"], "action_not_completed")
         self.assertEqual(mac.t, ACTION_T + probe.ACTION_TIMEOUT_S)
+
+
+class ProcessRecords(RunCase):
+    def records(self, phase):
+        return [r for r in self.log if r["event"] == "processes" and r["phase"] == phase]
+
+    def baseline(self, phase):
+        return [r for r in self.log if r["event"] == "process_baseline" and r["phase"] == phase]
+
+    def test_every_sample_has_a_process_record(self):
+        self.execute(FakeMac())
+        for phase in ("pre", "action", "settle", "post", "probe"):
+            with self.subTest(phase):
+                self.assertEqual([r["mono"] for r in self.records(phase)],
+                                 [s["mono"] for s in self.samples(phase)])
+                self.assertEqual(len(self.baseline(phase)), 1)
+
+    def test_running_process_has_a_footprint_series(self):
+        mac = FakeMac()
+        mac.extra_processes = lambda t: {700: (100 + int(t) % 7) * MIB}
+        self.assertEqual(self.execute(mac)["outcome"], "ok")
+        for phase in ("pre", "post", "probe"):
+            series = [(r["mono"], r["footprints"]["700"]) for r in self.records(phase)]
+            self.assertEqual(series, [(t, (100 + int(t) % 7) * MIB) for t, _ in series])
+            row = next(p for p in self.baseline(phase)[0]["processes"] if p["pid"] == 700)
+            self.assertEqual(row["name"], "Other")
+            self.assertEqual(row["footprint_bytes"], series[0][1])
+        self.assertTrue(all(str(RUNNER) not in r["footprints"] for r in self.records("probe")))
+
+    def test_series_ends_with_the_process_and_skips_newcomers(self):
+        mac = FakeMac()
+        mac.extra_processes = lambda t: {700: MIB} if t < 50 else {701: MIB}
+        self.execute(mac)
+        records = self.records("pre")
+        self.assertEqual([r["mono"] for r in records if "700" in r["footprints"]],
+                         list(range(50)))
+        self.assertFalse(any("701" in r["footprints"] for r in records))
+        self.assertTrue(all("701" in r["footprints"] for r in self.records("post")))
+
+    def test_reused_pid_does_not_continue_the_series(self):
+        mac = FakeMac()
+        original = mac.run
+
+        def run(argv):
+            res = original(argv)
+            if tuple(argv) == PS_ARGV and mac.t >= 50:
+                old = f"{OBSERVER} 1024 Tue Dec 29 10:00:00"
+                self.assertIn(old, res.stdout)
+                return Result(0, res.stdout.replace(old, old.replace("10:00", "11:00")), "")
+            return res
+        mac.run = run
+        self.execute(mac)
+        self.assertEqual([r["mono"] for r in self.records("pre")
+                          if str(OBSERVER) in r["footprints"]], list(range(50)))
+
+    def test_unreadable_footprint_is_only_in_the_baseline(self):
+        mac = FakeMac()
+        mac.extra_processes = lambda t: {700: None, 702: MIB if t < 50 else None}
+        self.execute(mac)
+        rows = {p["pid"]: p["footprint_bytes"] for p in self.baseline("pre")[0]["processes"]}
+        self.assertIsNone(rows[700])
+        records = self.records("pre")
+        self.assertFalse(any("700" in r["footprints"] for r in records))
+        self.assertEqual([r["footprints"]["702"] for r in records], [MIB] * 50 + [None] * 131)
+
+    def test_sessions_are_counted_in_every_sample(self):
+        mac = FakeMac()
+        mac.sessions = lambda t: 2 if t >= POST_T + 90 else 1
+        r = self.execute(mac)
+        self.assertEqual([x["active_user_sessions"] for x in self.records("post")],
+                         [1] * 90 + [2] * 91)
+        self.assertEqual(r["active_user_sessions"], 2)
+        for phase, expected in (("pre", (1, 1)), ("post", (1, 2)), ("probe", (2, 2))):
+            summary = r["phases"][phase]
+            self.assertEqual((summary["active_user_sessions_min"],
+                              summary["active_user_sessions_max"]), expected)
+
+    def test_unrecognised_sessions_stay_null(self):
+        mac = FakeMac()
+        mac.sessions = lambda t: 0
+        r = self.execute(mac)
+        self.assertEqual((r["outcome"], r["active_user_sessions"]), ("ok", None))
+        self.assertIsNone(r["phases"]["pre"]["active_user_sessions_max"])
+
+    def test_failed_record_is_null_and_does_not_end_the_run(self):
+        mac = FakeMac()
+        original = mac.run
+        # 245 s is in the settling phase, which has no process check of its own.
+        mac.run = lambda argv: Result(124, "", "") if tuple(argv) == PS_ARGV and mac.t == 245 \
+            else original(argv)
+        self.assertEqual(self.execute(mac)["outcome"], "ok")
+        failed = [r for r in self.records("settle") if r["footprints"] is None]
+        self.assertEqual([(r["mono"], r["active_user_sessions"]) for r in failed], [(245, None)])
+
+
+class FootprintTail(RunCase):
+    def test_last_seconds_of_both_windows_are_read_at_1_hz(self):
+        mac = FakeMac()
+        reads, original = [], mac.run
+
+        def run(argv):
+            if argv[0] == "footprint":
+                reads.append(mac.t)
+            return original(argv)
+        mac.run = run
+        r = self.execute(mac)
+        tail = list(range(150, 181))
+        for name in ("pre", "post"):
+            points = r[f"sys_footprint_{name}_tail_samples"]
+            self.assertEqual([p["offset_s"] for p in points], tail)
+            self.assertEqual({p["bytes"] for p in points}, {9146 * MIB})
+        # The last required point and the last tail point are one read.
+        self.assertEqual(reads, [start + t for start in (0, POST_T) for t in (0, 60, 120, *tail)])
+
+    def test_tail_does_not_replace_a_required_point(self):
+        for moment, outcome in ((120, "env_invalid"), (180, "env_invalid"), (160, "ok")):
+            with self.subTest(moment=moment):
+                mac = FakeMac()
+                original = mac.run
+                mac.run = lambda argv, mac=mac, original=original, moment=moment: \
+                    Result(1, "", "") if argv[0] == "footprint" and mac.t == moment \
+                    else original(argv)
+                r = self.execute(mac)
+                self.assertEqual(r["outcome"], outcome)
+                if outcome == "ok":
+                    self.assertEqual(len(r["sys_footprint_pre_tail_samples"]), 30)
+                else:
+                    self.assertEqual(r["reason"], "sys_footprint_sparse_in_pre")
 
 
 class LevelMismatch(RunCase):

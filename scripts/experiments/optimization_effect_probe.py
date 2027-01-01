@@ -67,7 +67,10 @@ ACTION_TIMEOUT_S = 120  # the owner reads the request, saves work and quits; the
 SETTLE_S = 120
 RETRY_WAIT_S = 180
 SAMPLE_PERIOD_S = 1.0
-FOOTPRINT_OFFSETS_S = (0, 60, 120, 180)
+FOOTPRINT_OFFSETS_S = (0, 60, 120, 180)  # required points; a failed one ends the run
+# In the last seconds of a window sys_footprint is also read with every sample. These points are
+# kept apart: they neither replace a required point nor shift statistics to the window's end.
+FOOTPRINT_TAIL_S = 30
 PROCESS_CHECK_PERIOD_S = 10
 # Protocol 5.4 and 6: pressure is polled every 0.2-1 s. Stricter than the 11 s row of section 6.
 MAX_GAP_S = 1.0
@@ -108,6 +111,8 @@ LEVELS: dict[str, tuple[str, ...]] = {
     "L3": ("browser", "ide", "orbstack"),
 }
 SERVE_PATTERN = r"(^|/)ollama serve$"
+# macOS runs one loginwindow per graphical session, a session in the background included.
+SESSION_PATH = "/System/Library/CoreServices/loginwindow.app/Contents/MacOS/loginwindow"
 
 SENTENCE = "The quick brown fox jumps over the lazy dog. "  # about 10 tokens
 
@@ -304,6 +309,9 @@ def create_private(path: Path) -> Any:
 # ---------------------------------------------------------------- samples
 
 
+ProcessSet = dict[tuple[int, float], int | None]  # (pid, start time) -> footprint
+
+
 @dataclass(frozen=True)
 class Sample:
     mono: float
@@ -346,6 +354,9 @@ class Phase:
     name: str
     samples: list[Sample] = field(default_factory=list)
     footprints: list[dict[str, float]] = field(default_factory=list)
+    footprint_tail: list[dict[str, float]] = field(default_factory=list)
+    baseline: ProcessSet | None = None  # processes that were running when the phase began
+    sessions: list[int] = field(default_factory=list)
     appeared: list[dict[str, Any]] = field(default_factory=list)
     disappeared: list[dict[str, Any]] = field(default_factory=list)
     max_gap: float = 0.0
@@ -377,6 +388,8 @@ class Phase:
             "swap_end_mb": last.swap / MIB,
             "delta_swap_mb": (max(s.swap for s in self.samples) - first.swap) / MIB,
             **{f"delta_{c}": getattr(last, c) - getattr(first, c) for c in COUNTERS},
+            "active_user_sessions_min": min(self.sessions, default=None),
+            "active_user_sessions_max": max(self.sessions, default=None),
             "processes_appeared": self.appeared,
             "processes_disappeared": self.disappeared,
         }
@@ -485,8 +498,10 @@ class Experiment:
             "recovery_ratio": None,
             "sys_footprint_pre_samples": [],
             "sys_footprint_post_samples": [],
+            "sys_footprint_pre_tail_samples": [],
+            "sys_footprint_post_tail_samples": [],
             "admit_decision_pre": None,
-            "active_user_sessions": None,
+            "active_user_sessions": None,  # last known count; per sample in the log
             "max_pressure_level": None,
             "delta_swap_mb": None,
             "delta_swapouts": None,
@@ -594,7 +609,7 @@ class Experiment:
 
     # ------------------------------------------------ process set
 
-    def _process_set(self) -> dict[tuple[int, float], int | None]:
+    def _process_set(self) -> ProcessSet:
         """(pid, start time) -> footprint; the start time tells a reused pid apart."""
         res = self.deps.runner.run(PS_ARGV)
         rows = parse_ps(res.stdout) if res.returncode == 0 else {}
@@ -602,12 +617,47 @@ class Experiment:
             raise Stop("env_invalid", "ps_failed")
         return {(pid, row.start_epoch): self.deps.footprint(pid) for pid, row in rows.items()}
 
+    def _set_baseline(self, phase: Phase, processes: ProcessSet) -> None:
+        phase.baseline = processes
+        rows = []
+        for (pid, started), size in processes.items():
+            path = self.deps.path(pid)
+            rows.append({"pid": pid, "start_epoch": started, "footprint_bytes": size,
+                         "name": program_of(path)[0] if path else None})
+        self.log("process_baseline", phase=phase.name, processes=rows)
+
+    def _record_processes(self, phase: Phase, sample: Sample) -> None:
+        """Footprints of the baseline processes still running, and the number of sessions.
+
+        Called after the stop conditions of the sample, so that it never delays them. This is a
+        record only: a failed read is logged as null and does not end the run.
+        """
+        try:
+            now = self._process_set()
+        except Stop:
+            self.log("processes", phase=phase.name, mono=sample.mono,
+                     active_user_sessions=None, footprints=None)
+            return
+        if phase.baseline is None:
+            self._set_baseline(phase, now)
+        baseline = phase.baseline or {}
+        # loginwindow always runs, so zero means that it could not be recognised.
+        sessions = sum(self.deps.path(pid) == SESSION_PATH for pid, _ in now) or None
+        if sessions is not None:
+            phase.sessions.append(sessions)
+            self.result["active_user_sessions"] = sessions
+        # Processes of other users never give a footprint; the baseline lists them with null.
+        footprints = {str(key[0]): size for key, size in now.items()
+                      if key in baseline and (size is not None or baseline[key] is not None)}
+        self.log("processes", phase=phase.name, mono=sample.mono,
+                 active_user_sessions=sessions, footprints=footprints)
+
     def _describe(self, key: tuple[int, float], size: int) -> dict[str, Any]:
         path = self.deps.path(key[0])
         return {"pid": key[0], "footprint_bytes": size,
                 "name": program_of(path)[0] if path else None}
 
-    def _compare_processes(self, phase: Phase, before: dict[tuple[int, float], int | None],
+    def _compare_processes(self, phase: Phase, before: ProcessSet,
                            limit: int, ignored: set[int]) -> None:
         now = self._process_set()
         seen = {p["pid"] for p in phase.appeared}
@@ -635,7 +685,7 @@ class Experiment:
         """
         phase = self._record_phase(Phase(name))
         self.log("phase", name=name, seconds=seconds)
-        before: dict[tuple[int, float], int | None] = {}
+        before: ProcessSet = {}
         ignored: set[int] = set()
         offsets = list(FOOTPRINT_OFFSETS_S) if window else []
         next_check = float(PROCESS_CHECK_PERIOD_S)
@@ -643,6 +693,7 @@ class Experiment:
         if window:
             ignored = {pid for pids in self._app_pids().values() for pid in pids}
             before = self._process_set()
+            self._set_baseline(phase, before)
 
         def stop_if_critical(pressure: int) -> None:
             if pressure >= CRITICAL:
@@ -655,9 +706,16 @@ class Experiment:
             limit = self._limit_reason(sample)
             if limit:
                 raise Stop("aborted_swap", f"{limit}_in_{name}")
-            if offsets and elapsed >= offsets[0]:
-                offsets.pop(0)
-                self._read_sys_footprint(phase, elapsed)
+            required = bool(offsets) and elapsed >= offsets[0]
+            tail = window and elapsed >= seconds - FOOTPRINT_TAIL_S
+            if required or tail:
+                point = self._read_sys_footprint(elapsed)
+                if required:
+                    offsets.pop(0)
+                    phase.footprints += point
+                if tail:
+                    phase.footprint_tail += point
+            self._record_processes(phase, sample)
             finished = elapsed >= seconds
             if window and (elapsed >= next_check or finished):
                 next_check += PROCESS_CHECK_PERIOD_S
@@ -679,12 +737,13 @@ class Experiment:
             raise Stop("env_invalid", f"sys_footprint_sparse_in_{name}")
         return phase
 
-    def _read_sys_footprint(self, phase: Phase, elapsed: float) -> None:
+    def _read_sys_footprint(self, elapsed: float) -> list[dict[str, float]]:
+        """One point, or an empty list when the read failed."""
         res = self.deps.runner.run(("footprint", "--sysFootprint"))
         value = parse_sys_footprint(res.stdout) if res.returncode == 0 else None
-        if value is not None:
-            phase.footprints.append({"offset_s": round(elapsed, 3),
-                                     "bytes": value["sys_footprint"]})
+        if value is None:
+            return []
+        return [{"offset_s": round(elapsed, 3), "bytes": value["sys_footprint"]}]
 
     def _pre_window(self) -> Phase:
         expected = self.config.initial_closed()
@@ -718,6 +777,7 @@ class Experiment:
         pre = self._pre_window()
         r["available_pre_action_bytes"] = pre.summary()["available_median_bytes"]
         r["sys_footprint_pre_samples"] = pre.footprints
+        r["sys_footprint_pre_tail_samples"] = pre.footprint_tail
         self.limit_base = pre.samples[-1]
         if self.config.action == "close":
             pids = self._app_pids()
@@ -730,6 +790,7 @@ class Experiment:
         self._require_state(target, "level_changed_in_settle")
         post = self._watch("post", WINDOW_S, window=True)
         r["sys_footprint_post_samples"] = post.footprints
+        r["sys_footprint_post_tail_samples"] = post.footprint_tail
         r["available_post_action_bytes"] = post.summary()["available_median_bytes"]
         delta = r["available_post_action_bytes"] - r["available_pre_action_bytes"]
         r["delta_available_bytes"] = delta
@@ -757,6 +818,7 @@ class Experiment:
         if base.available < MIN_AVAILABLE or (base.free < MIN_FREE and swapouts_grew):
             raise Stop("blocked_low_memory", "low_memory_before_probe")
         self.limit_base = base
+        self._record_processes(phase, base)
 
     def _request_body(self) -> dict[str, Any]:
         prefix = f"run-{self.config.block}-{self.config.level}-{self.probe.context}-{uuid.uuid4()}"
@@ -786,13 +848,13 @@ class Experiment:
                 generation.cancel()
             self._unload(force=not completed)
         gap = phase.max_gap  # waiting for the unload is not a gap in the watch over the probe
-        self._sample(phase)
+        sample = self._sample(phase)
         phase.max_gap = gap
+        self._record_processes(phase, sample)
         self._judge(generation, phase)
 
     def _monitor(self, generation: Generation, phase: Phase, serve: int,
-                 before: dict[tuple[int, float], int | None], start: float,
-                 timeout: float) -> None:
+                 before: ProcessSet, start: float, timeout: float) -> None:
         runners: set[int] = set()
         next_sample = next_context = 0.0
         next_check = float(PROCESS_CHECK_PERIOD_S)
@@ -815,7 +877,9 @@ class Experiment:
             elapsed = self.deps.monotonic() - start
             if elapsed >= next_sample or finished:
                 next_sample = int(elapsed / SAMPLE_PERIOD_S + 1) * SAMPLE_PERIOD_S
-                self._check_probe_sample(self._sample(phase))
+                sample = self._sample(phase)
+                self._check_probe_sample(sample)
+                self._record_processes(phase, sample)
             else:
                 self._check_probe_pressure(self._poll_pressure(phase))
             collect_context()
