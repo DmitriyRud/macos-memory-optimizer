@@ -3,7 +3,8 @@
 
 Protocol: docs/research/llm-runs/2026-12-29-optimization-effect-protocol-DRAFT.md (sections 5, 6).
 Phases: "pre" window 180 s, manual action by the owner, settling 120 s, "post" window 180 s,
-the verdict of `mmo admit` (a fresh M2 window, about 600 s; recorded, it does not gate the probe),
+the verdict of `mmo admit` (a fresh M2 window, about 600 s; recorded, it does not gate the probe;
+memory is polled meanwhile, CRITICAL or swap growth over the limits ends the command and the run),
 one cold probe, then a pause of 120 s before the script exits.
 Do not start it without the owner's approval (section 9 of the protocol).
 
@@ -32,6 +33,7 @@ import re
 import signal
 import socket
 import statistics
+import subprocess  # noqa: S404 - only AdmitProcess, guarded by check_argv
 import sys
 import threading
 import time
@@ -58,11 +60,13 @@ from mmo.parsers import (  # noqa: E402
     parse_vm_stat,
 )
 from mmo.runner import (  # noqa: E402
+    ABSOLUTE_PATHS,
     PS_ARGV,
     PolicyViolation,
     Result,
     Runner,
     SubprocessRunner,
+    check_argv,
 )
 
 MIB = 1024 * 1024
@@ -101,6 +105,9 @@ UNLOAD_TIMEOUT_S = 30
 PROBE_TIMEOUT_S = {4096: 90, 8192: 180}
 # `mmo admit` collects 61 points at 10 s steps (600 s) before it answers.
 ADMIT_TIMEOUT_S = 660
+# Memory is polled while the command runs (protocol 6: CRITICAL stops the block at any moment).
+ADMIT_POLL_S = 5.0
+ADMIT_TERMINATE_S = 5.0  # wait after SIGTERM; a command still running is logged, never killed
 
 NORMAL, WARN, CRITICAL = 1, 2, 4
 MAX_SWAP_GROWTH = 128 * MIB
@@ -194,6 +201,52 @@ def parse_admit(res: Result) -> tuple[str, str | None]:
     if data.get("model") != MODEL or data.get("decision") not in ADMIT_DECISIONS:
         return failed("unexpected_data")
     return data["decision"], data.get("reason")
+
+
+class AdmitCall(Protocol):
+    """`mmo admit` in flight. The caller polls memory between waits and may cancel it."""
+
+    def wait(self, seconds: float) -> Result | None: ...
+    def cancel(self) -> bool: ...
+
+
+class AdmitProcess:
+    """Starts the command as SubprocessRunner does (same allowlist, paths and environment, no
+    shell, no stdin), but without blocking: Runner.run() cannot be stopped halfway."""
+
+    def __init__(self, argv: Sequence[str]) -> None:
+        check_argv(argv)
+        self._result: Result | None = None
+        self._proc: subprocess.Popen[str] | None = None
+        try:
+            self._proc = subprocess.Popen(  # noqa: S603 - argv validated above, no shell
+                [ABSOLUTE_PATHS[argv[0]], *argv[1:]],
+                stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                text=True, env={"LC_ALL": "C", "PATH": "/usr/bin:/bin:/usr/sbin:/sbin"})
+        except FileNotFoundError:
+            self._result = Result(127, "", f"{argv[0]}: not found")
+        except OSError as exc:
+            self._result = Result(126, "", f"{argv[0]}: {exc.strerror or 'os error'}")
+
+    def wait(self, seconds: float) -> Result | None:
+        """The result as soon as the command ends, or None after this many seconds."""
+        if self._result is None and self._proc is not None:
+            try:
+                out, err = self._proc.communicate(timeout=seconds)
+            except subprocess.TimeoutExpired:
+                return None
+            self._result = Result(self._proc.returncode, out, err)
+        return self._result
+
+    def cancel(self) -> bool:
+        """Ask our own child to end with SIGTERM, the only signal ever sent to it.
+
+        False: it still runs after ADMIT_TERMINATE_S. Does nothing once it has finished.
+        """
+        if self._result is not None or self._proc is None:
+            return True
+        self._proc.terminate()
+        return self.wait(ADMIT_TERMINATE_S) is not None
 
 
 def pgrep_argv(pattern: str) -> tuple[str, ...]:
@@ -316,7 +369,7 @@ class Deps:
     """Everything that touches the outside world; tests replace all of it."""
 
     runner: Runner = field(default_factory=lambda: SubprocessRunner(5.0))
-    admit_runner: Runner = field(default_factory=lambda: SubprocessRunner(ADMIT_TIMEOUT_S))
+    admit: Callable[[Sequence[str]], AdmitCall] = AdmitProcess
     generate: Callable[[dict[str, Any], float], Generation] = OllamaGeneration
     footprint: Callable[[int], int | None] = lambda pid: procinfo.phys_footprint(pid)[0]
     peak: Callable[[int], int | None] = lifetime_max_footprint
@@ -579,7 +632,8 @@ class Experiment:
             # {offset_s, wall, boot_carveout, sys_wired, sys_unwired, sys_footprint (bytes),
             #  compressor_stored_pages}; one per probe sample, at PROBE_SAMPLE_PERIOD_S
             "sys_footprint_probe_samples": [],
-            # ALLOW, DEFER, DENY, UNKNOWN or admit_error:<cause>; null: the run ended before it
+            # ALLOW, DEFER, DENY, UNKNOWN, admit_error:<cause> or admit_aborted:<cause>;
+            # null: the run ended before it
             "admit_decision_pre": None,
             "active_user_sessions": None,  # last known count; per sample in the log
             "max_pressure_level": None,
@@ -924,20 +978,65 @@ class Experiment:
     def _record_admit(self) -> None:
         """Verdict of `mmo admit` for the conditions of the probe. Recorded only, never a gate.
 
-        The call blocks for a whole M2 window and nothing is sampled meanwhile, so the level is
-        checked again here, and pressure, swap and free memory in _check_before_probe.
+        Memory is polled for the whole M2 window; CRITICAL or the swap limits of protocol 6 end
+        the command and the run. The level is checked again here, and pressure, swap and free
+        memory in _check_before_probe.
         """
         argv = admit_argv(self.probe.context)
         start = self.deps.monotonic()
+        phase = self._record_phase(Phase("admit"))
         self.log("phase", name="admit", seconds=ADMIT_TIMEOUT_S)
+        stop: Stop | None = None
         try:
-            decision, reason = parse_admit(self.deps.admit_runner.run(argv))
+            call = self.deps.admit(argv)
         except PolicyViolation:
             decision, reason = "admit_error:policy_violation", None
+        else:
+            try:
+                decision, reason = parse_admit(self._wait_admit(call, phase, start))
+            except Stop as exc:
+                stop = exc
+                decision, reason = f"admit_aborted:{exc.reason.removesuffix('_in_admit')}", None
+            finally:
+                if not call.cancel():  # also on Ctrl-C and on the time limit
+                    self.log("admit_still_running", waited_s=ADMIT_TERMINATE_S)
         self.result["admit_decision_pre"] = decision
         self.log("admit", argv=list(argv), decision=decision, reason=reason,
                  duration_s=round(self.deps.monotonic() - start, 3))
+        if stop is not None:
+            raise stop
         self._require_state(frozenset(LEVELS[self.config.level]), "level_changed_in_admit")
+
+    def _wait_admit(self, call: AdmitCall, phase: Phase, start: float) -> Result:
+        """Wait for the command on a grid of ADMIT_POLL_S; raise Stop on a hard condition."""
+        while True:
+            self._poll_admit(phase)
+            elapsed = self.deps.monotonic() - start
+            if elapsed >= ADMIT_TIMEOUT_S:
+                return Result(124, "", "mmo: timed out")
+            tick = min((int(elapsed / ADMIT_POLL_S) + 1) * ADMIT_POLL_S, ADMIT_TIMEOUT_S)
+            result = call.wait(tick - elapsed)
+            if result is not None:
+                return result
+
+    def _poll_admit(self, phase: Phase) -> None:
+        """One look at memory. A failed read is logged and is no reason to stop the command."""
+        sample: Sample | None = None
+        try:
+            sample = self._sample(phase)
+            pressure = sample.pressure
+        except Stop:
+            try:  # vm_stat may have failed alone: the pressure level still matters
+                pressure = self._poll_pressure(phase)
+            except Stop as exc:
+                self.log("admit_poll_failed", reason=exc.reason, pressure=None)
+                return
+            self.log("admit_poll_failed", reason="memory_metrics_unavailable", pressure=pressure)
+        if pressure >= CRITICAL:
+            raise Stop("blocked_pre_critical", "critical_in_admit")
+        limit = self._limit_reason(sample) if sample is not None else None
+        if limit:
+            raise Stop("aborted_swap", f"{limit}_in_admit")
 
     # ------------------------------------------------ the probe
 
@@ -1205,8 +1304,10 @@ class Experiment:
                 start=1,
             )
         ]
-        if summaries:
-            last = list(summaries.values())[-1]  # the probe, or the phase that ended the run
+        aborted = (r["admit_decision_pre"] or "").startswith("admit_aborted:")
+        ending = [v for name, v in summaries.items() if name != "admit" or aborted]
+        if ending:
+            last = ending[-1]  # the probe, or the phase that ended the run
             for key in ("max_pressure_level", "delta_swap_mb", "delta_swapouts"):
                 r[key] = last[key]
         return r

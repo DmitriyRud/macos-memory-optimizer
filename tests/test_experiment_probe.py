@@ -66,11 +66,34 @@ class FakeGeneration:
         self.cancelled_at = self.mac.t
 
 
+class FakeAdmit:
+    """`mmo admit` in flight: answers admit_s seconds after the start, unless cancelled."""
+
+    def __init__(self, mac, argv):
+        self.mac, self.result = mac, mac.run(argv)
+        self.ends, self.finished, self.cancelled_at = mac.t + mac.admit_s, False, None
+        self.cancels = 0
+        mac.admits.append(self)
+
+    def wait(self, seconds):
+        self.mac.t = min(self.mac.t + seconds, max(self.ends, self.mac.t))
+        self.finished = self.mac.t >= self.ends
+        return self.result if self.finished else None
+
+    def cancel(self):
+        self.cancels += 1
+        if not self.finished:
+            self.cancelled_at = self.mac.t
+        return self.finished or not self.mac.admit_ignores_cancel
+
+
 class FakeMac:
     def __init__(self, running=("browser", "ide", "orbstack")):
         self.t = 0.0
         self.running = set(running)
         self.calls, self.generations, self.messages = [], [], []
+        self.admits = []
+        self.admit_ignores_cancel = False
         self.answer_s = 3.0
         self.engine_error = None
         self.final = {"done": True, "load_duration": 1_600_000_000, "eval_count": 32,
@@ -133,7 +156,6 @@ class FakeMac:
                 pids = APP_PIDS[app] if app in self.running else []
             return Result(0 if pids else 1, "".join(f"{p}\n" for p in pids), "")
         if argv[0] == "mmo":
-            self.t += self.admit_s
             return self.admit
         if argv == ("ollama", "ps"):
             row = f"{probe.MODEL}    0a    5.0 GB    100% GPU    {self.context}    mlx    now\n"
@@ -174,7 +196,7 @@ class FakeMac:
 
     def deps(self):
         return probe.Deps(
-            runner=self, admit_runner=self,
+            runner=self, admit=lambda argv: FakeAdmit(self, argv),
             generate=lambda body, timeout: FakeGeneration(self, body, timeout),
             footprint=lambda pid: self.pids().get(pid),
             peak=lambda pid: self.runner_peak(self.t) if pid == RUNNER else None,
@@ -364,7 +386,8 @@ class AdmitVerdict(RunCase):
         self.assertFalse(any(c[0] == "mmo" for c in mac.calls))
 
     def test_time_limit_covers_a_whole_window(self):
-        self.assertGreater(probe.Deps().admit_runner._timeout, 600)
+        self.assertGreater(probe.ADMIT_TIMEOUT_S, 600)
+        self.assertIs(probe.Deps().admit, probe.AdmitProcess)
         self.assertEqual(probe.Deps().runner._timeout, 5.0)
 
     def test_saved_json_holds_the_verdict_or_the_code(self):
@@ -389,6 +412,183 @@ class AdmitVerdict(RunCase):
                     [*good[:2], "other", *good[3:]]):
             with self.subTest(bad), self.assertRaises(PolicyViolation):
                 check_argv(bad)
+
+
+class AdmitMonitoring(RunCase):
+    """Protocol 6: pressure and swap are polled while `mmo admit` runs."""
+
+    def mac(self, **changes):
+        mac = FakeMac()
+        mac.admit_s = 600
+        for name, value in changes.items():
+            setattr(mac, name, value)
+        return mac
+
+    def assert_aborted(self, mac, r, cause, outcome, at):
+        self.assert_no_probe(mac, r, outcome)
+        self.assertEqual(r["admit_decision_pre"], f"admit_aborted:{cause}")
+        self.assertEqual(r["reason"], f"{cause}_in_admit")
+        self.assertEqual(mac.admits[0].cancelled_at, PROBE_T + at)
+        event = next(x for x in self.log if x["event"] == "admit")
+        self.assertEqual((event["decision"], event["duration_s"]), (f"admit_aborted:{cause}", at))
+
+    def test_quiet_window_is_polled_every_5_s_and_the_verdict_is_kept(self):
+        mac = self.mac()
+        r = self.execute(mac)
+        self.assertEqual((r["outcome"], r["admit_decision_pre"]), ("ok", "ALLOW"))
+        self.assertEqual([s["mono"] - PROBE_T for s in self.samples("admit")],
+                         list(range(0, 600, 5)))
+        self.assertEqual(r["phases"]["admit"]["max_pressure_level"], 1)
+        self.assertIsNone(mac.admits[0].cancelled_at)
+
+    def test_critical_aborts_even_when_it_passes_before_the_end(self):
+        mac = self.mac(pressure=lambda t: 4 if PROBE_T + 98 <= t < PROBE_T + 110 else 1)
+        r = self.execute(mac)
+        self.assert_aborted(mac, r, "critical", "blocked_pre_critical", 100)
+        self.assertEqual(r["max_pressure_level"], 4)
+
+    def test_swap_limits_abort_and_values_at_the_limit_do_not(self):
+        for name, low, high, cause in (("swap_mb", 128, 129, "swap_growth"),
+                                       ("swapouts", 1000, 1001, "swapouts_growth")):
+            for value in (low, high):
+                with self.subTest(name=name, value=value):
+                    def grown(t, value=value):
+                        return value if PROBE_T + 50 <= t < PROBE_T + 60 else 0
+                    mac = self.mac(**{name: grown})
+                    r = self.execute(mac)
+                    if value == high:
+                        self.assert_aborted(mac, r, cause, "aborted_swap", 50)
+                    else:
+                        self.assertEqual((r["outcome"], r["admit_decision_pre"]), ("ok", "ALLOW"))
+
+    def test_warn_does_not_abort_the_command(self):
+        mac = self.mac(pressure=lambda t: 2 if PROBE_T + 50 <= t < PROBE_T + 60 else 1)
+        r = self.execute(mac)
+        self.assertEqual(r["admit_decision_pre"], "ALLOW")
+        self.assertEqual(r["phases"]["admit"]["max_pressure_level"], 2)
+
+    def failing(self, mac, programs, start=50, end=60):
+        """These programs fail in the given seconds of the admit window."""
+        original = mac.run
+
+        def run(argv):
+            if argv[0] in programs and PROBE_T + start <= mac.t < PROBE_T + end:
+                return Result(124, "", "timed out")
+            return original(argv)
+        mac.run = run
+        return mac
+
+    def test_failed_poll_does_not_abort_the_command(self):
+        for programs, pressure in ((("sysctl", "vm_stat"), None), (("vm_stat",), 1)):
+            with self.subTest(programs):
+                mac = self.failing(self.mac(), programs)
+                r = self.execute(mac)
+                self.assertEqual((r["outcome"], r["admit_decision_pre"]), ("ok", "ALLOW"))
+                self.assertIsNone(mac.admits[0].cancelled_at)
+                failed = [x for x in self.log if x["event"] == "admit_poll_failed"]
+                self.assertEqual([x["pressure"] for x in failed], [pressure, pressure])
+
+    def test_critical_is_seen_while_vm_stat_fails(self):
+        mac = self.failing(self.mac(pressure=lambda t: 4 if t >= PROBE_T + 50 else 1),
+                           ("vm_stat",))
+        r = self.execute(mac)
+        self.assert_aborted(mac, r, "critical", "blocked_pre_critical", 50)
+
+    def test_time_limit_cancels_the_command(self):
+        mac = self.mac(admit_s=10_000)
+        r = self.execute(mac)
+        self.assertEqual(r["admit_decision_pre"], "admit_error:timeout")
+        self.assertEqual(mac.admits[0].cancelled_at, PROBE_T + probe.ADMIT_TIMEOUT_S)
+
+    def test_interrupt_cancels_the_command(self):
+        mac = self.mac()
+
+        def pressure(t):
+            if t >= PROBE_T + 50:
+                raise KeyboardInterrupt
+            return 1
+        mac.pressure = pressure
+        r = self.execute(mac)
+        self.assert_no_probe(mac, r, "env_invalid")
+        self.assertEqual(r["reason"], "interrupted_by_user")
+        self.assertEqual(mac.admits[0].cancelled_at, PROBE_T + 50)
+
+    def test_command_that_ignores_cancel_is_logged_once_and_left_alone(self):
+        def interrupt(t):
+            if t >= PROBE_T + 50:
+                raise KeyboardInterrupt
+            return 1
+        for name, changes, decision in (
+                ("critical", {"pressure": lambda t: 4 if t >= PROBE_T + 50 else 1},
+                 "admit_aborted:critical"),
+                ("swap", {"swap_mb": lambda t: 129 if t >= PROBE_T + 50 else 0},
+                 "admit_aborted:swap_growth"),
+                ("time limit", {"admit_s": 10_000}, "admit_error:timeout"),
+                ("ctrl-c", {"pressure": interrupt}, None)):
+            with self.subTest(name):
+                mac = self.mac(admit_ignores_cancel=True, **changes)
+                r = self.execute(mac)
+                self.assertEqual(r["admit_decision_pre"], decision)
+                self.assertEqual(mac.admits[0].cancels, 1)
+                logged = [x for x in self.log if x["event"] == "admit_still_running"]
+                self.assertEqual([x["waited_s"] for x in logged], [probe.ADMIT_TERMINATE_S])
+
+    def test_command_that_ends_is_not_logged_as_running(self):
+        for changes in ({}, {"pressure": lambda t: 4 if t >= PROBE_T + 50 else 1}):
+            with self.subTest(changes):
+                self.execute(self.mac(**changes))
+                self.assertNotIn("admit_still_running", [x["event"] for x in self.log])
+
+
+class AdmitProcessCase(unittest.TestCase):
+    """The real process class with a harmless stand-in: our own interpreter instead of mmo."""
+
+    def start(self, code):
+        with (mock.patch.dict(probe.ABSOLUTE_PATHS, mmo=sys.executable),
+              mock.patch.object(probe, "check_argv")):
+            call = probe.AdmitProcess(("mmo", "-c", code))
+        self.addCleanup(call.cancel)
+        return call
+
+    def test_output_larger_than_a_pipe_and_exit_code(self):
+        call = self.start("import sys; print('x' * 300_000); sys.exit(3)")
+        res = call.wait(30)
+        self.assertEqual((res.returncode, len(res.stdout)), (3, 300_001))
+        self.assertTrue(call.cancel())
+        self.assertIs(call.wait(0), res)
+
+    def test_cancel_only_terminates(self):
+        ignore = "signal.signal(signal.SIGTERM, signal.SIG_IGN)"
+        for prefix, ends, code in (("pass", True, -15), (ignore, False, 7)):
+            with self.subTest(code), tempfile.TemporaryDirectory() as tmp:
+                ready, leave = Path(tmp) / "ready", Path(tmp) / "leave"
+                # The stand-in ends by itself: on request, or after 60 s if the test fails.
+                call = self.start(
+                    "import pathlib, signal, sys, time\n"
+                    f"{prefix}\n"
+                    f"pathlib.Path({str(ready)!r}).touch()\n"
+                    "end = time.monotonic() + 60\n"
+                    f"while not pathlib.Path({str(leave)!r}).exists() and time.monotonic() < end:\n"
+                    "    time.sleep(0.02)\n"
+                    "sys.exit(7)")
+                deadline = time.monotonic() + 30
+                while not ready.exists() and time.monotonic() < deadline:
+                    self.assertIsNone(call.wait(0.02))
+                with mock.patch.object(probe, "ADMIT_TERMINATE_S", 1.0), \
+                        mock.patch.object(probe.subprocess.Popen, "kill") as kill:
+                    self.assertIs(call.cancel(), ends)
+                    kill.assert_not_called()
+                leave.touch()
+                # Its own exit code: nothing stronger than SIGTERM has reached it.
+                self.assertEqual(call.wait(30).returncode, code)
+
+    def test_missing_program_and_forbidden_command(self):
+        with mock.patch.dict(probe.ABSOLUTE_PATHS, mmo="/nonexistent/mmo"):
+            self.assertEqual(probe.AdmitProcess(probe.admit_argv(4096)).wait(0).returncode, 127)
+        with mock.patch.object(probe.subprocess, "Popen") as popen:
+            with self.assertRaises(PolicyViolation):
+                probe.AdmitProcess(("mmo", "plan", "--apply"))
+            popen.assert_not_called()
 
 
 class ProcessRecords(RunCase):
@@ -973,7 +1173,8 @@ class PeakAndCompressorTelemetry(RunCase):
             int(4.5 * GIB) if t < PROBE_T + 2.0 else
             5 * GIB
         )
-        # Current footprint stays within 1% of 5 GiB from t=2.0 to t=3.25 (exclusive of 3.25 -> 1.25 s).
+        # Current footprint stays within 1% of 5 GiB from t=2.0 to t=3.25
+        # (exclusive of 3.25 -> 1.25 s).
         mac.runner_footprint = lambda t: (
             int(5 * GIB * 0.995) if PROBE_T + 2.0 <= t < PROBE_T + 3.25 else 4 * GIB
         )

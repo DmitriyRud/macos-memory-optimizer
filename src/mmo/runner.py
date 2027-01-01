@@ -115,11 +115,13 @@ def check_argv(argv: Sequence[str]) -> None:
             and args[3] == "runner"
         ):
             return
-        raise PolicyViolation("pgrep is allowed only with fixed experiment patterns or runner lookup")
+        raise PolicyViolation(
+            "pgrep is allowed only with fixed experiment patterns or runner lookup")
     if prog == "ollama":
         if tuple(argv) in OLLAMA_ALLOWED_ARGV:
             return
-        raise PolicyViolation("ollama is allowed only for ps, --version, or stop of the tested model")
+        raise PolicyViolation(
+            "ollama is allowed only for ps, --version, or stop of the tested model")
     if prog == "mmo":
         if tuple(argv) in MMO_ALLOWED_ARGV:
             return
