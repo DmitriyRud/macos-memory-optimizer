@@ -34,6 +34,7 @@ ABSOLUTE_PATHS = {
     "codesign": "/usr/bin/codesign",
     "pgrep": "/usr/bin/pgrep",
     "ollama": "/usr/local/bin/ollama",
+    "mmo": "/usr/local/bin/mmo",
 }
 
 PS_ARGV = ("ps", "-axo", "pid=,rss=,lstart=")
@@ -47,6 +48,12 @@ OLLAMA_ALLOWED_ARGV = frozenset({
     ("ollama", "--version"),
     ("ollama", "stop", OLLAMA_MODEL),
 })
+# The tool itself, for the experiment probe: only the read-only verdict on the tested model.
+MMO_ALLOWED_ARGV = frozenset(
+    ("mmo", "admit", OLLAMA_MODEL, "--context", context, "--batch", "1", "--kv-bits", "16",
+     "--json")
+    for context in ("4096", "8192")
+)
 PGREP_FIXED_PATTERNS = frozenset({
     r"^(/Users/[^/]+)?/Applications/Google Chrome\.app/",
     r"^(/Users/[^/]+)?/Applications/(Cursor|Visual Studio Code)\.app/",
@@ -113,6 +120,10 @@ def check_argv(argv: Sequence[str]) -> None:
         if tuple(argv) in OLLAMA_ALLOWED_ARGV:
             return
         raise PolicyViolation("ollama is allowed only for ps, --version, or stop of the tested model")
+    if prog == "mmo":
+        if tuple(argv) in MMO_ALLOWED_ARGV:
+            return
+        raise PolicyViolation("mmo is allowed only for admit of the tested model, fixed options")
     raise PolicyViolation(f"no rule for {prog}")  # pragma: no cover
 
 

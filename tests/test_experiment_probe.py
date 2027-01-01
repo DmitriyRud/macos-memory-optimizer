@@ -21,6 +21,7 @@ from pathlib import Path
 from unittest import mock
 
 from helpers import PAGE, ROOT, USABLE_BYTES, VM_LABELS
+from mmo.envelope import build_envelope, issue
 from mmo.runner import PS_ARGV, PolicyViolation, Result, SubprocessRunner, check_argv
 
 SCRIPT = ROOT / "scripts" / "experiments" / "optimization_effect_probe.py"
@@ -36,6 +37,14 @@ APP_PIDS = {"browser": [101, 102], "ide": [201], "orbstack": [301]}
 PS_HEADER = "NAME    ID    SIZE    PROCESSOR    CONTEXT    RUNNER    UNTIL\n"
 # Start of each phase for a run without a retry: 180 s, 60 s idle, 120 s, 180 s.
 ACTION_T, SETTLE_T, POST_T, PROBE_T = 180, 240, 360, 540
+
+
+def admit_output(decision="ALLOW", reason="FITS_AND_STABLE", code=0, **changes):
+    """What `mmo admit --json` prints; only the fields the probe reads are filled in."""
+    data = {"decision": decision, "reason": reason, "model": probe.MODEL}
+    env = build_envelope("admit", code, data, collected_at="2026-12-29T10:00:00.000Z",
+                         build="25G450", samples=61, window_s=600)
+    return Result(code, json.dumps({**env, **changes}), "")
 
 
 class FakeGeneration:
@@ -85,6 +94,7 @@ class FakeMac:
         self.sys_footprint_mb = {"boot_carveout": 1000, "sys_wired": 3000, "sys_unwired": 5146,
                                  "sys_footprint": 9146}
         self.compressor_stored = lambda t: 1000 + int(t * 4)  # pages; changes within a probe
+        self.admit, self.admit_s = admit_output(), 0
         self.fail = {}
 
     @property
@@ -122,6 +132,9 @@ class FakeMac:
                 app = next(a for a, p in probe.APP_PATTERNS.items() if argv[-1] == p)
                 pids = APP_PIDS[app] if app in self.running else []
             return Result(0 if pids else 1, "".join(f"{p}\n" for p in pids), "")
+        if argv[0] == "mmo":
+            self.t += self.admit_s
+            return self.admit
         if argv == ("ollama", "ps"):
             row = f"{probe.MODEL}    0a    5.0 GB    100% GPU    {self.context}    mlx    now\n"
             return Result(0, PS_HEADER + (row if self.loaded else ""), "")
@@ -161,7 +174,8 @@ class FakeMac:
 
     def deps(self):
         return probe.Deps(
-            runner=self, generate=lambda body, timeout: FakeGeneration(self, body, timeout),
+            runner=self, admit_runner=self,
+            generate=lambda body, timeout: FakeGeneration(self, body, timeout),
             footprint=lambda pid: self.pids().get(pid),
             peak=lambda pid: self.runner_peak(self.t) if pid == RUNNER else None,
             path=lambda pid: probe.SESSION_PATH if pid in LOGIN_PIDS else self.path(pid),
@@ -192,9 +206,9 @@ class Phases(RunCase):
         mac = FakeMac()
         r = self.execute(mac)
         self.assertEqual((r["outcome"], r["reason"]), ("ok", None))
-        self.assertEqual(self.phase_names(), ["pre", "action", "settle", "post", "probe"])
+        self.assertEqual(self.phase_names(), ["pre", "action", "settle", "post", "admit", "probe"])
         starts = [x["t"] - 1.8e9 for x in self.log if x["event"] == "phase"]
-        self.assertEqual(starts, [0, ACTION_T, SETTLE_T, POST_T, PROBE_T])
+        self.assertEqual(starts, [0, ACTION_T, SETTLE_T, POST_T, PROBE_T, PROBE_T])
         self.assertEqual(mac.generations[0].started, PROBE_T)
 
     def test_windows_are_sampled_at_1_hz_with_four_footprints(self):
@@ -232,7 +246,7 @@ class Phases(RunCase):
         r = self.execute(mac, "L1", "close", ["browser"])
         self.assertEqual(r["outcome"], "ok", r["reason"])
         self.assertEqual(len(mac.messages), 1)
-        self.assertEqual(self.phase_names(), ["pre", "action", "settle", "post", "probe"])
+        self.assertEqual(self.phase_names(), ["pre", "action", "settle", "post", "admit", "probe"])
         self.assertEqual(r["closed_apps"], ["browser"])
         self.assertEqual(r["delta_available_bytes"], GIB)
         self.assertEqual(r["closed_apps_footprint_bytes"], 1000 * MIB)
@@ -267,6 +281,114 @@ class Phases(RunCase):
         r = self.execute(FakeMac())
         self.assertIsNone(r["action_prompt"])
         self.assertFalse(any(x["event"] == "action_prompt_event" for x in self.log))
+
+
+class AdmitVerdict(RunCase):
+    def verdict(self, output):
+        mac = FakeMac()
+        mac.admit = output
+        r = self.execute(mac)
+        # The verdict is a record: neither a refusal nor a failure changes the run.
+        self.assertEqual(r["outcome"], "ok", r["reason"])
+        return r["admit_decision_pre"]
+
+    def test_every_decision_is_recorded_with_its_reason_in_the_log(self):
+        for decision, reason, code in (("ALLOW", "FITS_AND_STABLE", 0), ("DEFER", "GROWTH", 0),
+                                       ("DEFER", "WARN", 3), ("DENY", "MODEL_TOO_LARGE", 0),
+                                       ("UNKNOWN", "INVALID_WINDOW", 3)):
+            with self.subTest(decision=decision, reason=reason):
+                self.assertEqual(self.verdict(admit_output(decision, reason, code)), decision)
+                event = next(x for x in self.log if x["event"] == "admit")
+                self.assertEqual((event["decision"], event["reason"]), (decision, reason))
+
+    def test_failures_give_an_explicit_code(self):
+        refused = admit_output(code=2, data=None,
+                               errors=[issue("invalid_arguments", "argv", "x")])
+        for output, cause in (
+            (Result(127, "", "mmo: not found"), "not_found"),
+            (Result(126, "", ""), "not_executable"),
+            (Result(124, "", "mmo: timed out"), "timeout"),
+            (Result(1, "", "Traceback"), "invalid_json_exit_1"),
+            (Result(0, "ALLOW", ""), "invalid_json_exit_0"),
+            (Result(0, "[]", ""), "invalid_envelope_exit_0"),
+            (admit_output(command="admission"), "invalid_envelope_exit_0"),
+            (Result(5, admit_output().stdout, ""), "invalid_envelope_exit_5"),
+            (refused, "invalid_arguments"),
+            (admit_output("allow"), "unexpected_data"),
+            (admit_output(data=None), "unexpected_data"),
+        ):
+            with self.subTest(cause=cause, output=output):
+                self.assertEqual(self.verdict(output), f"admit_error:{cause}")
+
+    def test_policy_violation_gives_a_code(self):
+        mac = FakeMac()
+        with mock.patch.object(probe, "admit_argv", lambda context: ("mmo", "plan")):
+            r = self.execute(mac)
+        self.assertEqual(r["admit_decision_pre"], "admit_error:policy_violation")
+
+    def test_called_once_before_the_request_with_the_conditions_of_the_probe(self):
+        for probe_type, context in (("4096-short", "4096"), ("8192-long", "8192")):
+            with self.subTest(probe_type):
+                mac = FakeMac()
+                mac.context, mac.admit_s = int(context), 600
+                r = self.execute(mac, probe_type=probe_type)
+                self.assertEqual([c for c in mac.calls if c[0] == "mmo"], [
+                    ("mmo", "admit", "qwen3.5:4b", "--context", context, "--batch", "1",
+                     "--kv-bits", "16", "--json")])
+                self.assertEqual(mac.generations[0].started, PROBE_T + 600)
+                self.assertEqual(r["context_tokens"], int(context))
+
+    def test_changes_during_the_window_still_block_the_probe(self):
+        mac = FakeMac()
+        mac.admit_s = 600
+        mac.pressure = lambda t: 2 if t > PROBE_T else 1
+        r = self.execute(mac)
+        self.assert_no_probe(mac, r, "blocked_pre_warn")
+        self.assertEqual(r["admit_decision_pre"], "ALLOW")
+
+        mac = FakeMac()
+        original = mac.run
+
+        def run(argv):
+            if argv[0] == "mmo":
+                mac.running.discard("browser")
+            return original(argv)
+        mac.run = run
+        r = self.execute(mac)
+        self.assert_no_probe(mac, r, "env_invalid")
+        self.assertEqual(r["reason"], "level_changed_in_admit")
+
+    def test_stays_null_when_the_run_ends_before_it(self):
+        mac = FakeMac(running=("ide", "orbstack"))
+        self.assertIsNone(self.execute(mac)["admit_decision_pre"])
+        self.assertFalse(any(c[0] == "mmo" for c in mac.calls))
+
+    def test_time_limit_covers_a_whole_window(self):
+        self.assertGreater(probe.Deps().admit_runner._timeout, 600)
+        self.assertEqual(probe.Deps().runner._timeout, 5.0)
+
+    def test_saved_json_holds_the_verdict_or_the_code(self):
+        for output, expected in ((admit_output("DEFER", "GROWTH"), "DEFER"),
+                                 (Result(127, "", ""), "admit_error:not_found")):
+            with self.subTest(expected), tempfile.TemporaryDirectory() as tmp:
+                mac, out = FakeMac(), Path(tmp).resolve() / "out"
+                mac.admit = output
+                code = probe.main(["--level", "L0", "--block", "4", "--out-dir", str(out)],
+                                  mac.deps())
+                self.assertEqual(code, probe.EXIT_OK)
+                saved = json.loads(next(out.glob("*.json")).read_text())
+                self.assertEqual(saved["admit_decision_pre"], expected)
+
+    def test_allowlist_has_only_the_two_exact_calls(self):
+        good = list(probe.admit_argv(4096))
+        check_argv(good)
+        check_argv(probe.admit_argv(8192))
+        for bad in (["mmo"], ["mmo", "admit"], ["mmo", "plan", "--apply", "--yes"],
+                    ["mmo", "rollback"], ["mmo", "collect"], [*good, "--policy", "/x"],
+                    list(probe.admit_argv(32768)), ["/usr/local/bin/mmo", *good[1:]],
+                    [*good[:2], "other", *good[3:]]):
+            with self.subTest(bad), self.assertRaises(PolicyViolation):
+                check_argv(bad)
 
 
 class ProcessRecords(RunCase):

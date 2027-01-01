@@ -3,6 +3,7 @@
 
 Protocol: docs/research/llm-runs/2026-12-29-optimization-effect-protocol-DRAFT.md (sections 5, 6).
 Phases: "pre" window 180 s, manual action by the owner, settling 120 s, "post" window 180 s,
+the verdict of `mmo admit` (a fresh M2 window, about 600 s; recorded, it does not gate the probe),
 one cold probe, then a pause of 120 s before the script exits.
 Do not start it without the owner's approval (section 9 of the protocol).
 
@@ -46,6 +47,7 @@ if str(ROOT / "src") not in sys.path:
 
 from mmo import procinfo  # noqa: E402
 from mmo.advice import program_of  # noqa: E402
+from mmo.envelope import validate_envelope  # noqa: E402
 from mmo.parsers import (  # noqa: E402
     ParseError,
     parse_int,
@@ -55,7 +57,13 @@ from mmo.parsers import (  # noqa: E402
     parse_sysctl,
     parse_vm_stat,
 )
-from mmo.runner import PS_ARGV, Result, Runner, SubprocessRunner  # noqa: E402
+from mmo.runner import (  # noqa: E402
+    PS_ARGV,
+    PolicyViolation,
+    Result,
+    Runner,
+    SubprocessRunner,
+)
 
 MIB = 1024 * 1024
 GIB = 1024 * MIB
@@ -91,6 +99,8 @@ PEAK_NEAR_RATIO = 0.01  # within 1% of lifetime peak_bytes
 CONTEXT_POLL_S = 0.5
 UNLOAD_TIMEOUT_S = 30
 PROBE_TIMEOUT_S = {4096: 90, 8192: 180}
+# `mmo admit` collects 61 points at 10 s steps (600 s) before it answers.
+ADMIT_TIMEOUT_S = 660
 
 NORMAL, WARN, CRITICAL = 1, 2, 4
 MAX_SWAP_GROWTH = 128 * MIB
@@ -149,6 +159,41 @@ EXIT_OK, EXIT_NOT_OK, EXIT_REFUSED = 0, 1, 2
 OLLAMA_PS = ("ollama", "ps")
 OLLAMA_STOP = ("ollama", "stop", MODEL)
 OLLAMA_VERSION = ("ollama", "--version")
+
+
+BATCH, KV_BITS = 1, 16
+
+
+def admit_argv(context: int) -> tuple[str, ...]:
+    return ("mmo", "admit", MODEL, "--context", str(context), "--batch", str(BATCH),
+            "--kv-bits", str(KV_BITS), "--json")
+
+
+ADMIT_DECISIONS = ("ALLOW", "DEFER", "DENY", "UNKNOWN")
+# Codes of mmo.runner for a program that gave no answer; mmo itself never exits with them.
+ADMIT_START_ERRORS = {124: "timeout", 126: "not_executable", 127: "not_found"}
+
+
+def parse_admit(res: Result) -> tuple[str, str | None]:
+    """(verdict, its reason) of `mmo admit --json`, or ("admit_error:<cause>", None)."""
+    def failed(cause: str) -> tuple[str, None]:
+        return f"admit_error:{cause}", None
+
+    if res.returncode in ADMIT_START_ERRORS:
+        return failed(ADMIT_START_ERRORS[res.returncode])
+    try:
+        env = json.loads(res.stdout)
+    except ValueError:
+        return failed(f"invalid_json_exit_{res.returncode}")
+    if validate_envelope(env) or env["command"] != "admit" \
+            or env["exit_code"] != res.returncode:
+        return failed(f"invalid_envelope_exit_{res.returncode}")
+    if env["errors"]:
+        return failed(env["errors"][0]["code"])
+    data = env["data"] if isinstance(env["data"], dict) else {}
+    if data.get("model") != MODEL or data.get("decision") not in ADMIT_DECISIONS:
+        return failed("unexpected_data")
+    return data["decision"], data.get("reason")
 
 
 def pgrep_argv(pattern: str) -> tuple[str, ...]:
@@ -271,6 +316,7 @@ class Deps:
     """Everything that touches the outside world; tests replace all of it."""
 
     runner: Runner = field(default_factory=lambda: SubprocessRunner(5.0))
+    admit_runner: Runner = field(default_factory=lambda: SubprocessRunner(ADMIT_TIMEOUT_S))
     generate: Callable[[dict[str, Any], float], Generation] = OllamaGeneration
     footprint: Callable[[int], int | None] = lambda pid: procinfo.phys_footprint(pid)[0]
     peak: Callable[[int], int | None] = lifetime_max_footprint
@@ -508,7 +554,7 @@ class Experiment:
             "model": MODEL,
             "engine": "mlx",
             "engine_version": None,
-            "batch": 1,
+            "batch": BATCH,
             "keep_alive": 0,
             "probe_type": config.probe_type,
             "context_tokens": self.probe.context,
@@ -533,6 +579,7 @@ class Experiment:
             # {offset_s, wall, boot_carveout, sys_wired, sys_unwired, sys_footprint (bytes),
             #  compressor_stored_pages}; one per probe sample, at PROBE_SAMPLE_PERIOD_S
             "sys_footprint_probe_samples": [],
+            # ALLOW, DEFER, DENY, UNKNOWN or admit_error:<cause>; null: the run ended before it
             "admit_decision_pre": None,
             "active_user_sessions": None,  # last known count; per sample in the log
             "max_pressure_level": None,
@@ -874,6 +921,24 @@ class Experiment:
         if post.appeared:
             raise Stop("env_invalid", "foreign_process_in_post")
 
+    def _record_admit(self) -> None:
+        """Verdict of `mmo admit` for the conditions of the probe. Recorded only, never a gate.
+
+        The call blocks for a whole M2 window and nothing is sampled meanwhile, so the level is
+        checked again here, and pressure, swap and free memory in _check_before_probe.
+        """
+        argv = admit_argv(self.probe.context)
+        start = self.deps.monotonic()
+        self.log("phase", name="admit", seconds=ADMIT_TIMEOUT_S)
+        try:
+            decision, reason = parse_admit(self.deps.admit_runner.run(argv))
+        except PolicyViolation:
+            decision, reason = "admit_error:policy_violation", None
+        self.result["admit_decision_pre"] = decision
+        self.log("admit", argv=list(argv), decision=decision, reason=reason,
+                 duration_s=round(self.deps.monotonic() - start, 3))
+        self._require_state(frozenset(LEVELS[self.config.level]), "level_changed_in_admit")
+
     # ------------------------------------------------ the probe
 
     def _check_before_probe(self, phase: Phase) -> None:
@@ -1115,6 +1180,7 @@ class Experiment:
             r["os_build"] = parse_sysctl(build.stdout).get("kern.osversion")
             r["script_sha256"] = hashlib.sha256(Path(__file__).read_bytes()).hexdigest()
             self._measure_effect()
+            self._record_admit()
             self._run_probe()
             r["outcome"] = "ok"
             if r["context_observed"] is None:
