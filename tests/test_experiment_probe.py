@@ -518,20 +518,37 @@ class AdmitMonitoring(RunCase):
             if t >= PROBE_T + 50:
                 raise KeyboardInterrupt
             return 1
-        for name, changes, decision in (
+        still = "admit_aborted:still_running"
+        for name, changes, decision, outcome, reason in (
                 ("critical", {"pressure": lambda t: 4 if t >= PROBE_T + 50 else 1},
-                 "admit_aborted:critical"),
+                 still, "blocked_pre_critical", "admit_still_running"),
                 ("swap", {"swap_mb": lambda t: 129 if t >= PROBE_T + 50 else 0},
-                 "admit_aborted:swap_growth"),
-                ("time limit", {"admit_s": 10_000}, "admit_error:timeout"),
-                ("ctrl-c", {"pressure": interrupt}, None)):
+                 still, "aborted_swap", "admit_still_running"),
+                ("time limit", {"admit_s": 10_000}, still, "env_invalid",
+                 "admit_still_running"),
+                ("ctrl-c", {"pressure": interrupt}, None, "env_invalid",
+                 "interrupted_by_user")):
             with self.subTest(name):
                 mac = self.mac(admit_ignores_cancel=True, **changes)
                 r = self.execute(mac)
+                self.assert_no_probe(mac, r, outcome)
                 self.assertEqual(r["admit_decision_pre"], decision)
+                self.assertEqual(r["reason"], reason)
                 self.assertEqual(mac.admits[0].cancels, 1)
                 logged = [x for x in self.log if x["event"] == "admit_still_running"]
                 self.assertEqual([x["waited_s"] for x in logged], [probe.ADMIT_TERMINATE_S])
+                self.assertTrue(logged[0]["process_may_be_alive"])
+
+    def test_still_running_after_time_limit_skips_preconditions_and_probe(self):
+        mac = self.mac(admit_ignores_cancel=True, admit_s=10_000)
+        r = self.execute(mac)
+        self.assert_no_probe(mac, r, "env_invalid")
+        self.assertEqual(r["admit_decision_pre"], "admit_aborted:still_running")
+        self.assertEqual(r["reason"], "admit_still_running")
+        self.assertEqual(mac.admits[0].cancels, 1)
+        self.assertFalse([s for s in self.samples("probe")])
+        stop =next(x for x in self.log if x["event"] == "admit_still_running_stop")
+        self.assertEqual(stop["superseded_decision"], "admit_error:timeout")
 
     def test_command_that_ends_is_not_logged_as_running(self):
         for changes in ({}, {"pressure": lambda t: 4 if t >= PROBE_T + 50 else 1}):

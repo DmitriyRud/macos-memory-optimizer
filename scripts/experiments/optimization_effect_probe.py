@@ -999,7 +999,19 @@ class Experiment:
                 decision, reason = f"admit_aborted:{exc.reason.removesuffix('_in_admit')}", None
             finally:
                 if not call.cancel():  # also on Ctrl-C and on the time limit
-                    self.log("admit_still_running", waited_s=ADMIT_TERMINATE_S)
+                    # No further signals: the process is left as it is and may still be alive.
+                    self.log("admit_still_running", waited_s=ADMIT_TERMINATE_S,
+                             process_may_be_alive=True, signals_sent=["SIGTERM"])
+                    still_running = True
+                else:
+                    still_running = False
+            if still_running:
+                # A hung `mmo admit` ends the run before the probe and its preconditions.
+                self.log("admit_still_running_stop", superseded_decision=decision,
+                         superseded_reason=stop.reason if stop is not None else None)
+                decision, reason = "admit_aborted:still_running", None
+                stop = Stop(stop.outcome if stop is not None else "env_invalid",
+                            "admit_still_running")
         self.result["admit_decision_pre"] = decision
         self.log("admit", argv=list(argv), decision=decision, reason=reason,
                  duration_s=round(self.deps.monotonic() - start, 3))
