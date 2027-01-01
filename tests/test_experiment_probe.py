@@ -81,6 +81,10 @@ class FakeMac:
         self.available = lambda t: 8 * GIB
         self.runner_peak = lambda t: 4_779_216_856
         self.runner_footprint = lambda t: 4 * GIB
+        # Values in MB, as footprint --sysFootprint prints them; sys_footprint is 9146 MB.
+        self.sys_footprint_mb = {"boot_carveout": 1000, "sys_wired": 3000, "sys_unwired": 5146,
+                                 "sys_footprint": 9146}
+        self.compressor_stored = lambda t: 1000 + int(t * 4)  # pages; changes within a probe
         self.fail = {}
 
     @property
@@ -127,7 +131,8 @@ class FakeMac:
             return Result(0, "".join(f"{pid} 1024 Tue Dec 29 10:00:00 2026\n"
                                      for pid in self.pids()), "")
         if argv == ("footprint", "--sysFootprint"):
-            return Result(0, "    sys_footprint:   9146 MB\n", "")
+            return Result(0, "".join(f"    {name}:   {mb} MB\n"
+                                     for name, mb in self.sys_footprint_mb.items()), "")
         if argv == ("sysctl", "kern.osversion"):
             return Result(0, "kern.osversion: 25G450\n", "")
         if argv[0] == "sysctl":
@@ -140,6 +145,7 @@ class FakeMac:
             values = dict.fromkeys(VM_LABELS, 0)
             values.update(free=self.available(self.t) // PAGE, wired=100_000,
                           swapouts=self.swapouts(self.t),
+                          compressor_stored=self.compressor_stored(self.t),
                           compressions=self.compressions(self.t),
                           decompressions=self.decompressions(self.t))
             return Result(0, "Mach Virtual Memory Statistics: (page size of 16384 bytes)\n"
@@ -256,11 +262,26 @@ class ProcessRecords(RunCase):
 
     def test_every_sample_has_a_process_record(self):
         self.execute(FakeMac())
-        for phase in ("pre", "action", "settle", "post", "probe"):
+        for phase in ("pre", "action", "settle", "post"):
             with self.subTest(phase):
                 self.assertEqual([r["mono"] for r in self.records(phase)],
                                  [s["mono"] for s in self.samples(phase)])
                 self.assertEqual(len(self.baseline(phase)), 1)
+
+    def test_probe_samples_fast_but_process_records_stay_at_1_hz(self):
+        self.execute(FakeMac())
+        # The base sample before the request shares its time with the first probe sample.
+        samples = sorted({s["mono"] for s in self.samples("probe")})
+        records = [r["mono"] for r in self.records("probe")]
+        self.assertEqual({b - a for a, b in zip(samples, samples[1:], strict=False)},
+                         {probe.PROBE_SAMPLE_PERIOD_S})
+        # Records come on a 1 Hz grid, on full samples only; the final sample always has one.
+        distinct = sorted(set(records))
+        self.assertTrue(set(records) <= set(samples))
+        self.assertEqual({b - a for a, b in zip(distinct, distinct[1:], strict=False)},
+                         {probe.SAMPLE_PERIOD_S})
+        self.assertEqual(records[-1], samples[-1])
+        self.assertEqual(len(self.baseline("probe")), 1)
 
     def test_running_process_has_a_footprint_series(self):
         mac = FakeMac()
@@ -346,7 +367,8 @@ class FootprintTail(RunCase):
         reads, original = [], mac.run
 
         def run(argv):
-            if argv[0] == "footprint":
+            # The probe reads sys_footprint too; only reads before its request count here.
+            if argv[0] == "footprint" and not mac.generations:
                 reads.append(mac.t)
             return original(argv)
         mac.run = run
@@ -874,12 +896,58 @@ class PeakAndCompressorTelemetry(RunCase):
         peak_gaps = [b - a for a, b in zip(peak_times, peak_times[1:], strict=False)]
         self.assertTrue(peak_gaps)
         self.assertLessEqual(max(peak_gaps), 1.0)
-        # Samples (including compressor counters) are polled at 1 Hz during the probe.
-        probe_samples = [s["mono"] for s in self.samples("probe")
-                         if PROBE_T <= s["mono"] <= PROBE_T + 3.0]
+        # Samples (available, free, compressor counters) are polled at the tick rate in the probe.
+        # The base sample before the request shares its time with the first probe sample.
+        probe_samples = sorted({s["mono"] for s in self.samples("probe")
+                                if PROBE_T <= s["mono"] <= PROBE_T + 3.0})
         sample_gaps = [b - a for a, b in zip(probe_samples, probe_samples[1:], strict=False)]
         self.assertTrue(sample_gaps)
-        self.assertLessEqual(max(sample_gaps), 1.0)
+        self.assertEqual(set(sample_gaps), {probe.PROBE_TICK_S})
+
+    def test_probe_reads_sys_footprint_with_each_sample_and_wall_time(self):
+        mac = FakeMac()
+        mac.answer_s = 3.0
+        r = self.execute(mac)
+        self.assertEqual(r["outcome"], "ok", r["reason"])
+        points = r["sys_footprint_probe_samples"]
+        offsets = [p["offset_s"] for p in points]
+        self.assertEqual(offsets[0], 0.0)
+        self.assertEqual(offsets[-1], 3.0)
+        self.assertEqual({b - a for a, b in zip(offsets, offsets[1:], strict=False)},
+                         {probe.PROBE_SAMPLE_PERIOD_S})
+        # Windows keep their own series; the probe does not add points to them.
+        self.assertEqual(len(r["sys_footprint_pre_samples"]), 4)
+        self.assertEqual(len(r["sys_footprint_post_samples"]), 4)
+
+    def test_every_probe_measurement_has_all_footprint_fields_and_compressor_counter(self):
+        mac = FakeMac()
+        mac.answer_s = 3.0
+        r = self.execute(mac)
+        self.assertEqual(r["outcome"], "ok", r["reason"])
+        points = r["sys_footprint_probe_samples"]
+        self.assertEqual(len(points), 13)  # 0.0 .. 3.0 s at PROBE_SAMPLE_PERIOD_S
+        expected_keys = {"offset_s", "wall", "compressor_stored_pages", *probe.SYS_FOOTPRINT_FIELDS}
+        for p in points:
+            with self.subTest(offset=p["offset_s"]):
+                self.assertEqual(set(p), expected_keys)
+                self.assertEqual(p["wall"], 1.8e9 + PROBE_T + p["offset_s"])
+                for name in probe.SYS_FOOTPRINT_FIELDS:
+                    self.assertEqual(p[name], mac.sys_footprint_mb[name] * MIB)
+                # The counter is read in the same sample as the footprint, so it matches that time.
+                self.assertEqual(p["compressor_stored_pages"],
+                                 mac.compressor_stored(PROBE_T + p["offset_s"]))
+        self.assertGreater(len({p["compressor_stored_pages"] for p in points}), 1)
+
+    def test_missing_footprint_field_is_stored_as_none(self):
+        mac = FakeMac()
+        del mac.sys_footprint_mb["sys_wired"]
+        r = self.execute(mac)
+        self.assertEqual(r["outcome"], "ok", r["reason"])
+        points = r["sys_footprint_probe_samples"]
+        self.assertTrue(points)
+        for p in points:
+            self.assertIsNone(p["sys_wired"])
+            self.assertEqual(p["sys_footprint"], 9146 * MIB)
 
 
 class Commands(unittest.TestCase):

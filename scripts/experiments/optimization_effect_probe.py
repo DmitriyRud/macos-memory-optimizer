@@ -74,12 +74,16 @@ FOOTPRINT_TAIL_S = 30
 PROCESS_CHECK_PERIOD_S = 10
 # Protocol 5.4 and 6: pressure is polled every 0.2-1 s. Stricter than the 11 s row of section 6.
 MAX_GAP_S = 1.0
-# Full samples stay at 1 Hz; pressure alone is read in between, so that ordinary scheduling
-# delays of a 1 Hz loop do not exceed MAX_GAP_S.
+# Windows: full samples at 1 Hz; pressure alone is read in between, so that ordinary scheduling
+# delays of a 1 Hz loop do not exceed MAX_GAP_S. The probe samples faster (PROBE_SAMPLE_PERIOD_S).
 PRESSURE_POLL_S = 0.5
 POST_RUN_PAUSE_S = 120  # protocol 5.4 step 7: 120-180 s
 
 PROBE_TICK_S = 0.25
+# During the probe, full samples (available, free, compressor counters) and sys_footprint are read
+# at the same rate as peak and phys_footprint. Process records stay at SAMPLE_PERIOD_S: each one
+# runs ps and reads the footprint of every process.
+PROBE_SAMPLE_PERIOD_S = PROBE_TICK_S
 PEAK_NEAR_RATIO = 0.01  # within 1% of lifetime peak_bytes
 CONTEXT_POLL_S = 0.5
 UNLOAD_TIMEOUT_S = 30
@@ -324,6 +328,7 @@ class Sample:
     file_backed: int
     wired: int
     compressor: int
+    compressor_stored_pages: int  # vm_stat "Pages stored in compressor": a raw counter, in pages
     swap: int
     swapins: int
     swapouts: int
@@ -333,6 +338,8 @@ class Sample:
 
 
 COUNTERS = ("swapins", "swapouts", "pageouts", "compressions", "decompressions")
+# Fields of `footprint --sysFootprint`, in bytes; every probe measurement keeps all four.
+SYS_FOOTPRINT_FIELDS = ("boot_carveout", "sys_wired", "sys_unwired", "sys_footprint")
 SYSCTLS = ("kern.memorystatus_vm_pressure_level", "kern.memorystatus_level", "vm.swapusage",
            "hw.memsize_usable")
 
@@ -354,7 +361,7 @@ class Stop(Exception):
 class Phase:
     name: str
     samples: list[Sample] = field(default_factory=list)
-    footprints: list[dict[str, float]] = field(default_factory=list)
+    footprints: list[dict[str, Any]] = field(default_factory=list)
     footprint_tail: list[dict[str, float]] = field(default_factory=list)
     baseline: ProcessSet | None = None  # processes that were running when the phase began
     sessions: list[int] = field(default_factory=list)
@@ -513,6 +520,9 @@ class Experiment:
             "sys_footprint_post_samples": [],
             "sys_footprint_pre_tail_samples": [],
             "sys_footprint_post_tail_samples": [],
+            # {offset_s, wall, boot_carveout, sys_wired, sys_unwired, sys_footprint (bytes),
+            #  compressor_stored_pages}; one per probe sample, at PROBE_SAMPLE_PERIOD_S
+            "sys_footprint_probe_samples": [],
             "admit_decision_pre": None,
             "active_user_sessions": None,  # last known count; per sample in the log
             "max_pressure_level": None,
@@ -596,6 +606,7 @@ class Experiment:
                 available=min((c["free"] + c["file_backed"]) * page, usable - c["wired"] * page),
                 free=c["free"] * page, file_backed=c["file_backed"] * page,
                 wired=c["wired"] * page, compressor=c["compressor_occupied"] * page,
+                compressor_stored_pages=c["compressor_stored"],
                 swap=swap["used"], **{name: c[name] for name in COUNTERS})
         except (ParseError, KeyError):
             raise Stop("env_invalid", "memory_metrics_unavailable") from None
@@ -768,13 +779,29 @@ class Experiment:
             raise Stop("env_invalid", f"sys_footprint_sparse_in_{name}")
         return phase
 
+    def _footprint_read(self) -> dict[str, int] | None:
+        """`footprint --sysFootprint` parsed to bytes; None when the read or the parse failed."""
+        res = self.deps.runner.run(("footprint", "--sysFootprint"))
+        return parse_sys_footprint(res.stdout) if res.returncode == 0 else None
+
     def _read_sys_footprint(self, elapsed: float) -> list[dict[str, float]]:
         """One point, or an empty list when the read failed."""
-        res = self.deps.runner.run(("footprint", "--sysFootprint"))
-        value = parse_sys_footprint(res.stdout) if res.returncode == 0 else None
+        value = self._footprint_read()
         if value is None:
             return []
         return [{"offset_s": round(elapsed, 3), "bytes": value["sys_footprint"]}]
+
+    @staticmethod
+    def _probe_point(elapsed: float, sample: Sample,
+                     value: dict[str, int]) -> dict[str, float | int | None]:
+        """One probe measurement: all sysFootprint fields and the compressor counter, taken with
+        the same sample. A field missing from the tool's output is stored as None."""
+        return {
+            "offset_s": round(elapsed, 3),
+            "wall": sample.wall,
+            **{name: value.get(name) for name in SYS_FOOTPRINT_FIELDS},
+            "compressor_stored_pages": sample.compressor_stored_pages,
+        }
 
     def _pre_window(self) -> Phase:
         expected = self.config.initial_closed()
@@ -875,6 +902,7 @@ class Experiment:
         finally:
             # Also on Ctrl-C and on a failed read: the model must not stay loaded unwatched.
             self.result["wall_s"] = self.deps.monotonic() - start
+            self.result["sys_footprint_probe_samples"] = phase.footprints
             if not completed:
                 generation.cancel()
             self._unload(force=not completed)
@@ -888,7 +916,7 @@ class Experiment:
                  before: ProcessSet, start: float, timeout: float) -> None:
         runners: set[int] = set()
         footprint_trace: list[tuple[float, int]] = []
-        next_sample = next_context = 0.0
+        next_sample = next_record = next_context = 0.0
         next_check = float(PROCESS_CHECK_PERIOD_S)
         context_check: _ContextCheck | None = None
 
@@ -930,10 +958,16 @@ class Experiment:
                     footprint_trace.append((mono, max(footprints)))
                 elapsed = mono - start
                 if elapsed >= next_sample or finished:
-                    next_sample = int(elapsed / SAMPLE_PERIOD_S + 1) * SAMPLE_PERIOD_S
+                    next_sample = int(elapsed / PROBE_SAMPLE_PERIOD_S + 1) * PROBE_SAMPLE_PERIOD_S
                     sample = self._sample(phase)
                     self._check_probe_sample(sample)
-                    self._record_processes(phase, sample)
+                    if elapsed >= next_record or finished:
+                        next_record = int(elapsed / SAMPLE_PERIOD_S + 1) * SAMPLE_PERIOD_S
+                        self._record_processes(phase, sample)
+                    # Stop conditions come first; a failed read is a gap in the series, not an end.
+                    value = self._footprint_read()
+                    if value is not None:
+                        phase.footprints.append(self._probe_point(elapsed, sample, value))
                 else:
                     self._check_probe_pressure(self._poll_pressure(phase))
                 collect_context()
