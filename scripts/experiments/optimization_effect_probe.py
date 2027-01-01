@@ -11,6 +11,8 @@ Do not start it without the owner's approval (section 9 of the protocol).
 --action close --app browser: the browser must run at the start and be closed by the owner.
 --action open  --app ide:     the IDE must be closed at the start and be opened by the owner.
 --action none:                the state must match the level already; an idle pause of 60 s.
+--action-timeout-s N:         how long close/open waits for the owner, whole seconds, 1–900,
+                              default 120. The request is stored in the JSON and JSONL results.
 
 The script never closes or opens a program. The only change it makes to the system is its own
 request to Ollama and `ollama stop` of the tested model. It never starts the Ollama server.
@@ -64,6 +66,7 @@ OLLAMA_ADDRESS = ("127.0.0.1", 11434)
 WINDOW_S = 180
 IDLE_ACTION_S = 60  # protocol 5.4 step 3: L0 waits as long as a manual action takes
 ACTION_TIMEOUT_S = 120  # the owner reads the request, saves work and quits; then helpers exit
+ACTION_TIMEOUT_MAX_S = 900
 SETTLE_S = 120
 RETRY_WAIT_S = 180
 SAMPLE_PERIOD_S = 1.0
@@ -454,6 +457,7 @@ class Config:
     apps: tuple[str, ...]
     probe_type: str
     block: str
+    action_timeout_s: int = ACTION_TIMEOUT_S
 
     def initial_closed(self) -> frozenset[str]:
         closed = frozenset(LEVELS[self.level])
@@ -488,6 +492,10 @@ class Experiment:
         self.limit_base: Sample | None = None  # swap limits are counted from this sample
         self.phases: dict[str, Phase] = {}
         self._phase_history: list[Phase] = []
+        self._last_vm_stat_raw: str | None = None
+        self._last_footprint_raw: str | None = None
+        self.peak_vm_stat_raw: str | None = None
+        self.peak_footprint_raw: str | None = None
         self.result: dict[str, Any] = {
             "advisory": True,  # mixed levels must never feed the overhead calibration (section 7)
             "block_id": config.block,
@@ -495,6 +503,8 @@ class Experiment:
             "closed_apps": list(LEVELS[config.level]),
             "action": config.action,
             "action_apps": list(config.apps),
+            "action_timeout_s": config.action_timeout_s,
+            "action_prompt": None,  # {text, wall}: the request shown to the owner
             "model": MODEL,
             "engine": "mlx",
             "engine_version": None,
@@ -590,6 +600,7 @@ class Experiment:
     def _sample(self, phase: Phase) -> Sample:
         ctl_res = self.deps.runner.run(("sysctl", *SYSCTLS))
         vm_res = self.deps.runner.run(("vm_stat",))
+        self._last_vm_stat_raw = vm_res.stdout if vm_res.returncode == 0 else None
         ctl = parse_sysctl(ctl_res.stdout)
         pressure = parse_int(ctl.get(SYSCTLS[0]))
         usable = parse_int(ctl.get("hw.memsize_usable"))
@@ -782,6 +793,7 @@ class Experiment:
     def _footprint_read(self) -> dict[str, int] | None:
         """`footprint --sysFootprint` parsed to bytes; None when the read or the parse failed."""
         res = self.deps.runner.run(("footprint", "--sysFootprint"))
+        self._last_footprint_raw = res.stdout if res.returncode == 0 else None
         return parse_sys_footprint(res.stdout) if res.returncode == 0 else None
 
     def _read_sys_footprint(self, elapsed: float) -> list[dict[str, float]]:
@@ -826,8 +838,12 @@ class Experiment:
             self._watch("action", IDLE_ACTION_S)
             return
         verb = "Закройте штатно (Cmd+Q)" if cfg.action == "close" else "Откройте"
-        self.deps.announce(f"{verb}: {', '.join(cfg.apps)}. Ожидание до {ACTION_TIMEOUT_S} с.")
-        self._watch("action", ACTION_TIMEOUT_S, until=lambda: self._closed() == target)
+        text = f"{verb}: {', '.join(cfg.apps)}. Ожидание до {cfg.action_timeout_s} с."
+        prompt = {"text": text, "wall": self.deps.wall()}
+        self.result["action_prompt"] = prompt
+        self.log("action_prompt_event", **prompt)
+        self.deps.announce(text)
+        self._watch("action", cfg.action_timeout_s, until=lambda: self._closed() == target)
         self._require_state(target, "action_not_completed")
 
     def _measure_effect(self) -> None:
@@ -919,6 +935,7 @@ class Experiment:
         next_sample = next_record = next_context = 0.0
         next_check = float(PROCESS_CHECK_PERIOD_S)
         context_check: _ContextCheck | None = None
+        pending_peak_capture = False
 
         def collect_context(wait_s: float = 0.0) -> None:
             nonlocal context_check
@@ -942,6 +959,7 @@ class Experiment:
                         phase.peak_bytes = candidate
                         phase.peak_elapsed_s = round(mono - start, 3)
                         phase.peak_wall_t = wall
+                        pending_peak_capture = True
                         self.result["peak_bytes"] = phase.peak_bytes
                         self.result["peak_elapsed_s"] = phase.peak_elapsed_s
                         self.result["peak_wall_t"] = phase.peak_wall_t
@@ -960,12 +978,17 @@ class Experiment:
                 if elapsed >= next_sample or finished:
                     next_sample = int(elapsed / PROBE_SAMPLE_PERIOD_S + 1) * PROBE_SAMPLE_PERIOD_S
                     sample = self._sample(phase)
+                    if pending_peak_capture:
+                        self.peak_vm_stat_raw = self._last_vm_stat_raw
                     self._check_probe_sample(sample)
                     if elapsed >= next_record or finished:
                         next_record = int(elapsed / SAMPLE_PERIOD_S + 1) * SAMPLE_PERIOD_S
                         self._record_processes(phase, sample)
                     # Stop conditions come first; a failed read is a gap in the series, not an end.
                     value = self._footprint_read()
+                    if pending_peak_capture:
+                        self.peak_footprint_raw = self._last_footprint_raw
+                        pending_peak_capture = False
                     if value is not None:
                         phase.footprints.append(self._probe_point(elapsed, sample, value))
                 else:
@@ -1142,6 +1165,13 @@ class Experiment:
 # ---------------------------------------------------------------- command line
 
 
+def _action_timeout(text: str) -> int:
+    if not re.fullmatch(r"[0-9]{1,4}", text) or not 0 < int(text) <= ACTION_TIMEOUT_MAX_S:
+        raise argparse.ArgumentTypeError(
+            f"нужно целое число секунд от 1 до {ACTION_TIMEOUT_MAX_S}")
+    return int(text)
+
+
 def parse_args(argv: Sequence[str] | None) -> tuple[Config, Path]:
     parser = argparse.ArgumentParser(description=(__doc__ or "").splitlines()[0])
     parser.add_argument("--level", required=True, choices=sorted(LEVELS),
@@ -1150,6 +1180,10 @@ def parse_args(argv: Sequence[str] | None) -> tuple[Config, Path]:
                         help="что владелец сделает вручную между окнами")
     parser.add_argument("--app", action="append", default=[], choices=sorted(APP_PATTERNS),
                         help="программа действия; можно повторять")
+    parser.add_argument("--action-timeout-s", type=_action_timeout, default=ACTION_TIMEOUT_S,
+                        metavar="N",
+                        help="сколько секунд ждать действия close/open, целое от 1 до "
+                             f"{ACTION_TIMEOUT_MAX_S} (по умолчанию {ACTION_TIMEOUT_S})")
     parser.add_argument("--probe-type", default="4096-short", choices=sorted(PROBES))
     parser.add_argument("--block", required=True, help="номер или имя блока")
     parser.add_argument("--out-dir", required=True, type=Path,
@@ -1158,7 +1192,7 @@ def parse_args(argv: Sequence[str] | None) -> tuple[Config, Path]:
     if not re.fullmatch(r"[A-Za-z0-9_-]{1,32}", args.block):
         parser.error("--block: 1–32 символа из A-Z, a-z, 0-9, _ и -")
     config = Config(args.level, args.action, tuple(dict.fromkeys(args.app)), args.probe_type,
-                    args.block)
+                    args.block, args.action_timeout_s)
     problem = config.problem()
     if problem:
         parser.error(problem)
@@ -1198,6 +1232,12 @@ def main(argv: Sequence[str] | None = None, deps: Deps | None = None) -> int:
     with create_private(directory / f"{stem}.json") as stream:
         json.dump(result, stream, ensure_ascii=False, indent=2)
         stream.write("\n")
+    if experiment.peak_footprint_raw is not None:
+        with create_private(directory / f"{stem}.peak-footprint.txt") as stream:
+            stream.write(experiment.peak_footprint_raw)
+    if experiment.peak_vm_stat_raw is not None:
+        with create_private(directory / f"{stem}.peak-vm_stat.txt") as stream:
+            stream.write(experiment.peak_vm_stat_raw)
     reason = result["refusal_code"] or result["reason"] or "без замечаний"
     deps.announce(f"Итог: {result['outcome']} ({reason}); "
                   f"журнал: {stem}.json")

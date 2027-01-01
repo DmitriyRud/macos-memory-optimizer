@@ -253,6 +253,22 @@ class Phases(RunCase):
         self.assertEqual(mac.t, ACTION_T + probe.ACTION_TIMEOUT_S)
 
 
+    def test_action_prompt_is_kept_in_the_result_and_the_log(self):
+        mac = FakeMac()
+        mac.on_announce = lambda: mac.running.discard("browser")
+        r = self.execute(mac, "L1", "close", ["browser"])
+        prompt = {"text": mac.messages[0], "wall": 1.8e9 + ACTION_T}
+        self.assertIn("browser. Ожидание до 120 с.", prompt["text"])
+        self.assertEqual(r["action_prompt"], prompt)
+        self.assertEqual([x for x in self.log if x["event"] == "action_prompt_event"],
+                         [{"event": "action_prompt_event", "t": prompt["wall"], **prompt}])
+
+    def test_no_action_prompt_without_an_action(self):
+        r = self.execute(FakeMac())
+        self.assertIsNone(r["action_prompt"])
+        self.assertFalse(any(x["event"] == "action_prompt_event" for x in self.log))
+
+
 class ProcessRecords(RunCase):
     def records(self, phase):
         return [r for r in self.log if r["event"] == "processes" and r["phase"] == phase]
@@ -993,14 +1009,68 @@ class CommandLine(unittest.TestCase):
         self.assertEqual(self.main(FakeMac()), probe.EXIT_OK)
         self.assertEqual(stat.S_IMODE(self.out.stat().st_mode), 0o700)
         files = sorted(self.out.iterdir())
-        self.assertEqual([f.suffix for f in files], [".json", ".jsonl"])
+        json_file = next(self.out.glob("*.json"))
+        stem = json_file.stem
+        self.assertEqual(
+            [f.name for f in files],
+            sorted([
+                f"{stem}.json",
+                f"{stem}.jsonl",
+                f"{stem}.peak-footprint.txt",
+                f"{stem}.peak-vm_stat.txt",
+            ]),
+        )
         for path in files:
             self.assertEqual(stat.S_IMODE(path.stat().st_mode), 0o600)
-        result = json.loads(files[0].read_text())
+        result = json.loads(json_file.read_text())
         self.assertEqual(result["outcome"], "ok")
         self.assertEqual(result["probe_type"], "4096-short")  # the default
-        lines = [json.loads(ln) for ln in files[1].read_text().splitlines()]
+        lines = [json.loads(ln) for ln in (self.out / f"{stem}.jsonl").read_text().splitlines()]
         self.assertEqual(lines[-1]["event"], "result")
+
+    def test_peak_raw_outputs_saved_from_peak_tick_only(self):
+        mac = FakeMac()
+        mac.answer_s = 3.0
+        mac.runner_peak = lambda t: (
+            4 * GIB if t < PROBE_T + 1.0 else
+            5 * GIB if t < PROBE_T + 2.0 else
+            5 * GIB
+        )
+        original = mac.run
+
+        def run(argv):
+            if tuple(argv) == ("footprint", "--sysFootprint") and mac.t >= PROBE_T:
+                tag = f"{mac.t - PROBE_T:.2f}"
+                raw = (
+                    f"    boot_carveout:   1000 MB\n"
+                    f"    sys_wired:   3000 MB\n"
+                    f"    sys_unwired:   5146 MB\n"
+                    f"    sys_footprint:   9146 MB\n"
+                    f"    # raw_marker={tag}\n"
+                )
+                return Result(0, raw, "")
+            return original(argv)
+
+        mac.run = run
+        self.assertEqual(self.main(mac), probe.EXIT_OK)
+        json_file = next(self.out.glob("*.json"))
+        stem = json_file.stem
+        fp_path = self.out / f"{stem}.peak-footprint.txt"
+        vm_path = self.out / f"{stem}.peak-vm_stat.txt"
+        self.assertEqual(stat.S_IMODE(fp_path.stat().st_mode), 0o600)
+        self.assertEqual(stat.S_IMODE(vm_path.stat().st_mode), 0o600)
+        self.assertIn("# raw_marker=1.00\n", fp_path.read_text())
+        vm_text = vm_path.read_text()
+        self.assertTrue(vm_text.startswith("Mach Virtual Memory Statistics:"))
+        expected_stored = mac.compressor_stored(PROBE_T + 1.0)
+        self.assertIn(f"Pages stored in compressor: {expected_stored}.\n", vm_text)
+        result = json.loads(json_file.read_text())
+        self.assertNotIn("peak_footprint_raw", result)
+        self.assertNotIn("peak_vm_stat_raw", result)
+
+    def test_no_peak_raw_files_when_probe_not_started(self):
+        self.assertEqual(self.main(FakeMac(), level="L3"), probe.EXIT_REFUSED)
+        self.assertEqual(list(self.out.glob("*.peak-*.txt")), [])
 
     def test_mismatch_exits_with_refusal_and_leaves_a_record(self):
         self.assertEqual(self.main(FakeMac(), level="L3"), probe.EXIT_REFUSED)
@@ -1085,6 +1155,34 @@ class CommandLine(unittest.TestCase):
                 with self.subTest(path=path), self.assertRaises(probe.OutDirError):
                     probe.prepare_out_dir(path)
                 self.assertEqual(path.exists(), path == logs)
+
+    def parse_timeout(self, *extra):
+        config, _ = probe.parse_args(["--level", "L1", "--action", "close", "--app", "browser",
+                                      "--block", "4", "--out-dir", "x", *extra])
+        return config.action_timeout_s
+
+    def test_action_timeout_default_and_value(self):
+        self.assertEqual(self.parse_timeout(), 120)
+        for value in (1, 300, 900):
+            self.assertEqual(self.parse_timeout("--action-timeout-s", str(value)), value)
+
+    def test_action_timeout_rejects_bad_values(self):
+        for value in ("0", "-5", "901", "1.5", "abc", ""):
+            with self.subTest(value=value), contextlib.redirect_stderr(io.StringIO()), \
+                    self.assertRaises(SystemExit) as caught:
+                self.parse_timeout(f"--action-timeout-s={value}")
+            self.assertEqual(caught.exception.code, 2)
+
+    def test_action_timeout_sets_the_waiting_window(self):
+        mac = FakeMac()
+        self.assertNotEqual(self.main(mac, "--action", "close", "--app", "browser",
+                                      "--action-timeout-s", "300", level="L1"), probe.EXIT_OK)
+        result, log = self.result_and_log()
+        self.assertEqual((result["reason"], result["action_timeout_s"]),
+                         ("action_not_completed", 300))
+        self.assertIn("Ожидание до 300 с.", result["action_prompt"]["text"])
+        self.assertTrue(any(x["event"] == "action_prompt_event" for x in log))
+        self.assertEqual(mac.t, ACTION_T + 300)
 
     def test_contradictory_arguments(self):
         for level, args in (("L0", ["--action", "close", "--app", "browser"]),
