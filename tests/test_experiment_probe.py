@@ -76,7 +76,11 @@ class FakeMac:
         self.pressure = lambda t: 1
         self.swap_mb = lambda t: 0.0
         self.swapouts = lambda t: 0
+        self.compressions = lambda t: 0
+        self.decompressions = lambda t: 0
         self.available = lambda t: 8 * GIB
+        self.runner_peak = lambda t: 4_779_216_856
+        self.runner_footprint = lambda t: 4 * GIB
         self.fail = {}
 
     @property
@@ -93,7 +97,7 @@ class FakeMac:
         return {OBSERVER: 20 * MIB, **dict.fromkeys(apps, 500 * MIB), SERVE: 60 * MIB,
                 **dict.fromkeys(LOGIN_PIDS[:self.sessions(self.t)], 30 * MIB),
                 **self.extra_processes(self.t),
-                **({RUNNER: 4 * GIB} if self.loaded else {})}
+                **({RUNNER: self.runner_footprint(self.t)} if self.loaded else {})}
 
     def run(self, argv):
         argv = tuple(argv)
@@ -135,7 +139,9 @@ class FakeMac:
         if argv == ("vm_stat",):
             values = dict.fromkeys(VM_LABELS, 0)
             values.update(free=self.available(self.t) // PAGE, wired=100_000,
-                          swapouts=self.swapouts(self.t))
+                          swapouts=self.swapouts(self.t),
+                          compressions=self.compressions(self.t),
+                          decompressions=self.decompressions(self.t))
             return Result(0, "Mach Virtual Memory Statistics: (page size of 16384 bytes)\n"
                           + "".join(f"{VM_LABELS[k]}: {v}.\n" for k, v in values.items()), "")
         raise AssertionError(f"unexpected command: {argv}")
@@ -151,7 +157,7 @@ class FakeMac:
         return probe.Deps(
             runner=self, generate=lambda body, timeout: FakeGeneration(self, body, timeout),
             footprint=lambda pid: self.pids().get(pid),
-            peak=lambda pid: 4_779_216_856 if pid == RUNNER else None,
+            peak=lambda pid: self.runner_peak(self.t) if pid == RUNNER else None,
             path=lambda pid: probe.SESSION_PATH if pid in LOGIN_PIDS else self.path(pid),
             monotonic=lambda: self.t, wall=lambda: 1.8e9 + self.t, sleep=self.sleep,
             announce=self.announce)
@@ -795,6 +801,85 @@ class StopInProbe(RunCase):
             bodies.append(mac.generations[0].body)
         self.assertNotEqual(bodies[0]["prompt"], bodies[1]["prompt"])
         self.assertEqual((bodies[0]["keep_alive"], bodies[0]["options"]["num_ctx"]), (0, 4096))
+
+
+class PeakAndCompressorTelemetry(RunCase):
+    def test_peak_timestamps_and_near_peak_duration(self):
+        mac = FakeMac()
+        mac.answer_s = 4.0
+        # Peak rises from 4.0 GiB at t=0..0.75, to 4.5 GiB at t=1.0..1.75, to 5.0 GiB at t>=2.0.
+        mac.runner_peak = lambda t: (
+            4 * GIB if t < PROBE_T + 1.0 else
+            int(4.5 * GIB) if t < PROBE_T + 2.0 else
+            5 * GIB
+        )
+        # Current footprint stays within 1% of 5 GiB from t=2.0 to t=3.25 (exclusive of 3.25 -> 1.25 s).
+        mac.runner_footprint = lambda t: (
+            int(5 * GIB * 0.995) if PROBE_T + 2.0 <= t < PROBE_T + 3.25 else 4 * GIB
+        )
+        r = self.execute(mac)
+        self.assertEqual(r["outcome"], "ok", r["reason"])
+        probe_phase = r["phases"]["probe"]
+        self.assertEqual(r["peak_bytes"], 5 * GIB)
+        self.assertEqual(r["peak_elapsed_s"], 2.0)
+        self.assertEqual(r["peak_wall_t"], 1.8e9 + PROBE_T + 2.0)
+        self.assertEqual(r["peak_near_duration_s"], 1.25)
+        for key in ("peak_bytes", "peak_elapsed_s", "peak_wall_t", "peak_near_duration_s"):
+            self.assertEqual(probe_phase[key], r[key])
+        peak_events = [e for e in self.log if e["event"] == "runner_peak"]
+        self.assertEqual([(e["peak_bytes"], e["elapsed_s"]) for e in peak_events],
+                         [(4 * GIB, 0.0), (int(4.5 * GIB), 1.0), (5 * GIB, 2.0)])
+        summaries = [e for e in self.log if e["event"] == "runner_peak_summary"]
+        self.assertEqual(len(summaries), 1)
+        self.assertEqual(summaries[0]["peak_near_duration_s"], 1.25)
+        self.assertEqual(summaries[0]["peak_elapsed_s"], 2.0)
+        self.assertEqual(summaries[0]["peak_wall_t"], 1.8e9 + PROBE_T + 2.0)
+
+    def test_compressor_events_logged_only_on_change_and_deltas_preserved(self):
+        mac = FakeMac()
+        mac.answer_s = 3.0
+        mac.compressions = lambda t: (
+            0 if t < PROBE_T + 1.0 else
+            150 if t < PROBE_T + 2.0 else
+            400
+        )
+        mac.decompressions = lambda t: 0 if t < PROBE_T + 2.0 else 40
+        r = self.execute(mac)
+        self.assertEqual(r["outcome"], "ok", r["reason"])
+        events = [e for e in self.log if e["event"] == "compressor_event"]
+        self.assertEqual(
+            [(e["phase"], e["mono"] - PROBE_T, e["delta_compressions"], e["delta_decompressions"])
+             for e in events],
+            [("probe", 1.0, 150, 0), ("probe", 2.0, 250, 40)],
+        )
+        self.assertEqual(r["phases"]["probe"]["delta_compressions"], 400)
+        self.assertEqual(r["phases"]["probe"]["delta_decompressions"], 40)
+
+    def test_probe_polling_frequency_for_compressor_and_peak(self):
+        mac = FakeMac()
+        mac.answer_s = 3.0
+        peak_times = []
+        deps = mac.deps()
+        orig_peak = deps.peak
+
+        def tracked_peak(pid):
+            peak_times.append(mac.t)
+            return orig_peak(pid)
+
+        deps.peak = tracked_peak
+        mac.deps = lambda: deps
+        r = self.execute(mac)
+        self.assertEqual(r["outcome"], "ok", r["reason"])
+        # Peak is polled at 4 Hz (0.25 s) >= 1 Hz during the 3 s probe.
+        peak_gaps = [b - a for a, b in zip(peak_times, peak_times[1:], strict=False)]
+        self.assertTrue(peak_gaps)
+        self.assertLessEqual(max(peak_gaps), 1.0)
+        # Samples (including compressor counters) are polled at 1 Hz during the probe.
+        probe_samples = [s["mono"] for s in self.samples("probe")
+                         if PROBE_T <= s["mono"] <= PROBE_T + 3.0]
+        sample_gaps = [b - a for a, b in zip(probe_samples, probe_samples[1:], strict=False)]
+        self.assertTrue(sample_gaps)
+        self.assertLessEqual(max(sample_gaps), 1.0)
 
 
 class Commands(unittest.TestCase):

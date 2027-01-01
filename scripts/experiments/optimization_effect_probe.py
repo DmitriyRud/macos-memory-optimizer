@@ -80,6 +80,7 @@ PRESSURE_POLL_S = 0.5
 POST_RUN_PAUSE_S = 120  # protocol 5.4 step 7: 120-180 s
 
 PROBE_TICK_S = 0.25
+PEAK_NEAR_RATIO = 0.01  # within 1% of lifetime peak_bytes
 CONTEXT_POLL_S = 0.5
 UNLOAD_TIMEOUT_S = 30
 PROBE_TIMEOUT_S = {4096: 90, 8192: 180}
@@ -362,6 +363,10 @@ class Phase:
     max_gap: float = 0.0
     max_pressure: int = 0
     last_read: tuple[float, float] | None = None  # monotonic and wall time
+    peak_bytes: int | None = None
+    peak_elapsed_s: float | None = None
+    peak_wall_t: float | None = None
+    peak_near_duration_s: float | None = None
 
     def saw_pressure(self, mono: float, wall: float, pressure: int) -> None:
         if self.last_read is not None:
@@ -377,7 +382,7 @@ class Phase:
     def summary(self) -> dict[str, Any]:
         first, last = self.samples[0], self.samples[-1]
         available = [s.available for s in self.samples]
-        return {
+        summary: dict[str, Any] = {
             "samples": len(self.samples),
             "duration_s": round(last.mono - first.mono, 3),
             "max_gap_s": round(self.max_gap, 3),
@@ -393,6 +398,14 @@ class Phase:
             "processes_appeared": self.appeared,
             "processes_disappeared": self.disappeared,
         }
+        if self.name == "probe":
+            summary.update(
+                peak_bytes=self.peak_bytes,
+                peak_elapsed_s=self.peak_elapsed_s,
+                peak_wall_t=self.peak_wall_t,
+                peak_near_duration_s=self.peak_near_duration_s,
+            )
+        return summary
 
 
 def non_stationary(phase: Phase) -> list[str]:
@@ -506,6 +519,9 @@ class Experiment:
             "delta_swap_mb": None,
             "delta_swapouts": None,
             "peak_bytes": None,
+            "peak_elapsed_s": None,
+            "peak_wall_t": None,
+            "peak_near_duration_s": None,
             "wall_s": None,
             "load_duration_s": None,
             "ttft_cold_s": None,
@@ -583,8 +599,23 @@ class Experiment:
                 swap=swap["used"], **{name: c[name] for name in COUNTERS})
         except (ParseError, KeyError):
             raise Stop("env_invalid", "memory_metrics_unavailable") from None
+        prev = phase.samples[-1] if phase.samples else None
         phase.add(sample)
         self.log("sample", phase=phase.name, **vars(sample))
+        if prev is not None:
+            d_comp = sample.compressions - prev.compressions
+            d_decomp = sample.decompressions - prev.decompressions
+            if d_comp != 0 or d_decomp != 0:
+                self.log(
+                    "compressor_event",
+                    phase=phase.name,
+                    mono=sample.mono,
+                    wall=sample.wall,
+                    delta_compressions=d_comp,
+                    delta_decompressions=d_decomp,
+                    compressions=sample.compressions,
+                    decompressions=sample.decompressions,
+                )
         return sample
 
     def _poll_pressure(self, phase: Phase) -> int:
@@ -856,6 +887,7 @@ class Experiment:
     def _monitor(self, generation: Generation, phase: Phase, serve: int,
                  before: ProcessSet, start: float, timeout: float) -> None:
         runners: set[int] = set()
+        footprint_trace: list[tuple[float, int]] = []
         next_sample = next_context = 0.0
         next_check = float(PROCESS_CHECK_PERIOD_S)
         context_check: _ContextCheck | None = None
@@ -869,34 +901,74 @@ class Experiment:
                 raise check.error
             self._apply_context(check.rows)
 
-        while True:
-            finished = generation.done()  # read first: the last look at the peak comes after it
-            runners |= set(self._pgrep(runners_argv(serve)))
-            peaks = [p for p in map(self.deps.peak, runners) if p]
-            self.result["peak_bytes"] = max([self.result["peak_bytes"] or 0, *peaks]) or None
-            elapsed = self.deps.monotonic() - start
-            if elapsed >= next_sample or finished:
-                next_sample = int(elapsed / SAMPLE_PERIOD_S + 1) * SAMPLE_PERIOD_S
-                sample = self._sample(phase)
-                self._check_probe_sample(sample)
-                self._record_processes(phase, sample)
-            else:
-                self._check_probe_pressure(self._poll_pressure(phase))
-            collect_context()
-            if finished:
-                self._compare_processes(phase, before, FOREIGN_PROCESS, runners)
-                return
-            if elapsed > timeout:
-                raise Stop("model_failure", "probe_timeout")
-            if self.result["context_observed"] is None and context_check is None \
-                    and elapsed >= next_context:
-                next_context = elapsed + CONTEXT_POLL_S
-                context_check = _ContextCheck(self._loaded_models)
-                collect_context(0.005)
-            if elapsed >= next_check:
-                next_check += PROCESS_CHECK_PERIOD_S
-                self._compare_processes(phase, before, FOREIGN_PROCESS, runners)
-            self.deps.sleep(PROBE_TICK_S)
+        try:
+            while True:
+                finished = generation.done()  # read first: the last look at the peak comes after it
+                runners |= set(self._pgrep(runners_argv(serve)))
+                mono = self.deps.monotonic()
+                wall = self.deps.wall()
+                peaks = [p for p in map(self.deps.peak, runners) if p]
+                if peaks:
+                    candidate = max(peaks)
+                    if phase.peak_bytes is None or candidate > phase.peak_bytes:
+                        phase.peak_bytes = candidate
+                        phase.peak_elapsed_s = round(mono - start, 3)
+                        phase.peak_wall_t = wall
+                        self.result["peak_bytes"] = phase.peak_bytes
+                        self.result["peak_elapsed_s"] = phase.peak_elapsed_s
+                        self.result["peak_wall_t"] = phase.peak_wall_t
+                        self.log(
+                            "runner_peak",
+                            phase=phase.name,
+                            peak_bytes=phase.peak_bytes,
+                            elapsed_s=phase.peak_elapsed_s,
+                            mono=mono,
+                            wall=wall,
+                        )
+                footprints = [f for f in map(self.deps.footprint, runners) if f]
+                if footprints:
+                    footprint_trace.append((mono, max(footprints)))
+                elapsed = mono - start
+                if elapsed >= next_sample or finished:
+                    next_sample = int(elapsed / SAMPLE_PERIOD_S + 1) * SAMPLE_PERIOD_S
+                    sample = self._sample(phase)
+                    self._check_probe_sample(sample)
+                    self._record_processes(phase, sample)
+                else:
+                    self._check_probe_pressure(self._poll_pressure(phase))
+                collect_context()
+                if finished:
+                    self._compare_processes(phase, before, FOREIGN_PROCESS, runners)
+                    return
+                if elapsed > timeout:
+                    raise Stop("model_failure", "probe_timeout")
+                if self.result["context_observed"] is None and context_check is None \
+                        and elapsed >= next_context:
+                    next_context = elapsed + CONTEXT_POLL_S
+                    context_check = _ContextCheck(self._loaded_models)
+                    collect_context(0.005)
+                if elapsed >= next_check:
+                    next_check += PROCESS_CHECK_PERIOD_S
+                    self._compare_processes(phase, before, FOREIGN_PROCESS, runners)
+                self.deps.sleep(PROBE_TICK_S)
+        finally:
+            if phase.peak_bytes is not None:
+                threshold = phase.peak_bytes * (1.0 - PEAK_NEAR_RATIO)
+                near_s = 0.0
+                for (t0, fp0), (t1, _) in zip(footprint_trace, footprint_trace[1:], strict=False):
+                    if fp0 >= threshold and t1 > t0:
+                        near_s += t1 - t0
+                phase.peak_near_duration_s = round(near_s, 3)
+                self.result["peak_near_duration_s"] = phase.peak_near_duration_s
+            self.log(
+                "runner_peak_summary",
+                phase=phase.name,
+                peak_bytes=phase.peak_bytes,
+                peak_elapsed_s=phase.peak_elapsed_s,
+                peak_wall_t=phase.peak_wall_t,
+                peak_near_duration_s=phase.peak_near_duration_s,
+                near_threshold_ratio=PEAK_NEAR_RATIO,
+            )
 
     def _check_probe_pressure(self, pressure: int) -> None:
         if pressure >= CRITICAL:
